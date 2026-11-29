@@ -1645,6 +1645,10 @@ scripts = [
     (store_faction_of_party, ":town_faction", "p_town_26"),
     (call_script, "script_give_center_to_faction_aux", "p_village_100", ":town_faction"),
 
+    (party_set_slot, "p_village_309", slot_village_bound_center, "p_castle_121"),
+    (store_faction_of_party, ":town_faction", "p_castle_121"),
+    (call_script, "script_give_center_to_faction_aux", "p_village_309", ":town_faction"),
+
     # Towns (loop)
     (try_for_range, ":town_no", towns_begin, towns_end),
         (store_sub, ":offset", ":town_no", towns_begin),
@@ -4357,6 +4361,12 @@ scripts = [
   (call_script, "script_refresh_center_weaponsmiths"),
   (call_script, "script_refresh_center_stables"),
   (call_script, "script_refresh_walkers"),
+
+(try_for_range, ":center_no", walled_centers_begin, walled_centers_end), #madsci add extra wealth to centers
+(party_get_slot, ":wealth", ":center_no", slot_town_wealth),
+(val_add, ":wealth", 20000),
+(party_set_slot, ":center_no", slot_town_wealth, ":wealth"),
+(try_end),
 ]),
 
   #script_game_get_use_string
@@ -21321,9 +21331,11 @@ scripts = [
         (val_mul, ":wage", ":wage"),
         (val_add, ":wage", 50),
         (val_div, ":wage", 30),
-        (troop_is_mounted, ":troop_id"),
-        (val_mul, ":wage", 5),
-        (val_div, ":wage", 4),
+		(try_begin),
+        	(troop_is_mounted, ":troop_id"),
+        	(val_mul, ":wage", 5),
+        	(val_div, ":wage", 4),
+		(try_end),
       (try_end),
       (assign, reg0, ":wage"),
   ]),

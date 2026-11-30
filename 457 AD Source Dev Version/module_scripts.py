@@ -1649,6 +1649,10 @@ scripts = [
     (store_faction_of_party, ":town_faction", "p_castle_121"),
     (call_script, "script_give_center_to_faction_aux", "p_village_309", ":town_faction"),
 
+    (party_set_slot, "p_village_111", slot_village_bound_center, "p_castle_122"),
+    (store_faction_of_party, ":town_faction", "p_castle_122"),
+    (call_script, "script_give_center_to_faction_aux", "p_village_111", ":town_faction"),
+
     # Towns (loop)
     (try_for_range, ":town_no", towns_begin, towns_end),
         (store_sub, ":offset", ":town_no", towns_begin),
@@ -96801,6 +96805,18 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (party_set_slot, "p_sabiroi_village", slot_party_home_center, "p_sabiroi_village_anchor"),
 (party_get_position, pos1, "p_sabiroi_village"),
 (party_set_position, "p_sabiroi_village_anchor", pos1),
+
+	(try_for_range, ":minor_village", "p_aestii_village", "p_religious_site_1"),
+	(store_faction_of_party, ":faction_no", ":minor_village"),
+		(try_begin),
+        	(this_or_next|eq, ":faction_no", "fac_minor_bosphoran"),
+       	 	(this_or_next|eq, ":faction_no", "fac_minor_vascones"),
+        	(eq, ":faction_no", "fac_minor_gallaeci"),
+        	(party_set_slot,":minor_village", slot_center_religion, slot_religion_christian_chalcedonian),
+		(else_try),
+  		(party_set_slot,":minor_village", slot_center_religion, slot_religion_paganism),
+		(try_end),
+	(try_end),
 ]),
 
 #script_init_religions
@@ -103858,7 +103874,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 		(party_prisoner_stack_get_size, ":stack_size",":center_no",":stack_no"),
 		(gt, ":stack_size", 0),
 		(store_random_in_range, ":remove", 1, ":stack_size"),
-		(store_mul, ":prisoner_sell", ":remove", 20), #madsci just use 20 so that centers dont get mega rich
+		(store_mul, ":prisoner_sell", ":remove", 100),
 		(party_remove_prisoners, ":center_no", ":stack_troop", ":remove"),
 		(val_add, ":cur_wealth", ":prisoner_sell"),
 		(try_end),
@@ -103899,6 +103915,16 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
 	#madsci indigenoi reinforcement template exceptions go here
 	(try_begin),
+	(eq, ":center_faction", "fac_kingdom_36"),
+        	(assign, ":pt_a", "pt_kingdom_36_reinforcements_a"),
+        	(assign, ":pt_b", "pt_kingdom_36_reinforcements_b"),
+        	(assign, ":pt_c", "pt_kingdom_36_reinforcements_c"),
+	(else_try),
+	(eq, ":center_faction", "fac_kingdom_34"),
+        	(assign, ":pt_a", "pt_kingdom_34_reinforcements_a"),
+        	(assign, ":pt_b", "pt_kingdom_34_reinforcements_b"),
+        	(assign, ":pt_c", "pt_kingdom_34_reinforcements_c"),
+	(else_try),
 	(eq, ":center_faction", "fac_indigenoi"),
 		(try_begin),
 		(eq, ":center_no", "p_castle_115"), #mustajoki

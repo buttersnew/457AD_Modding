@@ -716,9 +716,10 @@ simple_triggers = [
 		 (party_slot_ge, ":center_no", slot_town_lord, 1), #center belongs to someone.
          (party_get_slot, ":cur_wealth", ":center_no", slot_town_wealth),
          (party_get_slot, ":prosperity", ":center_no", slot_town_prosperity),
-         (store_mul, ":added_wealth", ":prosperity", 15),
+         #(store_mul, ":added_wealth", ":prosperity", 15),
+         (store_mul, ":added_wealth", ":prosperity", 50), #madsci boost wealth
          #(val_add, ":added_wealth", 700),
-         (val_add, ":added_wealth", 1400),
+         (val_add, ":added_wealth", 2500),
          (try_begin),
            (party_slot_eq, ":center_no", slot_party_type, spt_town),
            (val_mul, ":added_wealth", 3),

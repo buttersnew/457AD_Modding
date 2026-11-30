@@ -10523,6 +10523,8 @@ scripts = [
     (troop_set_slot, "trp_kingdom_14_lord", slot_troop_age, 66), #needs an old here age or otherwise he will be younger than the son
     (troop_set_slot, "trp_kingdom_36_lord", slot_troop_age, 60),
     (troop_set_slot, "trp_knight_6_12", slot_troop_age, 50),
+    (troop_set_slot, "trp_knight_36_5", slot_troop_age, 48),
+
 
 #     (try_end),
 
@@ -10731,6 +10733,8 @@ scripts = [
     (troop_set_slot, "trp_kingdom_35_lady_3", slot_troop_age, 20),
 
     (troop_set_slot, "trp_kingdom_36_lady_1", slot_troop_age, 50),
+    (troop_set_slot, "trp_kingdom_36_lady_2", slot_troop_age, 20),
+    (troop_set_slot, "trp_kingdom_36_lady_3", slot_troop_age, 42),
 
     (troop_set_slot, "trp_indigenoi_macenites_lady_1", slot_troop_age, 50),
     (troop_set_slot, "trp_indigenoi_macenites_lady_2", slot_troop_age, 28),
@@ -11643,6 +11647,12 @@ scripts = [
   (troop_set_slot, "trp_kingdom_36_lady_1", slot_troop_spouse, "trp_kingdom_36_lord"),
   (troop_set_slot, "trp_knight_36_3", slot_troop_father, "trp_kingdom_36_lord"),
   (troop_set_slot, "trp_knight_36_3", slot_troop_mother, "trp_kingdom_36_lady_1"),
+
+  (troop_set_slot, "trp_kingdom_36_lady_2", slot_troop_father, "trp_knight_36_5"),
+  (troop_set_slot, "trp_kingdom_36_lady_2", slot_troop_mother, "trp_kingdom_36_lady_3"),
+
+  (troop_set_slot, "trp_knight_36_5", slot_troop_spouse, "trp_kingdom_36_lady_3"),
+  (troop_set_slot, "trp_kingdom_36_lady_3", slot_troop_spouse, "trp_knight_36_5"),
 
 	#madsci
   (troop_set_slot, "trp_rebel_knight_1_1", slot_troop_spouse, "trp_rebel_kingdom_1_lady_1"),
@@ -20315,11 +20325,11 @@ scripts = [
 	(this_or_next|eq, ":party_no", "p_town_19"),
 	(this_or_next|eq, ":party_no", "p_town_8"),
 	(eq, ":party_no", "p_town_6"),
-      	(assign, ":limit", 700), #slightly bigger garrison for empire capitals to make them less desirable target unless theyre last
+      	(assign, ":limit", 620), #slightly bigger garrison for empire capitals to make them less desirable target unless theyre last
 	(else_try),
 	(this_or_next|is_between, ":party_no", towns_begin, towns_end),
       	(party_slot_eq, ":party_no", slot_party_type, spt_town),
-      	(assign, ":limit", 600),#average starting town garrison size
+      	(assign, ":limit", 520),#average starting town garrison size
     	(else_try),
       	(this_or_next|is_between, ":party_no", walled_centers_begin, walled_centers_end),
       	(party_slot_eq, ":party_no", slot_party_type, spt_castle),

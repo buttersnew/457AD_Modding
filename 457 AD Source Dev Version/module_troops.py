@@ -3884,6 +3884,9 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
   ["kingdom_36_lady_1","Dukht-anosh","Dukht-anosh",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_36, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000097f00600113dd6e27fc49369200000000001ca34a0000000000000000],
 
+  ["kingdom_36_lady_2","Ralik","Ralik",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_36, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000097f00600113dd6e27fc49369200000000001ca34a0000000000000000],
+  ["kingdom_36_lady_3","Wiraz-finz","Wiraz-finz",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_36, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000e330870073da58a46b38e632e00000000001d52990000000000000000],
+
 
 #madsci rebel kingdom ladies will be disabled at start
   ["rebel_kingdom_1_lady_1","Sabina","Sabina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_1, [      itm_roman_noble_dress_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],

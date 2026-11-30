@@ -9938,9 +9938,24 @@ simple_triggers = [
     	(add_troop_note_from_sreg, "trp_player", 3, s1),
 (try_end),
 
+(try_begin), #madsci recurring barbarian problems for Persia
+(this_or_next|eq, "$total_days_passed", 402),
+(this_or_next|eq, "$total_days_passed", 603),
+(eq, "$total_days_passed", 804),
+(faction_slot_eq, "fac_kingdom_6", slot_faction_state, sfs_active),
+(faction_get_slot, ":tributary_cur", "fac_kingdom_6", slot_faction_tributary_of),
+(neg|is_between, ":tributary_cur", kingdoms_begin, kingdoms_end),
+(faction_slot_eq, "fac_kingdom_36", slot_faction_state, sfs_active),
+(faction_get_slot, ":tributary_cur", "fac_kingdom_36", slot_faction_tributary_of),
+(neg|is_between, ":tributary_cur", kingdoms_begin, kingdoms_end),
+(neg|faction_slot_eq, "fac_kingdom_36", slot_faction_marshall, "trp_player"),
+(store_relation, ":reln", "fac_kingdom_6", "fac_kingdom_36"),
+(eq, ":reln", 0),
+(call_script, "script_diplomacy_start_war_between_kingdoms", "fac_kingdom_36", "fac_kingdom_6", 0),
+(try_end),
+
 (try_begin), #madsci recurring barbarian problems for WRE
 (this_or_next|eq, "$total_days_passed", 555),
-#(this_or_next|eq, "$total_days_passed", 335),
 (eq, "$total_days_passed", 99),
 (faction_slot_eq, "fac_kingdom_1", slot_faction_state, sfs_active),
 (faction_get_slot, ":tributary_cur", "fac_kingdom_1", slot_faction_tributary_of),

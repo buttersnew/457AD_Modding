@@ -1751,6 +1751,7 @@ scripts = [
             (this_or_next|eq, ":castle_no", "p_castle_76"),
             (this_or_next|eq, ":castle_no", "p_castle_77"),
             (eq, ":castle_no", "p_castle_92"),
+            (party_set_slot,":castle_no", slot_castle_exterior, "scn_castle_73_exterior"),
             (party_set_slot,":castle_no", slot_town_castle, "scn_castle_73_interior"),
             (party_set_slot,":castle_no", slot_town_prison, "scn_castle_73_prison"),
         (else_try), #bry briton hillfort
@@ -92511,13 +92512,16 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     	(store_random_in_range, "$background_answer_3", 0, 4),
     	(store_random_in_range, "$background_answer_4", 0, 6),
     	(store_random_in_range, "$background_answer_5", major_cultures_begin, major_cultures_end),
-		(try_begin), #madsci rig this so that ridiculous combinations are not possible
-		(eq, "$background_answer_5", "fac_culture_6"),
-		(assign, "$background_answer_4", 7),
-		(else_try),
+
+		(try_begin),
 		(eq, "$background_type", 3),
 		(eq, "$character_gender", 1),
 		(assign, "$character_gender", 0),
+		(try_end),
+
+		(try_begin), #madsci rig this so that ridiculous combinations are not possible
+		(eq, "$background_answer_5", "fac_culture_6"),
+		(assign, "$background_answer_4", 7),
 		(else_try),
 		(eq, "$background_answer_5", "fac_culture_15"),
 		(assign, "$background_answer_4", 6),
@@ -92554,6 +92558,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 		(eq, "$background_answer_5", "fac_culture_19"),
 		(assign, "$background_answer_4", 5),
 		(else_try),
+		(this_or_next|eq, "$background_answer_5", "fac_culture_21"),
 		(eq, "$background_answer_5", "fac_culture_20"),
 		(assign, "$background_answer_4", 5),
 		(try_end),

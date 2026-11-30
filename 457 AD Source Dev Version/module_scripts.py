@@ -1,3 +1,4 @@
+
 #-*-coding:utf-8-*-
 from header_common import *
 from header_operations import *
@@ -963,6 +964,7 @@ scripts = [
     (try_end),
 
     (call_script, "script_initialize_trade_routes"),
+	(call_script, "script_average_trade_good_prices_3"), #madsci
     (call_script, "script_initialize_town_arena_info"),
     #start some tournaments
     (try_for_range, ":town_no", towns_begin, towns_end),
@@ -4368,7 +4370,12 @@ scripts = [
 
 (try_for_range, ":center_no", walled_centers_begin, walled_centers_end), #madsci add extra wealth to centers
 (party_get_slot, ":wealth", ":center_no", slot_town_wealth),
-(val_add, ":wealth", 20000),
+	(try_begin),
+	(is_between, ":center_no", towns_begin, towns_end),
+	(val_add, ":wealth", 10000),
+	(else_try),
+	(val_add, ":wealth", 5000),
+	(try_end),
 (party_set_slot, ":center_no", slot_town_wealth, ":wealth"),
 (try_end),
 ]),
@@ -103889,7 +103896,12 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (store_script_param_1, ":center_no"),
 (try_begin),
 (is_between, ":center_no", walled_centers_begin, walled_centers_end),
-        (party_slot_ge, ":center_no", slot_town_lord, active_npcs_begin), #center belongs to someone.
+			(assign, ":store", reg0),
+			(store_party_size_wo_prisoners, ":garrison_size", ":center_no"),
+			(call_script, "script_party_get_ideal_size", ":center_no"),
+			(lt, ":garrison_size", reg0), #madsci
+			(assign, reg0, ":store"),
+        (party_slot_ge, ":center_no", slot_town_lord, 1), #center belongs to someone.
         (party_slot_eq, ":center_no", slot_center_is_besieged_by, -1), #center not under siege
 
         (store_faction_of_party, ":center_faction", ":center_no"),
@@ -103924,6 +103936,11 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         	(assign, ":pt_a", "pt_kingdom_34_reinforcements_a"),
         	(assign, ":pt_b", "pt_kingdom_34_reinforcements_b"),
         	(assign, ":pt_c", "pt_kingdom_34_reinforcements_c"),
+	(else_try),
+        (eq, ":center_faction", "fac_kingdom_29"),
+        	(assign, ":pt_a", "pt_kingdom_angles_reinforcements_a"),
+		(assign, ":pt_b", "pt_kingdom_angles_reinforcements_b"),
+        	(assign, ":pt_c", "pt_kingdom_angles_reinforcements_c"),
 	(else_try),
 	(eq, ":center_faction", "fac_indigenoi"),
 		(try_begin),
@@ -104476,6 +104493,51 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (troop_add_item,"trp_antiquarian","itm_roman_javelin", 0),
 (troop_add_item,"trp_antiquarian","itm_draco", 0),
    ]),
+
+  ("average_trade_good_prices_3", #madsci updated
+    [
+
+      (store_sub, ":item_to_slot", slot_town_trade_good_prices_begin, trade_goods_begin),
+
+      (try_for_range, ":center_no", towns_begin, towns_end),
+        (this_or_next|is_between, ":center_no", towns_begin, towns_end),
+	(is_between, ":center_no", villages_begin, villages_end),
+
+        (try_for_range, ":other_center", centers_begin, centers_end),
+	(this_or_next|is_between, ":other_center", towns_begin, towns_end),
+	(is_between, ":other_center", villages_begin, villages_end),
+
+          (neq, ":other_center", ":center_no"),
+          (store_distance_to_party_from_party, ":cur_distance", ":center_no", ":other_center"),
+		(try_begin),
+		(is_between, ":center_no", towns_begin, towns_end),
+		(is_between, ":other_center", towns_begin, towns_end),
+		(assign, ":wanted_dist", 75),
+		(else_try),
+		(assign, ":wanted_dist", 20),
+		(try_end),
+          (lt, ":cur_distance", ":wanted_dist"),
+          (store_sub, ":dist_factor", ":wanted_dist", ":cur_distance"),
+
+          (try_for_range, ":cur_good", trade_goods_begin, trade_goods_end),
+            (store_add, ":cur_good_slot", ":cur_good", ":item_to_slot"),
+            (party_get_slot, ":center_price", ":center_no", ":cur_good_slot"),
+            (party_get_slot, ":other_center_price", ":other_center", ":cur_good_slot"),
+            (store_sub, ":price_dif", ":center_price", ":other_center_price"),
+
+            (assign, ":price_dif_change", ":price_dif"),
+
+            (val_mul ,":price_dif_change", ":dist_factor"),
+            (val_div ,":price_dif_change", 1000), #Maximum of 1/20 per center
+            (val_add, ":other_center_price", ":price_dif_change"),
+            (party_set_slot, ":other_center", ":cur_good_slot", ":other_center_price"),
+
+            (val_sub, ":center_price", ":price_dif_change"),
+            (party_set_slot, ":center_no", ":cur_good_slot", ":center_price"),
+          (try_end),
+        (try_end),
+      (try_end),
+  ]),
 
 ]
 

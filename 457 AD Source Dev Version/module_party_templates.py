@@ -450,6 +450,8 @@ party_templates = [
   ("kingdom_bagadua_reinforcements_b", "{!}bagadua Reinforcements", 0, 0, fac_commoners, 0, [(trp_bagaudae_footman,4,10),(trp_forest_bandit,3,6),(trp_eques_romani,2,7),(trp_imperial_signifer,1,1)]),
   ("kingdom_bagadua_reinforcements_c", "{!}bagadua Reinforcements", 0, 0, fac_commoners, 0, [(trp_bucellarius,3,9),(trp_centenarius,1,1)]),
 
+("mercenary_reinforcements", "{!}Mercenary Reinforcements", 0, 0, fac_commoners, 0, [(trp_hired_blade,2,7),(trp_mercenary_archer,3,8),(trp_caravan_guard,2,4)]),
+
 #Max temp 1 : 10-22 - mainly limitanei + foederati, p. com
 #Max temp 2: 8-18 - unique legions of com. aux palatina if needed
 #Max temp 3: 6-12 - aux palatina, palatina, anything else

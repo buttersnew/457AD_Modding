@@ -263,6 +263,7 @@ parties = [
   ("castle_124", "Samarkand", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (307, 139), [], 110),
   ("castle_125", "Balkh", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (322.2, 95.5), [], 110),
   ("castle_126", "Gorgan", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (219.24,54.64), [], 110),
+  ("castle_127", "Thapsus_Minor", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-130, -48), [], 110),
 
   # == VILLAGES == 
   ("village_1", "Olisipo", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-292.93, 5.89), [], 100),

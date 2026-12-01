@@ -19090,6 +19090,7 @@ presentations = [
               (eq, ":troop", "trp_eques_symmachi_hunnorum"),
               (assign, ":c", 1),
             (else_try), #AOR western alans
+              (this_or_next|eq, "$current_town", "p_castle_127"),
               (this_or_next|eq, "$current_town", "p_castle_8"),
               (this_or_next|eq, "$current_town", "p_castle_22"),
               (this_or_next|eq, "$current_town", "p_castle_40"),

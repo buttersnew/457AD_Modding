@@ -1155,8 +1155,8 @@ scripts = [
     (party_set_slot, "p_village_145", slot_village_bound_center, "p_town_17"),
     (store_faction_of_party, ":town_faction", "p_town_17"),
     (call_script, "script_give_center_to_faction_aux", "p_village_145", ":town_faction"),
-    (party_set_slot, "p_village_223", slot_village_bound_center, "p_town_17"),
-    (store_faction_of_party, ":town_faction", "p_town_17"),
+    (party_set_slot, "p_village_223", slot_village_bound_center, "p_castle_127"),
+    (store_faction_of_party, ":town_faction", "p_castle_127"),
     (call_script, "script_give_center_to_faction_aux", "p_village_223", ":town_faction"),
     (party_set_slot, "p_village_224", slot_village_bound_center, "p_town_17"),
     (store_faction_of_party, ":town_faction", "p_town_17"),
@@ -1810,6 +1810,7 @@ scripts = [
             (party_set_slot,":castle_no", slot_town_castle, "scn_castle_67_interior"),
             (party_set_slot,":castle_no", slot_town_prison, "scn_castle_67_prison"),
         (else_try), #desert port
+            (this_or_next|eq, ":castle_no", "p_castle_127"),
             (this_or_next|eq, ":castle_no", "p_castle_8"),
             (eq, ":castle_no", "p_castle_22"),
             (party_set_slot,":castle_no", slot_town_castle, "scn_castle_8_interior"),
@@ -1914,6 +1915,7 @@ scripts = [
     (party_set_slot, "p_castle_40", slot_castle_exterior, "scn_castle_79_exterior_var1_town"), #Gafsa, desert town
     (party_set_slot, "p_castle_98", slot_castle_exterior, "scn_castle_59_exterior_var7_desert"), #Turris_Tamalleni, desert fort and town
     (party_set_slot, "p_castle_8", slot_castle_exterior, "scn_castle_8_exterior"), #Sabratha, harbour
+    (party_set_slot, "p_castle_127", slot_castle_exterior, "scn_castle_8_exterior"),
     (party_set_slot, "p_castle_97", slot_castle_exterior, "scn_castle_79_exterior_var4_gate_village"), #Cydamus, oasis in north africa
     (party_set_slot, "p_castle_9", slot_castle_exterior, "scn_castle_40_exterior_var6_gate_town_medi"), #Ptolemais, Egypt        
     
@@ -2568,6 +2570,7 @@ scripts = [
     (call_script, "script_give_center_to_faction_aux", "p_town_49", "fac_kingdom_15"),
     #(call_script, "script_give_center_to_faction_aux", "p_castle_17", "fac_kingdom_15"),
     #(call_script, "script_give_center_to_faction_aux", "p_castle_61", "fac_kingdom_15"),
+    (call_script, "script_give_center_to_faction_aux", "p_castle_127", "fac_kingdom_15"),
     #Iberia
     (call_script, "script_give_center_to_faction_aux", "p_town_37", "fac_kingdom_16"), #Capital
     (call_script, "script_give_center_to_faction_aux", "p_castle_63", "fac_kingdom_16"),
@@ -9832,6 +9835,7 @@ scripts = [
                 (this_or_next|eq, ":walled_center", "p_town_34"),
                 (this_or_next|eq, ":walled_center", "p_town_35"),
                 (this_or_next|eq, ":walled_center", "p_castle_8"),
+                (this_or_next|eq, ":walled_center", "p_castle_127"),
                 (this_or_next|eq, ":walled_center", "p_castle_22"),
                 (this_or_next|eq, ":walled_center", "p_castle_39"),
                 (this_or_next|eq, ":walled_center", "p_castle_40"),
@@ -61571,6 +61575,7 @@ scripts = [
           (assign, "$g_talk_troop", ":troop_no"),
         (try_end),
 
+	(gt, ":party_no", 0),
 	(party_is_active, ":party_no"),
 	(assign, ":block", 0),
 		(try_begin),
@@ -61634,6 +61639,7 @@ scripts = [
 
         (assign, ":faction_is_at_war", 0),
         (try_for_range, reg0, kingdoms_begin, kingdoms_end),
+	(neq, reg0, ":faction_no"),
           (faction_slot_eq, reg0, slot_faction_state, sfs_active),
           (store_relation, ":relation", ":faction_no", reg0),
           (lt, ":relation", 0),
@@ -61993,16 +61999,18 @@ scripts = [
           (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
             (store_faction_of_party, ":center_faction", ":center_no"),
             (eq, ":center_faction", ":faction_no"),
-
-            (party_get_slot, ":center_max_garrison", ":center_no", slot_town_prosperity),
-            (val_mul, ":center_max_garrison", 8),
-            (val_add, ":center_max_garrison", 100),	#100..900, average 500
-            (val_max, ":center_max_garrison", 250),
+	(assign, ":store", reg0),
+	(call_script, "script_party_get_ideal_size", ":center_no"),
+	(assign, ":ideal_center_size", reg0),
+	(val_div, ":ideal_center_size", 5),
+	(val_mul, ":ideal_center_size", 4), #80% of actual ideal size atleast
+	(assign, reg0, ":store"),
             (store_party_size_wo_prisoners, ":center_strength", ":center_no"),
-            (store_sub, ":surplus_troops", ":center_strength", ":center_max_garrison"),
-            (lt, ":troops_to_transfer", ":surplus_troops"),
+            (gt, ":center_strength", ":troops_to_transfer"), #has atleast the minimum
+            (val_sub, ":center_strength", ":ideal_center_size"),
+            (gt, ":center_strength", ":troops_to_transfer"), #has surplus
             (assign, ":center_to_visit", ":center_no"),
-            (assign, ":troops_to_transfer", ":surplus_troops"),
+            (assign, ":troops_to_transfer", ":center_strength"),
           (try_end),
 
           (ge, ":center_to_visit", 0),
@@ -62019,6 +62027,7 @@ scripts = [
             (eq, ":town_lord", "trp_player"),
             (str_store_party_name, s13, ":object"),
             (str_store_troop_name, s10, ":troop_no"),
+		(eq, "$g_infinite_camping", 0),
             (tutorial_box, "@The marshal {s10} has chosen {s13} to levy troops.", "@Marshal Levying Troops"),
           (try_end),
           (try_begin),
@@ -62043,31 +62052,22 @@ scripts = [
                 (call_script, "script_troop_change_relation_with_troop", ":troop_no", ":town_lord", ":attitude_adjustment"),
               (try_end),
             (try_end),
+		
+	(party_get_num_companion_stacks, ":num_stacks", ":center_to_visit"), #madsci reworked
+	(try_for_range_backwards, ":cur_stack", 0, ":num_stacks"),
+	(gt, ":troops_to_transfer", 0),
+	(party_stack_get_troop_id, ":levy_troop", ":center_to_visit", ":cur_stack"),
+	(neg|troop_is_hero, ":levy_troop"),
+	(party_stack_get_size, ":stack_size", ":center_to_visit", ":cur_stack"),
+		(try_begin),
+		(gt, ":stack_size", ":troops_to_transfer"),
+		(assign, ":stack_size", ":troops_to_transfer"),
+		(try_end),
+	(party_remove_members, ":center_to_visit", ":levy_troop", ":stack_size"),
+ 	(party_add_members, ":party_no", ":levy_troop", ":stack_size"),
+	(val_sub, ":troops_to_transfer", ":stack_size"),
+	(try_end),
 
-            (assign, ":num_stacks", 0),
-            (assign, ":cur_stack", 1),
-
-            (try_for_range, reg0, 0, ":troops_to_transfer"),
-              (try_begin),
-                (ge, ":cur_stack", ":num_stacks"),
-                (party_get_num_companion_stacks, ":num_stacks", ":center_to_visit"),
-                (assign, ":cur_stack", 1),
-              (try_end),
-
-              (party_stack_get_troop_id, ":levy_troop", ":center_to_visit", ":cur_stack"),
-              (party_stack_get_size, ":stack_size", ":center_to_visit", ":cur_stack"),
-
-              (try_begin),
-                (this_or_next|le, ":stack_size", 0),
-                (is_between, ":levy_troop", active_npcs_begin, active_npcs_end),
-                (val_add, ":troops_to_transfer", 1),	#not levying this guy!
-              (else_try),
-                (party_remove_members, ":center_to_visit", ":levy_troop", 1),
-                (party_add_members, ":party_no", ":levy_troop", 1),
-              (try_end),
-
-              (val_add, ":cur_stack", 1),
-            (try_end),
           (try_end),
           #MOTO end move here to inform marshal decisions
 
@@ -62102,6 +62102,7 @@ scripts = [
 		(gt, ":screening_party", 0),
               (party_is_active, ":screening_party"),
 		(ge, ":party_no", 0),
+		(party_is_active, ":party_no"),
               (party_slot_eq, ":screening_party", slot_party_ai_object, ":party_no"),
               (party_slot_eq, ":screening_party", slot_party_ai_state, spai_accompanying_army),
 
@@ -93846,6 +93847,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (party_set_slot, "p_town_35", slot_center_ex_faction, "fac_player_supporters_faction"),
         (party_set_slot, "p_town_49", slot_center_ex_faction, "fac_player_supporters_faction"),
         (party_set_slot, "p_castle_8",   slot_center_ex_faction, "fac_player_supporters_faction"),
+        (party_set_slot, "p_castle_127",   slot_center_ex_faction, "fac_player_supporters_faction"),
         (party_set_slot, "p_castle_40",  slot_center_ex_faction, "fac_player_supporters_faction"),
         (party_set_slot, "p_castle_97",  slot_center_ex_faction, "fac_player_supporters_faction"),
         (party_set_slot, "p_castle_98",  slot_center_ex_faction, "fac_player_supporters_faction"),

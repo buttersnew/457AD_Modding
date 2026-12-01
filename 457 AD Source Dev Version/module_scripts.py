@@ -29228,20 +29228,11 @@ scripts = [
         (call_script, "script_activate_player_faction", "trp_player"),
       (try_end),
 
-      #(call_script, "script_activate_deactivate_player_faction", ":old_faction"),
-      #(try_begin),
-      #(eq, ":faction_no", "fac_player_supporters_faction"),
-      #(faction_slot_eq, "fac_player_supporters_faction", slot_faction_leader, "trp_player"),
-      #(call_script, "script_give_center_to_lord", ":center_no", "trp_player", 0),
-
-      #check with Armagan -- what is this here for?
-      #(try_for_range, ":cur_village", villages_begin, villages_end),
-      #(store_faction_of_party, ":cur_village_faction", ":cur_village"),
-      #(eq, ":cur_village_faction", "fac_player_supporters_faction"),
-      #(neg|party_slot_eq, ":cur_village", slot_town_lord, "trp_player"),
-      #(call_script, "script_give_center_to_lord", ":cur_village", "trp_player", 0),
-      #(try_end),
-      #(try_end),
+(try_begin),
+(neq, ":faction_no", "$players_kingdom"),
+(is_between, ":center_no", villages_begin, villages_end),
+(party_set_flags, ":center_no", pf_hide_defenders, 1),
+(try_end),
     ]),
 
   # script_give_center_to_faction_aux
@@ -69731,6 +69722,11 @@ scripts = [
         (party_slot_eq, ":other_center", slot_village_bound_center, ":center_no"),
         (call_script, "script_give_center_to_faction_while_maintaining_lord", ":other_center", ":faction_no"),
       (try_end),
+(try_begin),
+(neq, ":faction_no", "$players_kingdom"),
+(is_between, ":center_no", villages_begin, villages_end),
+(party_set_flags, ":center_no", pf_hide_defenders, 1),
+(try_end),
   ]),
 
   # script_check_concilio_calradi_achievement
@@ -98175,7 +98171,11 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (call_script, "script_change_center_prosperity", "$g_set_center_upgrades", 3),
     (else_try),
       (eq, ":cur_improvement", slot_center_has_manor),
-      (party_set_flags, "$g_set_center_upgrades", pf_hide_defenders, 0),
+	(try_begin),
+	(store_faction_of_party, ":party_faction", "$g_set_center_upgrades"),
+	(eq, ":party_faction", "$players_kingdom"),
+      	(party_set_flags, "$g_set_center_upgrades", pf_hide_defenders, 0),
+	(try_end),
       (call_script, "script_change_center_prosperity", "$g_set_center_upgrades", 1),
     (try_end),
     ]),

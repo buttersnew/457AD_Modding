@@ -27469,7 +27469,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 	(call_script, "script_play_victorious_sound"),
 ],
     [
-     ("choice_1",[(check_quest_active, "qst_the_wolfmen"),],"Kill him!",[
+     ("choice_1",[],"Kill him!",[
       (call_script, "script_change_troop_renown", "trp_player", 10),
       (assign, "$temp1", 4),
       (assign, "$talk_context", 0),
@@ -27498,17 +27498,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
       ]),
 
-("leave_completed", [
-    (neg|check_quest_active, "qst_the_wolfmen"),
-],
-"Leave...", [
-    (assign, "$auto_menu", -1),
-    (leave_encounter),
-    (rest_for_hours, 0, 0, 0),
-    (change_screen_map),
-]),
-
-     ("choice_2",[(check_quest_active, "qst_the_wolfmen"),],"Spare the warrior.",[
+     ("choice_2",[],"Spare the warrior.",[
       (call_script, "script_change_troop_renown", "trp_player", -10),
       (assign, "$temp1", 4),
       (assign, "$talk_context", 0),

@@ -3590,11 +3590,11 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [anyone|plyr, "member_lady_1", [],  "We still have a long way ahead of us.", "member_lady_2a", []],
 [anyone|plyr, "member_lady_1", [],  "Very soon. We're almost there.", "member_lady_2b", []],
 
-[anyone ,"member_lady_2a", [],  "Ah, I am going to enjoy the road for a while longer then. I won't complain.\
- I find riding out in the open so much more pleasant than sitting in the castle all day.\
- You know, I envy you. You can live like this all the time.", "close_window", []],
-[anyone ,"member_lady_2b", [],  "That's good news. Not that I don't like your company, but I did miss my little luxuries.\
-Still I am sorry that I'll leave you soon. You must promise me, you'll come visit me when you can.", "close_window", []],
+[anyone ,"member_lady_2a", [],  "Ah, I am going to enjoy the road for a while longer then. I won't complain. "+
+ "I find riding out in the open so much more pleasant than sitting in the castle all day. "+
+ "You know, I envy you. You can live like this all the time.", "close_window", []],
+[anyone ,"member_lady_2b", [],  "That's good news. Not that I don't like your company, but I did miss my little luxuries. "+
+"Still I am sorry that I'll leave you soon. You must promise me, you'll come visit me when you can.", "close_window", []],
 
 [anyone ,"member_chat", [(is_between, "$g_talk_troop", pretenders_begin, pretenders_end),],
 "Greetings, {playername}, my first and foremost vassal. I await your counsel.", "supported_pretender_talk", []],
@@ -52893,7 +52893,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Cut it! You pretend and speak too much, {prince/princess}. If you really wish to learn our abilities you must prove your valour first. Duel our best champion, prove me you really are chosen by Wodan and that your actions speak louder than words.", "shaman_talk_intro_pagan_5", []],
   [trp_berserker_leader|plyr, "shaman_talk_intro_pagan_5", [],
    "I am ready.", "close_window", [
-    (quest_set_slot,"qst_severinus_quest", slot_quest_current_state, 5),
+    (quest_set_slot,"qst_the_wolfmen", slot_quest_current_state, 5),
     (finish_mission),
     #(jump_to_menu, "mnu_wolfmen_duel"),
     (assign, "$auto_menu", "mnu_wolfmen_duel"),
@@ -52915,7 +52915,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "He was a great warrior, but I bested him in combat and I deserve to join the brotherhood now.", "shaman_talk_duel_won_pagan_2", []],
   [trp_berserker_leader, "shaman_talk_duel_won_pagan_2", [],
    "Your initiation begins now. Your warriors will wait in their own camp in the clearance, we shall set them free now. We don't want them to disturb us. In the next days you will learn what it means to be a wolf-warrior.", "close_window", [
-   (quest_set_slot,"qst_severinus_quest", slot_quest_current_state, 7),
+   (quest_set_slot,"qst_the_wolfmen", slot_quest_current_state, 7),
    (troop_add_item, "trp_player","itm_ranja", 0),
    	(finish_mission),
 	(leave_encounter),
@@ -52929,6 +52929,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "I want to join the brotherhood of the Cynocephali, I deserve it, I won the duel.", "shaman_talk_duel_won_2", []],
   [trp_berserker_leader, "shaman_talk_duel_won_2", [],
    "You deserve nothing, {prince/princess}. Those who do not follow the old ways may not walk on our path, they shall seek their own. You defeated our best warrior, you have our respect, but you will never be one of ours and there is nothing you can do that will make you change our minds.", "close_window", [
+    (quest_set_slot, "qst_the_wolfmen", slot_quest_current_state, 13),
+    (quest_set_slot, "qst_the_wolfmen", slot_quest_gold_reward, -1),
+    (assign, "$auto_menu", -1),
       (assign, "$g_wolf_quest", 3), #can recruit
       (troop_add_item, "trp_player","itm_ranja", 0),
       (succeed_quest, "qst_the_wolfmen"),
@@ -52936,10 +52939,10 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (call_script, "script_end_quest", "qst_the_wolfmen"),
       (disable_party,"p_wolfmen_lair"),
       (call_script, "script_change_troop_renown", "trp_player", 25),
+ 	(mission_disable_talk),
       (finish_mission),
       (leave_encounter),
-      #(change_screen_return),
-	(jump_to_menu, "mnu_auto_return_to_map"),
+	(change_screen_map),
    ]],
 
   [trp_berserker_leader, "start", [],

@@ -18839,7 +18839,7 @@ Here, take this purse of {reg3} siliquae, as I promised. I hope we can travel to
 		(val_mul, ":surrender_ratio_10", 3),
 		(val_div, ":surrender_ratio_10", 2),
 	(else_try),
-		(eq, ":reduce_campaign_ai", 0),#medium, 100% (ordinarily 8-to-1, 4-to-1 for cowards, 16-to-1 for brave)
+		(eq, ":reduce_campaign_ai", 1),#medium, 100% (ordinarily 8-to-1, 4-to-1 for cowards, 16-to-1 for brave)
 	(else_try),
 		(ge, ":reduce_campaign_ai", 2),#easy, 75% (ordinarily 6-to-1, 3-to-1 for cowards, 12-to-1 for brave)
 		(val_mul, ":surrender_ratio_10", 3),
@@ -44164,8 +44164,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
      #Delete last offered quest if peace is formed.
      (try_begin),
        (eq, "$merchant_offered_quest", "qst_persuade_lords_to_make_peace"),
-       (party_get_slot, ":target_faction", "qst_persuade_lords_to_make_peace", slot_quest_target_faction),
-       (party_get_slot, ":object_faction", "qst_persuade_lords_to_make_peace", slot_quest_object_faction),
+       (quest_get_slot, ":target_faction", "qst_persuade_lords_to_make_peace", slot_quest_target_faction),
+       (quest_get_slot, ":object_faction", "qst_persuade_lords_to_make_peace", slot_quest_object_faction),
        (store_relation, ":reln", ":target_faction", ":object_faction"),
        (ge, ":reln", 0),
        (assign, "$merchant_quest_last_offerer", -1),
@@ -55235,7 +55235,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   (party_add_leader, "p_dani_village", "trp_dani_haddingr"),
   (party_set_faction, "p_dani_village", "fac_minor_dani"),
-  (troop_set_slot, "p_dani_village", slot_town_lord, "trp_dani_haddingr"),
+  (party_set_slot, "p_dani_village", slot_town_lord, "trp_dani_haddingr"),
   (faction_set_slot, "fac_minor_dani", slot_faction_leader, "trp_dani_haddingr"),
 
   (troop_set_slot, "trp_dani_haddingr", slot_troop_age, 18),
@@ -55532,7 +55532,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   (party_add_leader, "p_dani_village", "trp_dani_guthormr"),
   (party_set_faction, "p_dani_village", "fac_minor_dani"),
-  (troop_set_slot, "p_dani_village", slot_town_lord, "trp_dani_guthormr"),
+  (party_set_slot, "p_dani_village", slot_town_lord, "trp_dani_guthormr"),
   (faction_set_slot, "fac_minor_dani", slot_faction_leader, "trp_dani_guthormr"),
 
   (troop_set_slot, "trp_dani_guthormr", slot_troop_age, 20),

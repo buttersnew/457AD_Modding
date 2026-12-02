@@ -3216,13 +3216,23 @@ simple_triggers = [
 
              (party_set_slot, ":cur_ai_object", slot_center_accumulated_tariffs, ":accumulated_tariffs"),
 
-             #Increasing food stocks of the town
-             (party_get_slot, ":town_food_store", ":cur_ai_object", slot_party_food_store),
-             (call_script, "script_center_get_food_store_limit", ":cur_ai_object"),
-             (assign, ":food_store_limit", reg0),
-             (val_add, ":town_food_store", 1000),
-             (val_min, ":town_food_store", ":food_store_limit"),
-             (party_set_slot, ":cur_ai_object", slot_party_food_store, ":town_food_store"),
+             # A completed player blockade or NPC siege prevents outside food delivery.
+             (try_begin),
+               (neg|party_slot_ge, ":cur_ai_object", slot_center_blockaded, 2),
+               (neg|party_slot_ge, ":cur_ai_object", slot_center_is_besieged_by, 1),
+               (party_get_slot, ":town_food_store", ":cur_ai_object", slot_party_food_store),
+               (call_script, "script_center_get_food_store_limit", ":cur_ai_object"),
+               (assign, ":food_store_limit", reg0),
+               (val_add, ":town_food_store", 1000),
+               (val_min, ":town_food_store", ":food_store_limit"),
+               (party_set_slot, ":cur_ai_object", slot_party_food_store, ":town_food_store"),
+               (try_begin),
+                 (gt, ":town_food_store", 0),
+                 (party_set_slot, ":cur_ai_object", slot_center_starvation_time, 0),
+                 (eq, ":cur_ai_object", "$g_player_besiege_town"),
+                 (assign, "$g_days_spent_starving", 0),
+               (try_end),
+             (try_end),
 
                 #Adding 1 to village prosperity
                 (assign, ":luck", 5),
@@ -3278,6 +3288,12 @@ simple_triggers = [
         (assign, ":food_store_limit", reg0),
         (val_min, ":center_food_store", ":food_store_limit"),
         (party_set_slot, ":center_no", slot_party_food_store, ":center_food_store"),
+        (try_begin),
+          (gt, ":center_food_store", 0),
+          (party_set_slot, ":center_no", slot_center_starvation_time, 0),
+          (eq, ":center_no", "$g_player_besiege_town"),
+          (assign, "$g_days_spent_starving", 0),
+        (try_end),
     (try_end),
     (assign, reg0, ":save_reg0"),
     ]),

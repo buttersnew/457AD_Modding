@@ -10792,7 +10792,10 @@ convert_horse_props_to_living_horses,
                         (assign, "$g_battle_won", 1),
                         (assign, "$g_battle_result", 1),
                         (assign, "$g_siege_sallied_out_once", 1),
-                        (assign, "$g_siege_method", 1), #reset siege timer
+                        (try_begin),
+                          (neq, "$g_empieza_asedio", 1),
+                          (assign, "$g_siege_method", 1), #legacy non-player-siege behavior
+                        (try_end),
                         (call_script, "script_play_victorious_sound"),
                         ],
            [(call_script, "script_count_mission_casualties_from_agents"),

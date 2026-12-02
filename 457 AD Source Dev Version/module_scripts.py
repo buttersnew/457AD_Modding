@@ -33883,6 +33883,26 @@ scripts = [
          (val_min, ":town_food_store", ":food_store_limit"),
          (val_max, ":town_food_store", 0),
          (party_set_slot, ":center_no", slot_party_food_store, ":town_food_store"),
+         (try_begin),
+           (eq, ":center_no", "$g_player_besiege_town"),
+           (party_slot_eq, ":center_no", slot_center_is_besieged_by, "p_main_party"),
+           (try_begin),
+             (gt, ":town_food_store", 0),
+             (party_set_slot, ":center_no", slot_center_starvation_time, 0),
+             (assign, "$g_days_spent_starving", 0),
+           (else_try),
+             (store_current_hours, ":cur_hours"),
+             (party_get_slot, ":starvation_start", ":center_no", slot_center_starvation_time),
+             (try_begin),
+               (le, ":starvation_start", 0),
+               (assign, ":starvation_start", ":cur_hours"),
+               (party_set_slot, ":center_no", slot_center_starvation_time, ":starvation_start"),
+             (try_end),
+             (store_sub, "$g_days_spent_starving", ":cur_hours", ":starvation_start"),
+             (val_max, "$g_days_spent_starving", 0),
+             (val_div, "$g_days_spent_starving", 24),
+           (try_end),
+         (try_end),
        (try_end),
   ]),
 
@@ -33895,10 +33915,12 @@ scripts = [
       (store_script_param, ":center_no", 1),
       (store_script_param, ":display_message", 2),
       (party_set_slot, ":center_no", slot_center_is_besieged_by, -1), #clear siege
+      (party_set_slot, ":center_no", slot_center_starvation_time, 0),
       (call_script, "script_village_set_state",  ":center_no", 0), #clear siege flag
       (try_begin),
         (eq, ":center_no", "$g_player_besiege_town"),
         (assign, "$g_siege_method", 0), #remove siege progress
+        (assign, "$g_siege_method_finish_hours", 0),
 
         #siege warfare chief
         (assign, "$g_empieza_asedio", 0),
@@ -65213,7 +65235,7 @@ scripts = [
 
 	(assign, ":player_possessions", 0),
 	(try_for_range, ":center", centers_begin, centers_end),
-		(troop_slot_eq, ":center", slot_town_lord, "trp_player"),
+		(party_slot_eq, ":center", slot_town_lord, "trp_player"),
 		(val_add, ":player_possessions", 1),
 	(try_end),
 

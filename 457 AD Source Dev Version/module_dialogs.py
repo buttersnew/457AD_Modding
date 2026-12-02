@@ -17354,7 +17354,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [anyone|plyr,"rebel_thanks_answer", [], "It was an honour to fight for your cause, {reg65?madame:my lord}.", "rebel_thanks_answer_2", [
     (call_script, "script_change_troop_renown", "trp_player", 150),]],
 [anyone|plyr,"rebel_thanks_answer", [], "You will always have my loyal support, {reg65?my lady:sire}.", "rebel_thanks_answer_2", [
-    (call_script, "script_change_player_honor", "trp_player", 10),
+    (call_script, "script_change_player_honor", 10),
 ]],
 
 [anyone,"rebel_thanks_answer_2", [], "I will miss living this life of adventure with you, but my duties await me. So... farewell for now, {playername}. I hope I'll see you again soon.", "close_window", []],
@@ -26865,7 +26865,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
 "I've heard that you determined that Agrippinus was clear of such charges. Aegidius will not be pleased for hearing this, however justice has prevailed. I hope I will not come to regret trusting you with this... Here, take this as a reward. This should be enough to compensate for your time.", "lord_talk",[
 (troop_add_gold, "trp_player", 1500),
 (add_xp_as_reward, 1000),
-(call_script, "script_change_player_honor", "trp_player", 5), #grants honor
+(call_script, "script_change_player_honor", 5), #grants honor
 (call_script, "script_change_troop_renown", "trp_player", 15),
 (call_script, "script_change_player_relation_with_troop", "trp_kingdom_1_lord", 15),
 (call_script, "script_change_player_relation_with_troop", "trp_knight_1_2", -10),
@@ -40232,7 +40232,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   [party_tpl|pt_runaway_serfs,"start", [(party_slot_eq, "$g_encountered_party", slot_town_castle, 0),
-                                        (get_party_ai_object, ":cur_ai_object"),
+                                        (get_party_ai_object, ":cur_ai_object","$g_encountered_party"),
                                         (quest_get_slot, ":home_center", "qst_bring_back_runaway_serfs", slot_quest_object_center),
                                         (neq, ":home_center", ":cur_ai_object")],
    "Good day {sir/madam}. We were heading back to {s5}, but I am afraid we lost our way.", "runaway_serf_talk_caught",[]],
@@ -40451,7 +40451,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (store_div, "$g_tribute_amount", ":total_value", 10), #10000 gold = excellent_target
     (val_max, "$g_tribute_amount", 10),
     (assign,reg(5),"$g_tribute_amount")]],
-  [anyone|plyr,"deserter_barter_2", [(store_troop_gold,reg(2)),(ge,reg(2),"$g_tribute_amount"),(assign,reg(5),"$g_tribute_amount")],
+  [anyone|plyr,"deserter_barter_2", [(store_troop_gold,reg2, "trp_player"),(ge,reg2,"$g_tribute_amount"),(assign,reg5,"$g_tribute_amount")],
    "All right here's your {reg5} siliquae.", "deserter_barter_3a",[
    (troop_remove_gold, "trp_player","$g_tribute_amount"),
    (add_gold_to_party, "$g_tribute_amount", "$g_encountered_party"), #SB : pay tribute
@@ -45734,7 +45734,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [party_tpl|pt_bandits_awaiting_ransom,"start", [(quest_slot_eq, "qst_kidnapped_girl", slot_quest_current_state, 1),],
    "You came back?\
  Quick, give us the money now.", "bandits_awaiting_ransom_intro_1",[]],
-  [party_tpl|pt_bandits_awaiting_ransom|plyr, "bandits_awaiting_ransom_intro_1", [(store_troop_gold, ":cur_gold"),
+  [party_tpl|pt_bandits_awaiting_ransom|plyr, "bandits_awaiting_ransom_intro_1", [(store_troop_gold, ":cur_gold", "trp_player"),
                                                                                   (quest_get_slot, ":quest_target_amount", "qst_kidnapped_girl", slot_quest_target_amount),
                                                                                   (ge, ":cur_gold", ":quest_target_amount")
                                                                                   ],
@@ -45770,7 +45770,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [anyone, "bandits_awaiting_ransom_b", [],
    "You fool! Stop playing games and give us the money! ", "bandits_awaiting_ransom_b2",[]],
-  [anyone|plyr, "bandits_awaiting_ransom_b2", [(store_troop_gold, ":cur_gold"),
+  [anyone|plyr, "bandits_awaiting_ransom_b2", [(store_troop_gold, ":cur_gold", "trp_player"),
                                                (quest_get_slot, ":quest_target_amount", "qst_kidnapped_girl", slot_quest_target_amount),
                                                (ge, ":cur_gold", ":quest_target_amount")],
    "All right. Here's your money. Let the girl go now.", "bandits_awaiting_ransom_pay",[]],
@@ -45840,7 +45840,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (call_script, "script_end_quest", "qst_kidnapped_girl"),
     (call_script, "script_change_troop_renown", "trp_player", -5),
     ]],
-  [anyone|plyr, "lost_kidnapped_girl_4", [(store_troop_gold,":gold"),
+  [anyone|plyr, "lost_kidnapped_girl_4", [(store_troop_gold,":gold", "trp_player"),
                                           (quest_get_slot, ":quest_target_amount", "qst_kidnapped_girl", slot_quest_target_amount),
                                           (ge,":gold",":quest_target_amount"),
                                           ],
@@ -48279,7 +48279,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (val_max, "$bandit_tribute", 10),
     (assign, reg5, "$bandit_tribute")
     ], "Silver without blood, that's our favorite kind! Hmm, having a look at you, I reckon you could easily come up with {reg5} siliquae. Pay it, and we'll let you be on your way.", "bandit_barter_2",[]],
-  [anyone|plyr,"bandit_barter_2", [(store_troop_gold,reg2),(ge,reg2,"$bandit_tribute")], #SB: got rid of old format
+  [anyone|plyr,"bandit_barter_2", [(store_troop_gold,reg2, "trp_player"),(ge,reg2,"$bandit_tribute")], #SB: got rid of old format
    "Very well, take it.", "bandit_barter_3a",[
    (troop_remove_gold, "trp_player","$bandit_tribute"),
    (add_gold_to_party, "$bandit_tribute", "$g_encountered_party"), #SB : pay tribute

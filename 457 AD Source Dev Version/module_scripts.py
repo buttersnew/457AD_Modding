@@ -33434,6 +33434,7 @@ scripts = [
                     (store_div, ":delay", ":raid_progress_increase", 3),
                     (val_clamp, ":delay", 2, 8), #delayed for at least duration of raid
                     (val_add, ":cur_improvement_end_time", ":delay"),
+		(party_set_slot, ":village_no", slot_center_improvement_end_hour, ":cur_improvement_end_time"),
                 (try_end),
                 (party_set_slot, ":village_no", slot_village_raid_progress, ":village_raid_progress"),
                 (try_begin),
@@ -60749,7 +60750,7 @@ scripts = [
         (this_or_next|troop_slot_eq, ":lady_no", slot_lord_reputation_type, lrep_conventional),
         (lt, ":random", 2),
         (store_random_in_range, ":veil", "itm_turret_hat_ruby", "itm_bandana1"),
-    	(troop_add_items, ":lady_no", ":veil"),
+    	(troop_add_items, ":lady_no", ":veil", 1),
 	  (try_end),
 	  (troop_equip_items, ":lady_no"),
     ##diplomacy start+
@@ -61116,7 +61117,7 @@ scripts = [
 			(gt, ":suitor_relation_w_player", -20),
 			(call_script, "script_add_log_entry", logent_lords_quarrel_over_woman, ":suitor", "trp_player", ":lady", 0),
 		(else_try),
-			(is_between, ":suitor_relation_w_player", -5, -25),
+			(is_between, ":suitor_relation_w_player", -25, -5),
 			(call_script, "script_add_log_entry", logent_lords_quarrel_over_woman, ":suitor", "trp_player", ":lady", 0),
 		(try_end),
 	(else_try),
@@ -74418,7 +74419,7 @@ scripts = [
 
 		(assign, ":title_level", 1),
 		(str_store_string, s0, "str_dplmc_sirmadam"),
-		(store_faction_of_party, ":party_faction"),
+		(store_faction_of_party, ":party_faction", ":party_no"),
 
 		(try_begin),
 			(eq, "$sneaked_into_town", disguise_none),#disable extra honors when the player is not recognized

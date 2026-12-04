@@ -7165,7 +7165,7 @@ Even in the last case, the player can make formations up to four lines by orderi
 
 ("desc_minor_tauri", "The Tauri, or Tauroscythae, are known since ancient times to have lived in the area called Taurica in southern Crimea. They are considered indigenous, heavily influenced by the Scythians in their customs. They are known as pirates and robbers and are currently a protectorate of the Imperium Romanorum Pars Orientalis."),
 
-("desc_minor_augundzi", "The Augandzi are a Germanic tribe living in Norway, probably near today's Agder fylke. The Augandzi are ruled by Svipdagr, the nemesis of the Danir king Garmr."),
+("desc_minor_augundzi", "The Augandzi are a Germanic tribe living in Norway, probably near today's Agder fylke. The Augandzi are ruled by Svipdagr, the nemesis of the Danir king Gramr."),
 
 ("desc_minor_vidivarii", "On the shore of Ocean, where the floods of the river Vistula empty from three mouths, the Vidivarii dwell, a people gathered out of various tribes."),
 

@@ -52259,7 +52259,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (store_random_in_range, ":rand", 0, 100), #5% chance to get random item
     (try_begin),
       (lt, ":rand", 10),
-      (neg|player_has_item, "trp_player", "itm_rock_of_zamb"),
+      (neg|player_has_item, "itm_rock_of_zamb"),
       (troop_add_item, "trp_player","itm_rock_of_zamb"),
     (try_end),
    ]],

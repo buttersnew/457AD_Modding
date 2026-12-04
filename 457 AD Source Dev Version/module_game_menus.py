@@ -25657,7 +25657,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       ],
       "Find leaded party.",
       [
-        (party_get_slot, "$g_encountered_party", "$g_talk_troop", slot_troop_leaded_party),
+        (troop_get_slot, "$g_encountered_party", "$g_talk_troop", slot_troop_leaded_party),
         (jump_to_menu, "mnu_party_cheat"),
       ]),
 

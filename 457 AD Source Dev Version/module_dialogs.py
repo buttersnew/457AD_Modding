@@ -12917,6 +12917,60 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 ]],
 
 
+[anyone|plyr,"lord_talk_convert_choice", [
+(neg|troop_slot_eq, "$g_talk_troop", slot_troop_religion, slot_religion_christian_nestorian),
+(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),
+],
+"Nestorian Christianity.", "lord_talk_convert_nestorian",[
+]],
+[anyone,"lord_talk_convert_nestorian", [
+(neq, "$background_type", cb_priest), #madsci
+(neg|main_party_has_troop, "trp_nestorian_priest"),
+],
+"You don't have a Nestorian priest with you.", "lord_pretalk",[]],
+[anyone,"lord_talk_convert_nestorian", [],
+"Very well, I will convert to Nestorian Christianity.", "lord_pretalk",[
+(try_begin),
+(neq, "$background_type", cb_priest), #madsci
+(remove_member_from_party, "trp_nestorian_priest"),
+(try_end),
+(troop_set_slot, "$g_talk_troop", slot_troop_religion, slot_religion_christian_nestorian),
+(try_begin),
+(troop_get_slot, ":kingdom_hero_party", "$g_talk_troop", slot_troop_leaded_party),
+(gt, ":kingdom_hero_party", 0),
+(party_is_active, ":kingdom_hero_party"),
+(party_add_members, ":kingdom_hero_party", "trp_nestorian_priest", 1),
+(try_end),
+]],
+
+
+[anyone|plyr,"lord_talk_convert_choice", [
+(neg|troop_slot_eq, "$g_talk_troop", slot_troop_religion, slot_religion_zurvanism),
+(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zurvanism),
+],
+"Zurvanite Zoroastrianism.", "lord_talk_convert_zurvanism",[
+]],
+[anyone,"lord_talk_convert_zurvanism", [
+(neq, "$background_type", cb_priest), #madsci
+(neg|main_party_has_troop, "trp_zoroastrian_priest"),
+],
+"You don't have a Zoroastrian Mobad with you.", "lord_pretalk",[]],
+[anyone,"lord_talk_convert_zurvanism", [],
+"Very well, I will convert to Zurvanite Zoroastrianism.", "lord_pretalk",[
+(try_begin),
+(neq, "$background_type", cb_priest), #madsci
+(remove_member_from_party, "trp_zoroastrian_priest"),
+(try_end),
+(troop_set_slot, "$g_talk_troop", slot_troop_religion, slot_religion_zurvanism),
+(try_begin),
+(troop_get_slot, ":kingdom_hero_party", "$g_talk_troop", slot_troop_leaded_party),
+(gt, ":kingdom_hero_party", 0),
+(party_is_active, ":kingdom_hero_party"),
+(party_add_members, ":kingdom_hero_party", "trp_zoroastrian_priest", 1),
+(try_end),
+]],
+
+
 [anyone|plyr,"lord_talk_convert_choice", [],
 "Nevermind.", "lord_pretalk",[
 ]],
@@ -57919,7 +57973,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Thank you for the donation, {playername}.", "close_window", []],
 
   [trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [
-    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zoroastrianism),
+    (this_or_next|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zoroastrianism),
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zurvanism),
     (store_troop_gold,":money","trp_player"),
     (gt,":money",299),
     (troops_can_join, 1),], #player is of the religion

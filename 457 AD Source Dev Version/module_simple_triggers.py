@@ -4186,17 +4186,14 @@ simple_triggers = [
 
   # Make parties larger as game progresses.
   (24,
-   [
-       (call_script, "script_update_party_creation_random_limits"),
-    ]),
+  [
+	(call_script, "script_update_party_creation_random_limits"),
 
-  # Check if a faction is defeated every day
-  (24,
-   [
-    (assign, ":num_active_factions", 0),
-    (try_for_range, ":cur_kingdom", kingdoms_begin, kingdoms_end),
-      (faction_set_slot, ":cur_kingdom", slot_faction_number_of_parties, 0),
-    (try_end),
+	(assign, ":num_active_factions", 0),
+    	(try_for_range, ":cur_kingdom", kingdoms_begin, kingdoms_end),
+      	(faction_set_slot, ":cur_kingdom", slot_faction_number_of_parties, 0),
+    	(try_end),
+
     (try_for_parties, ":cur_party"),
       (this_or_next|is_between, ":cur_party", centers_begin, centers_end),
       (party_slot_eq, ":cur_party", slot_party_type, spt_kingdom_hero_party),
@@ -4206,18 +4203,9 @@ simple_triggers = [
       (val_add, ":kingdom_num_parties", 1),
       (faction_set_slot, ":party_faction", slot_faction_number_of_parties, ":kingdom_num_parties"),
     (try_end),
-    (try_for_range, ":cur_kingdom", kingdoms_begin, kingdoms_end),
-      #(try_begin),
-        #(eq, "$cheat_mode", 1),
-        #(str_store_faction_name, s1, ":cur_kingdom"),
-        #(faction_get_slot, reg1, ":cur_kingdom", slot_faction_number_of_parties),
-        #(display_message, "@{!}Number of parties belonging to {s1}: {reg1}"),
-      #(try_end),
 
+    (try_for_range, ":cur_kingdom", kingdoms_begin, kingdoms_end),
       (faction_slot_eq, ":cur_kingdom", slot_faction_state, sfs_active),
-      #SB : moved strength + stability call every 24 hrs
-      # (call_script, "script_faction_recalculate_strength", ":cur_kingdom"),
-      # (call_script, "script_evaluate_realm_stability", ":cur_kingdom"),
       (val_add, ":num_active_factions", 1),
       (faction_slot_eq, ":cur_kingdom", slot_faction_number_of_parties, 0),
       (assign, ":faction_removed", 0),
@@ -4287,7 +4275,7 @@ simple_triggers = [
         (call_script, "script_add_notification_menu", "mnu_notification_one_faction_left", ":cur_kingdom", 0),
       (try_end),
     (try_end),
-    ]),
+  ]),
 
   (3, #check to see if player's court has been captured
    [
@@ -5011,7 +4999,10 @@ simple_triggers = [
     ]),
 
 # Move cattle herd
-  (0.5, [(check_quest_active,"qst_move_cattle_herd"),
+  (0.5,
+  [
+      (try_begin),
+          (check_quest_active,"qst_move_cattle_herd"),
          (neg|check_quest_concluded,"qst_move_cattle_herd"),
          (quest_get_slot, ":target_party", "qst_move_cattle_herd", slot_quest_target_party),
          (quest_get_slot, ":target_center", "qst_move_cattle_herd", slot_quest_target_center),
@@ -5019,12 +5010,9 @@ simple_triggers = [
          (lt, ":dist", 3),
          (remove_party, ":target_party"),
          (call_script, "script_succeed_quest", "qst_move_cattle_herd"),
-    ]),
+      (try_end),
 
-# Deliver cattle and deliver cattle to army
-  (0.5,
-   [
-     (try_begin),
+          (try_begin),
        (check_quest_active,"qst_deliver_cattle"),
        (neg|check_quest_succeeded, "qst_deliver_cattle"),
        (quest_get_slot, ":target_center", "qst_deliver_cattle", slot_quest_target_center),
@@ -5037,6 +5025,7 @@ simple_triggers = [
        (le, ":target_amount", ":cur_amount"),
        (call_script, "script_succeed_quest", "qst_deliver_cattle"),
      (try_end),
+
      (try_begin),
        (check_quest_active, "qst_deliver_cattle_to_army"),
        (neg|check_quest_succeeded, "qst_deliver_cattle_to_army"),
@@ -5058,11 +5047,12 @@ simple_triggers = [
          (call_script, "script_abort_quest", "qst_deliver_cattle_to_army", 0),
        (try_end),
      (try_end),
-     ]),
+  ]),
 
 # Train peasants against bandits
   (1,
    [
+(try_begin),
      (neg|map_free),
      (check_quest_active, "qst_train_peasants_against_bandits"),
      (neg|check_quest_concluded, "qst_train_peasants_against_bandits"),
@@ -5077,11 +5067,7 @@ simple_triggers = [
      (assign, "$qst_train_peasants_against_bandits_num_hours_trained", 0),
      (rest_for_hours, 0, 0, 0), #stop resting
      (jump_to_menu, "mnu_train_peasants_against_bandits_ready"),
-     ]),
-
-# Scout waypoints
-  (1,
-   [
+(else_try),
      (check_quest_active,"qst_scout_waypoints"),
      (neg|check_quest_succeeded, "qst_scout_waypoints"),
      (try_begin),
@@ -5112,6 +5098,7 @@ simple_triggers = [
      (eq, "$qst_scout_waypoints_wp_2_visited", 1),
      (eq, "$qst_scout_waypoints_wp_3_visited", 1),
      (call_script, "script_succeed_quest", "qst_scout_waypoints"),
+(try_end),
      ]),
 
 # Kill local merchant
@@ -5271,7 +5258,6 @@ simple_triggers = [
            (jump_to_menu, "mnu_preaching_revolt"),
          (try_end),
        (try_end),
-
 (try_end),
        ]),
 
@@ -5786,14 +5772,15 @@ simple_triggers = [
     ]),
 
 #Recruiter kit begin
-## This trigger keeps the recruiters moving by assigning them targets.
- (1, #SB : half the number of calls
-   [
+ (1,
+  [
    (try_for_parties, ":party_no"),
-      (gt, ":party_no", last_static_party), #madsci
+    (gt, ":party_no", last_static_party), #madsci
       (party_is_active, ":party_no"),
-      (party_slot_eq,":party_no", slot_party_type, dplmc_spt_recruiter),
-
+    (party_get_slot, ":rk_party_type", ":party_no", slot_party_type),
+    (try_begin),
+      (eq, ":rk_party_type", dplmc_spt_recruiter),
+      (try_begin),
       (party_get_slot, ":needed", ":party_no", dplmc_slot_party_recruiter_needed_recruits),
       (party_get_slot, ":party_origin", ":party_no", dplmc_slot_party_recruiter_origin),
       (party_get_num_companion_stacks, ":stacks", ":party_no"),
@@ -5809,43 +5796,32 @@ simple_triggers = [
          (party_get_battle_opponent, ":opponent", ":party_no"),
          (lt, ":opponent", 0),
          (eq, ":destruction", 1),
-         # (party_get_slot, ":party_origin", ":party_no", dplmc_slot_party_recruiter_origin), #SB : moved top
          (str_store_party_name_link, s13, ":party_origin"),
          (assign, reg10, ":needed"),
-         #SB : less verbose recruits
          (display_log_message, "@Your recruiter who was commissioned to hire {reg10} recruits for {s13} has been defeated!", message_defeated), #SB : message code
          (remove_party, ":party_no"),
          (assign, ":quit", 1),
       (try_end),
 
-      #waihti
       (try_begin),
         (eq, ":quit", 0),
-        # (party_get_slot, ":party_origin", ":party_no", dplmc_slot_party_recruiter_origin), #SB : moved top
         (store_faction_of_party, ":origin_faction", ":party_origin"),
         (neq, ":origin_faction", "$players_kingdom"),
         (str_store_party_name_link, s13, ":party_origin"),
-        # (assign, reg10, ":needed"),
-        #SB : less verbose message, alternatively actually redirect the recruiter
         (display_log_message, "@{s13} has been taken by the enemy and your commissioned recruiter has vanished without a trace!", message_defeated), #SB : message code
         (remove_party, ":party_no"),
         (assign, ":quit", 1),
       (try_end),
-      #waihti
 
       (eq, ":quit", 0),
 
       (party_get_num_companions, ":amount", ":party_no"),
       (val_sub, ":amount", 1),   #the recruiter himself doesn't count.
 
-    #daedalus begin
     (party_get_slot, ":recruit_faction", ":party_no", dplmc_slot_party_recruiter_needed_recruits_faction),
     (try_begin),
-      #daedalus end
       (lt, ":amount", ":needed"),  #If the recruiter has less troops than player ordered, new village will be set as target.
       (try_begin),
-         #(get_party_ai_current_behavior, ":ai_bhvr", ":party_no"),
-         #(eq, ":ai_bhvr", ai_bhvr_hold),
          (get_party_ai_object, ":previous_target", ":party_no"),
          (get_party_ai_behavior, ":previous_behavior", ":party_no"),
          (try_begin),
@@ -5870,7 +5846,6 @@ simple_triggers = [
                (ge, ":village_relation", 0),
                (party_get_slot, ":volunteers_in_village", ":village", slot_center_volunteer_troop_amount),
                (gt, ":volunteers_in_village", 0),
-            #daedalus begin
                (party_get_slot, ":village_faction", ":village", slot_center_original_faction),
                (assign,":stop",1),
                (try_begin), #SB : or
@@ -5879,10 +5854,6 @@ simple_triggers = [
                   (assign,":stop",0),
                (try_end),
                (neq,":stop",1),
-            #daedalus end
-               # (neg|party_slot_eq, ":village", slot_village_state, svs_looted),
-               # (neg|party_slot_eq, ":village", slot_village_state, svs_being_raided),
-               # (neg|party_slot_ge, ":village", slot_village_infested_by_bandits, 1),
                (call_script, "script_cf_village_normal_cond", ":village"), #SB : script condition
                (neg|party_slot_eq, ":village", dplmc_slot_village_reserved_by_recruiter, 1),
                (assign, ":min_distance", ":distance"),
@@ -5908,18 +5879,14 @@ simple_triggers = [
          (ge, ":faction_relation", 0),
          (party_get_slot, ":target_relation", ":target", slot_center_player_relation),
          (ge, ":target_relation", 0),
-      #daedalus begin
          (party_get_slot, ":target_faction", ":target", slot_center_original_faction),
          (assign,":stop",1),
          (try_begin), #SB : or
             (this_or_next|eq,":recruit_faction",-1),
-            # (assign,":stop",0),
-         # (else_try),
             (eq, ":target_faction", ":recruit_faction"),
             (assign,":stop",0),
          (try_end),
          (neq,":stop",1),
-      #daedalus end
          (call_script, "script_cf_village_normal_cond", ":target"), #SB : script condition
          (le, ":distance_from_target", 0),
          (party_get_slot, ":volunteers_in_target", ":target", slot_center_volunteer_troop_amount),
@@ -5958,22 +5925,13 @@ simple_triggers = [
             (party_set_slot, ":target", dplmc_slot_village_reserved_by_recruiter, 0),
          (try_end),
       (try_end),
-   # (try_end),
-   # #SB : merged loops
-   # (try_for_parties, ":party_no"),
-      # (party_slot_eq,":party_no", slot_party_type, dplmc_spt_recruiter),
-      # (party_get_num_companions, ":amount", ":party_no"),
-      # (val_sub, ":amount", 1),   #the recruiter himself doesn't count
-      # (party_get_slot, ":needed", ":party_no", dplmc_slot_party_recruiter_needed_recruits),
     (else_try),
       (eq, ":amount", ":needed"),
-      # (party_get_slot, ":party_origin", ":party_no", dplmc_slot_party_recruiter_origin),  #SB : moved top
       (try_begin),
          (neg|party_slot_eq, ":party_no", slot_party_ai_object, ":party_origin"),
          (party_set_slot, ":party_no", slot_party_ai_object, ":party_origin"),
          (party_set_ai_behavior, ":party_no", ai_bhvr_travel_to_party),
          (party_set_ai_object, ":party_no", ":party_origin"),
-         # (party_set_extra_text, ":party_no", "@Returning"), #SB : extra text
          (call_script, "script_dplmc_set_recruiter_extra_text", ":party_no", -1),
       (try_end),
       (store_distance_to_party_from_party, ":distance_from_origin", ":party_no", ":party_origin"),
@@ -5991,24 +5949,15 @@ simple_triggers = [
          (remove_party, ":party_no"),
       (try_end),
     (try_end),
-  (try_end), #SB : close loop
-   ]),
-
- #process gift_carvans
- (1, #SB : half frequency
- [
-  (eq, "$g_player_chancellor", "trp_dplmc_chancellor"),
-  ##nested diplomacy start+
-  #These gifts are far too efficient.  To be balanced with Native, they
-  #should not (at the best case) exceed an efficiency of 1000 gold per point.
-  (assign, ":save_reg0", reg0),
-  (assign, ":save_reg1", reg1),
-  (game_get_reduce_campaign_ai, ":reduce_campaign_ai"),#store for use below
-  ##nested diplomacy end+
-  (try_for_parties, ":party_no"),
-      (gt, ":party_no", last_static_party), #madsci
-    (party_is_active, ":party_no"),
-    (party_slot_eq,":party_no", slot_party_type, dplmc_spt_gift_caravan),
+      (try_end),
+    (else_try),
+      (eq, ":rk_party_type", dplmc_spt_gift_caravan),
+      (party_is_active, ":party_no"),
+      (eq, "$g_player_chancellor", "trp_dplmc_chancellor"),
+      (assign, ":save_reg0", reg0),
+      (assign, ":save_reg1", reg1),
+      (game_get_reduce_campaign_ai, ":reduce_campaign_ai"),
+      (try_begin), # Ensure register restoration even if a caravan condition fails.
     (party_get_slot, ":target_party", ":party_no", slot_party_ai_object),
     (party_get_slot, ":target_troop", ":party_no", slot_party_orders_object),
 
@@ -6018,12 +5967,6 @@ simple_triggers = [
       (store_distance_to_party_from_party, ":distance_to_target", ":party_no", ":target_party"),
       (str_store_party_name, s14, ":party_no"),
       (str_store_party_name, s15,":target_party"),
-
-      (try_begin), #debug
-        (eq, "$cheat_mode", 1),
-        (assign, reg0, ":distance_to_target"),
-        #(display_message, "@Distance between {s14} and {s15}: {reg0}"),
-      (try_end),
 
       (try_begin),
         (le, ":distance_to_target", 1),
@@ -6100,38 +6043,24 @@ simple_triggers = [
           (eq, ":target_faction", "$players_kingdom"),
           (val_add, ":relation_boost", 1),
         (try_end),
-
-		##nested diplomacy start+
-		#Determine the gold cost of the gifts.
 		(store_item_value, ":gift_value", ":gift"),
-		#Determine how many copies of the gift are used
 		(party_get_slot, ":gift_value_factor", ":party_no", dplmc_slot_party_mission_parameter_1),
 		(try_begin),
-			#This should only fail if the game was saved using an old version while
-			#a caravan was en route.
 			(gt, ":gift_value_factor", 0),
 			(val_mul, ":gift_value", ":gift_value_factor"),
 		(else_try),
-			#Gifts to ladies had no multiplier.
-			#Also, don't do anything for non-trade-goods.
 			(this_or_next|is_between, ":target_troop", kingdom_ladies_begin, kingdom_ladies_end),
 			(neg|is_between, ":gift", trade_goods_begin, trade_goods_end),
 		(else_try),
-			 #Gifts to lords used 150 copies of an item
 			(is_between, ":target_troop", active_npcs_begin, active_npcs_end),
 			(val_mul, ":gift_value", 150),
 		(else_try),
-			#Gifts to centers used 300 copies of an item
 			(is_between, ":target_party", centers_begin, centers_end),
 			(val_mul, ":gift_value", 300),
 		(try_end),
 		(assign, ":gift_value_factor", 100),
 
-		#(store_sub, ":gift_slot_no", ":gift", trade_goods_begin),
-		#(val_add, ":gift_slot_no", slot_town_trade_good_prices_begin),
-
 		(try_begin),
-			#Gift isn't a trade good: this should never happen
 			(neg|is_between, ":gift", trade_goods_begin, trade_goods_end),
 			(try_begin),
 				(this_or_next|gt, ":target_troop", 0),
@@ -6141,7 +6070,6 @@ simple_triggers = [
 				(assign, ":gift_value_factor", 130),
 			(try_end),
 		(else_try),
-			#Given to a lord.
 			(gt, ":target_troop", 0),
 
 			(assign, ":global_price_factor", 0),
@@ -6173,7 +6101,6 @@ simple_triggers = [
 						(val_add, ":faction_markets", reg0),
 						(val_add, ":personal_markets", 1),
 					(try_end),
-					#Check for castles (deliberately allow multiple-counting)
 					(try_begin),
 						(party_get_slot, reg1, ":center_no", slot_village_bound_center),
 						(gt, reg1, 0),
@@ -6187,17 +6114,14 @@ simple_triggers = [
 			(try_end),
 
 			(try_begin),
-				#First use any markets at or near the target's fiefs
 				(gt, ":personal_markets", 0),
 				(store_div, ":gift_value_factor", ":personal_price_factor", ":personal_markets"),
 			(else_try),
-				#Alternately use any faction markets
 				(gt, ":faction_markets", 0),
 				(val_mul, ":faction_price_factor", 130),#Convert trade penalty from 115% to 130%
 				(val_div, ":faction_price_factor", 115),
 				(store_div, ":gift_value_factor", ":faction_price_factor", ":faction_markets"),
 			(else_try),
-				#As a final option use the global average price
 				(gt, towns_end, towns_begin),#should always be true (if not, then the gift price factor stays average)
 				(store_sub, reg1, towns_end, towns_begin),
 				(val_mul, ":global_price_factor", 130),#Convert trade penalty from 115% to 130%
@@ -6205,23 +6129,11 @@ simple_triggers = [
 				(store_div, ":gift_value_factor", ":global_price_factor", reg1),
 			(try_end),
 		(else_try),
-			#Given to a town or village
 			(gt, ":target_party", 0),
 			(call_script, "script_dplmc_get_item_buy_price_factor", ":gift", ":center_no", -2, -2),
 			(assign, ":gift_value_factor", reg0),
 		(else_try),
-			#This should never happen
 			(assign, ":gift_value_factor", 115),
-		(try_end),
-
-		(try_begin),
-			(ge, "$cheat_mode", 1),
-			(assign, reg0, ":gift_value_factor"),
-			(store_mul, reg1, ":gift_value", ":gift_value_factor"),
-			(val_add, reg1, 50),
-			(val_div, reg1, 100),
-			(val_add, reg1, 50),
-			#(display_message, "@{!} Gift price factor {reg0}/100, effective value {reg1}"),
 		(try_end),
 
 		(val_mul, ":gift_value", ":gift_value_factor"),
@@ -6258,8 +6170,6 @@ simple_triggers = [
 		##nested diplomacy end+
 
         (try_begin),
-		##nested diplomacy start+
-		#Write a message so the player doesn't think the lack of relation gain is an error.
 			(lt, ":relation_boost", 1),
 			(try_begin),
 				(gt, ":target_troop", 0),
@@ -6268,7 +6178,6 @@ simple_triggers = [
 				(display_message, "@The people of {s13} are unimpressed by your paltry gift."),
 			(try_end),
 		(else_try),
-		##nested diplomacy+
           (gt, ":target_troop", 0),
 		  (call_script, "script_change_player_relation_with_troop", ":target_troop", ":relation_boost"),
         (else_try),
@@ -6280,19 +6189,12 @@ simple_triggers = [
       (display_log_message, "@Your caravan has lost it's way and gave up your mission!", message_defeated), #SB : message code
       (remove_party, ":party_no"),
     (try_end),
-  (try_end),
-  ##nested diplomacy start+
-  (assign, reg0, ":save_reg0"),
-  (assign, reg1, ":save_reg1"),
-  ##nested diplomacy start+
- ]),
-
- #process messengers
- (1, #SB: half as often
- [
-  (try_for_parties, ":party_no"),
-      (gt, ":party_no", last_static_party), #madsci
-    (party_slot_eq,":party_no", slot_party_type, spt_messenger),
+      (try_end),
+      (assign, reg0, ":save_reg0"),
+      (assign, reg1, ":save_reg1"),
+    (else_try),
+      (eq, ":rk_party_type", spt_messenger),
+      (try_begin),
 
     (party_get_slot, ":target_party", ":party_no", slot_party_ai_object),
     (party_get_slot, ":orders_object", ":party_no", slot_party_orders_object),
@@ -6302,12 +6204,6 @@ simple_triggers = [
       (store_distance_to_party_from_party, ":distance_to_target", ":party_no", ":target_party"),
       (str_store_party_name, s14, ":party_no"),
       (str_store_party_name, s15,":target_party"),
-
-      (try_begin), #debug
-        (eq, "$cheat_mode", 1),
-        (assign, reg0, ":distance_to_target"),
-        #(display_message, "@Distance between {s14} and {s15}: {reg0}"),
-      (try_end),
 
       (try_begin),
         (le, ":distance_to_target", 1),
@@ -6361,13 +6257,8 @@ simple_triggers = [
           (try_end),
         (else_try), # reached any other target
           (party_stack_get_troop_id, ":party_leader", ":target_party", 0),
+		(ge, ":party_leader", 0),
           (str_store_troop_name, s13, ":party_leader"),
-
-          (try_begin), #debug
-            (eq, "$cheat_mode", 1),
-            (display_log_message, "@Your messenger reached {s13}.", 0x00FF00),
-            (assign, "$g_talk_troop", ":party_leader"), #debug
-          (try_end),
 
           (party_get_slot, ":message", ":party_no", dplmc_slot_party_mission_diplomacy),
           (assign, ":success", 0),
@@ -6380,12 +6271,6 @@ simple_triggers = [
 
           	(party_set_slot, ":target_party", slot_party_orders_time, ":hours"),
             (call_script, "script_npc_decision_checklist_party_ai", ":party_leader"), #This handles AI for both marshal and other parties
-
-
-            #(try_begin), #debug
-              #(eq, "$cheat_mode", 1),
-              #(display_message, "@{s14}"), #debug
-            #(try_end),
 
             (try_begin),
               (eq, reg0, ":message"),
@@ -6407,8 +6292,10 @@ simple_triggers = [
       (display_log_message, "@Your messenger has lost its way and gave up your mission!", message_defeated),
       (remove_party, ":party_no"),
     (try_end),
-  (try_end),
- ]),
+      (try_end),
+    (try_end), # party-type dispatch
+   (try_end), # shared party scan
+  ]),
 
 
   # Constable training
@@ -6427,20 +6314,15 @@ simple_triggers = [
     (store_div, ":xp_gain", ":trainer_level", 2),
 
     (try_begin),
-      # (ge, "$novice_training_difficulty", 1),
       (assign, ":max_distance", 50),
       (game_get_reduce_campaign_ai, ":base_number"), #0, 1, 2
-      # (val_add, ":cur_number", "$novice_training_difficulty"), #1 to 6
-      # (val_div, ":cur_number", 2),
-      # (val_max, ":cur_number", 1),
       (assign, ":num_trainers", "$g_constable_training_improved"),
       (try_for_range, ":grounds", training_grounds_begin, training_grounds_end),
+	(party_is_active, ":grounds"),
         (store_distance_to_party_from_party, ":distance", ":grounds", "$g_constable_training_center"),
         (lt, ":distance", ":max_distance"),
-        # (assign, ":max_distance", ":distance"),
         (party_get_slot, ":trainer", slot_grounds_trainer, ":grounds"),
         (troop_get_slot, ":difficulty", ":trainer", slot_troop_trainer_training_difficulty),
-        # (gt, ":difficulty", 0), #1-6
         (store_add, ":cur_number", ":base_number", ":difficulty"),
         (val_div, ":cur_number", 2),
         (val_max, ":cur_number", 1),
@@ -8263,30 +8145,34 @@ simple_triggers = [
 	(try_end),
   ]),
 
-(24, [ #checks if Rome has fallen
+(24,
+[
+    (try_begin), # original trigger 130
+        #checks if Rome has fallen
     (party_get_slot, ":faction", "p_town_8", slot_center_original_faction),
     (store_faction_of_party, ":cur_faction", "p_town_8"),
     (neq, ":cur_faction", ":faction"),
     #(dialog_box, "@Once again this century, the great city of Rome has fallen. ", "@A messenger approaches your warband"),
     (call_script, "script_add_notification_menu", "mnu_rome_conquered", ":cur_faction", 0),
     (party_set_slot, "p_town_8", slot_center_original_faction, ":cur_faction"),
-    ]),
-
-(24, [ #checks if constantinople has been taken
+    (try_end),
+    (try_begin), # original trigger 131
+        #checks if constantinople has been taken
     (party_get_slot, ":faction", "p_town_6", slot_center_original_faction),
     (store_faction_of_party, ":cur_faction", "p_town_6"),
     (neq, ":cur_faction", ":faction"),
     (call_script, "script_add_notification_menu", "mnu_constantinople_conquered", ":cur_faction", 0),
     (party_set_slot, "p_town_6", slot_center_original_faction, ":cur_faction"),
-    ]),
-
-(24, [ #checks if ctesiphon has been taken
+    (try_end),
+    (try_begin), # original trigger 132
+        #checks if ctesiphon has been taken
     (party_get_slot, ":faction", "p_town_19", slot_center_original_faction),
     (store_faction_of_party, ":cur_faction", "p_town_19"),
     (neq, ":cur_faction", ":faction"),
     (call_script, "script_add_notification_menu", "mnu_ctesiphon_conquered", ":cur_faction", 0),
     (party_set_slot, "p_town_19", slot_center_original_faction, ":cur_faction"),
-    ]),
+    (try_end),
+]),
 
   #random events
   (96, #every 4 days - 25% chance of an event

@@ -993,3 +993,6 @@ script_store_religion_name_s10 = 991
 script_change_player_piety = 992
 script_refresh_antiquarian_inventory = 993
 script_average_trade_good_prices_3 = 994
+script_historical_display_culture = 995
+script_update_historical_tavern_visitors = 996
+script_cf_historical_starting_royal_companion_space = 997

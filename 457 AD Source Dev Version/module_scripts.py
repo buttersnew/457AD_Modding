@@ -489,11 +489,16 @@ scripts = [
     #(faction_set_slot, "fac_culture_minor_2",  slot_faction_tier_4_troop, "trp_phinnoi_horseman"),
     #(faction_set_slot, "fac_culture_minor_2",  slot_faction_tier_5_troop, "trp_phinnoi_retainer"),
 
-    (faction_set_slot, "fac_culture_minor_3",  slot_faction_tier_1_troop, "trp_coptic_youth"),
-    (faction_set_slot, "fac_culture_minor_3",  slot_faction_tier_2_troop, "trp_coptic_watchman"),
-    (faction_set_slot, "fac_culture_minor_3",  slot_faction_tier_3_troop, "trp_coptic_footman"),
-    (faction_set_slot, "fac_culture_minor_3",  slot_faction_tier_4_troop, "trp_coptic_guard"),
-    (faction_set_slot, "fac_culture_minor_3",  slot_faction_tier_5_troop, "trp_eques_sexto_dalmatae"),
+    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_1_troop, "trp_coptic_youth"),
+    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_2_troop, "trp_coptic_watchman"),
+    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_3_troop, "trp_coptic_footman"),
+    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_4_troop, "trp_coptic_guard"),
+    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_5_troop, "trp_eques_sexto_dalmatae"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_1_troop, "trp_arab_skirmisher"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_2_troop, "trp_arab_tribesman"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_3_troop, "trp_arab_light_cavalry"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_4_troop, "trp_arab_light_cavalry"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_5_troop, "trp_arab_heavy_cavalry"),
 
     (faction_set_slot, "fac_culture_minor_4",  slot_faction_tier_1_troop, "trp_frisian_freeman"),
     (faction_set_slot, "fac_culture_minor_4",  slot_faction_tier_2_troop, "trp_frisian_freeman"),
@@ -678,12 +683,18 @@ scripts = [
     #(faction_set_slot, "fac_culture_minor_2", slot_faction_town_spy_male_troop, "trp_spy_walker_1"),
     #(faction_set_slot, "fac_culture_minor_2", slot_faction_town_spy_female_troop, "trp_spy_walker_2"),
 
-    (faction_set_slot, "fac_culture_minor_3", slot_faction_town_walker_male_troop, "trp_imperial_town_walker_1"),
-    (faction_set_slot, "fac_culture_minor_3", slot_faction_town_walker_female_troop, "trp_imperial_town_walker_2"),
-    (faction_set_slot, "fac_culture_minor_3", slot_faction_village_walker_male_troop, "trp_imperial_town_walker_1"),
-    (faction_set_slot, "fac_culture_minor_3", slot_faction_village_walker_female_troop, "trp_imperial_town_walker_2"),
-    (faction_set_slot, "fac_culture_minor_3", slot_faction_town_spy_male_troop, "trp_spy_walker_1"),
-    (faction_set_slot, "fac_culture_minor_3", slot_faction_town_spy_female_troop, "trp_spy_walker_2"),
+    (faction_set_slot, "fac_culture_coptic", slot_faction_town_walker_male_troop, "trp_imperial_town_walker_1"),
+    (faction_set_slot, "fac_culture_coptic", slot_faction_town_walker_female_troop, "trp_imperial_town_walker_2"),
+    (faction_set_slot, "fac_culture_coptic", slot_faction_village_walker_male_troop, "trp_imperial_town_walker_1"),
+    (faction_set_slot, "fac_culture_coptic", slot_faction_village_walker_female_troop, "trp_imperial_town_walker_2"),
+    (faction_set_slot, "fac_culture_coptic", slot_faction_town_spy_male_troop, "trp_spy_walker_1"),
+    (faction_set_slot, "fac_culture_coptic", slot_faction_town_spy_female_troop, "trp_spy_walker_2"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_town_walker_male_troop, "trp_sarranid_townsman"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_town_walker_female_troop, "trp_sarranid_townswoman"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_village_walker_male_troop, "trp_sarranid_townsman"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_village_walker_female_troop, "trp_sarranid_townswoman"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_town_spy_male_troop, "trp_spy_walker_1"),
+    (faction_set_slot, "fac_culture_arabic", slot_faction_town_spy_female_troop, "trp_spy_walker_2"),
 
     (faction_set_slot, "fac_culture_minor_4", slot_faction_town_walker_male_troop, "trp_town_walker_1"),
     (faction_set_slot, "fac_culture_minor_4", slot_faction_town_walker_female_troop, "trp_town_walker_2"),
@@ -887,6 +898,9 @@ scripts = [
     (faction_set_slot, "fac_kingdom_36",  slot_faction_culture, "fac_culture_12"),
     (faction_set_slot, "fac_kingdom_36",  slot_faction_leader, "trp_kingdom_36_lord"),
     (troop_set_slot, "trp_kingdom_36_lord", slot_troop_renown, 1400),
+    (faction_set_slot, "fac_kingdom_37", slot_faction_culture, "fac_culture_arabic"),
+    (faction_set_slot, "fac_kingdom_37", slot_faction_leader, "trp_kingdom_37_lord"),
+    (troop_set_slot, "trp_kingdom_37_lord", slot_troop_renown, 1400),
 
     (faction_set_slot, "fac_minor_aestii",  slot_faction_culture, "fac_culture_minor_5"),
     (faction_set_slot, "fac_minor_garamantians",  slot_faction_culture, "fac_culture_11"),
@@ -975,8 +989,18 @@ scripts = [
     (try_end),
 
     # fill_village_bound_centers
+    # Reserve Lakhmid villages before automatic binding. Faction ownership follows the bound castle later.
+    (party_set_slot, "p_village_319", slot_village_bound_center, "p_town_54"),
+    (party_set_slot, "p_village_95", slot_village_bound_center, "p_castle_44"),
+    (party_set_slot, "p_village_320", slot_village_bound_center, "p_castle_128"),
+    (party_set_slot, "p_village_321", slot_village_bound_center, "p_castle_129"),
+    (party_set_slot, "p_village_101", slot_village_bound_center, "p_town_28"),
+    (party_set_slot, "p_village_140", slot_village_bound_center, "p_town_19"),
     #pass 1: Give one village to each castle
     (try_for_range, ":cur_center", castles_begin, castles_end),
+        (neq, ":cur_center", "p_castle_44"),
+        (neq, ":cur_center", "p_castle_128"),
+        (neq, ":cur_center", "p_castle_129"),
         (assign, ":min_dist", 999999),
         (assign, ":min_dist_village", -1),
         (try_for_range, ":cur_village", villages_begin, villages_end),
@@ -1939,6 +1963,12 @@ scripts = [
     (party_set_slot,"p_castle_44", slot_castle_exterior, "scn_castle_80_exterior"), #Al_Hirah
     (party_set_slot,"p_castle_44", slot_town_castle, "scn_castle_42_interior"),
     (party_set_slot,"p_castle_44", slot_town_prison, "scn_castle_42_prison"),
+    (party_set_slot, "p_castle_128", slot_castle_exterior, "scn_castle_80_exterior"),
+    (party_set_slot, "p_castle_128", slot_town_castle, "scn_castle_42_interior"),
+    (party_set_slot, "p_castle_128", slot_town_prison, "scn_castle_42_prison"),
+    (party_set_slot, "p_castle_129", slot_castle_exterior, "scn_castle_48_exterior"),
+    (party_set_slot, "p_castle_129", slot_town_castle, "scn_castle_48_interior"),
+    (party_set_slot, "p_castle_129", slot_town_prison, "scn_castle_48_prison"),
 
     (party_set_slot,"p_castle_60", slot_castle_exterior, "scn_castle_60_exterior"), #Asturica_Augusta - Viladonga castrum
     (party_set_slot,"p_castle_60", slot_town_castle, "scn_castle_12_interior"),
@@ -2065,6 +2095,7 @@ scripts = [
     (faction_set_slot, "fac_kingdom_34", slot_faction_banner, "mesh_banner_kingdom_38"),
     (faction_set_slot, "fac_kingdom_35", slot_faction_banner, "mesh_banner_kingdom_39"),
     (faction_set_slot, "fac_kingdom_36", slot_faction_banner, "mesh_banner_kingdom_30"),
+    (faction_set_slot, "fac_kingdom_37", slot_faction_banner, "mesh_banner_f06"),
 
     (try_for_range, ":cur_faction", npc_kingdoms_begin, npc_kingdoms_end),
         (faction_get_slot, ":cur_faction_king", ":cur_faction", slot_faction_leader),
@@ -2267,6 +2298,7 @@ scripts = [
     (troop_set_slot, "trp_knight_13_3", slot_troop_banner_scene_prop, "spr_banner_empire_b07"),
     (troop_set_slot, "trp_knight_13_4", slot_troop_banner_scene_prop, "spr_banner_empire_b08"),
     (troop_set_slot, "trp_knight_13_5", slot_troop_banner_scene_prop, "spr_banner_empire_b09"),
+    #(troop_set_slot, "trp_knight_13_6", slot_troop_banner_scene_prop, "spr_banner_empire_b10"),
 
     #picts
     (troop_set_slot, "trp_knight_5_1", slot_troop_banner_scene_prop, "spr_banner_empire_b11"),
@@ -2286,12 +2318,16 @@ scripts = [
     (troop_set_slot, "trp_knight_6_3", slot_troop_banner_scene_prop, "spr_banner_f03"),
     (troop_set_slot, "trp_knight_6_4", slot_troop_banner_scene_prop, "spr_banner_f05"),
     (troop_set_slot, "trp_knight_6_5", slot_troop_banner_scene_prop, "spr_banner_f04"),
-    (troop_set_slot, "trp_knight_6_6", slot_troop_banner_scene_prop, "spr_banner_f06"),
+    (troop_set_slot, "trp_kingdom_37_lord", slot_troop_banner_scene_prop, "spr_banner_f06"),
     (troop_set_slot, "trp_knight_6_7", slot_troop_banner_scene_prop, "spr_banner_f07"),
     (troop_set_slot, "trp_knight_6_8", slot_troop_banner_scene_prop, "spr_banner_f08"),
     (troop_set_slot, "trp_knight_6_9", slot_troop_banner_scene_prop, "spr_banner_f09"),
     (troop_set_slot, "trp_knight_6_10", slot_troop_banner_scene_prop, "spr_banner_f10"),
-    (troop_set_slot, "trp_knight_6_11", slot_troop_banner_scene_prop, "spr_banner_f06"), #shares the banner of his father
+    (troop_set_slot, "trp_knight_37_1", slot_troop_banner_scene_prop, "spr_banner_f06"), #shares the banner of his father
+    (troop_set_slot, "trp_knight_37_2", slot_troop_banner_scene_prop, "spr_banner_f06"),
+    (troop_set_slot, "trp_knight_37_3", slot_troop_banner_scene_prop, "spr_banner_f06"),
+    #(troop_set_slot, "trp_knight_37_4", slot_troop_banner_scene_prop, "spr_banner_f06"),
+    (troop_set_slot, "trp_knight_6_14", slot_troop_banner_scene_prop, "spr_banner_kingdom_f"),
 
     #huns
     (troop_set_slot, "trp_knight_23_1", slot_troop_banner_scene_prop, "spr_banner_f14"),
@@ -2341,6 +2377,7 @@ scripts = [
     (troop_set_slot, "trp_knight_33_3", slot_troop_banner_scene_prop, "spr_banner_kingdom_37"),
 
     (troop_set_slot, "trp_knight_34_1", slot_troop_banner_scene_prop, "spr_banner_kingdom_38"),
+    (troop_set_slot, "trp_knight_34_2", slot_troop_banner_scene_prop, "spr_banner_kingdom_38"),
 
     (troop_set_slot, "trp_knight_35_1", slot_troop_banner_scene_prop, "spr_banner_kingdom_39"),
     (troop_set_slot, "trp_knight_35_2", slot_troop_banner_scene_prop, "spr_banner_kingdom_39"),
@@ -2391,6 +2428,7 @@ scripts = [
   (faction_set_slot, "fac_zoroastrians", slot_faction_banner, "mesh_banner_religion04"),
   (faction_set_slot, "fac_zurvanism", slot_faction_banner, "mesh_banner_religion09"),
   (faction_set_slot, "fac_jews", slot_faction_banner, "mesh_banner_religion10"),
+  (faction_set_slot, "fac_semitic_pagans", slot_faction_banner, "mesh_banner_religion02"), # shared pagan banner until new art is available
 
   (try_for_range, ":faction_no","fac_roman_christians", "fac_religion_end"),
 	  (faction_get_slot, ":cur_faction_banner", ":faction_no", slot_faction_banner),
@@ -2498,7 +2536,6 @@ scripts = [
     (call_script, "script_give_center_to_faction_aux", "p_castle_42", "fac_kingdom_6"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_10", "fac_kingdom_6"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_48", "fac_kingdom_6"),
-    (call_script, "script_give_center_to_faction_aux", "p_castle_44", "fac_kingdom_6"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_54", "fac_kingdom_6"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_43", "fac_kingdom_6"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_45", "fac_kingdom_6"),
@@ -2671,6 +2708,12 @@ scripts = [
 	#khwarazm satrapy of Persia
     (call_script, "script_give_center_to_faction_aux", "p_town_53", "fac_kingdom_6"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_123", "fac_kingdom_6"),
+
+	#lakhmids
+    (call_script, "script_give_center_to_faction_aux", "p_town_54", "fac_kingdom_37"),
+    (call_script, "script_give_center_to_faction_aux", "p_castle_44", "fac_kingdom_37"),
+    (call_script, "script_give_center_to_faction_aux", "p_castle_128", "fac_kingdom_37"),
+    (call_script, "script_give_center_to_faction_aux", "p_castle_129", "fac_kingdom_37"),
 
     #Roman center organization - lords will get all surrounding area as well
     #towns
@@ -2849,13 +2892,20 @@ scripts = [
 
     (call_script, "script_give_center_to_lord", "p_castle_38", "trp_knight_13_5", 0), #riothamus
     (call_script, "script_give_center_to_lord", "p_castle_42", "trp_knight_6_8", 0),
-    (call_script, "script_give_center_to_lord", "p_castle_44", "trp_knight_6_6", 0), #lahkmids - al-hira
+    (call_script, "script_give_center_to_lord", "p_town_54", "trp_kingdom_37_lord", 0),
+    (call_script, "script_give_center_to_lord", "p_village_319", "trp_kingdom_37_lord", 0),
+    (call_script, "script_give_center_to_lord", "p_castle_128", "trp_knight_37_1", 0),
+    (call_script, "script_give_center_to_lord", "p_castle_129", "trp_knight_37_2", 0),
+    (call_script, "script_give_center_to_lord", "p_village_320", "trp_knight_37_3", 0),
+    #(call_script, "script_give_center_to_lord", "p_village_321", "trp_knight_37_4", 0),
+    (call_script, "script_give_center_to_lord", "p_castle_121", "trp_knight_6_14", 0),
     (call_script, "script_give_center_to_lord", "p_castle_48", "trp_knight_6_7", 0), #armenians - tigranocerta
     (call_script, "script_give_center_to_lord", "p_castle_50", "trp_knight_13_3", 0), #Coroticus
     (call_script, "script_give_center_to_lord", "p_castle_54", "trp_knight_6_7", 0), #armenians - dvin
     (call_script, "script_give_center_to_lord", "p_castle_58", "trp_knight_13_2", 0), #pepianus
     (call_script, "script_give_center_to_lord", "p_castle_70", "trp_kingdom_19_lord", 0),
     (call_script, "script_give_center_to_lord", "p_castle_74", "trp_kingdom_13_lord", 0), #ambrosius
+    (call_script, "script_give_center_to_lord", "p_castle_119", "trp_knight_13_6", 0), # Aquae Sulis - Brychan; previously not explicitly granted
     (call_script, "script_give_center_to_lord", "p_castle_76", "trp_knight_23_8", 0), #Ernak
     (call_script, "script_give_center_to_lord", "p_castle_81",  "trp_kingdom_26_lord", 0),
     #angles
@@ -2872,6 +2922,7 @@ scripts = [
 
     (call_script, "script_give_center_to_lord", "p_castle_103",  "trp_kingdom_34_lord", 0), #pl4tte
     (call_script, "script_give_center_to_lord", "p_castle_107",  "trp_knight_34_1", 0),
+    (call_script, "script_give_center_to_lord", "p_castle_111", "trp_knight_34_2", 0), # Dunepru - Dobrogost; previously not explicitly granted
     (call_script, "script_give_center_to_lord", "p_castle_103",  "trp_kingdom_34_lord", 0), #pl4tte
 
     (call_script, "script_give_center_to_lord", "p_castle_113",  "trp_kingdom_35_lord", 0), #pl4tte
@@ -2909,6 +2960,7 @@ scripts = [
     (troop_set_slot, "trp_kingdom_11_lord", slot_troop_home, "p_town_12"),
     (troop_set_slot, "trp_kingdom_12_lord", slot_troop_home, "p_town_32"),
     (troop_set_slot, "trp_kingdom_13_lord", slot_troop_home, "p_town_24"),
+    (troop_set_slot, "trp_knight_13_6", slot_troop_home, "p_castle_119"),
     (troop_set_slot, "trp_kingdom_14_lord", slot_troop_home, "p_castle_71"),
     (troop_set_slot, "trp_kingdom_15_lord", slot_troop_home, "p_town_17"),
     (troop_set_slot, "trp_kingdom_16_lord", slot_troop_home, "p_town_37"),
@@ -2927,8 +2979,15 @@ scripts = [
     (troop_set_slot, "trp_kingdom_30_lord", slot_troop_home, "p_castle_60"), #madsci
     (troop_set_slot, "trp_kingdom_33_lord", slot_troop_home, "p_town_47"), #sporoi
     (troop_set_slot, "trp_kingdom_34_lord", slot_troop_home, "p_castle_103"), #venedi
+    (troop_set_slot, "trp_knight_34_2", slot_troop_home, "p_castle_111"),
     (troop_set_slot, "trp_kingdom_35_lord", slot_troop_home, "p_castle_113"), #mordvin
     (troop_set_slot, "trp_kingdom_36_lord", slot_troop_home, "p_town_52"),
+    (troop_set_slot, "trp_kingdom_37_lord", slot_troop_home, "p_town_54"),
+    (troop_set_slot, "trp_knight_37_1", slot_troop_home, "p_castle_128"),
+    (troop_set_slot, "trp_knight_37_2", slot_troop_home, "p_castle_129"),
+    (troop_set_slot, "trp_knight_37_3", slot_troop_home, "p_castle_128"),
+    #(troop_set_slot, "trp_knight_37_4", slot_troop_home, "p_castle_129"),
+    (troop_set_slot, "trp_knight_6_14", slot_troop_home, "p_castle_121"),
     (troop_set_slot, "trp_knight_6_12", slot_troop_home, "p_town_53"),
 
     (troop_set_slot, "trp_indigenoi_noble_1", slot_troop_home, "p_castle_97"),
@@ -2969,17 +3028,33 @@ scripts = [
     (try_end),
 
     ##set special culture for centers
+    # Egyptian and Arabian regional cultures; political ownership is unchanged.
+    (party_set_slot, "p_castle_9", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_97", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_104", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_109", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_189", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_212", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_251", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_252", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_castle_44", slot_center_culture, "fac_culture_arabic"),
+    (party_set_slot, "p_castle_49", slot_center_culture, "fac_culture_arabic"),
+    (party_set_slot, "p_castle_112", slot_center_culture, "fac_culture_arabic"),
+    (party_set_slot, "p_village_95", slot_center_culture, "fac_culture_arabic"),
+    (party_set_slot, "p_village_114", slot_center_culture, "fac_culture_arabic"),
+    (party_set_slot, "p_village_137", slot_center_culture, "fac_culture_arabic"),
+    (party_set_slot, "p_village_295", slot_center_culture, "fac_culture_arabic"),
     #(party_set_slot, "p_village_1", slot_center_culture, "fac_culture_minor_9"), #western alan
     (party_set_slot, "p_village_1", slot_center_culture, "fac_culture_2"), #eastern germanic for now
     (party_set_slot, "p_village_16", slot_center_culture, "fac_culture_empire"), #roman
     (party_set_slot, "p_village_39", slot_center_culture, "fac_culture_minor_1"), #cantabarian
     (party_set_slot, "p_village_50", slot_center_culture, "fac_culture_empire"), #roman
-    #(party_set_slot, "p_village_54", slot_center_culture, "fac_culture_minor_3"), #noricum
+    #(party_set_slot, "p_village_54", slot_center_culture, "fac_culture_coptic"), #noricum
     (party_set_slot, "p_village_67", slot_center_culture, "fac_culture_empire"), #roman
     (party_set_slot, "p_village_80", slot_center_culture, "fac_culture_minor_1"), #cantabarian
     #(party_set_slot, "p_village_115", slot_center_culture, "fac_culture_minor_9"), #western alan
     (party_set_slot, "p_village_115", slot_center_culture, "fac_culture_7"), #western germanic for now
-    #(party_set_slot, "p_village_116", slot_center_culture, "fac_culture_minor_3"), #noricum
+    #(party_set_slot, "p_village_116", slot_center_culture, "fac_culture_coptic"), #noricum
     (party_set_slot, "p_village_122", slot_center_culture, "fac_culture_empire"), #roman
     (party_set_slot, "p_village_130", slot_center_culture, "fac_culture_empire"), #roman
     (party_set_slot, "p_village_132", slot_center_culture, "fac_culture_empire"), #roman
@@ -2991,7 +3066,7 @@ scripts = [
     (party_set_slot, "p_village_151", slot_center_culture, "fac_culture_minor_4"), #frisian
     (party_set_slot, "p_village_153", slot_center_culture, "fac_culture_minor_4"), #frisian
     (party_set_slot, "p_village_176", slot_center_culture, "fac_culture_minor_4"), #frisian
-    #(party_set_slot, "p_village_227", slot_center_culture, "fac_culture_minor_3"), #noricum
+    #(party_set_slot, "p_village_227", slot_center_culture, "fac_culture_coptic"), #noricum
     (party_set_slot, "p_village_229", slot_center_culture, "fac_culture_minor_8"), #crimean goth
     (party_set_slot, "p_village_231", slot_center_culture, "fac_culture_minor_8"), #crimean goth
     (party_set_slot, "p_village_232", slot_center_culture, "fac_culture_minor_8"), #crimean goth
@@ -3001,6 +3076,7 @@ scripts = [
     (party_set_slot, "p_town_45", slot_center_culture, "fac_culture_17"), #dvin armenian
     (party_set_slot, "p_town_22", slot_center_culture, "fac_culture_18"), #jerusalem jewish
     (party_set_slot, "p_village_21", slot_center_culture, "fac_culture_17"),
+    (party_set_slot, "p_town_54", slot_center_culture, "fac_culture_arabic"),
 
     #indigenoi / rebel towns this is important because this faction does not have its own culture!!!
     (party_set_slot, "p_castle_97", slot_center_culture,  "fac_culture_11"),
@@ -3068,7 +3144,7 @@ scripts = [
     (party_set_slot, "p_castle_70", slot_center_ex_faction, "fac_kingdom_10"), #Alemmani claim on coriovallum
     (party_set_slot, "p_castle_69", slot_center_ex_faction, "fac_kingdom_17"), #Langobardi claim of lupfurdunum
     (party_set_slot, "p_village_5",   slot_center_ex_faction, "fac_kingdom_5"), #pictish claim on romano-briton territory
-    (party_set_slot, "p_castle_44", slot_center_ex_faction, "fac_kingdom_2"), #ere claim on babylon - simulate roman-sassanid wars
+    # Al-Hirah is now the capital of a Persian client kingdom; no direct Roman claim.
     #joys of frankish claims - salian
     (party_set_slot, "p_town_1",   slot_center_ex_faction, "fac_kingdom_7"), #salian claim on cologne
     (party_set_slot, "p_castle_34",   slot_center_ex_faction, "fac_kingdom_7"), #salian claim on trier
@@ -3237,6 +3313,7 @@ scripts = [
                 (party_set_slot,":village_no", slot_castle_exterior, "scn_village_eastern_1"),
             (try_end),
         (else_try),
+            (this_or_next | eq, ":fac_no", "fac_kingdom_37"),
             (this_or_next | eq, ":fac_no", "fac_kingdom_25"),
             (eq, ":fac_no", "fac_kingdom_26"),
             (store_random_in_range, ":random_no", 1, 3),
@@ -3444,6 +3521,7 @@ scripts = [
   (call_script, "script_dplmc_start_tributary_between_kingdoms", "fac_kingdom_22", "fac_kingdom_1", 0), #wre - mauri
   (call_script, "script_dplmc_start_tributary_between_kingdoms", "fac_kingdom_24", "fac_kingdom_2", 0), #ere - lazika
   (call_script, "script_dplmc_start_tributary_between_kingdoms", "fac_kingdom_16", "fac_kingdom_6", 0), #sassanids - iberia
+  (call_script, "script_dplmc_start_tributary_between_kingdoms", "fac_kingdom_37", "fac_kingdom_6", 0), # Lakhmid client kingdom
   (call_script, "script_dplmc_start_tributary_between_kingdoms", "fac_kingdom_27", "fac_kingdom_23", 0), #alans - huns
   #alliances
   (call_script, "script_dplmc_start_alliance_between_kingdoms", "fac_kingdom_12", "fac_kingdom_29", 0), #Angles + Saxons as allies
@@ -3638,6 +3716,14 @@ scripts = [
   (try_end),
   (assign, "$total_random_quarrel_changes", 0),
   (assign, "$total_relation_adds", 0),
+  # Kirdir-Warahran's Bactrian correspondence attests his eventual support for Peroz.
+  # Establish sympathy without starting a rebellion or changing current allegiance.
+  (call_script, "script_troop_get_relation_with_troop", "trp_knight_6_14", "trp_kingdom_6_pretender"),
+  (try_begin),
+      (lt, reg0, 35),
+      (store_sub, ":peroz_relation_bonus", 35, reg0),
+      (call_script, "script_troop_change_relation_with_troop", "trp_knight_6_14", "trp_kingdom_6_pretender", ":peroz_relation_bonus"),
+  (try_end),
   (assign, "$total_relation_subs", 0),
 
   (try_for_range, ":kingdom", kingdoms_begin, kingdoms_end),
@@ -3853,6 +3939,7 @@ scripts = [
   (faction_set_slot, "fac_kingdom_34", slot_faction_adjective, "str_kingdom_34_adjective"),
   (faction_set_slot, "fac_kingdom_35", slot_faction_adjective, "str_kingdom_35_adjective"),
   (faction_set_slot, "fac_kingdom_36", slot_faction_adjective, "str_kingdom_36_adjective"),
+  (faction_set_slot, "fac_kingdom_37", slot_faction_adjective, "str_kingdom_37_adjective"),
 
   (faction_set_slot, "fac_rebel_kingdom_1", slot_faction_adjective, "str_kingdom_1_adjective"),
   (faction_set_slot, "fac_rebel_kingdom_2", slot_faction_adjective, "str_kingdom_1_adjective"),
@@ -3893,6 +3980,9 @@ scripts = [
       (eq, ":faction_no", "fac_kingdom_31"), #Armenia
       (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_christian_miaphysite),
   (else_try),
+      (eq, ":faction_no", "fac_kingdom_37"),
+      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_semitic_paganism),
+  (else_try),
       (eq, ":faction_no", "fac_kingdom_36"), #hephthalites
       (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_zoroastrianism),
   (else_try),
@@ -3924,6 +4014,9 @@ scripts = [
           (else_try),
               (party_set_slot, ":center_no", slot_center_religion, slot_religion_christian_arian), #arian
           (try_end),
+      (else_try),
+          (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_semitic_paganism),
+          (party_set_slot, ":center_no", slot_center_religion, slot_religion_semitic_paganism),
       (else_try),
           (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_zoroastrianism),
           (party_set_slot, ":center_no", slot_center_religion, slot_religion_zoroastrianism), #zoroastrianism
@@ -3993,6 +4086,15 @@ scripts = [
   (party_set_slot,"p_castle_33",slot_center_religion, slot_religion_paganism), # Paganism
   (party_set_slot,"p_castle_36",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_castle_44",slot_center_religion, slot_religion_christian_nestorian), # Nestorian Christianity
+  (party_set_slot,"p_town_54",slot_center_religion, slot_religion_christian_nestorian),
+  (party_set_slot, "p_castle_128", slot_center_religion, slot_religion_semitic_paganism),
+  (party_set_slot, "p_castle_129", slot_center_religion, slot_religion_christian_nestorian),
+  (party_set_slot, "p_village_319", slot_center_religion, slot_religion_semitic_paganism),
+  (party_set_slot, "p_village_320", slot_center_religion, slot_religion_semitic_paganism),
+  (party_set_slot, "p_village_321", slot_center_religion, slot_religion_christian_nestorian),
+  (party_set_slot, "p_village_95", slot_center_religion, slot_religion_semitic_paganism), # Gerrha: plausible reconstruction
+  (party_set_slot, "p_castle_49", slot_center_religion, slot_religion_semitic_paganism), # Mazun: plausible reconstruction
+  (party_set_slot, "p_village_114", slot_center_religion, slot_religion_semitic_paganism), # Daba: plausible reconstruction
   (party_set_slot,"p_castle_48",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_castle_54",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_castle_60",slot_center_religion, slot_religion_paganism), # Paganism
@@ -4083,6 +4185,9 @@ scripts = [
           (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_christian_arian),
           (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_christian_arian), #arian
       (else_try),
+          (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_semitic_paganism),
+          (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_semitic_paganism),
+      (else_try),
           (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_zoroastrianism),
           (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_zoroastrianism), #zoroastrianism
       (else_try),
@@ -4105,8 +4210,12 @@ scripts = [
   (troop_set_slot, "trp_knight_2_3", slot_troop_religion, slot_religion_christian_arian), #ardabur
   (troop_set_slot, "trp_knight_2_10", slot_troop_religion, slot_religion_christian_miaphysite), #basiliscus
   (troop_set_slot, "trp_kingdom_2_lady_6", slot_troop_religion, slot_religion_christian_arian), #strabo
-  (troop_set_slot, "trp_knight_6_6", slot_troop_religion, slot_religion_christian_nestorian), # Nestorian - Lakhmid King
-  (troop_set_slot, "trp_knight_6_11", slot_troop_religion, slot_religion_christian_nestorian), # Nestorian - Lakhmid King
+  (troop_set_slot, "trp_kingdom_37_lord", slot_troop_religion, slot_religion_semitic_paganism), # Lakhmid dynasty: reconstructed pagan affiliation
+  (troop_set_slot, "trp_knight_37_1", slot_troop_religion, slot_religion_semitic_paganism), # Lakhmid dynasty: reconstructed pagan affiliation
+  (troop_set_slot, "trp_knight_37_2", slot_troop_religion, slot_religion_semitic_paganism),
+  (troop_set_slot, "trp_knight_37_3", slot_troop_religion, slot_religion_semitic_paganism),
+  #(troop_set_slot, "trp_knight_37_4", slot_troop_religion, slot_religion_christian_nestorian),
+  (troop_set_slot, "trp_knight_6_14", slot_troop_religion, slot_religion_zoroastrianism),
   (troop_set_slot, "trp_knight_7_1", slot_troop_religion, slot_religion_christian_chalcedonian), # Christian - Paul
   (troop_set_slot, "trp_kingdom_15_lady_1", slot_troop_religion, slot_religion_christian_chalcedonian), #Eudocia was a chalcedonian christian, married to an arian
   (troop_set_slot, "trp_knight_16_5", slot_troop_religion, slot_religion_zoroastrianism), # Zoroastrian - Varksen
@@ -4279,6 +4388,58 @@ scripts = [
 
   #king starting companions
   (call_script, "script_init_king_companions"),
+
+  # Historical character roster: overrides after stock religion/companion initialization.
+  (troop_set_slot, "trp_kingdom_37_lord", slot_troop_culture, "fac_culture_arabic"),
+  (troop_set_slot, "trp_knight_37_1", slot_troop_culture, "fac_culture_arabic"),
+  (troop_set_slot, "trp_knight_2_13", slot_troop_culture, "fac_culture_1"),
+  (troop_set_slot, "trp_knight_2_13", slot_troop_religion, slot_religion_christian_arian),
+  (troop_set_note_available, "trp_knight_2_13", 1),
+  (troop_set_slot, "trp_knight_2_14", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_knight_2_14", slot_troop_religion, slot_religion_christian_chalcedonian),
+  (troop_set_note_available, "trp_knight_2_14", 1),
+  (troop_set_slot, "trp_king_companion_5", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_king_companion_5", slot_troop_religion, slot_religion_christian_chalcedonian),
+  (troop_set_slot, "trp_king_companion_5", slot_troop_age, 30),
+  (troop_set_note_available, "trp_king_companion_5", 1),
+  (troop_set_slot, "trp_king_companion_6", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_king_companion_6", slot_troop_religion, slot_religion_christian_chalcedonian),
+  (troop_set_slot, "trp_king_companion_6", slot_troop_age, 27),
+  (troop_set_note_available, "trp_king_companion_6", 1),
+  (troop_set_slot, "trp_historical_orestes", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_historical_orestes", slot_troop_religion, slot_religion_christian_chalcedonian),
+  (troop_set_slot, "trp_historical_orestes", slot_troop_age, 37),
+  (troop_set_note_available, "trp_historical_orestes", 1),
+  (troop_set_slot, "trp_historical_orestes", slot_troop_prisoner_of_party, -1),
+  (troop_set_slot, "trp_historical_orestes", slot_troop_leaded_party, -1),
+  (add_troop_note_tableau_mesh, "trp_historical_orestes", "tableau_troop_note_mesh"),
+  (troop_set_slot, "trp_historical_arvandus", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_historical_arvandus", slot_troop_religion, slot_religion_christian_chalcedonian),
+  (troop_set_slot, "trp_historical_arvandus", slot_troop_age, 35),
+  (troop_set_note_available, "trp_historical_arvandus", 1),
+  (troop_set_slot, "trp_historical_arvandus", slot_troop_prisoner_of_party, -1),
+  (troop_set_slot, "trp_historical_arvandus", slot_troop_leaded_party, -1),
+  (add_troop_note_tableau_mesh, "trp_historical_arvandus", "tableau_troop_note_mesh"),
+  (troop_set_slot, "trp_historical_tonantius", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_historical_tonantius", slot_troop_religion, slot_religion_christian_chalcedonian),
+  (troop_set_slot, "trp_historical_tonantius", slot_troop_age, 47),
+  (troop_set_note_available, "trp_historical_tonantius", 1),
+  (troop_set_slot, "trp_historical_tonantius", slot_troop_prisoner_of_party, -1),
+  (troop_set_slot, "trp_historical_tonantius", slot_troop_leaded_party, -1),
+  (add_troop_note_tableau_mesh, "trp_historical_tonantius", "tableau_troop_note_mesh"),
+
+  (troop_set_slot, "trp_historical_narsai", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_historical_narsai", slot_troop_religion, slot_religion_christian_nestorian),
+  (troop_set_slot, "trp_historical_narsai", slot_troop_age, 55),
+  (troop_set_note_available, "trp_historical_narsai", 1),
+  (troop_set_slot, "trp_historical_narsai", slot_troop_prisoner_of_party, -1),
+  (troop_set_slot, "trp_historical_narsai", slot_troop_leaded_party, -1),
+  (add_troop_note_tableau_mesh, "trp_historical_narsai", "tableau_troop_note_mesh"),
+
+  (troop_set_slot, "trp_king_companion_3", slot_troop_culture, "fac_culture_12"),
+  (troop_set_slot, "trp_king_companion_3", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_king_companion_3", slot_troop_age, 36),
+  (call_script, "script_update_historical_tavern_visitors"),
 
   #season shader initiation
   (call_script, "script_game_get_date_text",0,0),
@@ -4732,6 +4893,12 @@ scripts = [
       (faction_set_slot, "fac_kingdom_36", slot_faction_quick_battle_tier_2_archer, "trp_hunnic_horse_archer"),
       (faction_set_slot, "fac_kingdom_36", slot_faction_quick_battle_tier_1_cavalry, "trp_hunnic_retainer"),
       (faction_set_slot, "fac_kingdom_36", slot_faction_quick_battle_tier_2_cavalry, "trp_hunnic_veteran"),
+      (faction_set_slot, "fac_kingdom_37", slot_faction_quick_battle_tier_1_infantry, "trp_arab_tribesman"),
+      (faction_set_slot, "fac_kingdom_37", slot_faction_quick_battle_tier_2_infantry, "trp_arab_tribesman"),
+      (faction_set_slot, "fac_kingdom_37", slot_faction_quick_battle_tier_1_archer, "trp_arab_skirmisher"),
+      (faction_set_slot, "fac_kingdom_37", slot_faction_quick_battle_tier_2_archer, "trp_arab_skirmisher"),
+      (faction_set_slot, "fac_kingdom_37", slot_faction_quick_battle_tier_1_cavalry, "trp_arab_light_cavalry"),
+      (faction_set_slot, "fac_kingdom_37", slot_faction_quick_battle_tier_2_cavalry, "trp_arab_heavy_cavalry"),
 
       #for multiplayer mode
       (assign, "$g_multiplayer_selected_map", multiplayer_scenes_begin),
@@ -4810,6 +4977,7 @@ scripts = [
       (faction_set_slot, "fac_kingdom_34", slot_faction_banner, "mesh_banner_kingdom_38"),
       (faction_set_slot, "fac_kingdom_35", slot_faction_banner, "mesh_banner_kingdom_38"),
       (faction_set_slot, "fac_kingdom_36", slot_faction_banner, "mesh_banner_kingdom_30"),
+    (faction_set_slot, "fac_kingdom_37", slot_faction_banner, "mesh_banner_f06"),
 
       (try_for_range, ":cur_item", all_items_begin, all_items_end),
         (try_for_range, ":cur_faction", npc_kingdoms_begin, npc_kingdoms_end),
@@ -6429,8 +6597,9 @@ scripts = [
 			(party_is_active, ":nonempty_winner_party"),
 			(party_slot_eq, ":nonempty_winner_party", slot_party_type, spt_kingdom_hero_party),
 			(party_remove_prisoners, ":collective_casualties", ":cur_troop_id", 1),
-			(party_add_members, ":nonempty_winner_party", ":cur_troop_id", 1),
-			(troop_set_slot, ":cur_troop_id", slot_troop_embedded_party, ":nonempty_winner_party"),
+            (party_force_add_members, ":nonempty_winner_party", ":cur_troop_id", 1),
+            (troop_set_slot, ":cur_troop_id", slot_troop_embedded_party, ":nonempty_winner_party"),
+            (troop_set_slot, ":cur_troop_id", slot_troop_cur_center, -1),
 			(try_end),
 
                		(try_begin), #dckplmc
@@ -8375,7 +8544,103 @@ scripts = [
         (try_end),
       (try_end),
 
-      (try_begin),#minor factions
+      (try_begin), # Historical tavern NPCs and embedded royal companions
+        (eq, ":note_index", 0),
+        (this_or_next|is_between, ":troop_no", "trp_historical_orestes", "trp_jewish_agitator"),
+        (is_between, ":troop_no", king_companions_begin, king_companions_end),
+        (neg|troop_slot_eq, ":troop_no", slot_troop_occupation, slto_kingdom_hero),
+        (try_begin),
+          (eq, ":troop_no", "trp_historical_orestes"),
+          (str_store_string, s0, "@A former secretary of Attila, from Roman Pannonia."),
+        (else_try),
+          (eq, ":troop_no", "trp_historical_arvandus"),
+          (str_store_string, s0, "@A Roman civil official associated with Gaul."),
+        (else_try),
+          (eq, ":troop_no", "trp_historical_tonantius"),
+          (str_store_string, s0, "@A Gallo-Roman senator and former praetorian prefect of Gaul."),
+        (else_try),
+          (eq, ":troop_no", "trp_historical_narsai"),
+          (str_store_string, s0, "@A Syriac teacher associated with Edessa and, later, Nisibis."),
+        (else_try),
+          (eq, ":troop_no", "trp_king_companion_3"),
+          (str_store_string, s0, "@A Hunnic retainer."),
+        (else_try),
+          (is_between, ":troop_no", king_companions_begin, king_companions_end),
+          (neg|troop_slot_eq, ":troop_no", slot_troop_occupation, slto_kingdom_hero),
+          (str_store_string, s0, "@{s54} is a royal retainer."),
+        (else_try),
+          (str_clear, s0),
+        (try_end),
+        (try_begin),
+          (troop_slot_eq, ":troop_no", slot_troop_occupation, dplmc_slto_dead),
+          (str_store_string, s0, "@{s54} is deceased."),
+        (else_try),
+          (main_party_has_troop, ":troop_no"),
+          (str_store_string, s0, "@{s0} ^^In your party."),
+        (else_try),
+          (troop_get_slot, ":prison", ":troop_no", slot_troop_prisoner_of_party),
+          (gt, ":prison", 0),
+          (party_is_active, ":prison"),
+          (str_store_party_name, s10, ":prison"),
+          (str_store_string, s0, "@{s0} ^^Held prisoner by {s10}."),
+        (else_try),
+          (is_between, ":troop_no", king_companions_begin, king_companions_end),
+          (troop_get_slot, ":party", ":troop_no", slot_troop_embedded_party),
+          (gt, ":party", 0),
+          (party_is_active, ":party"),
+          (party_count_members_of_type, ":count", ":party", ":troop_no"),
+          (gt, ":count", 0),
+          (party_stack_get_troop_id, ":leader", ":party", 0),
+          (str_store_troop_name_link, s10, ":leader"),
+          (str_store_string, s0, "@{s0} ^^Companion of {s10}."),
+        (else_try),
+          (troop_get_slot, ":town", ":troop_no", slot_troop_cur_center),
+          (is_between, ":town", towns_begin, towns_end),
+          (str_store_party_name_link, s10, ":town"),
+          (str_store_string, s0, "@{s0} ^^Last known location: {s10}."),
+        (else_try),
+          (str_store_string, s0, "@{s0} ^^Whereabouts unknown."),
+        (try_end),
+        (call_script, "script_historical_display_culture", ":troop_no"),
+        (str_store_string, s0, "@{s0} ^^Culture: {s27}"),
+        (try_begin),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_christian_chalcedonian),
+          (str_store_string, s0, "@{s0} ^Religion: Chalcedonian Christianity"),
+        (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_christian_arian),
+          (str_store_string, s0, "@{s0} ^Religion: Arian Christianity"),
+        (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_christian_miaphysite),
+          (str_store_string, s0, "@{s0} ^Religion: Miaphysite Christianity"),
+        (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_christian_nestorian),
+          (str_store_string, s0, "@{s0} ^Religion: Nestorian Christianity"),
+        (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_paganism),
+          (str_store_string, s0, "@{s0} ^Religion: Paganism"),
+        (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_christian_donatist),
+          (str_store_string, s0, "@{s0} ^Religion: Donatist Christianity"),
+        (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_zoroastrianism),
+          (str_store_string, s0, "@{s0} ^Religion: Mazdaist Zoroastrianism"),
+        (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_roman_paganism),
+          (str_store_string, s0, "@{s0} ^Religion: Roman Paganism"),
+        (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_judaism),
+          (str_store_string, s0, "@{s0} ^Religion: Judaism"),
+          (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_semitic_paganism),
+          (str_store_string, s0, "@{s0} ^Religion: Semitic Paganism"),
+        (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_zurvanism),
+          (str_store_string, s0, "@{s0} ^Religion: Zurvanite Zoroastrianism"),
+        (else_try),
+          (str_store_string, s0, "@{s0} ^Religion: Unknown"),
+        (try_end),
+        (set_trigger_result, 1),
+      (else_try),#minor factions
 	(this_or_next|eq, ":troop_faction", "fac_coptic_rebels"),
 	(this_or_next|eq, ":troop_faction", "fac_forest_bandits"),
 	(this_or_next|eq, ":troop_faction", "fac_armenian_rebels"),
@@ -8440,20 +8705,17 @@ scripts = [
           (else_try),
             (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_judaism),
             (str_store_string, s29, "@Religion: Judaism"),
+            (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_semitic_paganism),
+            (str_store_string, s29, "@Religion: Semitic Paganism"),
           (else_try),
             (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_zurvanism),
             (str_store_string, s29, "@Religion: Zurvanite Zoroastrianism"),
 	(else_try),
             (str_store_string, s29, "@Religion: Unknown"),
           (try_end),
-	(try_begin),
-	(troop_get_slot, ":culture", ":troop_no", slot_troop_culture),
-	(gt, ":culture", 0),
-	(str_store_faction_name, s27, ":culture"),
+	(call_script, "script_historical_display_culture", ":troop_no"),
 	(str_store_string, s27, "@Culture: {s27} ^"),
-	(else_try),
-	(str_store_string, s27, "@Culture: Unknown"),
-	(try_end),
 (str_store_string, s0, "@{s0} ^^{s29} ^{s27} ^"),
 (try_end),
           (set_trigger_result, 1),
@@ -8670,6 +8932,9 @@ scripts = [
           (else_try),
             (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_judaism),
             (str_store_string, s29, "@Judaism"),
+            (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_semitic_paganism),
+            (str_store_string, s29, "@Semitic Paganism"),
           (else_try),
             (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_zurvanism),
             (str_store_string, s29, "@Zurvanite Zoroastrianism"),
@@ -8677,14 +8942,8 @@ scripts = [
             (str_store_string, s29, "@Unknown"),
           (try_end),
 
-	(try_begin),
-	(troop_get_slot, ":culture", ":troop_no", slot_troop_culture),
-	(gt, ":culture", 0),
-	(str_store_faction_name, s27, ":culture"),
+	(call_script, "script_historical_display_culture", ":troop_no"),
 	(str_store_string, s29, "@{s29} ^Culture: {s27} ^"),
-	(else_try),
-	(str_store_string, s29, "@{s29} ^{reg3?Her:His} culture is not known. ^"),
-	(try_end),
 
           (str_clear, s27),
           (try_begin),
@@ -8965,6 +9224,9 @@ scripts = [
           (else_try),
             (party_slot_eq, ":center_no", slot_center_religion, slot_religion_judaism),
             (str_store_string, s29, "@Religion: Judaism"),
+            (else_try),
+            (party_slot_eq, ":center_no", slot_center_religion, slot_religion_semitic_paganism),
+            (str_store_string, s29, "@Religion: Semitic Paganism"),
           (else_try),
             (party_slot_eq, ":center_no", slot_center_religion, slot_religion_zurvanism),
             (str_store_string, s29, "@Religion: Zurvanite Zoroastrianism"),
@@ -9153,6 +9415,9 @@ scripts = [
           (else_try),
             (eq, ":lord_religion", slot_religion_judaism),
             (str_store_string, s6, "str_com_judaism"),
+            (else_try),
+            (eq, ":lord_religion", slot_religion_semitic_paganism),
+            (str_store_string, s6, "str_com_semitic_paganism"),
           (else_try),
             (eq, ":lord_religion", slot_religion_zurvanism),
             (str_store_string, s6, "str_com_zurvanism"),
@@ -9230,6 +9495,9 @@ scripts = [
           (else_try),
             (eq, ":lord_religion", slot_religion_judaism),
             (assign, ":religion_faction", "fac_jews"),
+            (else_try),
+            (eq, ":lord_religion", slot_religion_semitic_paganism),
+            (assign, ":religion_faction", "fac_semitic_pagans"),
 	  (else_try),
             (assign, ":religion_faction", 0),
           (try_end),
@@ -9282,6 +9550,9 @@ scripts = [
           (else_try),
             (eq, ":lord_religion", slot_religion_judaism),
             (assign, ":religion_faction", "fac_jews"),
+            (else_try),
+            (eq, ":lord_religion", slot_religion_semitic_paganism),
+            (assign, ":religion_faction", "fac_semitic_pagans"),
 	  (else_try),
             (assign, ":religion_faction", 0),
           (try_end),
@@ -9394,6 +9665,9 @@ scripts = [
           (else_try),
             (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_judaism),
             (str_store_string, s6, "str_com_judaism"),
+            (else_try),
+            (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_semitic_paganism),
+            (str_store_string, s6, "str_com_semitic_paganism"),
           (else_try),
             (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_zurvanism),
             (str_store_string, s6, "str_com_zurvanism"),
@@ -10800,6 +11074,8 @@ scripts = [
     (troop_set_slot, "trp_knight_2_7", slot_troop_age, 24), #Young future emperor, Zeno
     (troop_set_slot, "trp_knight_2_8", slot_troop_age, 46), #Heraclius of Edessa - unknown age
     (troop_set_slot, "trp_knight_2_10", slot_troop_age, 44), #Basiliscus - unknown age?
+    (troop_set_slot, "trp_knight_2_13", slot_troop_age, 27), # reconstructed
+    (troop_set_slot, "trp_knight_2_14", slot_troop_age, 32), # reconstructed
     (troop_set_slot, "trp_knight_2_11", slot_troop_age, 45),
     (troop_set_slot, "trp_knight_2_12", slot_troop_age, 31), #Stilas
 
@@ -10831,12 +11107,16 @@ scripts = [
     (troop_set_slot, "trp_knight_6_3", slot_troop_age, 55),
     (troop_set_slot, "trp_knight_6_4", slot_troop_age, 51),
     (troop_set_slot, "trp_knight_6_5", slot_troop_age, 35),
-    (troop_set_slot, "trp_knight_6_6", slot_troop_age, 39),
+    (troop_set_slot, "trp_kingdom_37_lord", slot_troop_age, 60),
     (troop_set_slot, "trp_knight_6_7", slot_troop_age, 37),
     (troop_set_slot, "trp_knight_6_8", slot_troop_age, 34),
     (troop_set_slot, "trp_knight_6_9", slot_troop_age, 27),
     (troop_set_slot, "trp_knight_6_10", slot_troop_age, 23),
-    (troop_set_slot, "trp_knight_6_11", slot_troop_age, 19),
+    (troop_set_slot, "trp_knight_37_1", slot_troop_age, 27),
+    (troop_set_slot, "trp_knight_37_2", slot_troop_age, 23),
+    (troop_set_slot, "trp_knight_37_3", slot_troop_age, 42),
+    #(troop_set_slot, "trp_knight_37_4", slot_troop_age, 38),
+    (troop_set_slot, "trp_knight_6_14", slot_troop_age, 42),
     (troop_set_slot, "trp_knight_6_13", slot_troop_age, 25),
 
     (troop_set_slot, "trp_knight_7_1", slot_troop_age, 56),
@@ -10889,6 +11169,7 @@ scripts = [
     (troop_set_slot, "trp_knight_13_3", slot_troop_age, 39), #Coroticus? Unknown amount of children, will leave him single for now. Was excommunicated by St Patrick
     (troop_set_slot, "trp_knight_13_4", slot_troop_age, 27), #Einion Yrth ap Cunedda, was about 27
     (troop_set_slot, "trp_knight_13_5", slot_troop_age, 22), #Riothamus, was young at this time, unknown father?
+    (troop_set_slot, "trp_knight_13_6", slot_troop_age, 45),
 
     (troop_set_slot, "trp_knight_14_1", slot_troop_age, 48),
     (troop_set_slot, "trp_knight_14_2", slot_troop_age, 47),
@@ -10993,6 +11274,7 @@ scripts = [
 
     (troop_set_slot, "trp_kingdom_34_lord", slot_troop_age, 55),
     (troop_set_slot, "trp_knight_34_1", slot_troop_age, 66),
+    (troop_set_slot, "trp_knight_34_2", slot_troop_age, 38),
 
     (troop_set_slot, "trp_kingdom_35_lord", slot_troop_age, 47),
     (troop_set_slot, "trp_knight_35_1", slot_troop_age, 43),
@@ -11110,8 +11392,8 @@ scripts = [
 
   (troop_set_slot, "trp_kingdom_2_lady_1", slot_troop_guardian, "trp_knight_2_10"),  #siblings - historical
 
-  (troop_set_slot, "trp_knight_2_11", slot_troop_spouse, "trp_kingdom_2_lady_6"),
-  (troop_set_slot, "trp_kingdom_2_lady_6", slot_troop_spouse, "trp_knight_2_11"),
+  (troop_set_slot, "trp_knight_2_13", slot_troop_spouse, "trp_kingdom_2_lady_6"),
+  (troop_set_slot, "trp_kingdom_2_lady_6", slot_troop_spouse, "trp_knight_2_13"),
 
   #ahistorical - given 2 daughters
   (troop_set_slot, "trp_kingdom_2_lady_5", slot_troop_father, "trp_knight_2_4"),
@@ -11225,8 +11507,9 @@ scripts = [
   (troop_set_slot, "trp_knight_6_5", slot_troop_spouse, "trp_kingdom_6_lady_5"),
   (troop_set_slot, "trp_kingdom_6_lady_5", slot_troop_spouse, "trp_knight_6_5"),
 
-  #knight_6_6 is lonely lol
-  (troop_set_slot, "trp_knight_6_11", slot_troop_father, "trp_knight_6_6"),
+  # Lakhmid royal family
+  (troop_set_slot, "trp_knight_37_1", slot_troop_father, "trp_kingdom_37_lord"),
+  (troop_set_slot, "trp_knight_37_2", slot_troop_father, "trp_kingdom_37_lord"),
   (troop_set_slot, "trp_knight_6_13", slot_troop_father, "trp_knight_6_12"), #khwarazm
 
   #franks - non historical except for king
@@ -11819,6 +12102,8 @@ scripts = [
 #     (display_message, "str_assigned_lord_reputation_and_relations_cheat_mode_reg3"), #This string can be removed
     (try_end),
 
+    (troop_set_slot, "trp_knight_2_13", slot_lord_reputation_type, lrep_martial),
+    (troop_set_slot, "trp_knight_2_14", slot_lord_reputation_type, lrep_martial),
     #setting up specific characters to have certain personalities
     (troop_set_slot, "trp_knight_1_1", slot_lord_reputation_type, lrep_selfrighteous), #Ricimer = Bad hehe
     (troop_set_slot, "trp_knight_1_2", slot_lord_reputation_type, lrep_martial), #Aegedius - martial
@@ -11830,6 +12115,14 @@ scripts = [
     (troop_set_slot, "trp_knight_2_10", slot_lord_reputation_type, lrep_selfrighteous), #b*silicus
     (troop_set_slot, "trp_knight_13_3", slot_lord_reputation_type, lrep_debauched), #was excommunicated by St. Patrick
     (troop_set_slot, "trp_knight_13_5", slot_lord_reputation_type, lrep_upstanding), #riothamus <3
+    (troop_set_slot, "trp_knight_13_6", slot_lord_reputation_type, lrep_upstanding), # gameplay reconstruction
+    (troop_set_slot, "trp_knight_34_2", slot_lord_reputation_type, lrep_martial), # gameplay reconstruction
+    (troop_set_slot, "trp_kingdom_37_lord", slot_lord_reputation_type, lrep_martial),
+    (troop_set_slot, "trp_knight_37_1", slot_lord_reputation_type, lrep_martial),
+    (troop_set_slot, "trp_knight_37_2", slot_lord_reputation_type, lrep_cunning),
+    (troop_set_slot, "trp_knight_37_3", slot_lord_reputation_type, lrep_upstanding),
+    #(troop_set_slot, "trp_knight_37_4", slot_lord_reputation_type, lrep_goodnatured),
+    (troop_set_slot, "trp_knight_6_14", slot_lord_reputation_type, lrep_cunning),
     (troop_set_slot, "trp_knight_21_1", slot_lord_reputation_type, lrep_selfrighteous), #odoacer
     (troop_set_slot, "trp_knight_25_3", slot_lord_reputation_type, lrep_goodnatured), #silko
     (troop_set_slot, "trp_kingdom_28_lord", slot_lord_reputation_type, lrep_martial), #Vache II - martial
@@ -12126,6 +12419,9 @@ scripts = [
       (call_script, "script_set_trade_route_between_centers", "p_town_53", "p_town_26"),
       (call_script, "script_set_trade_route_between_centers", "p_town_52", "p_town_4"),
       (call_script, "script_set_trade_route_between_centers", "p_town_52", "p_town_43"),
+
+      (call_script, "script_set_trade_route_between_centers", "p_town_54", "p_town_21"),
+      (call_script, "script_set_trade_route_between_centers", "p_town_54", "p_town_22"),
 	]),
 
 
@@ -12385,7 +12681,7 @@ scripts = [
         #(faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_2_reinforcements_b"),
         #(faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_2_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_3"), # copts - uses roman troops for deserters, messengers + guards
+        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_coptic"), # copts - uses roman troops for deserters, messengers + guards
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_roman_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_coptic_guard"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_roman_messenger"),
@@ -12394,6 +12690,16 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_a, "pt_culture_minor_3_reinforcements_a"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_3_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_3_reinforcements_c"),
+      (else_try),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_arabic"), # Arabic: existing Lakhmid reinforcement pool; shared service troops
+        (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_arab_bandit"),
+        (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_arab_tribesman"),
+        (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_arab_light_cavalry"),
+        (faction_set_slot, ":faction_no",  slot_faction_prison_guard_troop, "trp_sassanid_prison_guard"),
+        (faction_set_slot, ":faction_no",  slot_faction_castle_guard_troop, "trp_sassanid_castle_guard"),
+        (faction_set_slot, ":faction_no",  slot_faction_reinforcements_a, "pt_knight_6_6_reinforcements_a"),
+        (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_knight_6_6_reinforcements_b"),
+        (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_knight_6_6_reinforcements_c"),
       (else_try),
         (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_4"), # frisian
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_northern_germanic_deserter"),
@@ -13189,6 +13495,13 @@ scripts = [
       (party_set_slot,"p_town_53", slot_town_arena_melee_2_team_size,   8),
       (party_set_slot,"p_town_53", slot_town_arena_melee_3_num_teams,   2),
       (party_set_slot,"p_town_53", slot_town_arena_melee_3_team_size,   8),
+
+      (party_set_slot,"p_town_54", slot_town_arena_melee_1_num_teams,   4),
+      (party_set_slot,"p_town_54", slot_town_arena_melee_1_team_size,   3),
+      (party_set_slot,"p_town_54", slot_town_arena_melee_2_num_teams,   3),
+      (party_set_slot,"p_town_54", slot_town_arena_melee_2_team_size,   4),
+      (party_set_slot,"p_town_54", slot_town_arena_melee_3_num_teams,   2),
+      (party_set_slot,"p_town_54", slot_town_arena_melee_3_team_size,   6),
 	]),
 
 	("initialize_banner_info",
@@ -13807,6 +14120,9 @@ scripts = [
     (party_set_slot, "p_town_53", slot_center_wool_looms, 15),
     (party_set_slot, "p_town_53", slot_center_tanneries, 8),
 
+    (party_set_slot, "p_town_54", slot_center_pottery_kilns, 10),
+    (party_set_slot, "p_town_54", slot_center_salt_pans, 2),
+
     (try_for_range, ":village_no", villages_begin, villages_end),
         (store_random_in_range, ":rand", 0, 2), ##silver smithies
 		    (party_set_slot, ":village_no", slot_center_silver_deposits, ":rand"),
@@ -14015,6 +14331,7 @@ scripts = [
             (party_set_slot, ":village_no", slot_center_kirmiz_farms, 1500),
           #Bariyye (village productions : Fishara and Iqbayl)
         (else_try),
+            (this_or_next|party_slot_eq, ":village_no", slot_village_market_town, "p_town_54"),
             (party_slot_eq, ":village_no", slot_village_market_town, "p_town_22"),
             (party_set_slot, ":village_no", slot_center_acres_grain, 2000), #low grain (heavy desert)
             (party_set_slot, ":village_no", slot_center_acres_flax, 2000),
@@ -21125,6 +21442,7 @@ scripts = [
             (this_or_next|eq, ":stack_troop", "trp_arian_priest"),
             (this_or_next|eq, ":stack_troop", "trp_coptic_priest"),
             (this_or_next|eq, ":stack_troop", "trp_pagan_priest"),
+            (this_or_next|eq, ":stack_troop", "trp_semitic_pagan_priest"),
             (this_or_next|eq, ":stack_troop", "trp_zoroastrian_priest"),
             (eq, ":stack_troop", "trp_roman_pagan_priest"),
 
@@ -31853,20 +32171,20 @@ scripts = [
         (assign, ":party_template_c", "pt_knight_2_7_reinforcements_c"),
     (try_end),
 
-    #(try_begin),
-    #    (assign, ":c", 0),
-    #    (try_begin),
-    #      (eq, "$g_king_start", 2),
-    #      (eq, ":real_party_faction", "fac_player_supporters_faction"),
-    #      (assign, ":c", 1),
-    #    (end_try),
-    #    (this_or_next|eq, ":real_party_faction", "fac_kingdom_2"),
-    #    (eq, ":c", 1),
-    #    (eq, ":party_leader", "trp_knight_2_11"), #Theoderic Strabo
-    #    (assign, ":party_template_a", "pt_knight_2_11_reinforcements_a"),
-    #    (assign, ":party_template_b", "pt_knight_2_11_reinforcements_b"),
-    #    (assign, ":party_template_c", "pt_knight_2_11_reinforcements_c"),
-    #(try_end),
+    (try_begin),
+        (assign, ":c", 0),
+        (try_begin),
+          (eq, "$g_king_start", 2),
+          (eq, ":real_party_faction", "fac_player_supporters_faction"),
+          (assign, ":c", 1),
+        (end_try),
+        (this_or_next|eq, ":real_party_faction", "fac_kingdom_2"),
+        (eq, ":c", 1),
+        (eq, ":party_leader", "trp_knight_2_13"), #Theoderic Strabo
+        (assign, ":party_template_a", "pt_knight_2_11_reinforcements_a"),
+        (assign, ":party_template_b", "pt_knight_2_11_reinforcements_b"),
+        (assign, ":party_template_c", "pt_knight_2_11_reinforcements_c"),
+    (try_end),
 
     (try_begin),
         (assign, ":c", 0),
@@ -31922,21 +32240,6 @@ scripts = [
         (assign, ":party_template_c", "pt_kingdom_arran_reinforcements_c"),
     (try_end),
 
-    (try_begin),
-        (assign, ":c", 0),
-        (try_begin),
-            (eq, "$g_king_start", 6),
-            (eq, ":real_party_faction", "fac_player_supporters_faction"),
-            (assign, ":c", 1),
-        (end_try),
-        (this_or_next|eq, ":real_party_faction", "fac_kingdom_6"),
-        (eq, ":c", 1),
-        (this_or_next|eq, ":party_leader", "trp_knight_6_6"), # Marzban Al-Mundhir I ibn al-Nu'man
-        (eq, ":party_leader", "trp_knight_6_11"),
-        (assign, ":party_template_a", "pt_knight_6_6_reinforcements_a"), # lahkmids
-        (assign, ":party_template_b", "pt_knight_6_6_reinforcements_b"),
-        (assign, ":party_template_c", "pt_knight_6_6_reinforcements_c"),
-    (try_end),
 
     (try_begin),
         (assign, ":c", 0),
@@ -32160,7 +32463,6 @@ scripts = [
         (this_or_next|eq, ":real_party_faction", "fac_kingdom_6"),
         (eq, ":c", 1),
 
-        (this_or_next|eq, ":party_no", "p_castle_44"),
         (eq, ":party_no", "p_castle_49"),
         (assign, ":party_template_a", "pt_knight_6_6_reinforcements_a"), # lahkmids
         (assign, ":party_template_b", "pt_knight_6_6_reinforcements_b"),
@@ -33344,6 +33646,7 @@ scripts = [
             (this_or_next | eq, ":fac_no", "fac_kingdom_16"),
             (this_or_next | eq, ":fac_no", "fac_kingdom_24"),
             (this_or_next | eq, ":fac_no", "fac_kingdom_25"),
+            (this_or_next | eq, ":fac_no", "fac_kingdom_37"),
             (eq, ":fac_no", "fac_kingdom_26"),
             (assign, ":normal_village_icon", "icon_village_c"),
             (assign, ":burnt_village_icon", "icon_village_burnt_c"),
@@ -33354,6 +33657,8 @@ scripts = [
 		(this_or_next|eq, ":player_faction_culture", "fac_culture_6"),
 		(this_or_next|eq, ":player_faction_culture", "fac_culture_17"),
 		(this_or_next|eq, ":player_faction_culture", "fac_culture_18"),
+		(this_or_next|eq, ":player_faction_culture", "fac_culture_arabic"),
+		(this_or_next|eq, ":player_faction_culture", "fac_culture_coptic"),
 		(eq, ":player_faction_culture", "fac_culture_15"),
             (assign, ":normal_village_icon", "icon_village_c"),
             (assign, ":burnt_village_icon", "icon_village_burnt_c"),
@@ -36826,6 +37131,9 @@ scripts = [
           (else_try),
             (eq, ":lord_religion", slot_religion_judaism),
             (assign, ":religion_faction", "fac_jews"),
+            (else_try),
+            (eq, ":lord_religion", slot_religion_semitic_paganism),
+            (assign, ":religion_faction", "fac_semitic_pagans"),
           (try_end),
           (store_relation, ":religion_relations", ":religion_faction", "fac_player_faction"),
           (val_div, ":religion_relations", 5),
@@ -39594,8 +39902,6 @@ scripts = [
   ("recruit_troop_as_companion",
     [
       (store_script_param_1, ":troop_no"),
-      ##diplomacy start+
-      ##Save civilian clothing of companions (and ladies, etc.)
 (try_begin),
 (is_between, ":troop_no", heroes_begin, heroes_end), #madsci the stuff below should not apply to generic hero troops
       (try_begin),
@@ -44016,6 +44322,9 @@ scripts = [
             (is_between, "$g_encountered_party", "p_religious_site_7", "p_religious_site_9"),
             (set_visitors,":entry_no", "trp_pagan_priest",2),
         (else_try),
+            (eq, "$g_encountered_party", "p_religious_site_20"),
+            (set_visitors, ":entry_no", "trp_semitic_pagan_priest", 2),
+        (else_try),
             (is_between, "$g_encountered_party", "p_religious_site_10", religious_sites_end),
             (set_visitors,":entry_no", "trp_zoroastrian_priest",2),
         (try_end),
@@ -47713,6 +48022,7 @@ scripts = [
       (try_end),
     (try_end),
 
+     (call_script, "script_update_historical_tavern_visitors"),
      #SB : let its own script update every 24 hours
 	 # (troop_set_slot, "trp_belligerent_drunk", slot_troop_cur_center, "p_town_1"),
      ]),
@@ -50706,6 +51016,11 @@ scripts = [
            (eq, ":religion", slot_religion_christian_donatist),
            (str_store_string, s0, "@Donatist Basilica"),
            (str_store_string, s1, "@A Donatist Basilica converts the population to Donatist Christianity. It also slowly increases prosperity over time."),
+           (assign, reg0, 8000),
+         (else_try),
+           (eq, ":religion", slot_religion_semitic_paganism),
+           (str_store_string, s0, "@Pagan Temple"),
+           (str_store_string, s1, "@A sanctuary for the traditional gods converts the population to Semitic Paganism. It also slowly increases prosperity over time."),
            (assign, reg0, 8000),
          (else_try),
            (eq, ":religion", slot_religion_judaism),
@@ -83347,6 +83662,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (faction_set_slot, "fac_kingdom_34", slot_faction_gender_ratio, 40),
     (faction_set_slot, "fac_kingdom_35", slot_faction_gender_ratio, 40),
     (faction_set_slot, "fac_kingdom_36", slot_faction_gender_ratio, 40),
+    (faction_set_slot, "fac_kingdom_37", slot_faction_gender_ratio, 40),
 
     (faction_set_slot, "fac_player_faction", slot_faction_gender_ratio, 50),
     (faction_set_slot, "fac_player_supporters_faction", slot_faction_gender_ratio, 50),
@@ -84608,6 +84924,12 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (else_try),
         (eq, ":culture", fac_culture_20),
         (assign, reg0, formation_ranks), #Mix of weapons, however very small shields
+      (else_try),
+        (eq, ":culture", fac_culture_coptic),
+        (assign, reg0, formation_shield),
+      (else_try),
+        (eq, ":culture", fac_culture_arabic),
+        (assign, reg0, formation_ranks),
       (else_try),
         (eq, ":culture", fac_culture_21),
         (assign, reg0, formation_ranks), #Mix of weapons, however very small shields
@@ -92610,6 +92932,12 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 		(try_end),
 
 		(try_begin), #madsci rig this so that ridiculous combinations are not possible
+		(eq, "$background_answer_5", "fac_culture_arabic"),
+		(assign, "$background_answer_4", slot_religion_semitic_paganism),
+		(else_try),
+		(eq, "$background_answer_5", "fac_culture_coptic"),
+		(assign, "$background_answer_4", slot_religion_christian_miaphysite),
+		(else_try),
 		(eq, "$background_answer_5", "fac_culture_6"),
 		(assign, "$background_answer_4", 7),
 		(else_try),
@@ -92662,9 +92990,6 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 # Input: none
 # Output: none
 ("mcc_end_presentation_begin_game",[
-    # BUILD CHARACTER STATS
-    (call_script, "script_mcc_generate_skill_set", equip_the_player), # This tells the kit to generate the new stat combination AND give the actual equipment to the player vs. display the information.
-
     # gender
     (try_begin),
         (eq,"$character_gender",tf_male),
@@ -92673,6 +92998,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (eq,"$character_gender",tf_female),
         (troop_set_type,"trp_player", 1),
     (try_end),
+    # BUILD CHARACTER STATS
+    (call_script, "script_mcc_generate_skill_set", equip_the_player), # This tells the kit to generate the new stat combination AND give the actual equipment to the player vs. display the information.
+
 ]),
 
 
@@ -92983,6 +93311,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (val_add, ":intelligence", 1),
         (val_add, ":skill_woundtreatment", 1),
     (else_try),
+        (eq,"$background_answer_4", slot_religion_semitic_paganism),
+        (val_add, ":charisma", 1),
+        (val_add, ":skill_persuasion", 1),
+    (else_try),
         (eq,"$background_answer_4", slot_religion_judaism),
         (val_add, ":intelligence", 1),
         (val_add, ":skill_trade", 1),
@@ -93147,6 +93479,20 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_spotting", 1),
         (assign, ":skill_pathfinding", 1),
         (assign, ":skill_shield", 1),
+    (else_try),
+        (eq, "$background_answer_5", "fac_culture_coptic"),
+        (val_add, ":prof_polearm", 10),
+        (val_add, ":prof_archery", 10),
+        (assign, ":skill_trade", 1),
+        (assign, ":skill_woundtreatment", 1),
+        (assign, ":skill_inventorymanagement", 1),
+    (else_try),
+        (eq, "$background_answer_5", "fac_culture_arabic"),
+        (val_add, ":prof_polearm", 10),
+        (val_add, ":prof_archery", 10),
+        (assign, ":skill_riding", 1),
+        (assign, ":skill_pathfinding", 1),
+        (assign, ":skill_trade", 1),
     (else_try),
         (display_message, "@ERROR: No valid culture designated."),
     (try_end),
@@ -93432,8 +93778,11 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
             (eq, "$background_type", cb_priest),
             (troop_add_item, "trp_player", "itm_bread"),
 			(try_begin),	
-        		(eq,"$background_answer_4", slot_religion_paganism),
-           		(assign, ":troop_to_loot", "trp_pagan_priest"),
+        		(eq,"$background_answer_4", slot_religion_semitic_paganism),
+                    (assign, ":troop_to_loot", "trp_semitic_pagan_priest"),
+                    (else_try),
+                    (eq,"$background_answer_4", slot_religion_paganism),
+                    (assign, ":troop_to_loot", "trp_pagan_priest"),
 			(else_try),
 			(this_or_next|eq,"$background_answer_4", slot_religion_zoroastrianism),
 			(eq,"$background_answer_4", slot_religion_zurvanism),
@@ -93687,7 +94036,13 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	(try_begin),
 	(gt, ":king_party", 0),
 	(party_is_active, ":king_party"),
-    	(remove_party,":king_party"),
+    	(try_for_range, ":royal_retainer", king_companions_begin, king_companions_end),
+          (party_count_members_of_type, ":retainer_count", ":king_party", ":royal_retainer"),
+          (gt, ":retainer_count", 0),
+          (party_remove_members, ":king_party", ":royal_retainer", 1),
+          (call_script, "script_recruit_troop_as_companion", ":royal_retainer"),
+        (try_end),
+        (remove_party,":king_party"),
     	(troop_set_slot, ":king", slot_troop_leaded_party, -1),
 	(try_end),
 
@@ -94691,9 +95046,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
             (try_begin),
                 (this_or_next|eq, ":lord_id", "trp_player"),
+		(this_or_next|troop_slot_eq, ":lord_id", slot_troop_occupation, slto_kingdom_hero),
                 (is_between, ":lord_id", heroes_begin, heroes_end),
                 (troop_get_slot, reg0, ":lord_id", slot_troop_banner_scene_prop),
-		(gt, reg0, 0),
+		(is_between, reg0, banner_scene_props_begin, banner_scene_props_end_minus_one),
                 (val_sub, reg0, banner_scene_props_begin),
                 (val_add, reg0, banner_meshes_begin),
             (else_try),
@@ -96948,6 +97304,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (troop_set_slot, "trp_priscus", slot_troop_religion, slot_religion_christian_chalcedonian),
 
   (troop_set_slot, "trp_mia_bishop_alexandria_1", slot_troop_religion, slot_religion_christian_miaphysite),
+  (troop_set_slot, "trp_mia_bishop_alexandria_1", slot_troop_culture, "fac_culture_coptic"),
+  (troop_set_slot, "trp_egyptian_pagan_high_priest", slot_troop_culture, "fac_culture_coptic"),
   (troop_set_slot, "trp_mia_bishop_antioch_1", slot_troop_religion, slot_religion_christian_miaphysite),
   (troop_set_slot, "trp_mia_bishop_armenia_1", slot_troop_religion, slot_religion_christian_miaphysite),
 
@@ -97143,6 +97501,21 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
   #Judaism
   (faction_set_slot, "fac_jews", slot_faction_religion, slot_religion_judaism),
+  # Semitic pagan cults: separate religious faction and generic shrine.
+  (faction_set_slot, "fac_semitic_pagans", slot_faction_religion, slot_religion_semitic_paganism),
+  (faction_set_slot, "fac_semitic_pagans", slot_faction_tier_1_troop, "trp_semitic_pagan_priest"),
+  (faction_set_slot, "fac_semitic_pagans", slot_faction_tier_2_troop, "trp_sarranid_townsman"),
+  (faction_set_slot, "fac_semitic_pagans", slot_faction_tier_3_troop, "trp_sarranid_townswoman"),
+  (troop_set_slot, "trp_semitic_pagan_priest", slot_troop_religion, slot_religion_semitic_paganism),
+  (troop_set_slot, "trp_semitic_pagan_priest", slot_troop_culture, "fac_culture_arabic"),
+  (troop_set_slot, "trp_semitic_pagan_high_priest", slot_troop_religion, slot_religion_semitic_paganism),
+  (troop_set_slot, "trp_semitic_pagan_high_priest", slot_troop_culture, "fac_culture_arabic"),
+  (call_script, "script_give_center_to_faction_aux", "p_religious_site_20", "fac_semitic_pagans"),
+  (party_set_slot, "p_religious_site_20", slot_center_religion, slot_religion_semitic_paganism),
+  (party_set_slot, "p_religious_site_20", slot_center_culture, "fac_culture_arabic"),
+  (party_set_slot, "p_religious_site_20", slot_town_center, "scn_siwa"), # reuse existing desert sanctuary scene
+  (party_add_leader, "p_religious_site_20", "trp_semitic_pagan_high_priest"),
+  (party_set_slot, "p_religious_site_20", slot_town_lord, "trp_semitic_pagan_high_priest"),
 ]),
 # script_init_charioteer_skills
 ("init_charioteer_skills",[]),
@@ -98118,6 +98491,11 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
             (eq, ":god", slot_religion_roman_paganism),
             (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_roman_paganism),
             (display_log_message, "@{s4} converted to Roman Paganism."),
+        (else_try),
+            (eq, ":god", slot_religion_semitic_paganism),
+            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_semitic_paganism),
+            (str_store_party_name, s4, "$g_set_center_upgrades"),
+            (display_log_message, "@{s4} converted to Semitic Paganism."),
         (try_end),
 
       (try_begin),
@@ -98220,25 +98598,25 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 ("personality_modifier",[
     (store_script_param, ":troop_no", 1),
     (try_begin),
-        (troop_slot_eq, ":troop_no", slot_troop_occupation, lrep_martial),
+        (troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_martial),
         (assign, reg0, 200),
     (else_try),
-        (troop_slot_eq, ":troop_no", slot_troop_occupation, lrep_quarrelsome),
+        (troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_quarrelsome),
         (assign, reg0, 250),
     (else_try),
-        (troop_slot_eq, ":troop_no", slot_troop_occupation, lrep_selfrighteous),
+        (troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_selfrighteous),
         (assign, reg0, 150),
     (else_try),
-        (troop_slot_eq, ":troop_no", slot_troop_occupation, lrep_cunning),
+        (troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_cunning),
         (assign, reg0, 125),
     (else_try),
-        (troop_slot_eq, ":troop_no", slot_troop_occupation, lrep_upstanding),
+        (troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_upstanding),
         (assign, reg0, 125),
     (else_try),
-        (troop_slot_eq, ":troop_no", slot_troop_occupation, lrep_debauched),
+        (troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_debauched),
         (assign, reg0, 175),
     (else_try),
-        (troop_slot_eq, ":troop_no", slot_troop_occupation, lrep_goodnatured),
+        (troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_goodnatured),
         (assign, reg0, 100),
     (else_try),
         (assign, reg0, 115),
@@ -100022,7 +100400,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (try_for_range, ":troop_no", king_companions_begin, king_companions_end),
 (troop_slot_eq, ":troop_no", slot_troop_occupation, 0), #not manually set to something else before
 (add_troop_note_tableau_mesh, ":troop_no", "tableau_troop_note_mesh"),
-(troop_set_note_available, ":troop_no", 0),
+(troop_set_note_available, ":troop_no", 1),
+(troop_set_slot, ":troop_no", slot_troop_cur_center, -1),
+(troop_set_slot, ":troop_no", slot_troop_embedded_party, -1),
 (store_troop_faction, ":troop_faction_no", ":troop_no"),
 (store_random_in_range, ":age", 25, 45),
 (troop_set_slot, ":troop_no", slot_troop_age, ":age"),
@@ -100041,6 +100421,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (troop_set_slot, ":troop_no", slot_troop_home, -1),
 	(try_begin),
 	(gt, ":troop_faction_no", 0),
+	(faction_get_slot, ":culture", ":troop_faction_no", slot_faction_culture),
+	(troop_set_slot, ":troop_no", slot_troop_culture, ":culture"),
 	(faction_get_slot, ":religion", ":troop_faction_no", slot_faction_religion),
 	(troop_set_slot, ":troop_no", slot_troop_religion, ":religion"),
 	(try_end),
@@ -100053,6 +100435,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	(troop_get_slot, ":party_no", ":lord", slot_troop_leaded_party),
 	(gt, ":party_no", 0),
 	(party_is_active, ":party_no"),
+	(call_script, "script_cf_historical_starting_royal_companion_space", ":party_no", ":troop_no"),
 	(party_add_members, ":party_no", ":troop_no", 1),
 	(troop_set_slot, ":troop_no", slot_troop_embedded_party, ":party_no"),
 	(troop_set_slot, ":troop_no", slot_troop_original_faction, ":troop_faction_no"),
@@ -103501,6 +103884,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (troop_get_slot, ":troop_culture", ":troop_no", slot_troop_culture),
 (assign, ":new_religion", -1),
 	(try_begin),
+	(this_or_next|eq, ":troop_religion", slot_religion_semitic_paganism),
 	(eq, ":troop_religion", slot_religion_paganism), #If a Pagan join a Christian or Zoroastrian kingdom, small chance to convert over time
 	(this_or_next|eq, ":troop_faction", "fac_kingdom_1"),
 	(this_or_next|eq, ":troop_faction", "fac_kingdom_2"),
@@ -103558,6 +103942,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (else_try),
 (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_judaism),
 (str_store_string, s29, "@Judaism"),
+(else_try),
+(troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_semitic_paganism),
+(str_store_string, s29, "@Semitic Paganism"),
 (else_try),
 (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_zurvanism),
 (str_store_string, s29, "@Zurvanite Zoroastrianism"),
@@ -103727,7 +104114,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (troop_set_slot, "trp_indigenoi_noble_9", slot_troop_religion, slot_religion_paganism), # Kargata of the Merens
 (troop_set_slot, "trp_indigenoi_noble_9", slot_troop_culture, "fac_culture_minor_6"),
 (troop_set_slot, "trp_indigenoi_noble_10", slot_troop_religion, slot_religion_christian_miaphysite), #ghassanid
-(troop_set_slot, "trp_indigenoi_noble_10", slot_troop_culture, "fac_culture_empire"), #replace with Arab
+(troop_set_slot, "trp_indigenoi_noble_10", slot_troop_culture, "fac_culture_arabic"), # Arab
 (troop_set_slot, "trp_indigenoi_noble_11", slot_troop_religion, slot_religion_paganism), # Kanaken Picpanda
 (troop_set_slot, "trp_indigenoi_noble_11", slot_troop_culture, "fac_culture_minor_6"),
 (troop_set_slot, "trp_indigenoi_noble_12", slot_troop_religion, slot_religion_paganism),
@@ -103740,7 +104127,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (troop_set_slot, "trp_indigenoi_macenites_noble_2", slot_troop_religion, slot_religion_christian_donatist),
 (troop_set_slot, "trp_indigenoi_macenites_noble_2", slot_troop_culture, "fac_culture_11"),
 
-(faction_set_slot, "fac_coptic_rebels", slot_faction_culture, "fac_culture_minor_3"),
+(faction_set_slot, "fac_coptic_rebels", slot_faction_culture, "fac_culture_coptic"),
 (faction_set_slot, "fac_coptic_rebels", slot_faction_religion, slot_religion_christian_miaphysite),
 (faction_set_slot, "fac_coptic_rebels", slot_faction_tier_1_troop, "trp_coptic_youth"),
 (faction_set_slot, "fac_coptic_rebels", slot_faction_tier_2_troop, "trp_coptic_watchman"),
@@ -103752,7 +104139,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (add_troop_note_tableau_mesh, "trp_coptic_agitator", "tableau_troop_note_mesh"),
 (troop_set_note_available, "trp_coptic_agitator", 0),
 (troop_set_slot, "trp_coptic_agitator", slot_troop_religion, slot_religion_christian_miaphysite),
-(troop_set_slot, "trp_coptic_agitator", slot_troop_culture, "fac_culture_minor_3"),
+(troop_set_slot, "trp_coptic_agitator", slot_troop_culture, "fac_culture_coptic"),
   ]),
 #madsci put some reinforcements if regular reinforcement fails, for example the town is owned by a bandit faction
   ("check_center_size",
@@ -104559,6 +104946,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (else_try),
         (eq, ":religion", slot_religion_judaism),
         (str_store_string, s10, "@Judaism"),
+        (else_try),
+        (eq, ":religion", slot_religion_semitic_paganism),
+        (str_store_string, s10, "@Semitic Paganism"),
       (try_end),
    ]),
 
@@ -104639,6 +105029,155 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (try_end),
   ]),
 
+
+  ("historical_display_culture", [
+    (store_script_param_1, ":troop_no"),
+    (try_begin),
+      (eq, ":troop_no", "trp_knight_1_1"),
+      (str_store_string, s27, "@Romano-Germanic"),
+    (else_try),
+      (eq, ":troop_no", "trp_knight_2_2"),
+      (str_store_string, s27, "@Romano-Alanic"),
+    (else_try),
+      (eq, ":troop_no", "trp_knight_2_3"),
+      (str_store_string, s27, "@Romano-Alanic"),
+    (else_try),
+      (eq, ":troop_no", "trp_knight_2_7"),
+      (str_store_string, s27, "@Isaurian"),
+    (else_try),
+      (eq, ":troop_no", "trp_knight_2_6"),
+      (str_store_string, s27, "@Isaurian"),
+    (else_try),
+      (eq, ":troop_no", "trp_knight_2_14"),
+      (str_store_string, s27, "@Romano-Gothic"),
+    (else_try),
+      (eq, ":troop_no", "trp_knight_6_14"),
+      (str_store_string, s27, "@Bactrian"),
+    (else_try),
+      (eq, ":troop_no", "trp_historical_tonantius"),
+      (str_store_string, s27, "@Gallo-Roman"),
+    (else_try),
+      (eq, ":troop_no", "trp_king_companion_6"),
+      (str_store_string, s27, "@Isaurian"),
+    (else_try),
+      (eq, ":troop_no", "trp_historical_orestes"),
+      (str_store_string, s27, "@Pannonian Roman"),
+    (else_try),
+      (eq, ":troop_no", "trp_historical_arvandus"),
+      (str_store_string, s27, "@Gallo-Roman"),
+    (else_try),
+      (eq, ":troop_no", "trp_historical_narsai"),
+      (str_store_string, s27, "@Syriac"),
+    (else_try),
+      (eq, ":troop_no", "trp_sidonius_apollinaris"),
+      (str_store_string, s27, "@Gallo-Roman"),
+    (else_try),
+      (eq, ":troop_no", "trp_knight_1_2"),
+      (str_store_string, s27, "@Gallo-Roman"),
+    (else_try),
+      (troop_get_slot, ":culture", ":troop_no", slot_troop_culture),
+      (gt, ":culture", 0),
+      (str_store_faction_name, s27, ":culture"),
+    (else_try),
+      (str_store_string, s27, "@Unknown"),
+    (try_end),
+  ]),
+  ("update_historical_tavern_visitors", [
+    (try_begin),
+      (neg|troop_slot_eq, "trp_historical_orestes", slot_troop_occupation, dplmc_slto_dead),
+      (troop_get_slot, ":old_town", "trp_historical_orestes", slot_troop_cur_center),
+      (try_begin),
+        (is_between, ":old_town", towns_begin, towns_end),
+        (party_slot_ge, ":old_town", slot_center_is_besieged_by, 1),
+      (else_try),
+        (assign, ":town", "p_town_13"),
+        (store_random_in_range, ":pick", 0, 2),
+        (try_begin),
+          (eq, ":pick", 1),
+          (assign, ":town", "p_town_9"),
+        (try_end),
+        (troop_set_slot, "trp_historical_orestes", slot_troop_cur_center, ":town"),
+      (try_end),
+    (try_end),
+    (try_begin),
+      (neg|troop_slot_eq, "trp_historical_arvandus", slot_troop_occupation, dplmc_slto_dead),
+      (troop_get_slot, ":old_town", "trp_historical_arvandus", slot_troop_cur_center),
+      (try_begin),
+        (is_between, ":old_town", towns_begin, towns_end),
+        (party_slot_ge, ":old_town", slot_center_is_besieged_by, 1),
+      (else_try),
+        (assign, ":town", "p_town_16"),
+        (store_random_in_range, ":pick", 0, 2),
+        (try_begin),
+          (eq, ":pick", 1),
+          (assign, ":town", "p_town_15"),
+        (try_end),
+        (troop_set_slot, "trp_historical_arvandus", slot_troop_cur_center, ":town"),
+      (try_end),
+    (try_end),
+    (try_begin),
+      (neg|troop_slot_eq, "trp_historical_tonantius", slot_troop_occupation, dplmc_slto_dead),
+      (troop_get_slot, ":old_town", "trp_historical_tonantius", slot_troop_cur_center),
+      (try_begin),
+        (is_between, ":old_town", towns_begin, towns_end),
+        (party_slot_ge, ":old_town", slot_center_is_besieged_by, 1),
+      (else_try),
+        (assign, ":town", "p_town_16"),
+        (store_random_in_range, ":pick", 0, 2),
+        (try_begin),
+          (eq, ":pick", 1),
+          (assign, ":town", "p_town_3"),
+        (try_end),
+        (troop_set_slot, "trp_historical_tonantius", slot_troop_cur_center, ":town"),
+      (try_end),
+    (try_end),
+    (try_begin),
+      (neg|troop_slot_eq, "trp_historical_narsai", slot_troop_occupation, dplmc_slto_dead),
+      (troop_get_slot, ":old_town", "trp_historical_narsai", slot_troop_cur_center),
+      (try_begin),
+        (is_between, ":old_town", towns_begin, towns_end),
+        (party_slot_ge, ":old_town", slot_center_is_besieged_by, 1),
+      (else_try),
+        (assign, ":town", "p_town_20"),
+        (store_random_in_range, ":pick", 0, 2),
+        (try_begin),
+          (eq, ":pick", 1),
+          (assign, ":town", "p_town_19"),
+        (try_end),
+        (troop_set_slot, "trp_historical_narsai", slot_troop_cur_center, ":town"),
+      (try_end),
+    (try_end),
+  ]),
+  # Startup only: one retainer per ruler, except the original Hunnic pair.
+  ("cf_historical_starting_royal_companion_space", [
+    (store_script_param_1, ":party_no"),
+    (store_script_param_2, ":candidate"),
+    (assign, ":count", 0),
+    (try_for_range, ":companion", king_companions_begin, king_companions_end),
+      (party_count_members_of_type, ":num", ":party_no", ":companion"),
+      (val_add, ":count", ":num"),
+    (try_end),
+    (assign, ":allowed", 0),
+    (try_begin),
+      (eq, ":count", 0),
+      (assign, ":allowed", 1),
+    (else_try),
+      (eq, ":count", 1),
+      (party_stack_get_troop_id, ":leader", ":party_no", 0),
+      (eq, ":leader", "trp_kingdom_23_lord"),
+      (this_or_next|eq, ":candidate", "trp_king_companion_2"),
+      (eq, ":candidate", "trp_king_companion_3"),
+      (assign, ":other", "trp_king_companion_2"),
+      (try_begin),
+        (eq, ":candidate", "trp_king_companion_2"),
+        (assign, ":other", "trp_king_companion_3"),
+      (try_end),
+      (party_count_members_of_type, ":other_count", ":party_no", ":other"),
+      (eq, ":other_count", 1),
+      (assign, ":allowed", 1),
+    (try_end),
+    (eq, ":allowed", 1),
+  ]),
 ]
 
 

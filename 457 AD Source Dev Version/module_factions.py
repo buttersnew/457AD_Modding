@@ -49,10 +49,11 @@ factions = [
   ("culture_19",  "Irish", 0, 0.9, [], []),
   ("culture_20",  "Slavic", 0, 0.9, [], []),
   ("culture_21",  "Finnic", 0, 0.9, [], []),
+  ("culture_coptic", "Coptic", 0, 0.9, [], []),
+  ("culture_arabic", "Arabic", 0, 0.9, [], []),
   #minor cultures
   ("culture_minor_1",  "Hispano-Roman", 0, 0.9, [], []),
   #("culture_minor_2",  "Uralic", 0, 0.9, [], []),
-  ("culture_minor_3",  "Coptic", 0, 0.9, [], []),
   ("culture_minor_4",  "Frisian", 0, 0.9, [], []),
   ("culture_minor_5",  "Baltic", 0, 0.9, [], []),
   ("culture_minor_6",  "Morden", 0, 0.9, [], []),
@@ -100,6 +101,7 @@ factions = [
   ("kingdom_34",  "Veneti", 0, 0.9,[("outlaws",-0.75),("peasant_rebels", -0.1),("deserters", -0.05),("forest_bandits", -0.05),("berber_rebels", -0.05),("coptic_rebels", -0.05),("manhunters",0.6),("kingdom_23",-0.75),("minor_saraguroi",-0.75),("minor_onoguroi",-0.75),("minor_kutriguroi",-0.75),("minor_sabiroi",-0.75)], [], 0xD7C99D),
   ("kingdom_35",  "Mordvins", 0, 0.9,[("outlaws",-0.75),("peasant_rebels", -0.1),("deserters", -0.05),("forest_bandits", -0.05),("berber_rebels", -0.05),("coptic_rebels", -0.05),("manhunters",0.6),("kingdom_23",-0.75),("minor_saraguroi",-0.75),("minor_onoguroi",-0.75),("minor_kutriguroi",-0.75),("minor_sabiroi",-0.75)], [], 0x863CC6),
   ("kingdom_36",  "Ebodalo",    0, 0.9, [("saxons", -0.5),("outlaws",-0.05),("peasant_rebels", -0.1),("deserters", -0.02),("mountain_bandits", -0.05),("forest_bandits", -0.05),("berber_rebels", -0.05),("coptic_rebels", -0.05)], [], 0x80E7EE),
+  ("kingdom_37", "Al-Manadhira", 0, 0.9, [("saxons", -0.5),("outlaws",-0.05),("peasant_rebels",-0.1),("deserters",-0.02),("mountain_bandits",-0.05),("forest_bandits",-0.05),("berber_rebels",-0.05),("coptic_rebels",-0.05)], [], 0xEDFF72),
 
 
 #madsci Spanish rebel factions, will be renamed automatically by a script depending on where they start
@@ -170,6 +172,7 @@ factions = [
   ("zoroastrians","Mazdaist Zoroastrians", 0, 0.5,[("kingdom_6", 0.9)], [], 0xFFFFFF), #very friendly with the sassanids
   ("zurvanism","Zurvanite Zoroastrians", 0, 0.5,[("kingdom_6", 0.9)], [], 0xFFFFFF), #very friendly with the sassanids
   ("jews","Jews", 0, 0.5,[("arian_christians",-0.05),("coptic_christians",-0.05),("roman_christians",-0.05),("nestorian_christians",-0.05),("donatist_christians",-0.05),("pagans",-0.05),("roman_pagans",-0.05),("zoroastrians",-0.05)], [], 0xFFFFFF), #used for later
+  ("semitic_pagans", "Semitic Paganism", 0, 0.5, [], [], 0xFFFFFF),
   ("religion_end","Religions End", 0, 0.5,[], [], 0xFFFFFF), 
 
 ]

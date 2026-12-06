@@ -530,6 +530,8 @@ scenes = [
     [],[],"outer_terrain_plain"),
   ("town_53_center",sf_generate,"none", "none", (0,0),(100,100),-100,"0x0000000030000500000715c5000057cd000035390000272c",
     [],[],"outer_terrain_plain"),
+  ("town_54_center",sf_generate,"none", "none",(0,0),(100,100),-100,"0x00000001300010c800054d5c00004af000005d3f00002ca0",
+    [],[],"outer_terrain_desert"),
 
   ("town_1_castle",sf_indoors,"viking_interior_keep_a", "bo_viking_interior_keep_a", (-100,-100),(100,100),-100,"0",
     ["exit"],["town_1_seneschal"]),
@@ -656,6 +658,8 @@ scenes = [
     ["exit"],["town_52_seneschal"]),
   ("town_53_castle",sf_indoors, "interior_castle_j", "bo_interior_castle_j", (-100,-100),(100,100),-100,"0",
     ["exit"],["town_53_seneschal"]),
+  ("town_54_castle",sf_indoors, "viking_interior_keep_a", "bo_viking_interior_keep_a", (-100,-100),(100,100),-100,"0",
+    ["exit"],["town_54_seneschal"]),
 
 
   ("town_1_tavern",sf_indoors,"viking_interior_tavern_a", "bo_viking_interior_tavern_a", (-100,-100),(100,100),-100,"0",
@@ -779,6 +783,8 @@ scenes = [
     ["exit"],[]),
   ("town_53_tavern",sf_indoors, "interior_tavern_b", "bo_interior_tavern_b", (-100,-100),(100,100),-100,"0",
     ["exit"],[]),
+  ("town_54_tavern",sf_indoors, "roman_tavern", "bo_roman_tavern", (-100,-100),(100,100),-100,"0",
+    ["exit"],[]),
 
 
   ("town_1_store",sf_indoors,"viking_interior_merchant_a", "bo_viking_interior_merchant_a", (-100,-100),(100,100),-100,"0",
@@ -896,6 +902,8 @@ scenes = [
   ("town_52_store",sf_indoors,"interior_town_house_e", "bo_interior_town_house_e", (-100,-100),(100,100),-100,"0",
     ["exit"],[]),
   ("town_53_store",sf_indoors,"interior_town_house_e", "bo_interior_town_house_e", (-100,-100),(100,100),-100,"0",
+    ["exit"],[]),
+  ("town_54_store",sf_indoors, "interior_town_house_steppe_d", "bo_interior_town_house_steppe_d", (-100,-100),(100,100),-100,"0",
     ["exit"],[]),
 
   ("town_1_arena",sf_generate,"none", "none", (0,0),(100,100),-100,"0xa0001d9300031ccb0000156f000048ba0000361c",
@@ -1017,6 +1025,8 @@ scenes = [
     [],[],"outer_terrain_plain"),
   ("town_53_arena",sf_generate,"none", "none", (0,0),(100,100),-100,"0xa0001d9300031ccb0000156f000048ba0000361c",
     [],[],"outer_terrain_plain"),
+  ("town_54_arena",sf_generate,"none", "none", (0,0),(100,100),-100,"0x00000002200005000005f57b00005885000046bd00006d9c",
+    [],[],"outer_terrain_desert"),
 
 ("town_1_prison",sf_indoors,"interior_prison_cell_a", "bo_interior_prison_cell_a", (-100,-100),(100,100),-100,"0",
     [],[]),
@@ -1133,6 +1143,8 @@ scenes = [
     ["exit"],[]),
   ("town_53_prison",sf_indoors,"interior_prison_cell_a", "bo_interior_prison_cell_a", (-100,-100),(100,100),-100,"0",
     ["exit"],[]),
+  ("town_54_prison",sf_indoors,"interior_prison_o", "bo_interior_prison_o", (-100,-100),(100,100),-100,"0",
+    ["exit"],[]),
 
   ("town_1_walls",sf_generate,"none", "none", (0,0),(100,100),-100,"0x00000001300010c800054d5c00004af000005d3f00002ca0",
     [],[],"outer_terrain_plain"),
@@ -1248,6 +1260,8 @@ scenes = [
     [],[],"outer_terrain_plain"),
   ("town_53_walls",sf_generate,"none", "none", (0,0),(100,100),-100,"0x0000000030000500000715c5000057cd000035390000272c",
     [],[],"outer_terrain_plain"),
+  ("town_54_walls",sf_generate,"none", "none", (0,0),(100,100),-100,"0x00000001300010c800054d5c00004af000005d3f00002ca0",
+    [],[],"outer_terrain_desert"),
 
   ("town_1_alley",sf_generate,"none", "none", (0,0),(100,100),-100,"0x300bc5430001e0780000448a0000049f00007932",
     [],[],"outer_terrain_plain"),
@@ -1362,6 +1376,8 @@ scenes = [
     [],[],"outer_terrain_plain"),
   ("town_53_alley",sf_generate,"none", "none", (0,0),(100,100),-100,"0x0000000030000500000715c5000057cd000035390000272c",
     [],[],"outer_terrain_plain"),
+  ("town_54_alley",sf_generate,"none", "none", (0,0),(100,100),-100,"0x000000005a024714000d23480000076300004ce100002de9",
+    [],[],"outer_terrain_desert"),
 
 
 #0x30054d228004050000005a768000688400002e3b

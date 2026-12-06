@@ -308,6 +308,38 @@ dialogs = [
 
                (eq, 1, 0)],
 "{!}Warning: This line is never displayed. It is just for storing conversation variables.", "close_window", []],
+  # Historical tavern conversations (fictional dialogue grounded in the period).
+  [trp_historical_orestes, "start", [(eq, "$talk_context", tc_tavern_talk)], "I once carried the words of Attila to Roman envoys. The court of a king is a dangerous place for a man who knows how to write.", "historical_orestes_talk", []],
+  [trp_historical_orestes|plyr, "historical_orestes_talk", [], "What became of the Huns?", "historical_orestes_answer", []],
+  [trp_historical_orestes, "historical_orestes_answer", [], "The sons of Attila inherited his name, but not his authority. The peoples who once sent tribute now bargain for themselves. Rome would do well to remember that a broken confederation is not necessarily a peaceful one.", "historical_orestes_talk", []],
+  [trp_historical_orestes|plyr, "historical_orestes_talk", [], "Farewell.", "close_window", []],
+  [trp_historical_arvandus, "start", [(eq, "$talk_context", tc_tavern_talk)], "I am Arvandus. I have spent more time among petitions and accounts than among soldiers.", "historical_arvandus_talk", []],
+  [trp_historical_arvandus|plyr, "historical_arvandus_talk", [], "What troubles Gaul?", "historical_arvandus_answer", []],
+  [trp_historical_arvandus, "historical_arvandus_answer", [], "A prefect must collect revenues, keep the roads safe and persuade the great landowners to obey. When soldiers go unpaid, a single letter can do more harm than a hundred swords.", "historical_arvandus_talk", []],
+  [trp_historical_arvandus|plyr, "historical_arvandus_talk", [], "Farewell.", "close_window", []],
+  [trp_historical_tonantius, "start", [(eq, "$talk_context", tc_tavern_talk)], "I am Tonantius Ferreolus. I once served as praetorian prefect of Gaul. These days the affairs of our cities give me no less cause for concern.", "historical_tonantius_talk", []],
+  [trp_historical_tonantius|plyr, "historical_tonantius_talk", [], "How did Gaul endure the invasion of Attila?", "historical_tonantius_answer", []],
+  [trp_historical_tonantius, "historical_tonantius_answer", [], "When Attila came, Romans and Goths had good reason to put aside their quarrels. A province cannot be defended by soldiers alone: its towns must furnish supplies, its estates must feed the hungry, and its leading men must keep faith with one another.", "historical_tonantius_talk", []],
+  [trp_historical_tonantius|plyr, "historical_tonantius_talk", [], "Farewell.", "close_window", []],
+  # Religion discussion (informational only).
+  [anyone|plyr, "miaphysite_talk_1", [], "Can you tell me about your religion?", "religion_explain_1_miaphysite", []],
+  [anyone, "religion_explain_1_miaphysite", [], "We follow the teaching of Cyril of Alexandria. The Word of God became truly man, without ceasing to be God. We confess one incarnate nature of the Word, in whom divinity and humanity are united without confusion. We fear that the definition adopted at Chalcedon might divide what is one in Christ. Do not mistake us for those who deny his humanity.", "miaphysite_talk_1", []],
+  [trp_historical_narsai, "start", [(eq, "$talk_context", tc_tavern_talk)], "I am Narsai, a teacher of the Scriptures. A school may be carried in the minds of its pupils even when its doors are shut.", "nestorian_talk_1", []],
+  # Religion discussion (informational only).
+  [anyone|plyr, "nestorian_talk_1", [], "Can you tell me about your religion?", "religion_explain_3_nestorian", []],
+  [anyone, "religion_explain_3_nestorian", [], "In our churches we study the Scriptures, often in Syriac, and honour teachers such as Theodore of Mopsuestia. We insist that Christ is truly divine and truly human, and that neither is lost in their union. We are wary of words that seem to confuse the two. Our brethren in Persia have their own bishops and schools, though disputes over these teachings continue.", "nestorian_talk_1", []],
+  [trp_historical_narsai|plyr, "nestorian_talk_1", [], "What do you teach?", "historical_narsai_answer", []],
+  [trp_historical_narsai, "historical_narsai_answer", [], "We study the Scriptures in Syriac and attend carefully to the humanity and divinity of Christ. The writings of Theodore of Mopsuestia have much to teach us. A scholar should not mistake a dispute over words for a licence to persecute his neighbour.", "nestorian_talk_1", []],
+  # Religion discussion (informational only).
+  [anyone|plyr, "chalcedonian_bishop_talk", [], "Can you tell me about your religion?", "religion_explain_0_chalcedonian", []],
+  [anyone, "religion_explain_0_chalcedonian", [], "We confess one Lord, Jesus Christ, truly God and truly man. At Chalcedon, the bishops affirmed that his divinity and humanity remain distinct yet united in one person. Neither is diminished by the other. We hold to the faith of Nicaea, receive baptism and the Eucharist, and seek salvation through Christ. Not all Christians accept the council's words.", "chalcedonian_bishop_talk", []],
+  [trp_king_companion_3, "start", [(eq, "$talk_context", tc_tavern_talk), (troop_slot_eq, "$g_talk_troop", slot_troop_occupation, 0), (neg|troop_slot_ge, "$g_talk_troop", slot_troop_embedded_party, 1)], "I am Duptun. Once a man could ride across these lands beneath the protection of Attila. Those days are gone.", "king_companion_3_talk", []],
+  [trp_king_companion_3|plyr, "king_companion_3_talk", [], "What is life like after Attila?", "king_companion_3_answer", []],
+  [trp_king_companion_3, "king_companion_3_answer", [], "Now a rider must know whose horses drink at each river and whose men demand tribute. Dengizich will not easily forget the authority his father held.", "king_companion_3_talk", []],
+  [trp_king_companion_3|plyr, "king_companion_3_talk", [], "Farewell.", "close_window", []],
+  [anyone, "start", [(eq, "$talk_context", tc_tavern_talk), (is_between, "$g_talk_troop", king_companions_begin, king_companions_end), (troop_slot_eq, "$g_talk_troop", slot_troop_occupation, 0), (neg|troop_slot_ge, "$g_talk_troop", slot_troop_embedded_party, 1)], "I am taking refuge here until I can return to service.", "historical_retainer_refuge", []],
+  [anyone|plyr, "historical_retainer_refuge", [], "I wish you well.", "close_window", []],
+
 ##Tavern commoner's dialog turned off
   [anyone|plyr,"start",[(eq,"$talk_context",tc_tavern_talk),(is_between,"$g_talk_troop",walkers_begin,walkers_end)],
    "This person looks quite busy. I think I shouldn't interrupt...","close_window",[]],
@@ -12865,6 +12897,33 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 
 
 [anyone|plyr,"lord_talk_convert_choice", [
+(neg|troop_slot_eq, "$g_talk_troop", slot_troop_religion, slot_religion_semitic_paganism),
+(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),
+],
+"Semitic Paganism.", "lord_talk_convert_semitic_pagan",[
+]],
+[anyone,"lord_talk_convert_semitic_pagan", [
+(neq, "$background_type", cb_priest), #madsci
+(neg|main_party_has_troop, "trp_semitic_pagan_priest"),
+],
+"You don't have a Semitic Pagan priest with you.", "lord_pretalk",[]],
+[anyone,"lord_talk_convert_semitic_pagan", [],
+"Very well, I will convert to Semitic Paganism.", "lord_pretalk",[
+(try_begin),
+(neq, "$background_type", cb_priest), #madsci
+(remove_member_from_party, "trp_semitic_pagan_priest"),
+(try_end),
+(troop_set_slot, "$g_talk_troop", slot_troop_religion, slot_religion_semitic_paganism),
+(try_begin),
+(troop_get_slot, ":kingdom_hero_party", "$g_talk_troop", slot_troop_leaded_party),
+(gt, ":kingdom_hero_party", 0),
+(party_is_active, ":kingdom_hero_party"),
+(party_add_members, ":kingdom_hero_party", "trp_semitic_pagan_priest", 1),
+(try_end),
+]],
+
+
+[anyone|plyr,"lord_talk_convert_choice", [
 (neg|troop_slot_eq, "$g_talk_troop", slot_troop_religion, slot_religion_zoroastrianism),
 (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zoroastrianism),
 ],
@@ -20578,6 +20637,11 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
     (quest_set_slot, "qst_the_wolfmen", slot_quest_current_state, 1),
     (enable_party, "p_wolfmen_lair"),
   ]],
+
+[trp_knight_6_14|plyr, "lord_talk", [(neg|faction_slot_eq, "fac_kingdom_6", slot_faction_leader, "trp_kingdom_6_pretender"),],
+  "What do you think of Peroz's claim?", "kirdir_peroz_reply", []],
+[anyone, "kirdir_peroz_reply", [],
+  "The eastern lands have suffered much beneath the weight of war. A king must do more than inherit his father's crown. He must protect those who uphold it. If Peroz can offer such protection, he will find many willing to stand beside him.", "lord_pretalk", []],
 
 [trp_kingdom_1_lord|plyr,"lord_talk", [(eq, "$majorian_dialog", 0),],
   "Hail to you, Augustus! I am {playername}, and I came to bring you my respects.","majorian_unique_dialogue_1",[]],
@@ -29226,7 +29290,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
 #get the money
 [anyone|plyr, "lord_ask_calculated_ransom",
 [], "For sure.","lord_lend_ransom_accept",[
-  (call_script, "script_lend_money_for_ransom", "$g_talk_troop"),
+  (call_script, "script_lend_money_for_ransom", "$g_talk_troop", 0),
 ]],
 
 #reset calculated amount
@@ -49747,6 +49811,27 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ##diplomacy start+ replace instances of {sir/madam} with {my lord/my lady} or {your highness} if appropriate,
 #using s0 and script_dplmc_print_subordinate_says_sir_madame_to_s0"
   [anyone,"member_chat", [(call_script, "script_dplmc_print_subordinate_says_sir_madame_to_s0"),], "Your orders {s0}?", "regular_member_talk",[]],
+  # Religion discussion (informational only).
+  [trp_roman_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_19_chalcedonian", []],
+  [trp_roman_priest, "religion_explain_19_chalcedonian", [], "We confess one Lord, Jesus Christ, truly God and truly man. At Chalcedon, the bishops affirmed that his divinity and humanity remain distinct yet united in one person. Neither is diminished by the other. We hold to the faith of Nicaea, receive baptism and the Eucharist, and seek salvation through Christ. Not all Christians accept the council's words.", "regular_member_talk", []],
+  [trp_arian_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_20_arian", []],
+  [trp_arian_priest, "religion_explain_20_arian", [], "We worship the Father, the one God without beginning, and honour his only-begotten Son, our Lord Jesus Christ, through whom all things were made. We confess the Son to be like the Father according to the Scriptures, but do not say that they are of one substance. In this we differ from the bishops who uphold Nicaea. We too baptise, pray and partake of the holy mysteries.", "regular_member_talk", []],
+  [trp_coptic_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_21_miaphysite", []],
+  [trp_coptic_priest, "religion_explain_21_miaphysite", [], "We follow the teaching of Cyril of Alexandria. The Word of God became truly man, without ceasing to be God. We confess one incarnate nature of the Word, in whom divinity and humanity are united without confusion. We fear that the definition adopted at Chalcedon might divide what is one in Christ. Do not mistake us for those who deny his humanity.", "regular_member_talk", []],
+  [trp_pagan_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_22_general_pagan", []],
+  [trp_pagan_priest, "religion_explain_22_general_pagan", [], "We keep the customs of our ancestors, honour the sacred powers of our people and make offerings for protection and prosperity. The rites of one tribe are not necessarily those of another. It is best to speak with the priests of a particular people if you wish to learn their gods and stories.", "regular_member_talk", []],
+  [trp_semitic_pagan_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_23_semitic", []],
+  [trp_semitic_pagan_priest, "religion_explain_23_semitic", [], "The tribes of Arabia honour the gods of their ancestors. Some seek the favour of Allat, al-Uzza or Manat; other peoples have different gods and sacred places. At sanctuaries we bring offerings, make vows and ask for protection on our journeys. Not every tribe follows the same rites, and many Arabs now follow the teachings of Christ or the God of Israel.", "regular_member_talk", []],
+  [trp_zoroastrian_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_24_zoroastrian", []],
+  [trp_zoroastrian_priest, "religion_explain_24_zoroastrian", [], "We follow the teachings of Zarathustra and honour Ohrmazd, the Wise Lord. Truth and good order stand against the lies and destruction of Ahriman. Each person must choose good thoughts, good words and good deeds. We tend the sacred fire as a sign of purity and reverence, not as a god in itself, and seek to keep creation free from pollution.", "regular_member_talk", []],
+  [trp_roman_pagan_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_25_general_roman", []],
+  [trp_roman_pagan_priest, "religion_explain_25_general_roman", [], "We honour the old gods and keep the sacred rites passed down by our ancestors. The gods revered in Rome, Greece and Egypt have their own traditions, and not every worshipper understands them in the same way. We seek their favour through prayers and offerings, even though many of the old temples have fallen silent.", "regular_member_talk", []],
+  [trp_nestorian_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_26_nestorian", []],
+  [trp_nestorian_priest, "religion_explain_26_nestorian", [], "In our churches we study the Scriptures, often in Syriac, and honour teachers such as Theodore of Mopsuestia. We insist that Christ is truly divine and truly human, and that neither is lost in their union. We are wary of words that seem to confuse the two. Our brethren in Persia have their own bishops and schools, though disputes over these teachings continue.", "regular_member_talk", []],
+  [trp_donatist_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_27_donatist", []],
+  [trp_donatist_priest, "religion_explain_27_donatist", [], "Our fathers endured the persecutions in Africa. Some churchmen handed sacred books over to the authorities, and we would not accept bishops ordained through those who betrayed the faith. We believe the Church must remain faithful and holy, and do not recognise the baptism of those outside its communion. Other bishops contend that the grace of the sacrament does not depend on the worthiness of its minister.", "regular_member_talk", []],
+  [trp_zoroastrian_priest|plyr, "regular_member_talk", [], "What do you know of Zurvan and the origin of the two spirits?", "religion_explain_28_zurvan", []],
+  [trp_zoroastrian_priest, "religion_explain_28_zurvan", [], "Some of our learned men say that Zurvan, boundless Time, preceded both Ohrmazd and Ahriman, and that their conflict will endure only for its appointed span. Others reject this account and hold that the good Lord and the destructive spirit have separate origins. These matters are disputed among the priests. We must still choose truth and righteous deeds.", "regular_member_talk", []],
   [anyone|plyr,"regular_member_talk", [], "Tell me about yourself", "view_regular_char_requested",[]],
   #SB : quest convenience
 
@@ -49802,10 +49887,10 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
       #copy max of facekeys, overriding tableau troop doesn't reflect equipment
       (str_store_troop_face_keys, s13, "$g_talk_troop", 1),
-      (troop_set_face_keys, "trp_temp_array_b", s13, 0),
-      (troop_set_face_keys, "trp_temp_array_b", s13, 1),
       (troop_get_type, ":gender", "$g_talk_troop"),
       (troop_set_type, "trp_temp_array_b", ":gender"),
+      (troop_set_face_keys, "trp_temp_array_b", s13, 0),
+      (troop_set_face_keys, "trp_temp_array_b", s13, 1),
       # (troop_set_name, "trp_player", s10),
       (set_player_troop, "trp_temp_array_b"),
       (troop_clear_inventory, "trp_temp_array_c"),
@@ -51180,6 +51265,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_mithraist_leader, "start", [(eq, "$g_talk_troop_met", 1),], #already has met the player
    "Yes, {playername}?", "mithraist_leader_talk_met", []],
 
+  # Religion discussion (informational only).
+  [trp_mithraist_leader|plyr, "mithraist_leader_talk_met", [], "Can you tell me about your religion?", "religion_explain_18_mithraic", []],
+  [trp_mithraist_leader, "religion_explain_18_mithraic", [], "We honour Mithras in a brotherhood whose mysteries are taught to initiates. In our hidden sanctuaries we gather for sacred meals and contemplate the image of Mithras slaying the bull. Many soldiers once belonged to such fellowships. I may speak of these things, but the rites entrusted to initiates are not for me to reveal to strangers.", "mithraist_leader_talk_met", []],
   [trp_mithraist_leader|plyr, "mithraist_leader_talk_met", [
   (check_quest_active,"qst_mithras_quest"),
   (quest_slot_eq,"qst_mithras_quest",slot_quest_current_state, 4),
@@ -51654,6 +51742,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone, "start", [(is_between, "$g_talk_troop", "trp_arian_bishop_1", "trp_arian_bishops_end"),],
    "Good day, {sir/madam}. What do you need?", "arian_bishop_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [anyone|plyr, "arian_bishop_talk_1", [], "Can you tell me about your religion?", "religion_explain_2_arian", []],
+  [anyone, "religion_explain_2_arian", [], "We worship the Father, the one God without beginning, and honour his only-begotten Son, our Lord Jesus Christ, through whom all things were made. We confess the Son to be like the Father according to the Scriptures, but do not say that they are of one substance. In this we differ from the bishops who uphold Nicaea. We too baptise, pray and partake of the holy mysteries.", "arian_bishop_talk_1", []],
   [anyone|plyr, "arian_bishop_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I reject the council of Nicaea, and wish to commune with your church.", "arian_bishop_talk_convert_1", [
           (assign, "$g_player_faith", 1),
@@ -57654,6 +57745,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (neq, "$g_talk_troop", "trp_nestorian_abbot"),
 (neq, "$g_talk_troop", "trp_coptic_abbot"),
 (neq, "$g_talk_troop", "trp_arian_abbot"),
+(neq, "$g_talk_troop", "trp_donatist_abbot"), # allow the Donatist abbot to use his own dialogue
 (store_current_scene,":current_scene"),
 (this_or_next|eq,":current_scene","scn_christian_monastery"),
 (this_or_next|eq,":current_scene","scn_christian_monastery_desert"),
@@ -57680,7 +57772,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (store_current_scene,":current_scene"),(eq,":current_scene","scn_steppe_shrine"),
       ], "You should speak with our shaman.", "close_window",[]],
 
-  [anyone,"start", [(store_conversation_troop, "$g_talk_troop"),(neq, "$g_talk_troop", "trp_egyptian_pagan_high_priest"), #religious scene
+  [anyone,"start", [(store_conversation_troop, "$g_talk_troop"),(neq, "$g_talk_troop", "trp_semitic_pagan_high_priest"),(neq, "$g_talk_troop", "trp_egyptian_pagan_high_priest"), #religious scene
       (store_current_scene,":current_scene"),(eq,":current_scene","scn_siwa"),
       ], "You should speak with our priest.", "close_window",[]],
 
@@ -57732,6 +57824,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   #now for the special abbots/religious leaders - go to them to convert
   [trp_roman_abbot, "start", [],
    "Good day, {sir/madam}. What do you need?", "roman_abbot_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [trp_roman_abbot|plyr, "roman_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_4_chalcedonian", []],
+  [trp_roman_abbot, "religion_explain_4_chalcedonian", [], "We confess one Lord, Jesus Christ, truly God and truly man. At Chalcedon, the bishops affirmed that his divinity and humanity remain distinct yet united in one person. Neither is diminished by the other. We hold to the faith of Nicaea, receive baptism and the Eucharist, and seek salvation through Christ. Not all Christians accept the council's words.", "roman_abbot_talk_1", []],
   [trp_roman_abbot|plyr, "roman_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I wish be converted to Chalcedonian Christianity.", "roman_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 0),
@@ -57765,6 +57860,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_arian_abbot, "start", [],
    "Good day, {sir/madam}. What do you need?", "arian_abbot_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [trp_arian_abbot|plyr, "arian_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_5_arian", []],
+  [trp_arian_abbot, "religion_explain_5_arian", [], "We worship the Father, the one God without beginning, and honour his only-begotten Son, our Lord Jesus Christ, through whom all things were made. We confess the Son to be like the Father according to the Scriptures, but do not say that they are of one substance. In this we differ from the bishops who uphold Nicaea. We too baptise, pray and partake of the holy mysteries.", "arian_abbot_talk_1", []],
   [trp_arian_abbot|plyr, "arian_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I wish be converted to Arian Christianity.", "arian_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 1),
@@ -57797,6 +57895,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_coptic_abbot, "start", [],
    "Good day, {sir/madam}. What do you need?", "coptic_abbot_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [trp_coptic_abbot|plyr, "coptic_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_6_miaphysite", []],
+  [trp_coptic_abbot, "religion_explain_6_miaphysite", [], "We follow the teaching of Cyril of Alexandria. The Word of God became truly man, without ceasing to be God. We confess one incarnate nature of the Word, in whom divinity and humanity are united without confusion. We fear that the definition adopted at Chalcedon might divide what is one in Christ. Do not mistake us for those who deny his humanity.", "coptic_abbot_talk_1", []],
   [trp_coptic_abbot|plyr, "coptic_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I wish be converted to Miaphysite Christianity.", "coptic_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 2),
@@ -57831,6 +57932,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_nestorian_abbot, "start", [],
    "Good day, {sir/madam}. What do you need?", "nestorian_abbot_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [trp_nestorian_abbot|plyr, "nestorian_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_7_nestorian", []],
+  [trp_nestorian_abbot, "religion_explain_7_nestorian", [], "In our churches we study the Scriptures, often in Syriac, and honour teachers such as Theodore of Mopsuestia. We insist that Christ is truly divine and truly human, and that neither is lost in their union. We are wary of words that seem to confuse the two. Our brethren in Persia have their own bishops and schools, though disputes over these teachings continue.", "nestorian_abbot_talk_1", []],
   [trp_nestorian_abbot|plyr, "nestorian_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I wish be converted to Nestorian Christianity.", "nestorian_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 3),
@@ -57864,6 +57968,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_donatist_abbot, "start", [],
    "Good day, {sir/madam}. What do you need?", "donatist_abbot_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [trp_donatist_abbot|plyr, "donatist_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_8_donatist", []],
+  [trp_donatist_abbot, "religion_explain_8_donatist", [], "Our fathers endured the persecutions in Africa. Some churchmen handed sacred books over to the authorities, and we would not accept bishops ordained through those who betrayed the faith. We believe the Church must remain faithful and holy, and do not recognise the baptism of those outside its communion. Other bishops contend that the grace of the sacrament does not depend on the worthiness of its minister.", "donatist_abbot_talk_1", []],
   [trp_donatist_abbot|plyr, "donatist_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_donatist),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I wish be converted to Donatist Christianity.", "donatist_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 4),
@@ -57901,6 +58008,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Good day, {sir/madam}. What do you need?", "pagan_high_priest_talk_1", []], #opening
   [trp_steppe_pagan_priest, "start", [],
    "Good day, {sir/madam}. What do you need?", "pagan_high_priest_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [trp_pagan_high_priest|plyr, "pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_9_germanic", []],
+  [trp_pagan_high_priest, "religion_explain_9_germanic", [], "We honour the gods of our ancestors. Among my people, Wodan is sought for wisdom and victory, and the thunder god for strength and protection. We make offerings, keep our oaths and gather at sacred places. Names and customs differ from tribe to tribe, but we seek the favour of the gods in war, in the fields and in our households.", "pagan_high_priest_talk_1", []],
+  [trp_celtic_pagan_priest|plyr, "pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_10_celtic", []],
+  [trp_celtic_pagan_priest, "religion_explain_10_celtic", [], "Our people honour the gods and powers of the land, at springs, groves and other sacred places. We ask for protection, healing and good harvests, and remember the customs of our ancestors. Each people has its own names and stories for the gods. Many have now embraced the faith of Christ, but some still keep the older rites.", "pagan_high_priest_talk_1", []],
+  [trp_steppe_pagan_priest|plyr, "pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_11_steppe", []],
+  [trp_steppe_pagan_priest, "religion_explain_11_steppe", [], "We look to the sky above us and to the powers of the earth, and honour the spirits of those who came before us. We seek favourable signs before journeys and battles and make offerings in times of need. The customs of the peoples of the steppe are not all alike. My task is to tend the rites of my own people.", "pagan_high_priest_talk_1", []],
   [anyone|plyr, "pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I wish be converted to Paganism.", "pagan_high_priest_talk_convert_1", [
           (assign, "$g_player_faith", 5),
@@ -57940,8 +58054,57 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr, "pagan_high_priest_talk_1", [],
    "I do not need a man of faith right now, farewell.", "close_window", []],
 
+  [trp_semitic_pagan_high_priest, "start", [],
+   "Peace upon you, traveller. Here we honour the gods of our ancestors. What brings you to our sanctuary?", "semitic_pagan_high_priest_talk_1", []],
+  # Religion discussion (informational only).
+  [trp_semitic_pagan_high_priest|plyr, "semitic_pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_14_semitic", []],
+  [trp_semitic_pagan_high_priest, "religion_explain_14_semitic", [], "The tribes of Arabia honour the gods of their ancestors. Some seek the favour of Allat, al-Uzza or Manat; other peoples have different gods and sacred places. At sanctuaries we bring offerings, make vows and ask for protection on our journeys. Not every tribe follows the same rites, and many Arabs now follow the teachings of Christ or the God of Israel.", "semitic_pagan_high_priest_talk_1", []],
+  [anyone|plyr, "semitic_pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
+   "I wish to follow the traditional gods.", "semitic_pagan_high_priest_talk_convert_1", [
+          (assign, "$g_player_faith", slot_religion_semitic_paganism),
+          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_semitic_paganism), # christian
+          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_semitic_paganism),
+          (display_message, "@You now follow Semitic Paganism."),
+          (try_begin),
+            (store_relation,":rel","fac_semitic_pagans","fac_player_faction"),
+            (try_begin),
+              (lt,":rel",-5),
+              (call_script, "script_set_player_relation_with_faction", "fac_semitic_pagans", 1),
+            (else_try),
+              (call_script, "script_change_player_relation_with_faction", "fac_semitic_pagans", 5), #la q designemos
+            (try_end),
+          (try_end),
+          (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
+          (val_add, ":controversy", 5),
+          (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
+          (assign, "$g_player_converted", 1),
+   ]],
+  [anyone|plyr, "semitic_pagan_high_priest_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
+   "I would like to donate 500 siliquae to the sanctuary.", "semitic_pagan_high_priest_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_semitic_pagans", 5),]],
+  [anyone, "semitic_pagan_high_priest_talk_convert_1", [], #after player converts
+   "May the gods favour your offerings, {playername}.", "close_window", []],
+  [anyone, "semitic_pagan_high_priest_talk_donate_1", [], #after player donates
+   "Thank you for the donation, {playername}.", "close_window", []],
+  [anyone|plyr, "semitic_pagan_high_priest_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),
+    (store_troop_gold,":money","trp_player"),
+    (gt,":money",299),
+    (troops_can_join, 1),
+    ], #player is of the religion
+   "I would like to hire a priest (300 siliquae).", "semitic_pagan_high_priest_talk_hire", [(troop_remove_gold, "trp_player", 300),(party_add_members, "p_main_party","trp_semitic_pagan_priest",1),]],
+  [anyone, "semitic_pagan_high_priest_talk_hire", [],
+   "Very well.", "semitic_pagan_high_priest_talk_1", []],
+
+  [anyone|plyr, "semitic_pagan_high_priest_talk_1", [],
+   "I do not need a man of faith right now, farewell.", "close_window", []],
+
   [trp_zoroastrian_high_priest, "start", [],
    "Good day, {sir/madam}. What do you need?", "zoroastrian_high_priest_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_15_zoroastrian", []],
+  [trp_zoroastrian_high_priest, "religion_explain_15_zoroastrian", [], "We follow the teachings of Zarathustra and honour Ohrmazd, the Wise Lord. Truth and good order stand against the lies and destruction of Ahriman. Each person must choose good thoughts, good words and good deeds. We tend the sacred fire as a sign of purity and reverence, not as a god in itself, and seek to keep creation free from pollution.", "zoroastrian_high_priest_talk_1", []],
+  [trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [], "What do you know of Zurvan and the origin of the two spirits?", "religion_explain_16_zurvan", []],
+  [trp_zoroastrian_high_priest, "religion_explain_16_zurvan", [], "Some of our learned men say that Zurvan, boundless Time, preceded both Ohrmazd and Ahriman, and that their conflict will endure only for its appointed span. Others reject this account and hold that the good Lord and the destructive spirit have separate origins. These matters are disputed among the priests. We must still choose truth and righteous deeds.", "zoroastrian_high_priest_talk_1", []],
   [trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zoroastrianism),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I wish be converted to Zoroastrianism.", "zoroastrian_high_priest_talk_convert_1", [
           (assign, "$g_player_faith", 7),
@@ -57998,6 +58161,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Good day, {sir/madam}. What do you need?", "roman_pagan_high_priest_talk_1", []], #opening
   [trp_egyptian_pagan_high_priest, "start", [],
    "Good day, {sir/madam}. What do you need?", "roman_pagan_high_priest_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [trp_roman_pagan_high_priest|plyr, "roman_pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_12_roman", []],
+  [trp_roman_pagan_high_priest, "religion_explain_12_roman", [], "We honour the gods who have long watched over the cities and households of the Romans and Greeks. Jupiter, Minerva, Apollo and many others receive prayers and offerings. Some philosophers seek the divine unity behind the many gods, while ordinary folk keep the rites of their families. The old public sacrifices have been forbidden, but the memory of the gods has not vanished.", "roman_pagan_high_priest_talk_1", []],
+  [trp_egyptian_pagan_high_priest|plyr, "roman_pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_13_egyptian", []],
+  [trp_egyptian_pagan_high_priest, "religion_explain_13_egyptian", [], "Our ancestors honoured the gods of Egypt for many generations. Isis protects and heals, Osiris is associated with the dead and their renewal, and Amun is honoured in ancient traditions. The temples, offerings and sacred images once gave order to our lives. Many temples are now silent, but some still keep the customs handed down by our fathers.", "roman_pagan_high_priest_talk_1", []],
   [anyone|plyr, "roman_pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_roman_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I wish be converted to Roman Paganism.", "roman_pagan_high_priest_talk_convert_1", [
           (assign, "$g_player_faith", 6),
@@ -58057,6 +58225,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_eadric, "start", [],
    "Good day, {sir/madam}. What do you need?", "eadric_talk_1", []], #opening
+  # Religion discussion (informational only).
+  [trp_eadric|plyr, "eadric_talk_1", [], "Can you tell me about your religion?", "religion_explain_17_germanic", []],
+  [trp_eadric, "religion_explain_17_germanic", [], "We honour the gods of our ancestors. Among my people, Wodan is sought for wisdom and victory, and the thunder god for strength and protection. We make offerings, keep our oaths and gather at sacred places. Names and customs differ from tribe to tribe, but we seek the favour of the gods in war, in the fields and in our households.", "eadric_talk_1", []],
   [trp_eadric|plyr, "eadric_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),(eq,"$g_paganism_dedication",0),], #player is not following the germanic gods
    "I wish to follow the gods of the Germanic peoples.", "eadric_talk_pantheon_1", [
       (call_script, "script_change_player_piety", 1), #increase in piety

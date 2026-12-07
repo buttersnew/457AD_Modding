@@ -2933,6 +2933,8 @@ scripts = [
     (call_script, "script_give_center_to_lord", "p_town_53", "trp_knight_6_12", 0),
     (call_script, "script_give_center_to_lord", "p_castle_123", "trp_knight_6_13", 0),
     (call_script, "script_give_center_to_lord", "p_castle_124", "trp_knight_36_5", 0),
+    (call_script, "script_give_center_to_lord", "p_castle_4", "trp_knight_3_10", 0),
+
     ##diplomacy end+
 
 	  #Add home centers for claimants
@@ -3723,6 +3725,18 @@ scripts = [
       (lt, reg0, 35),
       (store_sub, ":peroz_relation_bonus", 35, reg0),
       (call_script, "script_troop_change_relation_with_troop", "trp_knight_6_14", "trp_kingdom_6_pretender", ":peroz_relation_bonus"),
+  (try_end),
+  # Eastern Roman court tension only; keep Ricimer's original relations intact
+  # because the Majorian assassination requires him to remain in the Western Empire.
+  (try_begin),
+      (faction_slot_eq, "fac_kingdom_2", slot_faction_leader, "trp_kingdom_2_lord"),
+      (troop_slot_eq, "trp_knight_2_2", slot_troop_occupation, slto_kingdom_hero),
+      (store_troop_faction, ":roman_general_faction", "trp_knight_2_2"),
+      (eq, ":roman_general_faction", "fac_kingdom_2"),
+      (call_script, "script_troop_get_relation_with_troop", "trp_kingdom_2_lord", "trp_knight_2_2"),
+      (gt, reg0, -10),
+      (store_sub, ":roman_relation_change", -10, reg0),
+      (call_script, "script_troop_change_relation_with_troop", "trp_kingdom_2_lord", "trp_knight_2_2", ":roman_relation_change"),
   (try_end),
   (assign, "$total_relation_subs", 0),
 
@@ -11690,7 +11704,7 @@ scripts = [
   (troop_set_slot, "trp_knight_15_6", slot_troop_spouse, "trp_kingdom_15_lady_5"), #lady4 + lord5
   (troop_set_slot, "trp_kingdom_15_lady_5", slot_troop_spouse, "trp_knight_15_6"),
   (troop_set_slot, "trp_kingdom_15_lady_6", slot_troop_father, "trp_knight_15_5"),
-  (troop_set_slot, "trp_kingdom_15_lady_6", slot_troop_mother, "trp_kingdom_15_lady_6"),
+  #(troop_set_slot, "trp_kingdom_15_lady_6", slot_troop_mother, "trp_kingdom_15_lady_4"),
   #New Iberian Family Tree
   (troop_set_slot, "trp_kingdom_16_lord", slot_troop_spouse, "trp_kingdom_16_lady_4"), #Married around 457
   (troop_set_slot, "trp_kingdom_16_lady_4", slot_troop_spouse, "trp_kingdom_16_lord"),
@@ -64704,6 +64718,16 @@ scripts = [
           #(display_message, "@{!}DEBUG : defend of {s32} is {reg0}, prosperity:{reg1}, enemy nearby:{reg2}, threat importance:{reg3}, distance: {reg4}"),
         (try_end),
 
+        # Sicily: the Vandals value holding Syracuse, but only respond to an existing threat.
+        (try_begin),
+          (eq, ":faction_no", "fac_kingdom_15"),
+          (eq, ":cur_center", "p_town_51"),
+          (gt, ":threat_score", 0),
+          (neg|faction_slot_eq, ":faction_no", slot_faction_leader, "trp_player"),
+          (val_mul, ":threat_score", 135),
+          (val_div, ":threat_score", 100),
+        (try_end),
+
         (gt, ":threat_score", ":maximum_threat_score"),
 
         (assign, ":most_threatened_center", ":cur_center"),
@@ -65302,11 +65326,75 @@ scripts = [
 		(assign, ":result", 1),
 		(str_store_faction_name, s17, ":third_party_war"),
 		(assign, ":explainer_string", "str_s12s15_wishes_to_be_at_peace_with_s16_so_as_to_pursue_the_war_against_the_s17"),
+    # Roman frontier pressure: independent neighbours may exploit an existing war.
+    # Strength_ratio is target / actor * 100, including the existing ally weighting.
+    # This changes diplomatic willingness only, not combat strength or siege mechanics.
+    # No extra pressure when Rome is at peace, or above the soft war-count limits.
+    (else_try),
+        (eq, ":envoy", -1),
+        (ge, ":cur_hours", 24),
+        (is_between, ":actor_faction", "fac_kingdom_3", "fac_rebel_kingdom_1"),
+        (this_or_next|eq, ":target_faction", "fac_kingdom_1"),
+        (eq, ":target_faction", "fac_kingdom_2"),
+        (faction_slot_eq, ":actor_faction", slot_faction_state, sfs_active),
+        (faction_slot_eq, ":target_faction", slot_faction_state, sfs_active),
+        (neq, ":actor_leader", "trp_player"),
+        (neq, ":target_leader", "trp_player"),
+        (ge, ":current_faction_relation", 0),
+        (lt, ":current_faction_relation", 10),
+        (le, ":war_peace_truce_status", 0),
+        (eq, ":two_factions_share_border", 1),
+        (eq, ":num_third_party_wars", 0),
+        (lt, ":relation_bonus", 5),
+        # Respect treaties in both directions and do not encourage tributary breakaways.
+        (store_add, ":roman_reverse_truce_slot", slot_faction_truce_days_with_factions_begin, ":actor_faction"),
+        (val_sub, ":roman_reverse_truce_slot", kingdoms_begin),
+        (neg|faction_slot_ge, ":target_faction", ":roman_reverse_truce_slot", 1),
+        (faction_get_slot, ":roman_actor_overlord", ":actor_faction", slot_faction_tributary_of),
+        (neg|is_between, ":roman_actor_overlord", kingdoms_begin, kingdoms_end),
+        (neg|faction_slot_eq, ":target_faction", slot_faction_tributary_of, ":actor_faction"),
+        (assign, ":roman_pressure_limit", 0),
+        (try_begin),
+            (eq, ":target_faction", "fac_kingdom_1"),
+            (is_between, ":num_target_third_party_wars", 1, 4), # 1-3 existing wars
+            (store_mul, ":roman_pressure_limit", ":num_target_third_party_wars", 50),
+            (val_add, ":roman_pressure_limit", 150), # 200/250/300 percent
+        (else_try),
+            (eq, ":target_faction", "fac_kingdom_2"),
+            (is_between, ":num_target_third_party_wars", 1, 3), # 1-2 existing wars
+            (store_mul, ":roman_pressure_limit", ":num_target_third_party_wars", 40),
+            (val_add, ":roman_pressure_limit", 120), # 160/200 percent
+        (try_end),
+        (gt, ":roman_pressure_limit", 0),
+        (le, ":strength_ratio", ":roman_pressure_limit"),
+        (assign, ":result", -1), # ordinary hostility roll, including existing pact penalties
+        (assign, ":explainer_string", "str_s12s15_is_alarmed_by_the_growing_power_of_s16"),
+
 	(else_try),
 		(gt, ":strength_ratio", 175),
 
 		(assign, ":result", 1),
 		(assign, ":explainer_string", "str_s12s15_seems_to_be_intimidated_by_s16_and_would_like_to_avoid_hostilities"),
+
+    # Campaign activity: an idle AI ruler may seek a realistic neighbouring conquest.
+    # Exclude player-led realms, active treaties, shared enemies and friendly relations.
+    (else_try),
+        (eq, ":envoy", -1),
+        (ge, ":cur_hours", 24), # leave initial scripted diplomacy alone
+        (is_between, ":actor_faction", npc_kingdoms_begin, npc_kingdoms_end),
+        (is_between, ":target_faction", npc_kingdoms_begin, npc_kingdoms_end),
+        (neq, ":actor_leader", "trp_player"),
+        (neq, ":target_leader", "trp_player"),
+        (ge, ":current_faction_relation", 0),
+        (lt, ":current_faction_relation", 10),
+        (le, ":war_peace_truce_status", 0),
+        (eq, ":two_factions_share_border", 1),
+        (eq, ":num_third_party_wars", 0),
+        (lt, ":active_mutual_enemy", 1),
+        (lt, ":relation_bonus", 5),
+        (le, ":strength_ratio", 80), # actor at least 25% stronger, including allies
+        (assign, ":result", -1),
+        (assign, ":explainer_string", "str_s12s15_dominates_its_weaker_neighbor_s16"),
 
 	#MOTO chief take advantage of a weak neighbor
 	(else_try),
@@ -65362,6 +65450,74 @@ scripts = [
 		(assign, ":explainer_string", "str_s12s15_distrusts_s16_and_fears_that_any_deals_struck_between_the_two_realms_will_not_be_kept"),
 	(try_end),
 	#MOTO chief new default end
+
+    # Sicily: a permanent Vandal claim, independent of the mutable ex-faction slot.
+    # Only ordinary AI-to-AI diplomacy is affected; no treaties or wars are forced.
+    (try_begin),
+        (eq, ":actor_faction", "fac_kingdom_15"),
+        (neq, ":target_faction", ":actor_faction"),
+        (eq, ":envoy", -1),
+        (ge, ":cur_hours", 24),
+        (is_between, ":target_faction", npc_kingdoms_begin, npc_kingdoms_end),
+        (faction_slot_eq, ":actor_faction", slot_faction_state, sfs_active),
+        (faction_slot_eq, ":target_faction", slot_faction_state, sfs_active),
+        (neq, ":actor_leader", "trp_player"),
+        (neq, ":target_leader", "trp_player"),
+        (party_is_active, "p_town_51"),
+        (store_faction_of_party, ":sicily_owner", "p_town_51"),
+        (eq, ":sicily_owner", ":target_faction"),
+        (faction_get_slot, ":sicily_actor_overlord", ":actor_faction", slot_faction_tributary_of),
+        (neg|is_between, ":sicily_actor_overlord", kingdoms_begin, kingdoms_end),
+        (neg|faction_slot_eq, ":target_faction", slot_faction_tributary_of, ":actor_faction"),
+        # Do not let the claim override an overwhelmingly unfavorable balance.
+        (assign, ":sicily_strength_limit", 175),
+        (try_begin),
+            (ge, ":num_target_third_party_wars", 1),
+            (assign, ":sicily_strength_limit", 250),
+        (try_end),
+        (le, ":strength_ratio", ":sicily_strength_limit"),
+        (try_begin),
+            (lt, ":current_faction_relation", 0),
+            (eq, ":war_peace_truce_status", -2),
+            (gt, ":result", 0),
+            (le, ":num_third_party_wars", 2),
+            # Keep normal peace-seeking when suffering significant military losses.
+            (lt, ":war_damage_suffered", 500),
+            (store_mul, ":sicily_damage_floor", ":war_damage_suffered", 2),
+            (this_or_next|lt, ":war_damage_suffered", 150),
+            (ge, ":war_damage_inflicted", ":sicily_damage_floor"),
+            (assign, ":sicily_peace_penalty", 2),
+            (try_begin),
+                (eq, ":num_third_party_wars", 2),
+                (assign, ":sicily_peace_penalty", 1),
+            (try_end),
+            (val_sub, ":result", ":sicily_peace_penalty"),
+            (val_max, ":result", 0),
+            (try_begin),
+                (eq, ":result", 0),
+                (str_store_party_name, s18, "p_town_51"),
+                (assign, ":explainer_string", "str_s12s15_is_anxious_to_reclaim_old_lands_such_as_s18_now_held_by_s16"),
+            (try_end),
+        (else_try),
+            (ge, ":current_faction_relation", 0),
+            (le, ":war_peace_truce_status", 0), # no active treaty in actor direction
+            (store_add, ":sicily_reverse_truce_slot", slot_faction_truce_days_with_factions_begin, ":actor_faction"),
+            (val_sub, ":sicily_reverse_truce_slot", kingdoms_begin),
+            (neg|faction_slot_ge, ":target_faction", ":sicily_reverse_truce_slot", 1),
+            (le, ":num_third_party_wars", 1),
+            (lt, ":active_mutual_enemy", 1),
+            (assign, ":sicily_hostility", -1),
+            (try_begin),
+                (eq, ":num_third_party_wars", 0),
+                (le, ":strength_ratio", 125),
+                (assign, ":sicily_hostility", -2),
+            (try_end),
+            (gt, ":result", ":sicily_hostility"),
+            (assign, ":result", ":sicily_hostility"),
+            (str_store_party_name, s18, "p_town_51"),
+            (assign, ":explainer_string", "str_s12s15_is_anxious_to_reclaim_old_lands_such_as_s18_now_held_by_s16"),
+        (try_end),
+    (try_end),
 
 	(str_store_string, s14, ":explainer_string"),
 	(assign, reg0, ":result"),
@@ -68196,15 +68352,66 @@ scripts = [
     (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),	#MOTO leave raiding to individual lords
         (store_faction_of_party, ":center_faction", ":center_no"),
         (neq, ":center_faction", ":troop_faction_no"),
+        (store_relation, ":target_relation", ":center_faction", ":troop_faction_no"),
+        (lt, ":target_relation", 0),
+        (assign, ":nearby_enemy_town", 0),
+        (try_begin),
+            (is_between, ":center_no", towns_begin, towns_end),
+            (troop_get_slot, ":leader_party", ":troop_no", slot_troop_leaded_party),
+            (gt, ":leader_party", 0),
+            (party_is_active, ":leader_party"),
+            (store_distance_to_party_from_party, ":target_distance", ":leader_party", ":center_no"),
+            (lt, ":target_distance", 60),
+            (assign, ":nearby_enemy_town", 1),
+        (try_end),
 
+        # Sicily: permanent Vandal claim and Western Roman reconquest of Vandal Syracuse.
+        # Include the town in the shortlist, never bypass the normal attack viability checks.
+        (assign, ":sicily_claim_target", 0),
+        (try_begin),
+            (eq, ":attack_by_faction", 1),
+            (eq, ":center_no", "p_town_51"),
+            (neg|faction_slot_eq, ":troop_faction_no", slot_faction_leader, "trp_player"),
+            (try_begin),
+                (eq, ":troop_faction_no", "fac_kingdom_15"),
+                (assign, ":sicily_claim_target", 1),
+            (else_try),
+                (eq, ":troop_faction_no", "fac_kingdom_1"),
+                (eq, ":center_faction", "fac_kingdom_15"),
+                (assign, ":sicily_claim_target", 2),
+            (try_end),
+        (try_end),
+
+        (this_or_next|gt, ":sicily_claim_target", 0),
         (this_or_next|party_slot_eq, ":center_no", slot_center_ex_faction, ":troop_faction_no"),    #always consider      former belongings
         (this_or_next|party_slot_eq, ":center_no", slot_center_original_faction, ":troop_faction_no"),
         (this_or_next|faction_slot_eq, ":center_faction", slot_faction_temp_slot, ":center_no"),	#this center is the closest walled center OR
 
-        (neg|is_between, ":center_no", walled_centers_begin, walled_centers_end),	#is a village
+        (eq, ":nearby_enemy_town", 1), # also consider reachable hostile towns, not just one per kingdom
         #MOTO end of walled centers, consider only the closest
         (call_script, "script_npc_decision_checklist_evaluate_enemy_center_for_attack",	":troop_no", ":center_no", ":attack_by_faction", ":all_vassals_included"),
         (assign, ":score", reg0),
+        (try_begin),
+            (gt, ":score", 0),
+            (is_between, ":center_no", towns_begin, towns_end),
+            (val_mul, ":score", 125),
+            (val_div, ":score", 100), # strategic preference for towns, after normal viability checks
+        (try_end),
+
+        # Moderate claim-specific preference, in addition to the existing general town preference.
+        # A rejected or zero-score target stays rejected; strength and distance checks are unchanged.
+        (try_begin),
+            (gt, ":score", 0),
+            (try_begin),
+                (eq, ":sicily_claim_target", 1),
+                (val_mul, ":score", 130),
+                (val_div, ":score", 100),
+            (else_try),
+                (eq, ":sicily_claim_target", 2),
+                (val_mul, ":score", 120),
+                (val_div, ":score", 100),
+            (try_end),
+        (try_end),
 
         (gt, ":score", ":score_to_beat"),
 
@@ -68470,7 +68677,7 @@ scripts = [
 
         (store_mul, ":power_ratio", ":total_strength", 100),
         (val_div, ":power_ratio", ":enemy_strength"),
-        (lt, ":power_ratio", 150),
+        (lt, ":power_ratio", 135),
 
         (assign, ":result", -1),
         (assign, ":explainer_string", "str_center_protected_by_enemy_army_aggressive"),
@@ -68482,7 +68689,7 @@ scripts = [
       (else_try),
         (store_mul, ":power_ratio", ":total_strength", 100),
         (val_div, ":power_ratio", ":enemy_strength"),
-        (lt, ":power_ratio", 185),
+        (lt, ":power_ratio", 160),
 		##diplomacy start+ Add support for companion/lady personalities: cautious
 		##OLD:
         #(this_or_next|troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_upstanding),
@@ -68498,7 +68705,7 @@ scripts = [
         (assign, ":result", -1),
         (assign, ":explainer_string", "str_center_cautious_marshal_believes_center_too_difficult_to_capture"),
       (else_try),
-        (lt, ":power_ratio", 140), #it was 140
+        (lt, ":power_ratio", 130), # retain a minimum advantage
 
         (assign, ":result", -1),
         (assign, ":explainer_string", "str_center_even_aggressive_marshal_believes_center_too_difficult_to_capture"),
@@ -68506,12 +68713,16 @@ scripts = [
       #if we are close to an unlooted enemy village. For example now it can say "center X" is too far too while our army is
       #looting a village because of its closeness.
       (else_try),
-        #if the party has already started the siege
-        (faction_slot_eq, ":faction_no", slot_faction_ai_state, sfai_raiding_village),
+        # Preserve a viable ongoing siege instead of switching targets mid-campaign.
+        (faction_slot_eq, ":faction_no", slot_faction_ai_state, sfai_attacking_center),
         (faction_get_slot, ":current_object", ":faction_no", slot_faction_ai_object),
-        (is_between, ":current_object", villages_begin, villages_end),
+        (is_between, ":current_object", walled_centers_begin, walled_centers_end),
         (neq, ":potential_target", ":current_object"),
-        (party_slot_eq, ":current_object", slot_village_state, svs_under_siege),
+        (party_get_slot, ":current_besieger", ":current_object", slot_center_is_besieged_by),
+        (gt, ":current_besieger", 0),
+        (party_is_active, ":current_besieger"),
+        (store_faction_of_party, ":current_besieger_faction", ":current_besieger"),
+        (eq, ":current_besieger_faction", ":faction_no"),
 
         (store_current_hours, ":hours_since_siege_began"),
         (party_get_slot, ":hour_that_siege_began", ":current_object", slot_center_siege_begin_hours),
@@ -68770,7 +68981,7 @@ scripts = [
 		(try_end),
 
 		(try_begin),
-		  (ge, ":target_value_level_all_vassals_included", ":center_to_attack_only_marshal_and_followers"),
+		  (ge, ":target_value_level_all_vassals_included", ":target_value_level_only_marshal_and_followers"), # compare scores, not a party ID
 		  (assign, ":center_to_attack", ":center_to_attack_all_vassals_included"),
 		  (assign, ":target_value_level", ":target_value_level_all_vassals_included"),
 		(else_try),
@@ -69180,7 +69391,7 @@ scripts = [
 
 
 			(eq, ":current_ai_state", sfai_default),
-			(ge, ":hours_since_last_offensive", 60),
+			(ge, ":hours_since_last_offensive", 36), # 1.5 days to regroup before another offensive
 			(lt, ":hours_since_last_faction_rest", 120),
 
 			#There should not be a center as a precondition for attack
@@ -69211,7 +69422,7 @@ scripts = [
 
 		#7-OFFENSIVE ACTIONS PART 2 : CONTINUE GATHERING
 		(else_try),
-		    (assign, ":minimum_possible_attackable_target_value_level", 50),
+		    (assign, ":minimum_possible_attackable_target_value_level", 40),
 			(eq, ":at_peace_with_everyone", 0),
 
             (try_begin), #agressive marshal
@@ -69341,7 +69552,7 @@ scripts = [
 
 			(is_between, ":center_to_attack", walled_centers_begin, walled_centers_end),
 
-			(ge, ":target_value_level", ":minimum_possible_attackable_target_value_level"),
+			(ge, ":target_value_level_only_marshal_and_followers", ":minimum_possible_attackable_target_value_level"),
 
 		    (assign, ":action", sfai_attacking_center),
 			(assign, ":object", ":center_to_attack"),
@@ -69507,7 +69718,9 @@ scripts = [
 		#16-HOLD A FEAST ANYWAY
 		(else_try),
 			(eq, ":current_ai_state", sfai_default),
-            (gt, ":hours_since_last_feast_start", 240), #If at least 10 days past after last feast. (added by ozan)
+            (gt, ":hours_since_last_feast_start", 240), #If at least 10 days past after last feast.
+            (this_or_next|eq, ":at_peace_with_everyone", 1),
+            (lt, ":target_value_level", 40), # do not feast instead of pursuing a viable wartime objective
 
 			(assign, ":location_high_score", 0),
 			(assign, ":location_feast", -1),
@@ -99196,36 +99409,24 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
         (faction_get_slot, ":cur_kingdom_2", ":cur_kingdom", slot_faction_ai_diplomatic_object),
 
-        (try_begin),#if its not a valid faction at all search for a new one
-            (neg|is_between, ":cur_kingdom_2", kingdoms_begin, kingdoms_end),
-            (assign, ":cur_kingdom_2", kingdoms_begin),
-        (try_end),
-        (assign, ":c", 0),
-        (try_begin),#if its the same
-            (eq, ":cur_kingdom_2", ":cur_kingdom"),
-            (assign, ":c", 1),
-        (try_end),
-        (try_begin),#if inactive, search for active faction instead
-            (neg|faction_slot_eq, ":cur_kingdom_2", slot_faction_state, sfs_active),
-            (assign, ":c", 1),
-        (try_end),
-
-        (try_begin),
-            (eq, ":c", 1),
-            (assign, ":tries", 34),
-            (try_for_range, ":unused", 0, ":tries"),#start the search
-                (try_begin),
-                    (neg|is_between, ":cur_kingdom_2", kingdoms_begin, kingdoms_end),
-                    (assign, ":cur_kingdom_2", kingdoms_begin),
-                (else_try),
-                    (neq, ":cur_kingdom", ":cur_kingdom_2"),#we found one if its not equal
-                    (faction_slot_eq, ":cur_kingdom_2", slot_faction_state, sfs_active),#and active
-                    (assign, ":tries", -1),#break loop
-                (else_try),
-                    (val_add, ":cur_kingdom_2", 1),
-                (try_end),
+        # Campaign activity: bounded round-robin over all current kingdoms, including rebels.
+        (assign, ":search_limit", number_of_factions),
+        (try_for_range, ":unused", 0, ":search_limit"),
+            (try_begin),
+                (neg|is_between, ":cur_kingdom_2", kingdoms_begin, kingdoms_end),
+                (assign, ":cur_kingdom_2", kingdoms_begin),
+            (try_end),
+            (try_begin),
+                (neq, ":cur_kingdom_2", ":cur_kingdom"),
+                (faction_slot_eq, ":cur_kingdom_2", slot_faction_state, sfs_active),
+                (assign, ":search_limit", 0),
+            (else_try),
+                (val_add, ":cur_kingdom_2", 1),
             (try_end),
         (try_end),
+        (is_between, ":cur_kingdom_2", kingdoms_begin, kingdoms_end),
+        (neq, ":cur_kingdom_2", ":cur_kingdom"),
+        (faction_slot_eq, ":cur_kingdom_2", slot_faction_state, sfs_active),
 
         (call_script, "script_npc_decision_checklist_peace_or_war", ":cur_kingdom", ":cur_kingdom_2", -1),
         (assign, ":kingdom_1_to_kingdom_2", reg0),
@@ -99276,7 +99477,18 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
                     (try_end),
                 #MOTO randomize game start end
                 # (store_random_in_range, ":random", 0, 20),
-                    (store_random_in_range, ":random", -1, 15),	#MOTO increase chance of peace (goodwill_level max at 9 -- figure 1/4 chance is once per 120 days)
+                    (try_begin),
+                        (neq, ":initializing_war_peace_cond", 0),
+                        (neq, ":cur_kingdom_2", "fac_player_supporters_faction"),
+                        (neg|faction_slot_eq, ":cur_kingdom", slot_faction_leader, "trp_player"),
+                        (neg|faction_slot_eq, ":cur_kingdom", slot_faction_leader, "trp_player"),
+                        (neg|faction_slot_eq, ":cur_kingdom", slot_faction_leader, "trp_player"),
+                        (neg|faction_slot_eq, ":cur_kingdom", slot_faction_leader, "trp_player"),
+                        (neg|faction_slot_eq, ":cur_kingdom_2", slot_faction_leader, "trp_player"),
+                        (store_random_in_range, ":random", -1, 20), # more time for AI campaigns to achieve something
+                    (else_try),
+                        (store_random_in_range, ":random", -1, 15),
+                    (try_end),
                     (lt, ":random", ":goodwill_level"),
 
                 #MOTO salvage explanation (when multiple explanations needed, only last one valid)
@@ -99317,6 +99529,15 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
             # (store_mul, ":hostility_squared", ":hostility", ":hostility"),
             (store_mul, ":hostility_squared", ":hostility", -3),
+            # Neighbouring AI kingdoms are more willing to act on an existing grievance.
+            (try_begin),
+                (neq, ":initializing_war_peace_cond", 0),
+                (eq, ":neighbors", 1),
+                (neg|faction_slot_eq, ":cur_kingdom", slot_faction_leader, "trp_player"),
+                (neq, ":cur_kingdom_2", "fac_player_supporters_faction"),
+                (neg|faction_slot_eq, ":cur_kingdom_2", slot_faction_leader, "trp_player"),
+                (val_add, ":hostility_squared", 2),
+            (try_end),
             # (try_begin),
             # (eq, ":initializing_war_peace_cond", 0),
             # (store_random_in_range, ":random", 0, 17),	#MOTO trim to get 5 factions at peace into war

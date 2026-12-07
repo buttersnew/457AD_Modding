@@ -70,8 +70,8 @@ culture_celtic = [fac_culture_3,fac_culture_5,fac_culture_19] #picts, britons
 culture_hunnic = [fac_culture_12] #huns
 culture_alan = [fac_culture_16,fac_culture_minor_9] #alans
 culture_caucasian = [fac_culture_8,fac_culture_17] #caucasians
-culture_sassanid = [fac_culture_6,fac_culture_17] #sassanids
-culture_african = [fac_culture_15] #nubians
+culture_sassanid = [fac_culture_6,fac_culture_17,fac_culture_arabic] #sassanids
+culture_african = [fac_culture_15,fac_culture_coptic] #nubians
 
 items = [
 # item_name, mesh_name, item_properties, item_capabilities, slot_no, cost, bonus_flags, weapon_flags, scale, view_dir, pos_offset
@@ -666,7 +666,7 @@ items = [
  1000 , weight(2.75)|abundance(10)|head_armor(0)|body_armor(0)|leg_armor(28)|difficulty(7) ,imodbits_plate, [], culture_roman ],
 ["black_greaves", "Greaves", [("deurne_campagi_greaves_3",0)], itp_type_foot_armor  | itp_attach_armature,0,
  1000 , weight(2.75)|abundance(10)|head_armor(0)|body_armor(0)|leg_armor(28)|difficulty(7) ,imodbits_plate, [], culture_roman ],
-["heavy_greaves", "Greaves", [("rus_splint_greaves",0)], itp_merchandise| itp_type_foot_armor |itp_civilian  | itp_attach_armature,0, 1000 , weight(3)|abundance(10)|head_armor(0)|body_armor(0)|leg_armor(28)|difficulty(0) ,imodbits_armor, [], culture_sassanid+culture_caucasian+culture_alan+culture_hunnic ],
+["heavy_greaves", "Greaves", [("rus_splint_greaves",0)], itp_merchandise| itp_type_foot_armor |itp_civilian  | itp_attach_armature,0, 1000 , weight(3)|abundance(10)|head_armor(0)|body_armor(0)|leg_armor(28)|difficulty(7) ,imodbits_armor, [], culture_sassanid+culture_caucasian+culture_alan+culture_hunnic ],
 
 ["mail_boots", "Mail Boots", [("mail_chausses_new",0)], itp_merchandise|itp_type_foot_armor | itp_attach_armature  ,0,
  1250 , weight(3)|abundance(1)|head_armor(0)|body_armor(0)|leg_armor(30)|difficulty(8) ,imodbits_mail, [], [fac_culture_empire,fac_culture_6] ],
@@ -2368,6 +2368,9 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 
 ["gothic_semispatha", "Semispatha", [("gothic_semispatha",0),("gothic_semispatha_c_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  750 , weight(1)|abundance(10)|difficulty(0)|spd_rtng(99) | weapon_length(53)|swing_damage(25 , cut)| thrust_damage(21 ,  pierce),imodbits_sword_high, [], culture_gothic ],
+
+["omani_broad_spatha", "Broad Spatha", [("omani_broad_spatha",0),("omani_broad_spatha_scab", ixmesh_carry)], itp_type_two_handed_wpn| itp_two_handed|itp_primary|itp_cant_use_on_horseback, itc_greatsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
+ 1200 , weight(2.35)|difficulty(8)|spd_rtng(86) | weapon_length(101)|swing_damage(37 , cut) | thrust_damage(17 ,  pierce),imodbits_sword_high, [],  culture_sassanid ],
 
 ["gothic_semispatha_b", "Semispatha", [("gothic_semispatha_b",0),("gothic_semispatha_c_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  850 , weight(1)|abundance(10)|difficulty(0)|spd_rtng(97) | weapon_length(55)|swing_damage(27 , cut)| thrust_damage(22 ,  pierce),imodbits_sword_high, [], culture_gothic ],

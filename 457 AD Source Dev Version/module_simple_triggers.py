@@ -525,6 +525,8 @@ simple_triggers = [
 	(try_for_range, ":kingdom_no", "fac_rebel_kingdom_1", ":end"),
 	(eq, ":rebel_found", -1),
 	(neq, "$players_kingdom", ":kingdom_no"),
+	(call_script, "script_hispania_petition_locked", ":kingdom_no"), # suspend only the quest's own rebel faction
+	(eq, reg0, 0),
 	(faction_slot_eq, ":kingdom_no", slot_faction_state, sfs_active),
 	(faction_get_slot, ":rebel_culture", ":kingdom_no", slot_faction_culture),
 	(eq, ":rebel_culture", ":roman_culture"),
@@ -8008,7 +8010,7 @@ simple_triggers = [
             (store_random_in_range, ":rand", 0, 1000),
 		(try_begin),
 		(eq, ":faction", "fac_deserters"),
-		(assign, ":attack_chance", 25),
+		(assign, ":attack_chance", 20),
 		(else_try),
 		(assign, ":attack_chance", 5),
 		(try_end),
@@ -8085,7 +8087,7 @@ simple_triggers = [
 	(eq, "$g_last_rest_center", "$current_town"),
 	(party_get_slot, ":center_culture", "$g_last_rest_center", slot_center_culture),
 	(party_get_slot, ":center_religion", "$g_last_rest_center", slot_center_religion),
-	(store_random_in_range, ":rng", 0, 120),
+	(store_random_in_range, ":rng", 0, 150),
 		(try_begin),
 		(eq, ":rng", "$last_rest_event"), #madsci dont let me same event fire twice in a row
 		(val_add, ":rng", 1),
@@ -8141,6 +8143,7 @@ simple_triggers = [
 			(try_end),
 		(try_end),
 	(try_end),
+(call_script, "script_hispania_unrest_tick")
   ]),
 
 (24,
@@ -9350,6 +9353,7 @@ simple_triggers = [
 #madsci rebellion stuff
  (3,[
 (store_random_in_range, ":center", towns_begin, towns_end),
+#(assign, ":center", "p_town_25"), #madsci testing
 	(try_begin),
 	(party_slot_eq, ":center", slot_center_is_besieged_by, -1), #no rebellion in besieged town
 	(party_get_slot, ":rebellion_timer", ":center", slot_party_rebellion_timer),
@@ -10161,6 +10165,4 @@ simple_triggers = [
           (try_end),
     (try_end),
      ]),
-
-
 ]#end of file

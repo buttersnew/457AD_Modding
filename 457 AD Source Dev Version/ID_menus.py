@@ -594,3 +594,4 @@ mnu_457_rest_loaded_dice = 592
 mnu_457_rest_roman_works = 593
 mnu_457_rest_germanic_feud = 594
 mnu_457_rest_persian_scribe = 595
+mnu_hispania_audience_invitation = 596

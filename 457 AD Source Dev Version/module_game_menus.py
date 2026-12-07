@@ -34345,7 +34345,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
   (
     "rebellion_launched",mnf_disable_all_keys|mnf_scale_picture,
-    "The city of {s10} has revolted against the oppressive ruler of {s11} and has taken up arms against the {s12}. ^^They dream of a Hispania free of Barbarian oppression and are calling for Rome's aid in their struggle.",
+    "The city of {s10} has revolted against the oppressive ruler of {s11} and has taken up arms against the {s12}. ^^They dream of a Hispania free of Barbarian oppression and are calling for Rome's aid in their struggle.{s13}",
     "none",
     [
 (set_background_mesh, "mesh_pic_swad"),
@@ -34355,6 +34355,16 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (str_store_troop_name, s11, ":town_lord"),
 (store_faction_of_party, ":party_faction", ":center"),
 (str_store_faction_name, s12, ":party_faction"),
+(str_clear, s13),
+(try_begin),
+  (this_or_next|eq, ":center", "p_town_23"),
+  (this_or_next|eq, ":center", "p_town_25"),
+  (eq, ":center", "p_town_40"),
+  (troop_slot_eq, "trp_knight_3_10", slot_troop_occupation, slto_kingdom_hero),
+  (store_troop_faction, ":mansuetus_faction", "trp_knight_3_10"),
+  (eq, ":mansuetus_faction", "fac_kingdom_3"),
+  (str_store_string, s13, "@^^From the lands around Caesaraugusta, conflicting reports reach Mansuetus. The Gothic court expects obedience, while the Roman landowners and clergy appeal to the Comes Hispaniarum for protection. His position grows more precarious with every passing day."),
+(try_end),
 ],
     [
       ("continue",[],"Continue...",[
@@ -37098,6 +37108,58 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (call_script,"script_change_center_prosperity", "$g_last_rest_center", -1),
          (jump_to_menu,"mnu_457_rest_event_result"),
        ]),
+    ]),
+
+
+
+  # Standalone messenger event. No settlement menus or audience routes are changed.
+  ("hispania_audience_invitation", mnf_disable_all_keys|mnf_scale_picture,
+    "{s10}",
+    "none", [
+      (set_background_mesh, "mesh_pic_messenger"),
+      (try_begin),
+        (call_script, "script_cf_hispania_invitation_valid"),
+        (str_store_party_name, s11, "$g_notification_menu_var1"),
+        (str_store_troop_name, s12, "$g_hispania_invitation_leader"),
+        (str_store_string, s10, "@A messenger approaches your party bearing a sealed letter from {s11}. "+"^^The council has heard of you and asks that you seek an audience with {s12}. The city has risen against its former masters, but its people are divided over what should follow. Some call for the protection of Rome while others wish to govern themselves. "+"^^Even Mansuetus, the Comes Hispaniarum, finds himself torn between the Gothic court and his countrymen.^^The council promises to delay its petition to Rome if you agree to hear its grievances. You are asked to seek out {s12} within 30 days."),
+      (else_try),
+        (str_store_string, s10, "@A messenger arrives from Hispania, but the circumstances that prompted his journey have changed. The council no longer seeks your intervention."),
+      (try_end),
+    ],
+    [
+      ("accept", [
+#(call_script, "script_cf_hispania_invitation_valid"),
+], "I will seek an audience with the council's leader.", [
+        (try_begin),
+          (call_script, "script_cf_hispania_invitation_valid"),
+          (assign, ":center", "$g_notification_menu_var1"),
+	(is_between, ":center", walled_centers_begin, walled_centers_end),
+          (assign, ":faction", "$g_hispania_invitation_faction"),
+	(gt, ":faction", 0),
+          (assign, ":leader", "$g_hispania_invitation_leader"),
+	(gt, ":leader", 0),
+          (party_set_slot, ":center", slot_party_hispania_story_offered, 1),
+          (call_script, "script_hispania_start_story_quest", "qst_hispania_audience", ":center", ":faction", ":leader"),
+        (try_end),
+        (jump_to_menu, "mnu_auto_return_to_map"),
+      ]),
+      ("decline", [
+#(call_script, "script_cf_hispania_invitation_valid"),
+], "Tell the council that I cannot involve myself.", [
+        (try_begin),
+          (call_script, "script_cf_hispania_invitation_valid"),
+          (assign, ":center", "$g_notification_menu_var1"),
+	(is_between, ":center", walled_centers_begin, walled_centers_end),
+          (party_set_slot, "$g_notification_menu_var1", slot_party_hispania_story_offered, 1),
+        (try_end),
+        (jump_to_menu, "mnu_auto_return_to_map"),
+      ]),
+      ("outdated", [
+(eq, 1, 0), #disable now
+(call_script, "script_cf_hispania_invitation_valid")
+], "Continue.", [
+        (jump_to_menu, "mnu_auto_return_to_map"),
+      ]),
     ]),
 
 ]#end of file

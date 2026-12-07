@@ -729,12 +729,6 @@ scripts = [
     (faction_set_slot, "fac_culture_minor_10", slot_faction_town_spy_male_troop, "trp_spy_walker_1"),
     (faction_set_slot, "fac_culture_minor_10", slot_faction_town_spy_female_troop, "trp_spy_walker_2"),
 
-    (try_begin),
-        (eq, "$cheat_mode", 1),
-        (assign, reg3, "$cheat_mode"),
-        #(display_message, "@{!}DEBUG : Completed faction troop assignments, cheat mode: {reg3}"),
-    (try_end),
-
 # Factions:
     (faction_set_slot, "fac_kingdom_1",  slot_faction_culture, "fac_culture_empire"),
     (faction_set_slot, "fac_kingdom_1",  slot_faction_leader, "trp_kingdom_1_lord"),
@@ -5393,6 +5387,27 @@ scripts = [
   # none
   # OUTPUT:
   # none
+#  ("game_enable_cheat_menu",
+#    [
+#      (store_script_param, ":input", 1),
+#      (try_begin),
+#        (eq, ":input", 0),
+#        (assign, "$cheat_mode", 0),
+#      (else_try),
+#        (eq, ":input", 1),
+#        (assign, "$cheat_mode", 1),
+#        #SB : flavour text
+#        (call_script, "script_objectionable_action", tmt_honest, "str_stop_cheating"),
+#      (try_end),
+#      (try_begin),
+#        (neg|is_presentation_active, "prsnt_modify_slots"),
+#        # (assign, "$g_talk_troop", ":input"),
+#        (assign, "$g_presentation_state", 0),
+#        (assign, "$g_presentation_input", rename_companion),
+#        (start_presentation, "prsnt_modify_slots"),
+#      (try_end),
+#      ]),
+
   ("game_enable_cheat_menu",
     [
       (store_script_param, ":input", 1),
@@ -5402,15 +5417,6 @@ scripts = [
       (else_try),
         (eq, ":input", 1),
         (assign, "$cheat_mode", 1),
-        #SB : flavour text
-        (call_script, "script_objectionable_action", tmt_honest, "str_stop_cheating"),
-      (try_end),
-      (try_begin),
-        (neg|is_presentation_active, "prsnt_modify_slots"),
-        # (assign, "$g_talk_troop", ":input"),
-        (assign, "$g_presentation_state", 0),
-        (assign, "$g_presentation_input", rename_companion),
-        (start_presentation, "prsnt_modify_slots"),
       (try_end),
       ]),
 
@@ -6953,19 +6959,25 @@ scripts = [
                (assign, ":trigger_result", 1), #End battle!
              (try_end),
            (else_try),
-             (party_get_slot, ":attacker_root_strength", ":root_attacker_party", slot_party_cached_strength),
-             (party_get_slot, ":attacker_nearby_friend_strength", ":root_attacker_party", slot_party_nearby_friend_strength),
-             (party_get_slot, ":strength_of_followers", ":root_attacker_party", slot_party_follower_strength),
-             (store_add, ":total_attacker_strength", ":attacker_root_strength", ":attacker_nearby_friend_strength"),
-             (val_add, ":total_attacker_strength", ":strength_of_followers"),
-
-             (party_get_slot, ":defender_root_strength", ":root_defender_party", slot_party_cached_strength),
-             (party_get_slot, ":defender_nearby_friend_strength", ":root_defender_party", slot_party_nearby_friend_strength),
-             (store_add, ":total_defender_strength", ":defender_root_strength", ":defender_nearby_friend_strength"),
-
-             (val_mul, ":total_defender_strength", 13), #multiply defender strength with 1.3
-             (val_div, ":total_defender_strength", 10),
-
+                      	(assign, ":store", reg0), #madsci safeguard
+             # Siege retreat is based on the actual surviving combatants.
+             # The battle simulator already applies the wall casualty advantage.
+             (party_collect_attachments_to_party, ":root_attacker_party", "p_collective_enemy"),
+             (party_collect_attachments_to_party, ":root_defender_party", "p_collective_ally"),
+             (try_begin),
+                          	(eq, 1, 0), #Madsci disable for now
+               (eq, "$g_dplmc_terrain_advantage", DPLMC_TERRAIN_ADVANTAGE_ENABLE),
+               (call_script, "script_dplmc_party_calculate_strength_in_terrain", "p_collective_enemy", ":terrain_code", 0, 0),
+               (assign, ":total_attacker_strength", reg0),
+               (call_script, "script_dplmc_party_calculate_strength_in_terrain", "p_collective_ally", ":terrain_code", 0, 0),
+               (assign, ":total_defender_strength", reg0),
+             (else_try),
+               (call_script, "script_party_calculate_strength", "p_collective_enemy", 0),
+               (assign, ":total_attacker_strength", reg0),
+               (call_script, "script_party_calculate_strength", "p_collective_ally", 0),
+               (assign, ":total_defender_strength", reg0),
+             (try_end),
+                          	(assign, reg0, ":store"), #madsci safeguard
              (gt, ":total_defender_strength", ":total_attacker_strength"),
              (gt, ":total_defender_strength", 3),
 
@@ -34655,10 +34667,20 @@ scripts = [
 
         (party_set_slot, ":party_no", slot_party_follow_me, 0),
 
+        # Reissuing the same siege order must not turn an assault back into preparation.
+        (assign, ":keep_assault", 0),
+        (try_begin),
+          (eq, ":new_ai_state", spai_besieging_center),
+          (party_slot_eq, ":party_no", slot_party_ai_substate, 1),
+          (get_party_ai_behavior, ":actual_behavior", ":party_no"),
+          (eq, ":actual_behavior", ai_bhvr_attack_party),
+          (assign, ":keep_assault", 1),
+        (try_end),
         (try_begin),
           (eq, ":old_ai_state", ":new_ai_state"),
           (eq, ":old_ai_object", ":new_ai_object"),
-          (party_slot_eq, ":party_no", slot_party_ai_substate, 0),	#capture substate reset
+          (this_or_next|eq, ":keep_assault", 1),
+          (party_slot_eq, ":party_no", slot_party_ai_substate, 0), # preserve active assaults
           #do nothing. Nothing is changed.
         (else_try),
           #phaiak end
@@ -38224,6 +38246,20 @@ scripts = [
           (party_slot_eq, ":cur_troop_party", slot_party_ai_state, spai_accompanying_army),
           (party_get_slot, ":commander_party", ":cur_troop_party", slot_party_ai_object),
           (eq, ":commander_party", ":party_no"),
+          (val_add, ":follower_strength", ":str"),
+        (else_try),
+          (neg|is_between, ":party_no", centers_begin, centers_end),
+          (eq, ":army_faction", ":party_faction"),
+          (faction_get_slot, ":siege_marshal", ":party_faction", slot_faction_marshall),
+          (gt, ":siege_marshal", 0),
+          (troop_slot_eq, ":siege_marshal", slot_troop_leaded_party, ":party_no"),
+          (party_slot_eq, ":party_no", slot_party_ai_state, spai_besieging_center),
+          (party_get_slot, ":shared_siege", ":party_no", slot_party_ai_object),
+          (is_between, ":shared_siege", walled_centers_begin, walled_centers_end),
+          (party_slot_eq, ":cur_troop_party", slot_party_ai_state, spai_besieging_center),
+          (party_slot_eq, ":cur_troop_party", slot_party_ai_object, ":shared_siege"),
+          (store_distance_to_party_from_party, ":distance", ":cur_troop_party", ":shared_siege"),
+          (lt, ":distance", 10),
           (val_add, ":follower_strength", ":str"),
         (else_try),
           (store_distance_to_party_from_party, ":distance", ":cur_troop_party", ":party_no"),
@@ -61923,6 +61959,9 @@ scripts = [
 		(neq, ":obj_faction", ":party_faction"),
 		(store_relation, ":rel", ":obj_faction", ":party_faction"),
 		(lt, ":rel", 0),
+        # The caller consumes reg0/reg1 even when this checklist is blocked.
+        (party_get_slot, reg0, ":party_no", slot_party_ai_state),
+        (party_get_slot, reg1, ":party_no", slot_party_ai_object),
 		(assign, ":block", 1),
 		(try_end),
 	(eq, ":block", 0),
@@ -62061,12 +62100,27 @@ scripts = [
         #MOTO end scrimping for local var slots
         (try_begin),
           (eq, ":troop_reputation", lrep_martial),
-          (val_add, ":aggressiveness", 27),
+          (val_add, ":aggressiveness", 35),
         (else_try),
-          (neq, ":troop_reputation", lrep_debauched),
-          (neq, ":troop_reputation", lrep_quarrelsome),
+          (this_or_next|eq, ":troop_reputation", lrep_quarrelsome),
+          (eq, ":troop_reputation", lrep_roguish),
+          (val_add, ":aggressiveness", 26),
+        (else_try),
+          (eq, ":troop_reputation", lrep_selfrighteous),
+          (val_add, ":aggressiveness", 20),
+        (else_try),
+          (this_or_next|eq, ":troop_reputation", lrep_cunning),
+          (this_or_next|eq, ":troop_reputation", lrep_custodian),
+          (eq, ":troop_reputation", lrep_debauched),
+          (val_add, ":aggressiveness", 8),
+        (else_try),
+          (this_or_next|eq, ":troop_reputation", lrep_goodnatured),
+          (eq, ":troop_reputation", lrep_benefactor),
+          (val_add, ":aggressiveness", 4),
+        (else_try),
           (val_add, ":aggressiveness", 14),
         (try_end),
+        (val_clamp, ":aggressiveness", 0, 101),
 
         (try_begin),
           (gt, ":aggressiveness", ":hours_since_last_combat"),
@@ -64048,6 +64102,7 @@ scripts = [
 
       (assign, ":marshal_party", -1),
       (assign, ":marshal_strength", 0),
+      (assign, ":strength_of_current_followers", 0),
       #(assign, ":strength_of_nearby_friend", 0),
 
       (try_begin),
@@ -64163,7 +64218,9 @@ scripts = [
           (is_between, ":potential_target", walled_centers_begin, walled_centers_end),
           (party_get_slot, ":potential_target_inside_strength", ":potential_target", slot_party_cached_strength),
           (party_get_slot, ":potential_target_nearby_enemy_strength", ":potential_target", slot_party_nearby_friend_strength),
-          (val_div, ":potential_target_nearby_enemy_strength", 2),
+          # Nearby relief forces are a risk, but not every nearby lord is inside the walls.
+          (val_mul, ":potential_target_nearby_enemy_strength", ai_siege_nearby_defender_weight),
+          (val_div, ":potential_target_nearby_enemy_strength", 100),
           (store_add, ":potential_target_strength", ":potential_target_inside_strength", ":potential_target_nearby_enemy_strength"),
 
           #(try_begin),
@@ -64179,8 +64236,13 @@ scripts = [
             #(display_message, "@DEBUG : {s8}:{reg0}, neare {reg1}, our {reg2}, follow {reg3}, nearf {reg4}"),
           #(try_end),
 
-          (val_mul, ":potential_target_strength", 4), #in walled centers defenders have advantage.
-          (val_div, ":potential_target_strength", 3),
+          # Use current siege hardness rather than a blanket 33% surcharge.
+          # Keep a modest planning margin for the real siege combat advantage.
+          (party_get_slot, ":planning_hardness", ":potential_target", slot_center_siege_hardness),
+          (val_add, ":planning_hardness", 100),
+          (val_max, ":planning_hardness", ai_siege_planning_wall_percent),
+          (val_mul, ":potential_target_strength", ":planning_hardness"),
+          (val_div, ":potential_target_strength", 100),
 
           #(store_add, ":army_strength", ":marshal_strength", ":strength_of_potential_followers"),
           (assign, ":army_strength", ":marshal_strength"),
@@ -64211,8 +64273,8 @@ scripts = [
           (try_end),
         (try_end),
 
-        (ge, ":power_ratio", 120), #attack if and only if our army is at least 1.2 times powerfull
-        (store_sub, ":power_ratio_sub_120", ":power_ratio", 120),
+        (ge, ":power_ratio", ai_center_attack_min_strength_ratio), # same minimum advantage as siege assault AI
+        (store_sub, ":power_ratio_sub_120", ":power_ratio", ai_center_attack_min_strength_ratio),
 
         (try_begin),
           (lt, ":power_ratio_sub_120", 100), #changes between 20..120
@@ -64414,6 +64476,93 @@ scripts = [
         (try_end),
 
         (val_div, ":target_score", 1000), #target score is between 0..1000 generally here
+
+        # Personality changes preferences only after the normal viability checks.
+        (troop_get_slot, reg0, ":troop_no", slot_lord_reputation_type),
+        (try_begin),
+          (eq, reg0, lrep_martial),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 75),
+          (else_try),
+            (val_mul, ":target_score", 125),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_quarrelsome),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 135),
+          (else_try),
+            (val_mul, ":target_score", 110),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_selfrighteous),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 115),
+          (else_try),
+            (val_mul, ":target_score", 115),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_cunning),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 110),
+          (else_try),
+            (val_mul, ":target_score", 120),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_debauched),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 140),
+          (else_try),
+            (val_mul, ":target_score", 95),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_goodnatured),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 55),
+          (else_try),
+            (val_mul, ":target_score", 100),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_upstanding),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 65),
+          (else_try),
+            (val_mul, ":target_score", 110),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_roguish),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 125),
+          (else_try),
+            (val_mul, ":target_score", 110),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_benefactor),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 50),
+          (else_try),
+            (val_mul, ":target_score", 100),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_custodian),
+          (try_begin),
+            (is_between, ":potential_target", villages_begin, villages_end),
+            (val_mul, ":target_score", 85),
+          (else_try),
+            (val_mul, ":target_score", 120),
+          (try_end),
+        (else_try),
+          (val_mul, ":target_score", 100),
+        (try_end),
+        (val_div, ":target_score", 100),
 
         (try_begin),
           (eq, ":potential_target_faction", "fac_player_supporters_faction"),
@@ -64719,6 +64868,93 @@ scripts = [
           (val_div, ":threat_score", 100),
         (try_end),
 
+
+        # Personality changes preferences only after the normal viability checks.
+        (troop_get_slot, reg0, ":troop_no", slot_lord_reputation_type),
+        (try_begin),
+          (eq, reg0, lrep_martial),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 100),
+          (else_try),
+            (val_mul, ":threat_score", 110),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_quarrelsome),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 85),
+          (else_try),
+            (val_mul, ":threat_score", 95),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_selfrighteous),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 105),
+          (else_try),
+            (val_mul, ":threat_score", 115),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_cunning),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 90),
+          (else_try),
+            (val_mul, ":threat_score", 110),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_debauched),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 75),
+          (else_try),
+            (val_mul, ":threat_score", 90),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_goodnatured),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 155),
+          (else_try),
+            (val_mul, ":threat_score", 125),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_upstanding),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 140),
+          (else_try),
+            (val_mul, ":threat_score", 125),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_roguish),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 90),
+          (else_try),
+            (val_mul, ":threat_score", 100),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_benefactor),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 165),
+          (else_try),
+            (val_mul, ":threat_score", 130),
+          (try_end),
+        (else_try),
+          (eq, reg0, lrep_custodian),
+          (try_begin),
+            (is_between, ":cur_center", villages_begin, villages_end),
+            (val_mul, ":threat_score", 125),
+          (else_try),
+            (val_mul, ":threat_score", 130),
+          (try_end),
+        (else_try),
+          (val_mul, ":threat_score", 100),
+        (try_end),
+        (val_div, ":threat_score", 100),
         (gt, ":threat_score", ":maximum_threat_score"),
 
         (assign, ":most_threatened_center", ":cur_center"),
@@ -66859,11 +67095,6 @@ scripts = [
 	(try_end),
 
 	(assign, reg0, ":hardship_index"),
-
-	(try_begin),
-		(eq, "$cheat_mode", 1),
-		#(display_message, "@{!}DEBUG -- hardship index for {s4} = {reg0}"),
-	(try_end),
 	]),
 
  #Also, make it so that lords will try to keep at least one center unassigned
@@ -68288,9 +68519,10 @@ scripts = [
     (assign, ":result", -1),
     (assign, ":score_to_beat", 0),
 
-	  #MOTO of walled centers, consider only the closest
-    (try_for_range, ":troop_faction_no", kingdoms_begin, kingdoms_end),
-        (faction_set_slot, ":troop_faction_no", slot_faction_temp_slot, 0),
+    # Clear the cache for every actual settlement owner (including Indigenoi).
+    (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
+        (store_faction_of_party, ":walled_center_faction", ":center_no"),
+        (faction_set_slot, ":walled_center_faction", slot_faction_temp_slot, 0),
     (try_end),
 
     #find troop's kingdom's center
@@ -68311,6 +68543,7 @@ scripts = [
         (val_add, ":number_of_walled_centers", 1),
     (try_end),
 
+    (init_position, pos34),
     (try_begin),
         (gt, ":number_of_walled_centers", 0),
 	    (val_div, ":avg_pos_x", ":number_of_walled_centers"),
@@ -68318,6 +68551,11 @@ scripts = [
 	    (init_position, pos34),	#position used only by battle AI.
         (position_set_x, pos34, ":avg_pos_x"),
         (position_set_y, pos34, ":avg_pos_y"),
+    (else_try),
+        (troop_get_slot, ":leader_party", ":troop_no", slot_troop_leaded_party),
+        (gt, ":leader_party", 0),
+        (party_is_active, ":leader_party"),
+        (party_get_position, pos34, ":leader_party"),
     (try_end),
 
   #store closest walled center of every faction
@@ -68352,7 +68590,7 @@ scripts = [
             (gt, ":leader_party", 0),
             (party_is_active, ":leader_party"),
             (store_distance_to_party_from_party, ":target_distance", ":leader_party", ":center_no"),
-            (lt, ":target_distance", 60),
+            (lt, ":target_distance", ai_siege_town_search_distance),
             (assign, ":nearby_enemy_town", 1),
         (try_end),
 
@@ -68373,6 +68611,7 @@ scripts = [
             (try_end),
         (try_end),
 
+        (this_or_next|faction_slot_eq, ":troop_faction_no", slot_faction_ai_object, ":center_no"),
         (this_or_next|gt, ":sicily_claim_target", 0),
         (this_or_next|party_slot_eq, ":center_no", slot_center_ex_faction, ":troop_faction_no"),    #always consider      former belongings
         (this_or_next|party_slot_eq, ":center_no", slot_center_original_faction, ":troop_faction_no"),
@@ -68385,8 +68624,16 @@ scripts = [
         (try_begin),
             (gt, ":score", 0),
             (is_between, ":center_no", towns_begin, towns_end),
-            (val_mul, ":score", 125),
-            (val_div, ":score", 100), # strategic preference for towns, after normal viability checks
+            (try_begin),
+                (this_or_next|is_between, ":center_faction", kingdoms_begin, kingdoms_end),
+                (is_between, ":center_faction", minor_kingdoms_begin, minor_kingdoms_end),
+                (neq, ":center_faction", "fac_player_supporters_faction"),
+                (neg|faction_slot_eq, ":center_faction", slot_faction_leader, "trp_player"),
+                (val_mul, ":score", ai_siege_rival_town_score_percent),
+            (else_try),
+                (val_mul, ":score", 125), # preserve neutral/Indigenoi preference
+            (try_end),
+            (val_div, ":score", 100), # only after normal viability checks
         (try_end),
 
         # Moderate claim-specific preference, in addition to the existing general town preference.
@@ -68583,123 +68830,53 @@ scripts = [
         (assign, ":result", -1),
         (assign, ":explainer_string", "str_center_far_away_even_for_our_aggressive_marshal_to_reconnoiter"),
         #(assign, ":reason_is_obvious", 1),
-      (else_try),
-        (is_between, ":potential_target", walled_centers_begin, walled_centers_end),
-		##diplomacy start+ Add support for companion / lady personality types: aggessive
-		##OLD:
-        #(neg|troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_martial),
-        #(neg|troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_quarrelsome),
-        #(neg|troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_selfrighteous),
-        ##NEW:
-        (call_script, "script_dplmc_store_troop_personality_caution_level", ":troop_no"),
-        (lt, reg0, 0),
-        ##Do not apply the check to recently-lost centers if AI changes are on.
-        (this_or_next|lt, "$g_dplmc_ai_changes", DPLMC_AI_CHANGES_LOW),
-        (this_or_next|neg|party_slot_eq,":potential_target", slot_center_ex_faction, ":faction_no"),
-        (this_or_next|lt, ":hours_since_capture", 0), #i.e. invalid
-        (ge, ":hours_since_capture", ":recency_maximum"),#hasn't been taken recently
-        ##diplomacy end+
-
-        (assign, ":close_center_found", 0),
-        (try_for_range, ":friendly_walled_center", walled_centers_begin, walled_centers_end),
-          (eq, ":close_center_found", 0),
-          (store_faction_of_party, ":friendly_walled_center_faction", ":friendly_walled_center"),
-          (eq, ":friendly_walled_center_faction", ":faction_no"),
-          (store_distance_to_party_from_party, ":distance_from_walled_center", ":potential_target", ":friendly_walled_center"),
-          (lt, ":distance_from_walled_center", 60),
-          (assign, ":close_center_found", 1),
-        (try_end),
-        (eq, ":close_center_found", 0),
-
-        (assign, ":result", -1),
-        (assign, ":explainer_string", "str_center_is_indefensible"),
-      #(else_try),
-        #For now it is removed as Armagan's decision, we can add this option in later patchs. I and Armagan accept it has good potential. But this system needs also
-        #scouting quests and scouting AI added together. If we only add this then we limit AI very much, it can attack only very few of centers, this damages
-        #variability of game and surprise attacks of AI. Player can predict where AI will attack and he can full garnisons of only this center.
-        #We can add asking travellers about how good defended center X by paying 100 denars for example to equalize situations of AI and human player.
-        #But these needs much work and detailed AI tests so Armagan decided to skip this for now.
-
-        #(store_sub, ":faction_recce_slot", ":faction_no", kingdoms_begin),
-        #(val_add, ":faction_recce_slot", slot_center_last_reconnoitered_by_faction_time),
-        #(party_get_slot, ":last_recce_time", ":potential_target", ":faction_recce_slot"),
-        #(store_current_hours, ":hours_since_last_recce"),
-        #(val_sub, ":hours_since_last_recce", ":last_recce_time"),
-
-        #(this_or_next|eq, ":last_recce_time", 0),
-        #(gt, ":hours_since_last_recce", 96), #Information is presumed to be accurate for four days
-
-        #(store_sub, ":150_minus_distance_div_by_10", 150, ":distance_from_party"),
-        #(val_div, ":150_minus_distance_div_by_10", 10),
-
-        #(assign, ":result", ":150_minus_distance_div_by_10"),
-        #(assign, ":explainer_string", "str_center_has_not_been_scouted"),
-      #DECISIONS BASED ON ENEMY STRENGTH BEGIN HERE
+      # The preceding 75/90-unit home-distance checks already constrain expansion.
+      # Do not impose an additional 60-unit limit only on aggressive marshals.
+      # DECISIONS BASED ON ENEMY STRENGTH BEGIN HERE.
+      # For walled targets, check relief armies here; the score script separately
+      # checks garrison strength plus a weighted relief-force estimate.
       (else_try),
         (party_get_slot, ":party_strength", ":party_no", slot_party_cached_strength),
         (party_get_slot, ":follower_strength", ":party_no", slot_party_follower_strength),
         (party_get_slot, ":strength_of_nearby_friend", ":party_no", slot_party_nearby_friend_strength),
-
         (store_add, ":total_strength", ":party_strength", ":follower_strength"),
         (val_add, ":total_strength", ":strength_of_nearby_friend"),
-
-        #(party_get_slot, ":potential_target_nearby_enemy_exact_strength", ":potential_target", slot_party_nearby_friend_strength),
-        #(assign, ":potential_target_nearby_enemy_strength", ":potential_target_nearby_enemy_exact_strength"),
+        (call_script, "script_dplmc_store_troop_personality_caution_level", ":troop_no"),
+        (assign, ":caution", reg0),
         (try_begin),
-          (is_between, ":potential_target", villages_begin, villages_end),
-          (assign, ":enemy_strength", 10),
+          (is_between, ":potential_target", walled_centers_begin, walled_centers_end),
+          (party_get_slot, ":enemy_strength", ":potential_target", slot_party_nearby_friend_strength),
+          (assign, ":required_ratio", 110),
+          (try_begin),
+            (gt, ":caution", 0),
+            (assign, ":required_ratio", 125),
+          (else_try),
+            (lt, ":caution", 0),
+            (assign, ":required_ratio", 100),
+          (try_end),
         (else_try),
-          (party_get_slot, ":enemy_strength", ":potential_target", slot_party_cached_strength),
-          (party_get_slot, ":enemy_strength_nearby", ":potential_target", slot_party_nearby_friend_strength),
-          (val_add, ":enemy_strength", ":enemy_strength_nearby"),
+          # Preserve the old village thresholds.
+          (assign, ":enemy_strength", 10),
+          (assign, ":required_ratio", 130),
+          (try_begin),
+            (gt, ":caution", 0),
+            (assign, ":required_ratio", 160),
+          (else_try),
+            (lt, ":caution", 0),
+            (assign, ":required_ratio", 135),
+          (try_end),
         (try_end),
         (val_max, ":enemy_strength", 1),
-		##diplomacy start+  Add support for lady/companion personalities: aggressive
-		##OLD:
-        #(this_or_next|troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_martial),
-        #(this_or_next|troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_quarrelsome),
-        #(troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_selfrighteous),
-		##NEW:
-		(call_script, "script_dplmc_store_troop_personality_caution_level", ":troop_no"),
-		(lt, reg0, 0),
-		###xxx yyy zzz TODO: The logic here seems backwards!
-		###Later look at this and verify that it's what we want.
-		##diplomacy end+
-
         (store_mul, ":power_ratio", ":total_strength", 100),
         (val_div, ":power_ratio", ":enemy_strength"),
-        (lt, ":power_ratio", 135),
-
+        (lt, ":power_ratio", ":required_ratio"),
         (assign, ":result", -1),
-        (assign, ":explainer_string", "str_center_protected_by_enemy_army_aggressive"),
-      (else_try),
-        (ge, ":enemy_strength", ":total_strength"), #if enemy is powerful
-
-        (assign, ":result", -1),
-        (assign, ":explainer_string", "str_center_protected_by_enemy_army_cautious"),
-      (else_try),
-        (store_mul, ":power_ratio", ":total_strength", 100),
-        (val_div, ":power_ratio", ":enemy_strength"),
-        (lt, ":power_ratio", 160),
-		##diplomacy start+ Add support for companion/lady personalities: cautious
-		##OLD:
-        #(this_or_next|troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_upstanding),
-        #(this_or_next|troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_debauched),
-        #(this_or_next|troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_goodnatured),
-        #(troop_slot_eq, ":troop_no", slot_lord_reputation_type, lrep_cunning),
-		##NEW:
-		(call_script, "script_dplmc_store_troop_personality_caution_level", ":troop_no"),
-		(gt, reg0, 0),
-		##diplomacy end+
-
-        #equations here
-        (assign, ":result", -1),
-        (assign, ":explainer_string", "str_center_cautious_marshal_believes_center_too_difficult_to_capture"),
-      (else_try),
-        (lt, ":power_ratio", 130), # retain a minimum advantage
-
-        (assign, ":result", -1),
-        (assign, ":explainer_string", "str_center_even_aggressive_marshal_believes_center_too_difficult_to_capture"),
+        (try_begin),
+          (gt, ":caution", 0),
+          (assign, ":explainer_string", "str_center_protected_by_enemy_army_cautious"),
+        (else_try),
+          (assign, ":explainer_string", "str_center_protected_by_enemy_army_aggressive"),
+        (try_end),
       #To Steve - I moved below two if statement here from upper places, to enable in answering different different answers even
       #if we are close to an unlooted enemy village. For example now it can say "center X" is too far too while our army is
       #looting a village because of its closeness.
@@ -69329,6 +69506,38 @@ scripts = [
 			(str_store_party_name, s21, ":most_threatened_center"),
 			(str_store_string, s14, "str_we_should_ride_to_defeat_the_enemy_gathered_near_s21"),
 
+        # Continue a real siege even if its prosperity/score has fallen below the
+        # threshold for STARTING an offensive. Earlier emergency defense and retreat
+        # branches still take priority. Do not retain a siege that is no longer viable.
+        (else_try),
+            (eq, ":current_ai_state", sfai_attacking_center),
+            (is_between, ":current_ai_object", walled_centers_begin, walled_centers_end),
+            (party_get_slot, ":active_besieger", ":current_ai_object", slot_center_is_besieged_by),
+            (gt, ":active_besieger", 0),
+            (party_is_active, ":active_besieger"),
+            (store_faction_of_party, ":active_besieger_faction", ":active_besieger"),
+            (eq, ":active_besieger_faction", ":faction_no"),
+            (store_faction_of_party, ":siege_owner", ":current_ai_object"),
+            (store_relation, ":siege_relation", ":faction_no", ":siege_owner"),
+            (lt, ":siege_relation", 0),
+            (assign, ":keep_current_siege", 0),
+            (try_begin),
+                (party_get_battle_opponent, ":active_siege_opponent", ":current_ai_object"),
+                (gt, ":active_siege_opponent", 0),
+                (party_is_active, ":active_siege_opponent"),
+                (store_faction_of_party, ":active_besieger_faction", ":active_siege_opponent"),
+                (eq, ":active_besieger_faction", ":faction_no"),
+                (assign, ":keep_current_siege", 1),
+            (else_try),
+                (eq, ":center_to_attack_only_marshal_and_followers", ":current_ai_object"),
+                (gt, ":target_value_level_only_marshal_and_followers", 0),
+                (assign, ":keep_current_siege", 1),
+            (try_end),
+            (eq, ":keep_current_siege", 1),
+            (assign, ":action", sfai_attacking_center),
+            (assign, ":object", ":current_ai_object"),
+            (str_store_string, s14, "str_we_believe_the_fortress_will_be_worth_the_effort_to_take_it"),
+
 		#4-DEMOBILIZATION
 		#Let vassals attend their own business
 		(else_try),
@@ -69403,7 +69612,7 @@ scripts = [
 			(eq, ":current_ai_state", sfai_gathering_army),
 			(eq, ":at_peace_with_everyone", 0),
 
-			(lt, ":hours_at_current_state", 54), #gather army for 54 hours
+			(lt, ":hours_at_current_state", ai_siege_gathering_max_hours),
 
 			(lt, ":ratio_of_vassals_assembled", 12),
 
@@ -69490,7 +69699,7 @@ scripts = [
             (try_end),
 
 			(le, ":target_value_level", ":minimum_needed_target_value_level"),
-			(le, ":hours_at_current_state", 54),
+			(le, ":hours_at_current_state", ai_siege_gathering_max_hours),
 
 			(str_store_string, s14, "str_we_have_assembled_some_vassals"),
 			(assign, ":action", sfai_gathering_army),

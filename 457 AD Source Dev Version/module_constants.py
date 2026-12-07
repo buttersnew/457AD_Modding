@@ -1962,6 +1962,17 @@ number_of_castles        = p_village_1 - p_castle_1
 number_of_villages       = p_salt_mine - p_village_1
 number_of_towns          = p_castle_1 - p_town_1
 number_of_walled_centers = number_of_towns+number_of_castles
+
+# Campaign siege AI: keep the target eligibility and assault thresholds in sync.
+ai_center_attack_min_strength_ratio = 120 # percent of estimated defender strength
+ai_siege_assault_base_strength_ratio = 200 # before siege preparation bonus
+ai_siege_assault_preparation_hours = 24
+ai_siege_check_cycle_hours = 3.0 # full round-robin pass over all walled centers
+ai_siege_planning_wall_percent = 110 # minimum strategic wall allowance
+ai_siege_nearby_defender_weight = 35 # percent of nearby relief strength in target score
+ai_siege_town_search_distance = 100 # match the evaluator distance ceiling
+ai_siege_rival_town_score_percent = 155 # rival kingdom town score multiplier
+ai_siege_gathering_max_hours = 72 # allow more time to gather when no viable target exists
 number_of_centers        = number_of_walled_centers + number_of_villages
 number_of_factions       = fac_manhunters - fac_player_supporters_faction
 number_of_active_npcs    = trp_knight_1_1_wife - trp_npc1

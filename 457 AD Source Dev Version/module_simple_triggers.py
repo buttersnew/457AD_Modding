@@ -1725,7 +1725,7 @@ simple_triggers = [
    ]),
 
   # Process siege ai
-   (.024, #was 3, changed to 1/3 avg, 123 walled centers = ~0.024
+   (ai_siege_check_cycle_hours / number_of_walled_centers, # check each walled center every 3 hours on average
    [
 	(assign, ":save_reg0", reg0),#Save registers
 	(assign, ":save_reg1", reg1),
@@ -1824,22 +1824,27 @@ simple_triggers = [
           (try_end),
           (store_mul, ":strength_ratio", ":attacker_strength", 100),
           (val_div, ":strength_ratio", ":defender_strength"),
-          (store_sub, ":random_up_limit", ":strength_ratio", 250), #was 300 (1.126)
-
+          # Use the same minimum advantage as strategic target selection.
+          # An eligible but marginal army can build up a chance to assault over time.
+          (assign, ":random_up_limit", 0),
           (try_begin),
-            (gt, ":random_up_limit", -100), #never attack if the strength ratio is less than 150%
-            (store_div, ":siege_begin_hours_effect", ":siege_begin_hours", 2), #was 3 (1.126)
-            (val_add, ":random_up_limit", ":siege_begin_hours_effect"),
+            (ge, ":strength_ratio", ai_center_attack_min_strength_ratio),
+            (store_sub, ":random_up_limit", ":strength_ratio", ai_siege_assault_base_strength_ratio),
+            (val_add, ":random_up_limit", ":siege_begin_hours"), # one point per hour of preparation
+            (val_div, ":random_up_limit", 5),
+            (val_max, ":random_up_limit", 0),
+            (val_min, ":random_up_limit", 100),
           (try_end),
 
-          (val_div, ":random_up_limit", 5),
-          (val_max, ":random_up_limit", 0),
-          (store_sub, ":random_down_limit", 175, ":strength_ratio"), #was 200 (1.126)
+          # Do not recall assaults merely because the army is between 120% and 175%.
+          # Only recall if its live strength falls below the shared minimum.
+          (store_sub, ":random_down_limit", ai_center_attack_min_strength_ratio, ":strength_ratio"),
           (val_max, ":random_down_limit", 0),
+          (val_min, ":random_down_limit", 100),
           (try_begin),
             (store_random_in_range, ":rand", 0, 100),
             (lt, ":rand", ":random_up_limit"),
-            (gt, ":siege_begin_hours", 24),#initial preparation
+            (gt, ":siege_begin_hours", ai_siege_assault_preparation_hours),#initial preparation
             (assign, ":launch_attack", 1),
           (else_try),
             (store_random_in_range, ":rand", 0, 100),

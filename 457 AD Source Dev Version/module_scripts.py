@@ -12398,6 +12398,10 @@ scripts = [
     # Niossum
       (call_script, "script_set_trade_route_between_centers", "p_town_47", "p_town_45"),
 
+#mustajoki
+      (call_script, "script_set_trade_route_between_centers", "p_town_48", "p_town_53"),
+      (call_script, "script_set_trade_route_between_centers", "p_town_48", "p_town_52"),
+
 #leptis magna
       (call_script, "script_set_trade_route_between_centers", "p_town_49", "p_town_17"), #Carthago
       (call_script, "script_set_trade_route_between_centers", "p_town_49", "p_town_40"), #Tarraco
@@ -12421,6 +12425,8 @@ scripts = [
 
       (call_script, "script_set_trade_route_between_centers", "p_town_54", "p_town_21"),
       (call_script, "script_set_trade_route_between_centers", "p_town_54", "p_town_22"),
+      (call_script, "script_set_trade_route_between_centers", "p_town_54", "p_town_53"),
+      (call_script, "script_set_trade_route_between_centers", "p_town_54", "p_town_52"),
 	]),
 
 

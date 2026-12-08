@@ -1276,6 +1276,8 @@ slot_troop_stance_on_faction_issue         = 154 #when it happened
 slot_troop_military_title                  = 155 #unique military title, allows for lord to have unique (stronger) party template
 slot_troop_honorary_title				   = 156 #honorary title for roman/post roman areas
 slot_troop_457_coup_support = 157
+slot_troop_457_lord_discussion_next_day = 158 # zero = no previous discussion
+lord_discussion_cooldown_days = 14
 
 #shared between ERE + WRE
 mt_domestici = 1 #Comes Domesticorum
@@ -1963,14 +1965,27 @@ number_of_villages       = p_salt_mine - p_village_1
 number_of_towns          = p_castle_1 - p_town_1
 number_of_walled_centers = number_of_towns+number_of_castles
 
-# Campaign siege AI: keep the target eligibility and assault thresholds in sync.
-ai_center_attack_min_strength_ratio = 120 # percent of estimated defender strength
-ai_siege_assault_base_strength_ratio = 200 # before siege preparation bonus
-ai_siege_assault_preparation_hours = 24
+# Campaign siege AI: moderately aggressive, using effective strength rather than headcount.
+ai_center_attack_min_strength_ratio = 90 # strategic and live assault eligibility, percent of effective defenders
+ai_siege_assault_base_strength_ratio = 115 # before siege preparation bonus
+ai_siege_assault_preparation_hours = 18
+ai_siege_assault_min_chance = 5 # percent per check once eligible and prepared
+ai_siege_assault_chance_divisor = 3
+ai_siege_assault_recall_ratio = 75 # hysteresis: do not recall an assault just below its launch threshold
+ai_siege_independent_min_ratio = 115 # solo lord vs estimated defenders; personality adjusts this
+ai_siege_independent_caution_adjustment = 15
+ai_siege_independent_min_fit = 25
+ai_siege_relief_min_ratio = 100 # strength vs nearby hostile field armies, not garrison
+ai_siege_relief_caution_adjustment = 10
+ai_siege_center_score_percent = 125 # walled targets only; before player difficulty modifiers
+ai_siege_campaign_min_score = 30
+ai_siege_gathering_score_percent = 80
+ai_siege_offensive_regroup_hours = 30
 ai_siege_check_cycle_hours = 3.0 # full round-robin pass over all walled centers
 ai_siege_planning_wall_percent = 110 # minimum strategic wall allowance
 ai_siege_nearby_defender_weight = 35 # percent of nearby relief strength in target score
 ai_siege_town_search_distance = 100 # match the evaluator distance ceiling
+ai_siege_castle_search_distance = 50 # nearby castles beyond the closest center of each hostile faction
 ai_siege_rival_town_score_percent = 155 # rival kingdom town score multiplier
 ai_siege_gathering_max_hours = 72 # allow more time to gather when no viable target exists
 number_of_centers        = number_of_walled_centers + number_of_villages

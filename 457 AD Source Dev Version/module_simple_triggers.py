@@ -1741,6 +1741,9 @@ simple_triggers = [
         (gt, ":besieger_party", 0),
         (party_is_active, ":besieger_party"),
         (store_faction_of_party, ":besieger_faction", ":besieger_party"),
+        (store_faction_of_party, ":center_faction", ":center_no"),
+        (store_relation, ":siege_relation", ":besieger_faction", ":center_faction"),
+        (lt, ":siege_relation", 0),
         (party_get_slot, ":siege_begin_hours", ":center_no", slot_center_siege_begin_hours),
         (store_sub, ":siege_begin_hours", ":cur_hours", ":siege_begin_hours"),
         (assign, ":launch_attack", 0),
@@ -1756,6 +1759,10 @@ simple_triggers = [
 
           (store_troop_faction, ":troop_faction_no", ":troop_no"),
           (eq, ":troop_faction_no", ":besieger_faction"),
+          (store_faction_of_party, ":army_faction", ":party_no"),
+          (eq, ":army_faction", ":besieger_faction"),
+          (store_distance_to_party_from_party, ":siege_distance", ":party_no", ":center_no"),
+          (le, ":siege_distance", 5),
           (assign, ":continue", 0),
           (try_begin),
             (party_slot_eq, ":party_no", slot_party_ai_state, spai_besieging_center),
@@ -1766,6 +1773,8 @@ simple_triggers = [
             (party_get_slot, ":commander_party", ":party_no", slot_party_ai_object),
             (gt, ":commander_party", 0),
             (party_is_active, ":commander_party"),
+            (store_faction_of_party, ":commander_faction", ":commander_party"),
+            (eq, ":commander_faction", ":besieger_faction"),
             (party_slot_eq, ":commander_party", slot_party_ai_state, spai_besieging_center),
             (party_slot_eq, ":commander_party", slot_party_ai_object, ":center_no"),
             (assign, ":continue", 1),
@@ -1805,7 +1814,7 @@ simple_triggers = [
 			##diplomacy start+ terrain advantage
 			(try_begin),
 				(ge, "$g_dplmc_terrain_advantage", DPLMC_TERRAIN_ADVANTAGE_ENABLE),
-				(call_script, "script_dplmc_party_calculate_strength_in_terrain", "p_collective_enemy", dplmc_terrain_code_siege, 0, 0),
+				(call_script, "script_dplmc_party_calculate_strength_in_terrain", "p_main_party", dplmc_terrain_code_siege, 0, 0),
 			(try_end),
 			##diplomacy end+
             (val_add, ":defender_strength", reg0),
@@ -1824,21 +1833,20 @@ simple_triggers = [
           (try_end),
           (store_mul, ":strength_ratio", ":attacker_strength", 100),
           (val_div, ":strength_ratio", ":defender_strength"),
-          # Use the same minimum advantage as strategic target selection.
-          # An eligible but marginal army can build up a chance to assault over time.
+          # Match strategic eligibility; even a slight effective-strength deficit is acceptable.
+          # Prepared, eligible armies always have a small chance, increasing with time and strength.
           (assign, ":random_up_limit", 0),
           (try_begin),
             (ge, ":strength_ratio", ai_center_attack_min_strength_ratio),
             (store_sub, ":random_up_limit", ":strength_ratio", ai_siege_assault_base_strength_ratio),
             (val_add, ":random_up_limit", ":siege_begin_hours"), # one point per hour of preparation
-            (val_div, ":random_up_limit", 5),
-            (val_max, ":random_up_limit", 0),
+            (val_div, ":random_up_limit", ai_siege_assault_chance_divisor),
+            (val_max, ":random_up_limit", ai_siege_assault_min_chance),
             (val_min, ":random_up_limit", 100),
           (try_end),
 
-          # Do not recall assaults merely because the army is between 120% and 175%.
-          # Only recall if its live strength falls below the shared minimum.
-          (store_sub, ":random_down_limit", ai_center_attack_min_strength_ratio, ":strength_ratio"),
+          # A lower recall threshold prevents marginal assaults oscillating back into preparation.
+          (store_sub, ":random_down_limit", ai_siege_assault_recall_ratio, ":strength_ratio"),
           (val_max, ":random_down_limit", 0),
           (val_min, ":random_down_limit", 100),
           (try_begin),
@@ -1871,6 +1879,11 @@ simple_triggers = [
             (party_slot_eq, ":party_no", slot_party_ai_state, spai_besieging_center),
             (party_slot_eq, ":party_no", slot_party_ai_object, ":center_no"),
             (party_slot_eq, ":party_no", slot_party_ai_substate, 1),
+            (store_faction_of_party, ":army_faction", ":party_no"),
+            (eq, ":army_faction", ":besieger_faction"),
+            (party_get_battle_opponent, ":opponent", ":party_no"),
+            (this_or_next|lt, ":opponent", 0),
+            (eq, ":opponent", ":center_no"),
             (call_script, "script_party_set_ai_state", ":party_no", spai_undefined, -1),
             (call_script, "script_party_set_ai_state", ":party_no", spai_besieging_center, ":center_no"),
             #resetting siege begin time if at least 1 party retreats

@@ -29079,6 +29079,523 @@ I will use this to make amends to those you have wronged, and I will let it be k
 [anyone,"lord_talk_ask_something", [],
 "Aye? What is it?", "lord_talk_ask_something_2",[]],
 
+
+# 457 AD: personality and background-dependent lord conversations.
+# All reputation-specific NPC lines precede their neutral fallback.
+# Relationship changes are applied only in NPC consequences, never in conditions.
+[anyone|plyr, "lord_talk_ask_something_2", [
+  (call_script, "script_cf_457_lord_discussion_open"),],
+  "I would like to speak with you about character, duty and our origins.", "457_lord_discussion_intro", []],
+[anyone, "457_lord_discussion_intro", [
+  (store_current_day, ":day"),
+  (troop_get_slot, ":next_day", "$g_talk_troop", slot_troop_457_lord_discussion_next_day),
+  (lt, ":day", ":next_day"),],
+  "We have spoken of these matters recently. We can still speak of our customs, but let our deeds show the worth of our words for now.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_adventurous),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),],
+  "I have little patience for courtly riddles, but I will hear a frank word.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),],
+  "Speak plainly. I have heard enough fine speeches from men who meant me ill.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),],
+  "There is much disorder in these times. Tell me what you would put right.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),],
+  "Every fine principle has its price. I am curious to hear which you favour.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),],
+  "If this is to be a sermon, keep it short. Otherwise I may be amused.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),],
+  "A pleasant change from petitions and quarrels. Let us talk as friends.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),],
+  "A ruler must answer for more than victories. What is on your mind?", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),],
+  "I have learned more from the road than from any court. What would you ask?", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_benefactor),],
+  "The harvest and the safety of the people concern me most. Still, I will hear you.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_custodian),],
+  "A household is kept by foresight, not by speeches alone. Go on.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_intro", [],
+  "I will hear what you have to say.", "457_lord_discussion_options", []],
+[anyone|plyr, "457_lord_discussion_options", [
+  (call_script, "script_cf_457_lord_discussion_ready"),],
+  "A commander should share the dangers and hardships of the ranks.", "457_lord_discussion_arms", []],
+[anyone, "457_lord_discussion_arms", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_adventurous),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),],
+  "A commander who shares the hardships of the ranks is worth following.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_arms", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),],
+  "Discipline is useful, especially when it is other men who must obey.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_arms", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),],
+  "Men who submit to lawful discipline preserve the order of the realm.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_arms", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),],
+  "Discipline wins battles, though a prudent man knows which battles to avoid.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_arms", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),],
+  "Let the soldiers drill, so long as they bring me victories.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_arms", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),],
+  "A captain who cares for the men beside him deserves their loyalty.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_arms", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),],
+  "Courage and discipline matter, but they must serve a just purpose.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_arms", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),],
+  "Good comrades make hard campaigning bearable.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_arms", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_benefactor),],
+  "Good discipline keeps soldiers from becoming a burden on the villages.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_arms", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_custodian),],
+  "A well-ordered army wastes fewer men and fewer supplies.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_arms", [],
+  "I shall judge your words by the deeds that follow them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone|plyr, "457_lord_discussion_options", [
+  (call_script, "script_cf_457_lord_discussion_ready"),],
+  "A ruler should temper victory with mercy and protect the defenceless.", "457_lord_discussion_mercy", []],
+[anyone, "457_lord_discussion_mercy", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_adventurous),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),],
+  "Mercy has its place, provided it does not leave your soldiers exposed.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_mercy", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),],
+  "Spare your enemies today and they will be sharpening knives tomorrow.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_mercy", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),],
+  "Mercy without judgement only teaches the guilty to defy the law.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_mercy", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),],
+  "Mercy can buy a useful friend. It can also waste a useful victory.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_mercy", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),],
+  "Why should a victor deny himself the fruits of victory?", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -2),]],
+[anyone, "457_lord_discussion_mercy", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),],
+  "Well said. The defeated and the poor are still our fellow creatures.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_mercy", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),],
+  "Justice tempered by mercy is stronger than fear alone.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_mercy", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),],
+  "I have seen mercy repaid with both friendship and treachery.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_mercy", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_benefactor),],
+  "A ruler should leave people enough to rebuild after the fighting.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_mercy", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_custodian),],
+  "A measured peace leaves fields to sow and taxes to collect.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_mercy", [],
+  "I shall judge your words by the deeds that follow them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone|plyr, "457_lord_discussion_options", [
+  (call_script, "script_cf_457_lord_discussion_ready"),],
+  "A house and its sworn obligations must be upheld, even at a cost.", "457_lord_discussion_oath", []],
+[anyone, "457_lord_discussion_oath", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_adventurous),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),],
+  "A sworn word should be worth more than a chest of silver.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_oath", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),],
+  "An oath is only as good as the man who swears it.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_oath", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),],
+  "Precisely. Duties descend with rank, and a ruler must uphold them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_oath", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),],
+  "A promise that ruins your house will not be praised by its survivors.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_oath", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),],
+  "I prefer obligations that bind other men rather than myself.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_oath", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),],
+  "A house is honoured most when it protects those who depend upon it.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_oath", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),],
+  "An oath binds the powerful no less than the humble. Remember that.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_oath", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),],
+  "I remember when no ancient house would have admitted me.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_oath", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_benefactor),],
+  "Our obligations should be measured by the welfare of those in our care.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_oath", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_custodian),],
+  "Stable obligations keep estates and households from falling into confusion.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_oath", [],
+  "I shall judge your words by the deeds that follow them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone|plyr, "457_lord_discussion_options", [
+  (call_script, "script_cf_457_lord_discussion_ready"),],
+  "A ruler must adapt to fortune, even when old commitments become inconvenient.", "457_lord_discussion_advantage", []],
+[anyone, "457_lord_discussion_advantage", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_adventurous),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),],
+  "A sword drawn for advantage alone soon finds its bearer without comrades.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_advantage", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),],
+  "At least you understand that a rival will take every opening you leave.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_advantage", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),],
+  "Convenience is no excuse for putting aside a lawful obligation.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -2),]],
+[anyone, "457_lord_discussion_advantage", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),],
+  "Just so. Circumstances change, and a capable ruler changes with them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_advantage", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),],
+  "Now there is a sensible ambition. Take what fortune offers before another does.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_advantage", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),],
+  "If every friendship lasts only while it pays, who will stand with us in hardship?", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -2),]],
+[anyone, "457_lord_discussion_advantage", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),],
+  "The realm cannot endure if its rulers trade their promises for advantage.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -2),]],
+[anyone, "457_lord_discussion_advantage", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),],
+  "A person who can seize a chance may yet make something of this life.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_advantage", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_benefactor),],
+  "A profitable bargain that ruins a village is a poor bargain indeed.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -2),]],
+[anyone, "457_lord_discussion_advantage", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_custodian),],
+  "Prudence demands that we weigh the cost of each commitment.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_advantage", [],
+  "I shall judge your words by the deeds that follow them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone|plyr, "457_lord_discussion_options", [
+  (call_script, "script_cf_457_lord_discussion_ready"),
+  (eq, "$background_type", cb_slave),],
+  "I once knew bondage. I would rather be judged by my deeds than my former station.", "457_lord_discussion_slave", []],
+[anyone, "457_lord_discussion_slave", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_adventurous),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),],
+  "The ranks do not ask who your father was when the shield wall closes.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_slave", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),],
+  "You expect me to forget your former station so readily?", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_slave", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),],
+  "A change in fortune does not by itself establish a claim to authority.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_slave", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),],
+  "To rise from bondage takes resourcefulness. That can be useful in an ally.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_slave", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),],
+  "A remarkable reversal of fortune. Do not expect me to bow to it.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_slave", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),],
+  "No one should be judged by the chains once laid upon them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_slave", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),],
+  "A person should answer for deeds, not for the condition into which fortune cast them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_slave", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),],
+  "I know something of being dismissed by people with finer clothes.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_slave", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_benefactor),],
+  "You understand how cruel dependence can be. Remember that when you govern.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_slave", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_custodian),],
+  "You have learned how costly it is when another controls your livelihood.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_slave", [],
+  "I shall judge your words by the deeds that follow them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone|plyr, "457_lord_discussion_options", [
+  (call_script, "script_cf_457_lord_discussion_ready"),
+  (eq, "$background_type", cb_freeman),],
+  "I come from free common people. Honest work should count for something.", "457_lord_discussion_freeman", []],
+[anyone, "457_lord_discussion_freeman", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_adventurous),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),],
+  "A free household that furnishes good soldiers has my respect.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_freeman", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),],
+  "Every freeman thinks himself entitled to more than his neighbour.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_freeman", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),],
+  "An honest freeman who knows his obligations has nothing to fear from me.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_freeman", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),],
+  "Knowing how ordinary households bargain is no small advantage.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_freeman", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),],
+  "Free or bound, a man is useful only while he serves my interests.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_freeman", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),],
+  "The patient work of free households sustains every lord in the land.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_freeman", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),],
+  "Honest labour and honest dealing are worthy of respect in every estate.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_freeman", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),],
+  "We know the world beyond these halls better than most born to them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_freeman", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_benefactor),],
+  "A village prospers when its households can work in peace.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_freeman", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_custodian),],
+  "A free household that prospers makes the whole estate stronger.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_freeman", [],
+  "I shall judge your words by the deeds that follow them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone|plyr, "457_lord_discussion_options", [
+  (call_script, "script_cf_457_lord_discussion_ready"),
+  (eq, "$background_type", cb_noble),],
+  "I come from the lesser nobility. I intend to honour the duties of my house.", "457_lord_discussion_noble", []],
+[anyone, "457_lord_discussion_noble", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_adventurous),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),],
+  "Your house has given you a name. Now earn it in the field.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_noble", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),],
+  "You know what it is to defend a family name from spiteful tongues.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_noble", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),],
+  "Then you understand that birth confers obligations as well as standing.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_noble", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),],
+  "Your connections may open doors, if you know how to use them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_noble", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),],
+  "A good name and a full purse are excellent companions.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_noble", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),],
+  "I hope you will remember the people who depend upon your house.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_noble", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),],
+  "Then you know the obligations that accompany a place of honour.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_noble", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),],
+  "A noble name is pleasant enough, but it does not tell me what you can do.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_noble", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_benefactor),],
+  "Your standing will mean much if you use it to relieve suffering.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_noble", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_custodian),],
+  "A house is an inheritance to preserve, not a fortune to squander.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_noble", [],
+  "I shall judge your words by the deeds that follow them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone|plyr, "457_lord_discussion_options", [
+  (call_script, "script_cf_457_lord_discussion_ready"),
+  (eq, "$background_type", cb_priest),],
+  "My calling is sacred service. I hope to reconcile people rather than deepen their quarrels.", "457_lord_discussion_priest", []],
+[anyone, "457_lord_discussion_priest", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_adventurous),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),],
+  "Prayers are welcome before battle, but they will not hold the line.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_priest", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),],
+  "Do not mistake your authority in a sanctuary for authority in my hall.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_priest", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),],
+  "Those entrusted with sacred duties ought to teach men obedience and restraint.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_priest", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),],
+  "A person who can carry a message between rival houses has a valuable calling.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_priest", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),],
+  "Keep your admonitions for those who ask for them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", -1),]],
+[anyone, "457_lord_discussion_priest", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),],
+  "Then you have had occasion to comfort people in their darkest hours.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_priest", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),],
+  "Let your calling be a reminder that the mighty are accountable for their conduct.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_priest", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),],
+  "Your calling is your own affair. I judge companions by what they do.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone, "457_lord_discussion_priest", [
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_benefactor),],
+  "Those who tend the sick and hungry know what the realm truly needs.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 2),]],
+[anyone, "457_lord_discussion_priest", [
+  (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
+  (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_custodian),],
+  "A sanctuary can be a centre of learning and relief when its affairs are well ordered.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 1),]],
+[anyone, "457_lord_discussion_priest", [],
+  "I shall judge your words by the deeds that follow them.", "lord_talk_ask_something_again", [
+  (call_script, "script_457_lord_discussion_resolve", 0),]],
+[anyone|plyr, "457_lord_discussion_options", [],
+  "How do you regard our customs and worship?", "457_lord_discussion_customs", []],
+[anyone, "457_lord_discussion_customs", [
+  (troop_get_slot, ":player_culture", "trp_player", slot_troop_culture),
+  (troop_get_slot, ":lord_culture", "$g_talk_troop", slot_troop_culture),
+  (is_between, ":player_culture", major_cultures_begin, minor_cultures_end),
+  (is_between, ":lord_culture", major_cultures_begin, minor_cultures_end),
+  (troop_get_slot, ":player_faith", "trp_player", slot_troop_religion),
+  (troop_get_slot, ":lord_faith", "$g_talk_troop", slot_troop_religion),
+  (is_between, ":player_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (eq, ":player_culture", ":lord_culture"),
+  (eq, ":player_faith", ":lord_faith"),],
+  "We share many customs and the same worship. That gives us much to speak of, though kinship of custom is no substitute for trust.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_customs", [
+  (troop_get_slot, ":player_culture", "trp_player", slot_troop_culture),
+  (troop_get_slot, ":lord_culture", "$g_talk_troop", slot_troop_culture),
+  (is_between, ":player_culture", major_cultures_begin, minor_cultures_end),
+  (is_between, ":lord_culture", major_cultures_begin, minor_cultures_end),
+  (troop_get_slot, ":player_faith", "trp_player", slot_troop_religion),
+  (troop_get_slot, ":lord_faith", "$g_talk_troop", slot_troop_religion),
+  (is_between, ":player_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (eq, ":player_culture", ":lord_culture"),
+  (neq, ":player_faith", ":lord_faith"),],
+  "Our customs are familiar to one another, even if we worship differently. Let our dealings show whether we can rely on one another.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_customs", [
+  (troop_get_slot, ":player_culture", "trp_player", slot_troop_culture),
+  (troop_get_slot, ":lord_culture", "$g_talk_troop", slot_troop_culture),
+  (is_between, ":player_culture", major_cultures_begin, minor_cultures_end),
+  (is_between, ":lord_culture", major_cultures_begin, minor_cultures_end),
+  (troop_get_slot, ":player_faith", "trp_player", slot_troop_religion),
+  (troop_get_slot, ":lord_faith", "$g_talk_troop", slot_troop_religion),
+  (is_between, ":player_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (neq, ":player_culture", ":lord_culture"),
+  (eq, ":player_faith", ":lord_faith"),],
+  "We worship alike, though our peoples have different customs. A common faith does not mean that every household lives in the same manner.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_customs", [
+  (troop_get_slot, ":player_culture", "trp_player", slot_troop_culture),
+  (troop_get_slot, ":lord_culture", "$g_talk_troop", slot_troop_culture),
+  (is_between, ":player_culture", major_cultures_begin, minor_cultures_end),
+  (is_between, ":lord_culture", major_cultures_begin, minor_cultures_end),
+  (troop_get_slot, ":player_faith", "trp_player", slot_troop_religion),
+  (troop_get_slot, ":lord_faith", "$g_talk_troop", slot_troop_religion),
+  (is_between, ":player_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (neq, ":player_culture", ":lord_culture"),
+  (neq, ":player_faith", ":lord_faith"),],
+  "Our peoples have different customs and our worship differs too. We should not assume that one of us knows the other simply by reputation.", "457_lord_discussion_options", []],
+[anyone, "457_lord_discussion_customs", [],
+  "A traveller will find many customs and ways of worship in these lands. I prefer to learn of them from those who know them.", "457_lord_discussion_options", []],
+[anyone|plyr, "457_lord_discussion_options", [],
+  "Let us speak of other matters.", "lord_talk_ask_something_again", []],
+# End 457 AD lord discussions.
+
 ##diplomacy start+
 #Allow updating skills of former companions, including claimants.
 #Modified from rubik's Custom Commander code.
@@ -31900,9 +32417,9 @@ I will use this to make amends to those you have wronged, and I will let it be k
        (val_mul, ":army", 100),
        (val_div, ":army", ":garrison"),
        (lt, ":army", ai_center_attack_min_strength_ratio),
-       (str_store_string, s15, "@By my reckoning the garrison is still too strong for our assembled forces. We need a better advantage before storming the walls."),
+       (str_store_string, s15, "@By my reckoning the garrison is still too strong for our assembled forces. We can risk a close fight, but we are not ready to storm the walls at these odds."),
      (else_try),
-       (str_store_string, s15, "@The preparations have taken time. We are still waiting for a favourable moment to attack."),
+       (str_store_string, s15, "@The preparations have taken time. We may storm the walls even without a clear advantage."),
      (try_end),
    (try_end),
  (else_try),

@@ -7180,7 +7180,7 @@ TOTAL:  {reg5}"),
           (eq, "$g_castle_left_to_player",1), #we come here after dialog. Empty the castle and send parties away.
           (assign, "$g_castle_left_to_player",0),
           (store_faction_of_party, ":castle_faction", "$g_encountered_party"),
-          (party_set_faction,"$g_encountered_party","fac_neutral"), #temporarily erase faction so that it is not the closest town
+          (call_script, "script_457_set_party_faction_frontier", "$g_encountered_party", "fac_neutral"), #temporarily erase faction so that it is not the closest town
           (party_get_num_attached_parties, ":num_attached_parties_to_castle","$g_encountered_party"),
           (try_for_range_backwards, ":iap", 0, ":num_attached_parties_to_castle"),
             (party_get_attached_party_with_rank, ":attached_party", "$g_encountered_party", ":iap"),
@@ -7200,7 +7200,7 @@ TOTAL:  {reg5}"),
           (change_screen_return),
           (party_collect_attachments_to_party, "$g_encountered_party", "p_collective_enemy"), #recalculate so that
           (call_script, "script_party_copy", "p_encountered_party_backup", "p_collective_enemy"), #leaving troops will not be considered as captured
-          (party_set_faction,"$g_encountered_party",":castle_faction"),
+          (call_script, "script_457_set_party_faction_frontier", "$g_encountered_party", ":castle_faction"),
         (try_end),
 
         #Check for victory or defeat....
@@ -20790,7 +20790,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
            (try_for_parties, ":cur_party"),
              (store_faction_of_party, ":cur_faction", ":cur_party"),
              (eq, ":cur_faction", "fac_player_supporters_faction"),
-             (party_set_faction, ":cur_party", "$g_notification_menu_var1"),
+             (call_script, "script_457_set_party_faction_frontier", ":cur_party", "$g_notification_menu_var1"),
            (try_end),
 
            (assign, "$players_kingdom", "$g_notification_menu_var1"),
@@ -29490,7 +29490,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         [
 	(str_store_party_name, s5, "$g_encountered_party"),
 	(party_set_name, "$g_encountered_party", "@Ruins of {s5}"),
-	(party_set_faction, "$g_encountered_party", "fac_neutral"),
+	(call_script, "script_457_set_party_faction_frontier", "$g_encountered_party", "fac_neutral"),
 	(party_set_flags, "$g_encountered_party", pf_hide_defenders, 1),
 	(party_set_flags, "$g_encountered_party", pf_show_faction, 0),
 	(party_set_flags, "$g_encountered_party", pf_label_medium, 0),

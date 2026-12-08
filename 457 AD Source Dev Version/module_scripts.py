@@ -3127,10 +3127,12 @@ scripts = [
     # Al-Hirah is now the capital of a Persian client kingdom; no direct Roman claim.
     #joys of frankish claims - salian
     (party_set_slot, "p_town_1",   slot_center_ex_faction, "fac_kingdom_7"), #salian claim on cologne
-    (party_set_slot, "p_castle_34",   slot_center_ex_faction, "fac_kingdom_7"), #salian claim on trier
+
+    # Dev 86: overlapping historical claim preserved by script_457_center_has_claim.
     #ripaurian claims
     (party_set_slot, "p_town_29",   slot_center_ex_faction, "fac_kingdom_20"), #ripaurian claim on tournacum
-    (party_set_slot, "p_castle_11",   slot_center_ex_faction, "fac_kingdom_20"),
+
+    # Dev 86: overlapping historical claim preserved by script_457_center_has_claim.
     (party_set_slot, "p_castle_23",   slot_center_ex_faction, "fac_kingdom_20"),
     (party_set_slot, "p_castle_34",   slot_center_ex_faction, "fac_kingdom_20"), #ripaurian claim on trier
 
@@ -3148,27 +3150,31 @@ scripts = [
     (party_set_slot, "p_town_16", slot_center_ex_faction, "fac_kingdom_1"),
     (party_set_slot, "p_town_17",   slot_center_ex_faction, "fac_kingdom_1"),
     (party_set_slot, "p_town_23", slot_center_ex_faction, "fac_kingdom_1"),
-    (party_set_slot, "p_town_25", slot_center_ex_faction, "fac_kingdom_1"),
+
+    # Dev 86: overlapping historical claim preserved by script_457_center_has_claim.
     (party_set_slot, "p_town_40", slot_center_ex_faction, "fac_kingdom_1"),
     #castles
     (party_set_slot, "p_castle_14",   slot_center_ex_faction, "fac_kingdom_1"),
     (party_set_slot, "p_castle_17",   slot_center_ex_faction, "fac_kingdom_1"),
     (party_set_slot, "p_castle_56",   slot_center_ex_faction, "fac_kingdom_1"),
     (party_set_slot, "p_castle_61",   slot_center_ex_faction, "fac_kingdom_1"),
-    (party_set_slot, "p_castle_55",   slot_center_ex_faction, "fac_kingdom_1"),
+
+    # Dev 86: overlapping historical claim preserved by script_457_center_has_claim.
     (party_set_slot, "p_castle_33",   slot_center_ex_faction, "fac_kingdom_1"),
     (party_set_slot, "p_castle_60",   slot_center_ex_faction, "fac_kingdom_1"),
     (party_set_slot, "p_castle_53",   slot_center_ex_faction, "fac_kingdom_1"),
-    (party_set_slot, "p_castle_116",   slot_center_ex_faction, "fac_kingdom_1"),
+
+    # Dev 86: overlapping historical claim preserved by script_457_center_has_claim.
 
     (party_set_slot, "p_village_58",   slot_center_ex_faction, "fac_kingdom_16"),
 
     (party_set_slot, "p_town_12",   slot_center_ex_faction, "fac_kingdom_23"),
     (party_set_slot, "p_castle_13",   slot_center_ex_faction, "fac_kingdom_23"),
-    (party_set_slot, "p_castle_87",   slot_center_ex_faction, "fac_kingdom_23"), #derbent, simulate steppe incursions into the persians
+
+    # Dev 86: overlapping historical claim preserved by script_457_center_has_claim.
     (party_set_slot, "p_castle_87",   slot_center_ex_faction, "fac_kingdom_27"), #derbent, simulate steppe incursions into the persians
 
-    (party_set_slot, "p_castle_9",   slot_center_ex_faction, "fac_kingdom_25"),
+    # Dev 86: overlapping historical claim preserved by script_457_center_has_claim.
     (party_set_slot, "p_castle_9",   slot_center_ex_faction, "fac_kingdom_26"),
     (party_set_slot, "p_castle_81",   slot_center_ex_faction, "fac_kingdom_25"),
     (party_set_slot, "p_town_42",   slot_center_ex_faction, "fac_kingdom_26"), #Nubian wars
@@ -7139,6 +7145,9 @@ scripts = [
     [
       (store_script_param, ":defeated_center", 1),
       (store_script_param, ":winner_faction", 2),
+      (try_begin),
+      (store_faction_of_party, ":current_owner", ":defeated_center"),
+      (eq, ":current_owner", ":winner_faction"),
       (assign, ":best_party", -1),
       (assign, ":best_party_strength", 0),
       ##diplomacy start+ support for promoted kingdom ladies
@@ -7179,7 +7188,8 @@ scripts = [
         #(party_set_slot, ":best_party", slot_party_commander_party, -1),
         (party_set_flags, ":best_party", pf_default_behavior, 1),
       (try_end),
-      ]),
+        (try_end),
+]),
 
   #script_game_get_item_buy_price_factor:
   # This script is called from the game engine for calculating the buying price of any item.
@@ -9792,7 +9802,8 @@ scripts = [
 
 			  (assign, ":war_cause", 0),
 			  (assign, ":attacker", 0),
-			  (try_for_range, ":log_entry", 0, "$num_log_entries"),
+			  (store_add, ":log_entries_end", "$num_log_entries", 1),
+			  (try_for_range, ":log_entry", 1, ":log_entries_end"),
 				(troop_get_slot, ":type", "trp_log_array_entry_type", ":log_entry"),
 				(is_between, ":type", logent_faction_declares_war_out_of_personal_enmity, logent_war_declaration_types_end),
 				(troop_get_slot, ":actor", "trp_log_array_actor", ":log_entry"),
@@ -12314,7 +12325,6 @@ scripts = [
       (call_script, "script_set_trade_route_between_centers", "p_town_24", "p_town_14"), #Argentoratum
     #Emerita Augusta - 3 routes + t2, t8, t16
       (call_script, "script_set_trade_route_between_centers", "p_town_25", "p_town_15"), #Noviodunum
-      (call_script, "script_set_trade_route_between_centers", "p_town_25", "p_town_23"), #Bracara
       (call_script, "script_set_trade_route_between_centers", "p_town_25", "p_town_1"), #Colonia Agrippina
       (call_script, "script_set_trade_route_between_centers", "p_town_25", "p_town_34"), #altava
       (call_script, "script_set_trade_route_between_centers", "p_town_25", "p_town_40"), #tarraco
@@ -12325,7 +12335,6 @@ scripts = [
       (call_script, "script_set_trade_route_between_centers", "p_town_27", "p_town_26"), #Rhagae
       (call_script, "script_set_trade_route_between_centers", "p_town_27", "p_town_6"), #Constantinople
       (call_script, "script_set_trade_route_between_centers", "p_town_27", "p_town_19"), #Ctesiphon
-      (call_script, "script_set_trade_route_between_centers", "p_town_27", "p_town_21"), #Alexandria
       (call_script, "script_set_trade_route_between_centers", "p_town_27", "p_town_36"), #chersoneus
     #Bishapur- 2 routes + t11, t19, t26, t28
       (call_script, "script_set_trade_route_between_centers", "p_town_28", "p_town_20"), #ctesiphon
@@ -12343,10 +12352,8 @@ scripts = [
       (call_script, "script_set_trade_route_between_centers", "p_town_30", "p_town_36"), #chersoneus
     #Eburodunum - 3 routes + t12, t23, t30
       (call_script, "script_set_trade_route_between_centers", "p_town_31", "p_town_10"), #sirmium
-      (call_script, "script_set_trade_route_between_centers", "p_town_31", "p_town_12"), #apahida
       (call_script, "script_set_trade_route_between_centers", "p_town_31", "p_town_44"), #Phanagoria
     #Tulifurdunum - 2 routes + t1, t12, t30
-      (call_script, "script_set_trade_route_between_centers", "p_town_32", "p_town_30"), #aregalia
       (call_script, "script_set_trade_route_between_centers", "p_town_32", "p_town_33"), #alabu
     #alabu - 2 routes + t1, t14, t30
       (call_script, "script_set_trade_route_between_centers", "p_town_33", "p_town_29"), #tournacum
@@ -21771,33 +21778,42 @@ scripts = [
   ("set_trade_route_between_centers",
     [(store_script_param, ":center_no_1", 1),
      (store_script_param, ":center_no_2", 2),
-     (assign, ":center_1_added", 0),
-     (assign, ":center_2_added", 0),
-     (try_for_range, ":cur_slot", slot_town_trade_routes_begin, slot_town_trade_routes_end),
-       (try_begin),
-         (eq, ":center_1_added", 0),
-         (party_slot_eq, ":center_no_1", ":cur_slot", 0),
-         (party_set_slot, ":center_no_1", ":cur_slot", ":center_no_2"),
-         (assign, ":center_1_added", 1),
+     (try_begin),
+       (is_between, ":center_no_1", towns_begin, towns_end),
+       (is_between, ":center_no_2", towns_begin, towns_end),
+       (neq, ":center_no_1", ":center_no_2"),
+       (assign, ":slot_1", -1),
+       (assign, ":slot_2", -1),
+       (try_for_range, ":cur_slot", slot_town_trade_routes_begin, slot_town_trade_routes_end),
+         (try_begin),
+           (party_slot_eq, ":center_no_1", ":cur_slot", ":center_no_2"),
+           (assign, ":slot_1", ":cur_slot"),
+         (else_try),
+           (lt, ":slot_1", 0),
+           (party_slot_eq, ":center_no_1", ":cur_slot", 0),
+           (assign, ":slot_1", ":cur_slot"),
+         (try_end),
+         (try_begin),
+           (party_slot_eq, ":center_no_2", ":cur_slot", ":center_no_1"),
+           (assign, ":slot_2", ":cur_slot"),
+         (else_try),
+           (lt, ":slot_2", 0),
+           (party_slot_eq, ":center_no_2", ":cur_slot", 0),
+           (assign, ":slot_2", ":cur_slot"),
+         (try_end),
        (try_end),
        (try_begin),
-         (eq, ":center_2_added", 0),
-         (party_slot_eq, ":center_no_2", ":cur_slot", 0),
-         (party_set_slot, ":center_no_2", ":cur_slot", ":center_no_1"),
-         (assign, ":center_2_added", 1),
+         (ge, ":slot_1", 0),
+         (ge, ":slot_2", 0),
+         (party_set_slot, ":center_no_1", ":slot_1", ":center_no_2"),
+         (party_set_slot, ":center_no_2", ":slot_2", ":center_no_1"),
+       (else_try),
+         (str_store_party_name, s1, ":center_no_1"),
+         (str_store_party_name, s2, ":center_no_2"),
+         (display_message, "@{!}DEBUG -- ERROR: Trade route capacity exceeded between {s1} and {s2}."),
        (try_end),
      (try_end),
-     (try_begin),
-       (eq, ":center_1_added", 0),
-       (str_store_party_name, s1, ":center_no_1"),
-       (display_message, "@{!}DEBUG -- ERROR: More than 15 trade routes are given for {s1}."),
-     (try_end),
-     (try_begin),
-       (eq, ":center_2_added", 0),
-       (str_store_party_name, s1, ":center_no_2"),
-       (display_message, "@{!}DEBUG -- ERROR: More than 15 trade routes are given for {s1}."),
-     (try_end),
-     ]),
+    ]),
 
   #script_center_change_trade_good_production
   # INPUT:
@@ -22621,174 +22637,107 @@ scripts = [
     [
       (store_script_param_1, ":party_no"),
       (store_script_param_2, ":center_no"),
-
-	  (party_get_slot, ":origin", ":party_no", slot_party_last_traded_center),
-
-	  (try_begin),
-		(eq, "$cheat_mode", 2),
-		(str_store_party_name, s4, ":center_no"),
-		(str_store_party_name, s5, ":origin"),
-		#(display_message, "@{!}DEBUG -- Caravan trades in {s4}, originally from {s5}"),
-	  (try_end),
-
-	  (call_script, "script_add_log_entry", logent_party_traded, ":party_no", ":origin", ":center_no", -1),
-
-      (call_script, "script_do_party_center_trade", ":party_no", ":center_no", 4), #it was first 10 then increased 20 then increased 30, now I decrease it to back 6. Because otherwise prices do not differiate much. Trade become useless in game.
-
-      (assign, ":total_change", reg0),
-      #Adding the earnings to the wealth (maximum changed price is the earning)
-      (val_div, ":total_change", 2),
-      (str_store_party_name, s1, ":party_no"),
-      (str_store_party_name, s2, ":center_no"),
-      (assign, reg1, ":total_change"),
-
-      #Adding tariffs to the town
-      (party_get_slot, ":accumulated_tariffs", ":center_no", slot_center_accumulated_tariffs),
-      (party_get_slot, ":prosperity", ":center_no", slot_town_prosperity),
-
-	  (assign, ":tariffs_generated", ":total_change"),
-      (val_mul, ":tariffs_generated", ":prosperity"),
-	  ##diplomacy start+
-	  #Move the next two lines further down to reduce rounding error
-	  #(val_div, ":tariffs_generated", 100),
-	  #(val_div, ":tariffs_generated", 10), #10 for caravans, 20 for villages
-
-	  #Re-wrote the "diplomacy" section here for greater clarity.
-	  (assign, ":percent", 100),
-      (try_begin), # trade agreement
-        (store_faction_of_party, ":party_faction", ":party_no"),
-        (store_faction_of_party, ":center_faction", ":center_no"),
-
-        (store_add, ":truce_slot", ":party_faction", slot_faction_truce_days_with_factions_begin),
-        (val_sub, ":truce_slot", kingdoms_begin),
-  	    (faction_get_slot, ":truce_days", ":center_faction", ":truce_slot"),
-  	    ##nested diplomacy start+ replace "20" with a named constant
-  	    #(gt, ":truce_days", 20),
-  	    (gt, ":truce_days", dplmc_treaty_trade_days_expire),
-  	    ##nested diplomacy end+
-  	    (val_add, ":percent", 30),
-      (try_end),
-
-	  #If economic changes are enabled, divide the tariffs between the source and destination.
-	  (assign, ":origin_tariffs_generated", 0),#we will need this variable later, if it is set
-	  (try_begin),
-	    #Economic changes must be enabled
-		(ge, "$g_dplmc_gold_changes", DPLMC_GOLD_CHANGES_LOW),
-		#verify the origin is a real town or village and not a placeholder value
-		(ge, ":origin", 0),
-		(this_or_next|is_between, ":origin", towns_begin, towns_end),
-		(this_or_next|is_between, ":origin", villages_begin, villages_end),
-		(this_or_next|party_slot_eq, ":origin", slot_party_type, spt_town),
-			(party_slot_eq, ":origin", slot_party_type, spt_village),
-		#give half the tariffs to the origin
-		(ge, ":tariffs_generated", 0),
-		(party_get_slot, ":origin_accumulated_tariffs", ":origin", slot_center_accumulated_tariffs),
-		(store_div, ":origin_tariffs_generated", ":tariffs_generated", 2),
-		(val_sub, ":tariffs_generated", ":origin_tariffs_generated"),
-		#apply plutocracy/aristocracy modifier, and any modifier from a trade treaty
-		(store_faction_of_party, ":origin_faction", ":center_no"),
-		(faction_get_slot, ":aristocracy", ":origin_faction", dplmc_slot_faction_aristocracy),
-		(val_mul, ":aristocracy", -5),
-		(store_add, ":origin_percent", ":percent", ":aristocracy"),
-		(val_mul, ":origin_tariffs_generated", ":origin_percent"),
-		(val_add, ":origin_tariffs_generated", 50),#for rounding
-		(val_div, ":origin_tariffs_generated", 100),
-		#apply the delayed division from before (leaving the steps separated for clarity)
-		(val_add, ":origin_tariffs_generated", 50),
-		(val_div, ":origin_tariffs_generated", 100),#adjust for having been multiplied by prosperity
-		(val_add, ":tariffs_generated", 5),
-		(val_div, ":tariffs_generated", 10), #10 for caravans, 20 for villages
-		#now we have the final value of origin_tariffs_generated
-		(val_add, ":origin_accumulated_tariffs", ":origin_tariffs_generated"),
-		(party_set_slot, ":origin", slot_center_accumulated_tariffs, ":origin_accumulated_tariffs"),
-		#print economic debug message if enabled
-		(ge, "$cheat_mode", 3),
-		(assign, reg4, ":origin_tariffs_generated"),
-		(str_store_party_name, s4, ":origin"),
-		(assign, reg5, ":origin_accumulated_tariffs"),
-		(display_message, "@{!}New tariffs at {s4} = {reg4}, total = {reg5}"),
-	  (try_end),
-
-	  #For this town: apply the faction plutocracy/aristocracy modifier
-      (faction_get_slot, ":aristocracy", ":center_faction", dplmc_slot_faction_aristocracy),
-      (val_mul, ":aristocracy", -5),
-      (val_add, ":percent", ":aristocracy"),
-      (val_mul, ":tariffs_generated", ":percent"),
-   	  (val_add, ":tariffs_generated", 50),
-      (val_div, ":tariffs_generated", 100),
-	  #apply the delayed division from before (leaving the steps separated for clarity)
-   	  (val_add, ":tariffs_generated", 50),
- 	  (val_div, ":tariffs_generated", 100),#adjust for having been multiplied by prosperity
-	  (val_add, ":tariffs_generated", 5),
-	  (val_div, ":tariffs_generated", 10), #10 for caravans, 20 for villages
-	  ##diplomacy end+
-	  (val_add, ":accumulated_tariffs", ":tariffs_generated"),
-
-        (try_begin),
-            (party_slot_ge, ":center_no", slot_center_has_port, 1),
-            (val_mul, ":tariffs_generated", 2),
-        (try_end),
-
-        (try_begin),
-            (party_slot_ge, ":center_no", slot_center_has_roads, 1),
-            (val_mul, ":tariffs_generated", 3),
-            (val_div, ":tariffs_generated", 2),
-        (try_end),
-
-        (try_begin),
-            (party_slot_ge, ":center_no", slot_center_has_forum, 1),
-            (val_mul, ":tariffs_generated", 3),
-            (val_div, ":tariffs_generated", 2),
-        (try_end),
-
-
-	  (try_begin),
-		(ge, "$cheat_mode", 3),
-		(assign, reg4, ":tariffs_generated"),
-		(str_store_party_name, s4, ":center_no"),
-		(assign, reg5, ":accumulated_tariffs"),
-		(display_message, "@{!}New tariffs at {s4} = {reg4}, total = {reg5}"),
-	  (try_end),
-
-      (party_set_slot, ":center_no", slot_center_accumulated_tariffs, ":accumulated_tariffs"),
-      ##diplomacy start+
-	  #If economic changes are enabled, 50% chance that the origin rather than
-	  #the destination will receive the chance for prosperity increase.
-	  (assign, ":benefit_center", ":center_no"),
-	  (try_begin),
-		#Economic changes must be enabled
-		(ge, "$g_dplmc_gold_changes", DPLMC_GOLD_CHANGES_LOW),
-		#verify the origin is a real town or village and not a placeholder value
-		(ge, ":origin", 0),
-		(this_or_next|is_between, ":origin", towns_begin, towns_end),
-		(this_or_next|is_between, ":origin", villages_begin, villages_end),
-		(this_or_next|party_slot_eq, ":origin", slot_party_type, spt_town),
-			(party_slot_eq, ":origin", slot_party_type, spt_village),
-		(ge, ":tariffs_generated", 0),
-		#50% chance
-		(store_random_in_range, ":rand", 0, 64),
-		(lt, ":rand", 32),
-		(assign, ":benefit_center", ":origin"),
-	  (try_end),
-	  ##diplomacy end+
-      #Adding 1 to center prosperity with 18% for each caravan in that center
+      (party_get_slot, ":origin", ":party_no", slot_party_last_traded_center),
       (try_begin),
-        (store_random_in_range, ":rand", 0, 80),
-		##diplomacy start+ in next line, changed center_no to benefit_center
+        (is_between, ":center_no", towns_begin, towns_end),
+        (is_between, ":origin", towns_begin, towns_end),
+        (neq, ":origin", ":center_no"),
+        (call_script, "script_add_log_entry", logent_party_traded, ":party_no", ":origin", ":center_no", -1),
+        (call_script, "script_do_party_center_trade", ":party_no", ":center_no", 10),
+        (assign, ":total_change", reg0),
+        (val_div, ":total_change", 2),
+        (party_get_slot, ":prosperity", ":center_no", slot_town_prosperity),
+        (val_clamp, ":prosperity", 0, 101),
+        # Base tariffs: preserve the existing price-gap/prosperity relationship.
+        (store_mul, ":base_tariffs", ":total_change", ":prosperity"),
+        (assign, ":treaty_percent", 100),
+        (assign, ":split", 0),
+        (try_begin),
+          (is_between, ":origin", towns_begin, towns_end),
+          (store_faction_of_party, ":origin_faction", ":origin"),
+          (store_faction_of_party, ":center_faction", ":center_no"),
+          (call_script, "script_dplmc_get_faction_truce_length_with_faction", ":origin_faction", ":center_faction"),
+          (try_begin),
+            (gt, reg0, dplmc_treaty_trade_days_expire),
+            (val_add, ":treaty_percent", 30),
+          (try_end),
+          (ge, "$g_dplmc_gold_changes", DPLMC_GOLD_CHANGES_LOW),
+          (assign, ":split", 1),
+        (try_end),
+        # Both ends use identical denominators and their own infrastructure/policies.
+        (store_add, ":endpoint_count", ":split", 1),
+        (try_for_range, ":endpoint", 0, ":endpoint_count"),
+          (assign, ":beneficiary", ":center_no"),
+          (assign, ":tariffs_generated", ":base_tariffs"),
+          (try_begin),
+            (eq, ":split", 1),
+            (store_div, ":origin_share", ":base_tariffs", 2),
+            (try_begin),
+              (eq, ":endpoint", 1),
+              (assign, ":beneficiary", ":origin"),
+              (assign, ":tariffs_generated", ":origin_share"),
+            (else_try),
+              (val_sub, ":tariffs_generated", ":origin_share"),
+            (try_end),
+          (try_end),
+          (store_faction_of_party, ":beneficiary_faction", ":beneficiary"),
+          (faction_get_slot, ":aristocracy", ":beneficiary_faction", dplmc_slot_faction_aristocracy),
+          (val_mul, ":aristocracy", -5),
+          (store_add, ":percent", ":treaty_percent", ":aristocracy"),
+          (val_max, ":percent", 0),
+          (val_add, ":tariffs_generated", 5),
+          (val_div, ":tariffs_generated", 10), # scale first to prevent 32-bit overflow
+          (val_mul, ":tariffs_generated", ":percent"),
+          (assign, ":infrastructure_percent", 100),
+          (try_begin),
+            (party_slot_ge, ":beneficiary", slot_center_has_port, 1),
+            (val_mul, ":infrastructure_percent", 2),
+          (try_end),
+          (try_begin),
+            (party_slot_ge, ":beneficiary", slot_center_has_roads, 1),
+            (val_mul, ":infrastructure_percent", 3),
+            (val_div, ":infrastructure_percent", 2),
+          (try_end),
+          (try_begin),
+            (party_slot_ge, ":beneficiary", slot_center_has_forum, 1),
+            (val_mul, ":infrastructure_percent", 3),
+            (val_div, ":infrastructure_percent", 2),
+          (try_end),
+          # Remaining policy/prosperity percentages; tariff divisor (10) applied above.
+          (val_add, ":tariffs_generated", 5000),
+          (val_div, ":tariffs_generated", 10000),
+          (val_mul, ":tariffs_generated", ":infrastructure_percent"),
+          (val_add, ":tariffs_generated", 50),
+          (val_div, ":tariffs_generated", 100),
+          (party_get_slot, ":accumulated_tariffs", ":beneficiary", slot_center_accumulated_tariffs),
+          (val_add, ":accumulated_tariffs", ":tariffs_generated"),
+          (party_set_slot, ":beneficiary", slot_center_accumulated_tariffs, ":accumulated_tariffs"),
+          (try_begin),
+            (ge, "$cheat_mode", 3),
+            (str_store_party_name, s4, ":beneficiary"),
+            (assign, reg4, ":tariffs_generated"),
+            (assign, reg5, ":accumulated_tariffs"),
+            (display_message, "@{!}New tariffs at {s4} = {reg4}, total = {reg5}"),
+          (try_end),
+        (try_end),
+        # Preserve Diplomacy's one prosperity chance per completed journey.
+        (assign, ":benefit_center", ":center_no"),
+        (try_begin),
+          (eq, ":split", 1),
+          (store_random_in_range, ":rand", 0, 2),
+          (eq, ":rand", 0),
+          (assign, ":benefit_center", ":origin"),
+        (try_end),
         (call_script, "script_center_get_goods_availability", ":benefit_center"),
-		##diplomacy end+
-		(assign, ":hardship_index", reg0),
-		(gt, ":rand", ":hardship_index"),
-      (try_begin),
+        (assign, ":hardship_index", reg0),
+        (store_random_in_range, ":rand", 0, 80),
+        (gt, ":rand", ":hardship_index"),
         (store_random_in_range, ":rand", 0, 100),
-        (gt, ":rand", 82),
-		##diplomacy start+ in next line, changed center_no to benefit_center
-		(call_script, "script_change_center_prosperity", ":benefit_center", 1),
-		##diplomacy end+
-		(val_add, "$newglob_total_prosperity_from_caravan_trade", 1),
+        (lt, ":rand", 25), # modest increase from the previous effective 17 percent
+        (call_script, "script_change_center_prosperity", ":benefit_center", 1),
+        (val_add, "$newglob_total_prosperity_from_caravan_trade", 1),
       (try_end),
-     (try_end),
-  ]),
+    ]),
 
   #script_party_calculate_regular_strength:
   # INPUT:
@@ -22894,6 +22843,13 @@ scripts = [
         (val_add, reg0, ":stack_strength"),
     (try_end),
     (party_set_slot, ":party", slot_party_cached_strength, reg0),
+    (assign, ":cache_hour", 0),
+    (try_begin),
+        (eq, ":exclude_leader", 0),
+        (store_current_hours, ":cache_hour"),
+        (val_add, ":cache_hour", 1),
+    (try_end),
+    (party_set_slot, ":party", slot_party_457_raw_cache_hour, ":cache_hour"),
 ]),
 
 
@@ -25613,7 +25569,10 @@ scripts = [
       (assign, ":no_towns", 0),
       (try_for_range, ":cur_slot", slot_town_trade_routes_begin, slot_town_trade_routes_end),
         (party_get_slot, ":cur_town", ":town_no", ":cur_slot"),
-        (gt, ":cur_town", 0),
+        (is_between, ":cur_town", towns_begin, towns_end),
+        (neq, ":cur_town", ":town_no"),
+        (party_slot_eq, ":cur_town", slot_center_is_besieged_by, -1),
+        (neg|party_slot_ge, ":cur_town", slot_center_blockaded, 2),
         (store_faction_of_party, ":cur_faction", ":cur_town"),
         (store_relation, ":reln", ":cur_faction", ":faction_no"),
         (ge, ":reln", 0),
@@ -25624,7 +25583,10 @@ scripts = [
       (try_for_range, ":cur_slot", slot_town_trade_routes_begin, slot_town_trade_routes_end),
         (eq, ":result", -1),
         (party_get_slot, ":cur_town", ":town_no", ":cur_slot"),
-        (gt, ":cur_town", 0),
+        (is_between, ":cur_town", towns_begin, towns_end),
+        (neq, ":cur_town", ":town_no"),
+        (party_slot_eq, ":cur_town", slot_center_is_besieged_by, -1),
+        (neg|party_slot_ge, ":cur_town", slot_center_blockaded, 2),
         (store_faction_of_party, ":cur_faction", ":cur_town"),
         (store_relation, ":reln", ":cur_faction", ":faction_no"),
         (ge, ":reln", 0),
@@ -25658,7 +25620,8 @@ scripts = [
 	  ##diplomacy end+
 
       (assign, ":result", -1),
-	  (assign, ":best_town_score", 0),
+	  (assign, ":best_town_score", -1),
+      (store_current_hours, ":cur_hours"),
       (store_sub, ":item_to_price_slot", slot_town_trade_good_prices_begin, trade_goods_begin),
 
 	  ##diplomacy start+
@@ -25674,13 +25637,16 @@ scripts = [
 
       (try_for_range, ":cur_slot", slot_town_trade_routes_begin, slot_town_trade_routes_end),
         (party_get_slot, ":cur_town", ":town_no", ":cur_slot"),
-        (gt, ":cur_town", 0),
+        (is_between, ":cur_town", towns_begin, towns_end),
+        (neq, ":cur_town", ":town_no"),
+        (party_slot_eq, ":cur_town", slot_center_is_besieged_by, -1),
+        (neg|party_slot_ge, ":cur_town", slot_center_blockaded, 2),
 
         (store_faction_of_party, ":cur_faction", ":cur_town"),
         (store_relation, ":reln", ":cur_faction", ":faction_no"),
         (ge, ":reln", 0),
 
-		(assign, ":cur_town_score", 0),
+		(assign, ":cur_town_score", 1), # allow ordinary commerce even when prices match
 		(try_for_range, ":cur_goods", trade_goods_begin, trade_goods_end),
 			(neq, ":cur_goods", "itm_butter"), #Don't count perishables
 			(neq, ":cur_goods", "itm_cattle_meat"),
@@ -25756,7 +25722,22 @@ scripts = [
 		(try_end),
 		##diplomacy end+
 
-		(gt, ":cur_town_score", ":best_town_score"),
+		# Favor a route that has not received trade recently (up to 30%).
+        (assign, ":last_arrival", 0),
+        (try_for_range, ":reverse_slot", slot_town_trade_routes_begin, slot_town_trade_routes_end),
+          (party_slot_eq, ":cur_town", ":reverse_slot", ":town_no"),
+          (store_sub, ":arrival_slot", ":reverse_slot", slot_town_trade_routes_begin),
+          (val_add, ":arrival_slot", dplmc_slot_town_trade_route_last_arrivals_begin),
+          (party_get_slot, ":last_arrival", ":cur_town", ":arrival_slot"),
+        (try_end),
+        (store_sub, ":days_without_trade", ":cur_hours", ":last_arrival"),
+        (val_div, ":days_without_trade", 24),
+        (val_mul, ":days_without_trade", 2),
+        (val_clamp, ":days_without_trade", 0, 31),
+        (val_add, ":days_without_trade", 100),
+        (val_mul, ":cur_town_score", ":days_without_trade"),
+        (val_div, ":cur_town_score", 100),
+        (gt, ":cur_town_score", ":best_town_score"),
 		(assign, ":best_town_score", ":cur_town_score"),
 		(assign, ":result", ":cur_town"),
 
@@ -29491,6 +29472,12 @@ scripts = [
 		(try_end),
 	(try_end),
 
+      # Never install a rebel government that failed the activation/leader checks.
+      (try_begin),
+      (assign, ":rebel_end", "fac_rebel_kingdom_3"),
+      (val_add, ":rebel_end", 1),
+      (this_or_next|neg|is_between, ":faction_no", "fac_rebel_kingdom_1", ":rebel_end"),
+      (faction_slot_eq, ":faction_no", slot_faction_state, sfs_active),
       ##diplomacy begin
       (party_set_slot, ":center_no", dplmc_slot_center_taxation, 0),
       (try_begin),
@@ -29569,6 +29556,7 @@ scripts = [
 (is_between, ":center_no", villages_begin, villages_end),
 (party_set_flags, ":center_no", pf_hide_defenders, 1),
 (try_end),
+      (try_end),
     ]),
 
   # script_give_center_to_faction_aux
@@ -29579,21 +29567,37 @@ scripts = [
       (store_script_param_2, ":faction_no"),
 
       (store_faction_of_party, ":old_faction", ":center_no"),
-      (party_set_faction, ":center_no", ":faction_no"),
+      (party_get_slot, ":old_town_lord", ":center_no", slot_town_lord),
+      (call_script, "script_457_set_party_faction_frontier", ":center_no", ":faction_no"),
+      (party_set_slot, ":center_no", slot_party_457_raw_cache_hour, 0),
+      (party_set_slot, ":center_no", slot_party_457_nearby_cache_hour, 0),
 
       (try_begin),
         (party_slot_eq, ":center_no", slot_party_type, spt_village),
         (try_begin),
           (party_get_slot, ":farmer_party", ":center_no", slot_village_farmer_party),
-          (gt, ":farmer_party", 0),
+          (gt, ":farmer_party", last_static_party),
           (party_is_active, ":farmer_party"),
+          (party_get_template_id, ":farmer_template", ":farmer_party"),
+          (eq, ":farmer_template", "pt_village_farmers"),
+          (party_slot_eq, ":farmer_party", slot_party_type, spt_village_farmer),
+          (party_slot_eq, ":farmer_party", slot_party_home_center, ":center_no"),
           (party_set_faction, ":farmer_party", ":faction_no"),
+        (else_try),
+          (party_set_slot, ":center_no", slot_village_farmer_party, 0),
         (try_end),
         #SB : reinforcements becomes deserters
         (try_begin),
           (party_get_slot, ":reinf_party", ":center_no", slot_village_reinforcement_party),
-          (gt, ":reinf_party", 0),
+          (neq, ":old_faction", ":faction_no"),
+          (gt, ":reinf_party", last_static_party),
           (party_is_active, ":reinf_party"),
+          (party_get_template_id, ":reinf_template", ":reinf_party"),
+          (eq, ":reinf_template", "pt_center_reinforcements"),
+          (party_slot_eq, ":reinf_party", slot_party_type, spt_reinforcement),
+          (party_slot_eq, ":reinf_party", slot_party_home_center, ":center_no"),
+          (party_get_slot, ":bound_center", ":center_no", slot_village_bound_center),
+          (party_slot_eq, ":reinf_party", slot_party_ai_object, ":bound_center"),
           (set_spawn_radius, 0),
           (spawn_around_party, ":reinf_party", "pt_deserters"),
           (assign, ":new_party", reg0),
@@ -29604,6 +29608,9 @@ scripts = [
           (party_set_ai_object, ":new_party", ":center_no"), #or its market town
           (party_set_ai_patrol_radius, ":new_party", 25),
           (remove_party, ":reinf_party"),
+        (else_try),
+          (neq, ":old_faction", ":faction_no"),
+          (party_set_slot, ":center_no", slot_village_reinforcement_party, -1),
         (try_end),
       (try_end),
 
@@ -29615,7 +29622,6 @@ scripts = [
 		(party_get_slot, ":old_ex_faction", ":center_no", slot_center_ex_faction),
 		##diplomacy end+
         (party_set_slot, ":center_no", slot_center_ex_faction, ":old_faction"),
-        (party_get_slot, ":old_town_lord", ":center_no", slot_town_lord),
 		##diplomacy start+
 		(store_current_hours, ":hours"),
 		(party_get_slot, ":old_ex_lord", ":center_no", dplmc_slot_center_ex_lord),
@@ -29640,7 +29646,7 @@ scripts = [
 			#and any fiefs with him marked as the original lord.
 			(call_script, "script_dplmc_get_troop_standing_in_faction", ":old_town_lord", ":old_faction"),
 			(this_or_next|lt, reg0, DPLMC_FACTION_STANDING_LEADER_SPOUSE),
-			(this_or_next|troop_slot_eq, ":old_faction", slot_troop_home, ":center_no"),
+			(this_or_next|troop_slot_eq, ":old_town_lord", slot_troop_home, ":center_no"),
 				(party_slot_eq, ":center_no", dplmc_slot_center_original_lord, ":old_town_lord"),
 
 			(party_set_slot, ":center_no", dplmc_slot_center_ex_lord, ":old_town_lord"),
@@ -29812,15 +29818,36 @@ scripts = [
   #Takes walled centers and dependent villages with him
   (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
     (party_slot_eq, ":center_no", slot_town_lord, ":troop_no"),
-    (party_set_faction, ":center_no", ":faction_no"),
+    (call_script, "script_457_set_party_faction_frontier", ":center_no", ":faction_no"),
+    (party_set_slot, ":center_no", slot_party_457_raw_cache_hour, 0),
+    (party_set_slot, ":center_no", slot_party_457_nearby_cache_hour, 0),
     (try_for_range, ":village_no", villages_begin, villages_end),
       (party_slot_eq, ":village_no", slot_village_bound_center, ":center_no"),
       (party_set_faction, ":village_no", ":faction_no"),
+      (party_set_slot, ":village_no", slot_party_457_raw_cache_hour, 0),
+      (party_set_slot, ":village_no", slot_party_457_nearby_cache_hour, 0),
       (party_get_slot, ":farmer_party_no", ":village_no", slot_village_farmer_party),
       (try_begin),
-        (gt, ":farmer_party_no", 0),
+        (gt, ":farmer_party_no", last_static_party),
         (party_is_active, ":farmer_party_no"),
+        (party_slot_eq, ":farmer_party_no", slot_party_type, spt_village_farmer),
+        (party_slot_eq, ":farmer_party_no", slot_party_home_center, ":village_no"),
         (party_set_faction, ":farmer_party_no", ":faction_no"),
+      (else_try),
+        (party_set_slot, ":village_no", slot_village_farmer_party, 0),
+      (try_end),
+      (try_begin),
+        (party_get_slot, ":reinf_party", ":village_no", slot_village_reinforcement_party),
+        (gt, ":reinf_party", last_static_party),
+        (party_is_active, ":reinf_party"),
+        (party_get_template_id, ":reinf_template", ":reinf_party"),
+        (eq, ":reinf_template", "pt_center_reinforcements"),
+        (party_slot_eq, ":reinf_party", slot_party_type, spt_reinforcement),
+        (party_slot_eq, ":reinf_party", slot_party_home_center, ":village_no"),
+        (party_slot_eq, ":reinf_party", slot_party_ai_object, ":center_no"),
+        (party_set_faction, ":reinf_party", ":faction_no"),
+      (else_try),
+        (party_set_slot, ":village_no", slot_village_reinforcement_party, -1),
       (try_end),
       (try_begin),
         (party_get_slot, ":old_town_lord", ":village_no", slot_town_lord),
@@ -29868,7 +29895,6 @@ scripts = [
       (neq, ":village_faction", ":faction_no"),
       (party_set_slot, ":village_no", slot_town_lord, stl_unassigned),
       ##diplomacy start+ invalidate cached center points
-      (gt, ":old_town_lord", -1),
       (troop_set_slot, ":troop_no", dplmc_slot_troop_center_points_plus_one, 0),
       ##diplomacy end+
     (try_end),
@@ -29980,26 +30006,27 @@ scripts = [
     (try_end),
   (try_end),
 
-  #Stop raidings/sieges of new faction's fief if there is any
+  # Stop raids and sieges led by the defecting lord, not unoccupied sentinel slots.
   (troop_get_slot, ":troop_party", ":troop_no", slot_troop_leaded_party),
-  (try_for_range, ":center_no", centers_begin, centers_end),
-    (party_slot_eq, ":center_no", slot_party_type, spt_village),
-    (party_get_slot, ":raided_by", ":center_no", slot_village_raided_by),
-    (eq, ":raided_by", ":troop_party"),
-    (party_set_slot, ":center_no", slot_village_raided_by, -1),
-    (try_begin),
-      (party_slot_eq, ":center_no", slot_village_state, svs_being_raided),
-      (party_set_slot, ":center_no", slot_village_state, svs_normal),
-      (party_set_extra_text, ":center_no", "str_empty_string"),
+  (try_begin),
+    (gt, ":troop_party", last_static_party),
+    (party_is_active, ":troop_party"),
+    (party_slot_eq, ":troop_party", slot_party_type, spt_kingdom_hero_party),
+    (party_get_num_companion_stacks, ":leader_stacks", ":troop_party"),
+    (gt, ":leader_stacks", 0),
+    (party_stack_get_troop_id, ":party_leader", ":troop_party", 0),
+    (eq, ":party_leader", ":troop_no"),
+    (try_for_range, ":center_no", villages_begin, villages_end),
+      (party_slot_eq, ":center_no", slot_village_raided_by, ":troop_party"),
+      (party_set_slot, ":center_no", slot_village_raided_by, -1),
+      (try_begin),
+        (party_slot_eq, ":center_no", slot_village_state, svs_being_raided),
+        (call_script, "script_village_set_state", ":center_no", svs_normal),
+      (try_end),
     (try_end),
-  (else_try),
-    (party_get_slot, ":besieged_by", ":center_no", slot_center_is_besieged_by),
-    (eq, ":besieged_by", ":troop_party"),
-    (party_set_slot, ":center_no", slot_center_is_besieged_by, -1),
-    (try_begin),
-      (party_slot_eq, ":center_no", slot_village_state, svs_under_siege),
-      (party_set_slot, ":center_no", slot_village_state, svs_normal),
-      (party_set_extra_text, ":center_no", "str_empty_string"),
+    (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
+      (party_slot_eq, ":center_no", slot_center_is_besieged_by, ":troop_party"),
+      (call_script, "script_lift_siege", ":center_no", 0),
     (try_end),
   (try_end),
 
@@ -30337,25 +30364,27 @@ scripts = [
 
       (try_begin),
 	    (eq, ":lord_troop_id", -1), #Lord troop ID -1 is only used when a player is deferring assignment of a fief
-        (party_set_faction, ":center_no", "$players_kingdom"),
+        (call_script, "script_457_set_party_faction_frontier", ":center_no", "$players_kingdom"),
 	  (else_try),
         (eq, ":lord_troop_id", "trp_player"),
         (gt, "$players_kingdom", 0),
-        (party_set_faction, ":center_no", "$players_kingdom"),
+        (call_script, "script_457_set_party_faction_frontier", ":center_no", "$players_kingdom"),
       (else_try),
         (eq, ":lord_troop_id", "trp_player"),
         (neg|is_between, "$players_kingdom", kingdoms_begin, kingdoms_end),
-        (party_set_faction, ":center_no", "fac_player_supporters_faction"),
+        (call_script, "script_457_set_party_faction_frontier", ":center_no", "fac_player_supporters_faction"),
       (else_try),
-        (party_set_faction, ":center_no", ":lord_troop_faction"),
+        (call_script, "script_457_set_party_faction_frontier", ":center_no", ":lord_troop_faction"),
       (try_end),
       (party_set_slot, ":center_no", slot_town_lord, ":lord_troop_id"),
 
       (try_begin),
         (party_slot_eq, ":center_no", slot_party_type, spt_village),
         (party_get_slot, ":farmer_party_no", ":center_no", slot_village_farmer_party),
-        (gt, ":farmer_party_no", 0),
+        (gt, ":farmer_party_no", last_static_party),
         (party_is_active, ":farmer_party_no"),
+        (party_slot_eq, ":farmer_party_no", slot_party_type, spt_village_farmer),
+        (party_slot_eq, ":farmer_party_no", slot_party_home_center, ":center_no"),
         (store_faction_of_party, ":center_faction", ":center_no"),
         (party_set_faction, ":farmer_party_no", ":center_faction"),
       (try_end),
@@ -30726,25 +30755,27 @@ scripts = [
 
       (try_begin),
       (eq, ":lord_troop_id", -1), #Lord troop ID -1 is only used when a player is deferring assignment of a fief
-        (party_set_faction, ":center_no", "$players_kingdom"),
+        (call_script, "script_457_set_party_faction_frontier", ":center_no", "$players_kingdom"),
     (else_try),
         (eq, ":lord_troop_id", "trp_player"),
         (gt, "$players_kingdom", 0),
-        (party_set_faction, ":center_no", "$players_kingdom"),
+        (call_script, "script_457_set_party_faction_frontier", ":center_no", "$players_kingdom"),
       (else_try),
         (eq, ":lord_troop_id", "trp_player"),
         (neg|is_between, "$players_kingdom", kingdoms_begin, kingdoms_end),
-        (party_set_faction, ":center_no", "fac_player_supporters_faction"),
+        (call_script, "script_457_set_party_faction_frontier", ":center_no", "fac_player_supporters_faction"),
       (else_try),
-        (party_set_faction, ":center_no", ":lord_troop_faction"),
+        (call_script, "script_457_set_party_faction_frontier", ":center_no", ":lord_troop_faction"),
       (try_end),
       (party_set_slot, ":center_no", slot_town_lord, ":lord_troop_id"),
 
       (try_begin),
         (party_slot_eq, ":center_no", slot_party_type, spt_village),
         (party_get_slot, ":farmer_party_no", ":center_no", slot_village_farmer_party),
-        (gt, ":farmer_party_no", 0),
+        (gt, ":farmer_party_no", last_static_party),
         (party_is_active, ":farmer_party_no"),
+        (party_slot_eq, ":farmer_party_no", slot_party_type, spt_village_farmer),
+        (party_slot_eq, ":farmer_party_no", slot_party_home_center, ":center_no"),
         (store_faction_of_party, ":center_faction", ":center_no"),
         (party_set_faction, ":farmer_party_no", ":center_faction"),
       (try_end),
@@ -33187,7 +33218,8 @@ scripts = [
           (store_sub, ":item_to_price_slot", slot_town_trade_good_prices_begin, trade_goods_begin),
           (try_for_range, ":cur_goods", trade_goods_begin, trade_goods_end),
             (store_add, ":cur_goods_price_slot", ":cur_goods", ":item_to_price_slot"),
-            (party_set_slot, ":result", ":cur_goods_price_slot", average_price_factor),
+            (party_get_slot, ":home_price", ":spawn_center", ":cur_goods_price_slot"),
+            (party_set_slot, ":result", ":cur_goods_price_slot", ":home_price"),
           (try_end),
 ##        (else_try),
 ##          (eq, ":party_type", spt_messenger),
@@ -36289,7 +36321,8 @@ scripts = [
 		(this_or_next|eq, ":player_marshal_is_prisoner", 1),
 			(troop_slot_ge, ":faction_marshal", slot_troop_prisoner_of_party, 0),
 
-		#No current issue on the agenda
+		#No current issue on the agenda, unless the marshal is no longer eligible.
+		(this_or_next|neq, ":marshal_faction", ":faction_no"),
 		(this_or_next|faction_slot_eq, ":faction_no", slot_faction_political_issue, 0),
 		(this_or_next|eq, ":player_marshal_is_prisoner", 1),
 			(troop_slot_ge, ":faction_marshal", slot_troop_prisoner_of_party, 0),
@@ -36492,8 +36525,10 @@ scripts = [
 		(try_end),
 
 		#Check to see if enough lords have voted
-		(store_div, ":number_required_for_quorum", ":total_lords", 5),
-		(val_mul, ":number_required_for_quorum", 4),
+		(store_mul, ":number_required_for_quorum", ":total_lords", 4),
+		(val_add, ":number_required_for_quorum", 4),
+		(val_div, ":number_required_for_quorum", 5),
+		(val_max, ":number_required_for_quorum", 1),
 		##diplomacy start+
 		#Replace number required for quorum, altering it based on the centralization
 		#value.  Do the same for the minimum time left on the agenda.
@@ -36552,7 +36587,7 @@ scripts = [
 		#(this_or_next|gt, ":lords_who_have_voted", ":number_required_for_quorum"),
 		#	(ge, ":hours_on_agenda", 120),
 
-		(this_or_next|gt, ":lords_who_have_voted", ":number_required_for_quorum"),
+		(this_or_next|ge, ":lords_who_have_voted", ":number_required_for_quorum"),
 			(ge, ":hours_on_agenda", ":hours_on_agenda_threshold"),
 		##diplomacy end+
 
@@ -37984,6 +38019,19 @@ scripts = [
     (try_end),
 
     (store_relation, ":relation", ":kingdom_a", ":kingdom_b"),
+    (try_begin),
+        (ge, ":relation", 0),
+        (is_between, ":kingdom_a", kingdoms_begin, kingdoms_end),
+        (is_between, ":kingdom_b", kingdoms_begin, kingdoms_end),
+        (store_current_hours, ":war_start"),
+        (val_add, ":war_start", 1), # zero is uninitialized, including old saves
+        (store_add, ":war_slot", slot_faction_457_war_started_begin, ":kingdom_b"),
+        (val_sub, ":war_slot", kingdoms_begin),
+        (faction_set_slot, ":kingdom_a", ":war_slot", ":war_start"),
+        (store_add, ":war_slot", slot_faction_457_war_started_begin, ":kingdom_a"),
+        (val_sub, ":war_slot", kingdoms_begin),
+        (faction_set_slot, ":kingdom_b", ":war_slot", ":war_start"),
+    (try_end),
     (val_min, ":relation", -10),
     (val_add, ":relation", -30),
     (set_relation, ":kingdom_a", ":kingdom_b", ":relation"),
@@ -38341,6 +38389,7 @@ scripts = [
     [
       (store_script_param, ":party_no", 1),
       (assign, ":follower_strength", 0),
+      (assign, ":reserve_strength", 0),
       (assign, ":friend_strength", 0),
       (assign, ":enemy_strength", 0),
       (store_faction_of_party, ":party_faction", ":party_no"),
@@ -38371,6 +38420,13 @@ scripts = [
 
 
         (neq, ":party_no", ":cur_troop_party"),
+        (assign, ":already_following", 0),
+        (store_distance_to_party_from_party, ":intel_distance", ":cur_troop_party", ":party_no"),
+        (try_begin),
+          (this_or_next|lt, ":intel_distance", 20),
+          (eq, ":army_faction", ":party_faction"),
+          (call_script, "script_457_refresh_raw_strength", ":cur_troop_party"),
+        (try_end),
         (party_get_slot, ":str", ":cur_troop_party", slot_party_cached_strength),
         (val_max, ":str", 0),
         (try_begin),
@@ -38379,7 +38435,11 @@ scripts = [
           (party_slot_eq, ":cur_troop_party", slot_party_ai_state, spai_accompanying_army),
           (party_get_slot, ":commander_party", ":cur_troop_party", slot_party_ai_object),
           (eq, ":commander_party", ":party_no"),
+          (call_script, "script_457_refresh_raw_strength", ":cur_troop_party"),
+          (party_get_slot, ":str", ":cur_troop_party", slot_party_cached_strength),
+          (val_max, ":str", 0),
           (val_add, ":follower_strength", ":str"),
+          (assign, ":already_following", 1),
         (else_try),
           (neg|is_between, ":party_no", centers_begin, centers_end),
           (eq, ":army_faction", ":party_faction"),
@@ -38394,8 +38454,9 @@ scripts = [
           (store_distance_to_party_from_party, ":distance", ":cur_troop_party", ":shared_siege"),
           (lt, ":distance", 10),
           (val_add, ":follower_strength", ":str"),
+          (assign, ":already_following", 1),
         (else_try),
-          (store_distance_to_party_from_party, ":distance", ":cur_troop_party", ":party_no"),
+          (assign, ":distance", ":intel_distance"),
           (lt, ":distance", 20),
 
           #(*1)
@@ -38422,7 +38483,30 @@ scripts = [
             (val_add, ":enemy_strength", ":str_divided"),
           (try_end),
         (try_end),
+        (try_begin),
+          (eq, ":already_following", 0),
+          (neq, ":cur_troop", "trp_player"),
+          (neg|troop_slot_ge, ":cur_troop", slot_troop_current_mission, 1),
+          (eq, ":army_faction", ":party_faction"),
+          (neg|is_between, ":party_no", centers_begin, centers_end),
+          (faction_get_slot, ":marshal", ":party_faction", slot_faction_marshall),
+          (ge, ":marshal", 0),
+          (troop_slot_eq, ":marshal", slot_troop_leaded_party, ":party_no"),
+          (party_get_battle_opponent, ":opponent", ":cur_troop_party"),
+          (lt, ":opponent", 0),
+          (neg|party_slot_eq, ":cur_troop_party", slot_party_ai_state, spai_besieging_center),
+          (neg|party_slot_eq, ":cur_troop_party", slot_party_ai_state, spai_accompanying_army),
+          (neg|party_slot_eq, ":cur_troop_party", slot_party_ai_state, spai_retreating_to_center),
+          (le, ":intel_distance", ai_projected_reserve_distance),
+          (val_add, ":reserve_strength", ":str"),
+        (try_end),
       (try_end),
+      (val_mul, ":reserve_strength", ai_projected_reserve_percent),
+      (val_div, ":reserve_strength", 100),
+      (party_set_slot, ":party_no", slot_party_457_projected_reserve, ":reserve_strength"),
+      (store_current_hours, ":cache_hour"),
+      (val_add, ":cache_hour", 1),
+      (party_set_slot, ":party_no", slot_party_457_nearby_cache_hour, ":cache_hour"),
 
       (party_set_slot, ":party_no", slot_party_follower_strength, ":follower_strength"),
       (party_set_slot, ":party_no", slot_party_nearby_friend_strength, ":friend_strength"),
@@ -38649,6 +38733,7 @@ scripts = [
       (store_relation, ":relation", ":kingdom_a", ":kingdom_b"),
       (val_max, ":relation", 0),
       (set_relation, ":kingdom_a", ":kingdom_b", ":relation"),
+      (call_script, "script_457_get_war_age", ":kingdom_a", ":kingdom_b"), # clear clock at peace
       (call_script, "script_exchange_prisoners_between_factions", ":kingdom_a", ":kingdom_b"),
 
       (try_begin),
@@ -38987,6 +39072,10 @@ scripts = [
             # (str_store_faction_name, s61, ":cur_kingdom_2"),
             # (display_message, "@{s60} and {s61} check 1"),
 
+        # Dev 86: initialize pair facts before branching into war/peace/treaties.
+        (store_add, ":slot", slot_faction_neighbors_begin, ":cur_kingdom_2"),
+        (val_sub, ":slot", kingdoms_begin),
+        (faction_get_slot, ":neighbors", ":cur_kingdom", ":slot"),
         (store_relation, ":cur_relation", ":cur_kingdom", ":cur_kingdom_2"),
         (try_begin),
             (lt, ":cur_relation", 0), #AT WAR
@@ -38996,9 +39085,8 @@ scripts = [
 
             ##diplomacy chief begin
             (try_begin),
-                (store_current_hours, ":cur_hours"),
-                (faction_get_slot, ":faction_ai_last_decisive_event", ":cur_kingdom", slot_faction_ai_last_decisive_event),
-                (store_sub, ":hours_since_last_decisive_event", ":cur_hours", ":faction_ai_last_decisive_event"),
+                (call_script, "script_457_get_war_age", ":cur_kingdom", ":cur_kingdom_2"),
+                (assign, ":hours_since_last_decisive_event", reg0),
                 (this_or_next|eq, ":initializing_war_peace_cond", 0),	#MOTO randomize game start
 
                 #debug
@@ -39070,11 +39158,6 @@ scripts = [
             (call_script, "script_diplomacy_faction_get_diplomatic_status_with_faction", ":cur_kingdom", ":cur_kingdom_2"),
             (le, reg0, 0), #no truce
 
-            #MOTO chief neighbors
-            (store_add, ":slot", slot_faction_neighbors_begin, ":cur_kingdom_2"),
-            (val_sub, ":slot", kingdoms_begin),
-            (faction_get_slot, ":neighbors", ":cur_kingdom", ":slot"),
-            #MOTO chief neighbors end
 
             (assign, ":hostility", ":kingdom_1_to_kingdom_2"),
             (try_begin),
@@ -44878,6 +44961,7 @@ scripts = [
 		(else_try),
 			(assign, ":trade_town", "$g_encountered_party"),
 		(try_end),
+        (is_between, ":trade_town", towns_begin, towns_end),
 
 		(store_sub, ":item_to_price_slot", slot_town_trade_good_prices_begin, trade_goods_begin),
 		(store_add, ":cur_good_price_slot", ":item", ":item_to_price_slot"),
@@ -46727,11 +46811,17 @@ scripts = [
   # Output: reg0 = party_no
   ("create_village_farmer_party",
    [(store_script_param, ":village_no", 1),
-    (party_get_slot, ":town_no", ":village_no", slot_village_market_town),
-    (store_faction_of_party, ":party_faction", ":town_no"),
-
-	(try_begin),
-		(is_between, ":town_no", towns_begin, towns_end),
+    (call_script, "script_457_ensure_village_market", ":village_no"),
+    (assign, ":town_no", reg0),
+    (assign, reg0, 0),
+    (try_begin),
+        (is_between, ":town_no", towns_begin, towns_end),
+        (party_slot_eq, ":town_no", slot_center_is_besieged_by, -1),
+        (neg|party_slot_ge, ":town_no", slot_center_blockaded, 2),
+        (store_faction_of_party, ":party_faction", ":village_no"),
+        (store_faction_of_party, ":market_faction", ":town_no"),
+        (store_relation, ":market_relation", ":party_faction", ":market_faction"),
+        (ge, ":market_relation", 0),
 	    (set_spawn_radius, 0),
 	    (spawn_around_party, ":village_no", "pt_village_farmers"),
 	    (assign, ":new_party", reg0),
@@ -46767,8 +46857,8 @@ scripts = [
     [
       (store_script_param, ":party_no", 1),
       (store_script_param, ":center_no", 2),
-      (store_script_param, ":percentage_change", 3), #this should probably always be a constant. Currently it is 25
-	  (assign, ":percentage_change", 30),
+      (store_script_param, ":percentage_change", 3),
+      (val_clamp, ":percentage_change", 1, 101),
 	  ##diplomacy start+
 	  (party_get_slot, ":origin", ":party_no", slot_party_last_traded_center),
 	  #If optional economic changes are enabled, reduce the percentage change in order
@@ -46778,9 +46868,11 @@ scripts = [
 		#Only apply lessened price movements to towns.
 		(this_or_next|party_slot_eq, ":center_no", slot_party_type, spt_town),
 			(is_between, ":center_no", towns_begin, towns_end),
-		#This halves the average impact as well as making it more variable.
-		(val_add, ":percentage_change", 1),
-		(store_random_in_range, ":percentage_change", 0, ":percentage_change"),
+		#Use 50-100% of the requested volume; do not silently override it.
+        (store_add, ":min_change", ":percentage_change", 1),
+        (val_div, ":min_change", 2),
+        (val_add, ":percentage_change", 1),
+        (store_random_in_range, ":percentage_change", ":min_change", ":percentage_change"),
 		#Display economics diagnostic
 		(ge, "$cheat_mode", 3),
 		(str_store_party_name, s3, ":origin"),
@@ -46801,11 +46893,14 @@ scripts = [
     	 (this_or_next|party_slot_eq, ":origin", slot_party_type, spt_village),
     	 ##zerilius changes end
          (is_between, ":origin", villages_begin, villages_end),
+         (is_between, ":center_no", towns_begin, towns_end),
+         (party_slot_eq, ":origin", slot_village_market_town, ":center_no"),
          (store_current_hours, ":cur_hours"),
          (party_set_slot, ":origin", dplmc_slot_village_trade_last_arrived_to_market, ":cur_hours"),
       (try_end),
       (try_begin),
-	     (ge, ":origin", centers_begin),
+	     (is_between, ":origin", centers_begin, centers_end),
+         (neq, ":origin", ":center_no"),
 		 (this_or_next|party_slot_eq, ":center_no", slot_party_type, spt_town),
 			(is_between, ":center_no", towns_begin, towns_end),
 		 (store_current_hours, ":cur_hours"),
@@ -46817,8 +46912,8 @@ scripts = [
 			(party_set_slot, ":center_no", ":trade_route_arrival_slot", ":cur_hours"),
          (try_end),
          (else_try),
-            (this_or_next|party_slot_eq, ":center_no", slot_party_type, spt_village),
-               (is_between, ":center_no", villages_begin, villages_end),
+         (is_between, ":origin", towns_begin, towns_end),
+         (is_between, ":center_no", villages_begin, villages_end),
          (store_current_hours, ":cur_hours"),
          (party_set_slot, ":center_no", dplmc_slot_village_trade_last_returned_from_market, ":cur_hours"),
 	  (try_end),
@@ -46906,6 +47001,8 @@ scripts = [
         (store_add, ":cur_good_price_slot", ":cur_good", ":item_to_price_slot"),
         (party_get_slot, ":cur_merchant_price", ":party_no", ":cur_good_price_slot"),
         (party_get_slot, ":cur_center_price", ":center_no", ":cur_good_price_slot"),
+        (val_clamp, ":cur_merchant_price", minimum_price_factor, maximum_price_factor + 1),
+        (val_clamp, ":cur_center_price", minimum_price_factor, maximum_price_factor + 1),
         (store_sub, ":price_dif", ":cur_merchant_price", ":cur_center_price"),
         (assign, ":cur_change", ":price_dif"),
         (val_abs, ":cur_change"),
@@ -47252,11 +47349,11 @@ scripts = [
             # (eq, ":give_back_fiefs", 0),
             (party_get_slot, ":town_lord", ":home_center", slot_town_lord),
             (eq, ":town_lord", "trp_player"),
-            (party_set_faction, ":party_no", "fac_player_supporters_faction"),
+            (call_script, "script_457_set_party_faction_frontier", ":party_no", "fac_player_supporters_faction"),
             # (remove_party, ":party_no"),
           (else_try), #we assume ":give_back_fiefs" also returns patrols
             (party_set_slot, ":party_no", dplmc_slot_party_mission_diplomacy, ":town_lord"),
-            (party_set_faction, ":party_no", ":old_kingdom"),
+            (call_script, "script_457_set_party_faction_frontier", ":party_no", ":old_kingdom"),
             (party_set_flags, ":party_no", pf_default_behavior,1),
           (try_end),
         (try_end),
@@ -47668,41 +47765,11 @@ scripts = [
   #script_update_village_market_towns
   # INPUT: none
   # OUTPUT: none
-  ("update_village_market_towns",
-    [(try_for_range, ":cur_village", villages_begin, villages_end),
-       (store_faction_of_party, ":village_faction", ":cur_village"),
-       (assign, ":min_dist", 999999),
-       (assign, ":min_dist_town", -1),
-       (try_for_range, ":cur_town", towns_begin, towns_end),
-         (store_faction_of_party, ":town_faction", ":cur_town"),
-         (eq, ":town_faction", ":village_faction"),
-         (store_distance_to_party_from_party, ":cur_dist", ":cur_village", ":cur_town"),
-         (lt, ":cur_dist", ":min_dist"),
-         (assign, ":min_dist", ":cur_dist"),
-         (assign, ":min_dist_town", ":cur_town"),
-       (try_end),
-
-	   (try_begin),
-		(gt, ":min_dist_town", -1),
-		(party_set_slot, ":cur_village", slot_village_market_town, ":min_dist_town"),
-	   (else_try),
-		(assign, ":min_dist", 999999),
-		(assign, ":min_dist_town", -1),
-		(try_for_range, ":cur_town", towns_begin, towns_end),
-			(store_faction_of_party, ":town_faction", ":cur_town"),
-			(store_relation, ":relation", ":town_faction", ":village_faction"),
-			(ge, ":relation", 0),
-			(store_distance_to_party_from_party, ":cur_dist", ":cur_village", ":cur_town"),
-			(lt, ":cur_dist", ":min_dist"),
-			(assign, ":min_dist", ":cur_dist"),
-			(assign, ":min_dist_town", ":cur_town"),
-		(try_end),
-		(gt, ":min_dist_town", -1),
-		(party_set_slot, ":cur_village", slot_village_market_town, ":min_dist_town"),
-	   (try_end),
-     (try_end),
-     ]),
-
+  ("update_village_market_towns", [
+    (try_for_range, ":cur_village", villages_begin, villages_end),
+      (call_script, "script_457_select_village_market", ":cur_village"),
+    (try_end),
+  ]),
 
 
   #script_update_mercenary_units_of_towns
@@ -57196,7 +57263,9 @@ scripts = [
      (troop_set_slot, "$g_talk_troop", slot_troop_last_comment_slot, "$num_log_entries"),
 
      (store_add, ":log_entries_plus_one", "$num_log_entries", 1),
-     (try_for_range, ":log_entry_no", 1, ":log_entries_plus_one"),
+     (store_add, ":first_unread_entry", ":talk_troop_last_comment_slot", 1),
+     (val_max, ":first_unread_entry", 1),
+     (try_for_range, ":log_entry_no", ":first_unread_entry", ":log_entries_plus_one"),
 #      It should be log entries plus one, so that the try_ sequence does not stop short of the last log entry
 #      $Num_log_entries is now the number of the last log entry, which begins at "1" rather than "0"
 #      This is so that (le, ":log_entry_no", ":talk_troop_last_comment_slot") works properly
@@ -57716,7 +57785,9 @@ scripts = [
 		(assign, ":talk_party", -1),
 	(try_end),
 
-    (try_for_range, ":log_entry", 0, "$num_log_entries"),
+    (store_add, ":log_entries_end", "$num_log_entries", 1),
+    (try_for_range, ":log_entry", 1, ":log_entries_end"),
+        (troop_slot_eq, "trp_log_array_entry_type", ":log_entry", logent_party_spots_wanted_bandits),
 		(gt, ":talk_party", -1),
 		(troop_get_slot, ":party", "trp_log_array_actor", ":log_entry"),
 		(eq, ":party", ":talk_party"),
@@ -63197,7 +63268,7 @@ scripts = [
 
           (ge, ":party_fit_for_battle", ai_siege_independent_min_fit),
           (assign, ":target_center", -1),
-          (assign, ":score_to_beat", 50),
+          (assign, ":score_to_beat", 100000),
 
           (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
             (party_is_active, ":center_no"),
@@ -63206,6 +63277,9 @@ scripts = [
             (lt, ":relation", 0),
             (party_slot_eq, ":center_no", slot_center_is_besieged_by, -1),
 
+            (store_distance_to_party_from_party, ":distance", ":center_no", ":party_no"),
+            (lt, ":distance", 50),
+            (call_script, "script_457_refresh_target_intel", ":center_no"),
             # Independent lords use the same wall/relief estimate as campaign planners.
             (party_get_slot, ":center_strength", ":center_no", slot_party_cached_strength),
             (party_get_slot, ":enemy_strength_nearby", ":center_no", slot_party_nearby_friend_strength),
@@ -63229,11 +63303,20 @@ scripts = [
             (ge, ":party_cached_strength", ":center_strength"),
 
             (party_slot_eq, ":center_no", slot_village_state, svs_normal),
-            (store_distance_to_party_from_party, ":distance", ":center_no", ":party_no"),
-            (lt, ":distance", ":score_to_beat"),
+            (call_script, "script_457_frontier_distance", ":center_no", ":faction_no"),
+            (assign, ":home_count", reg1),
+            (call_script, "script_457_frontier_multiplier", reg0),
+            (try_begin),
+                (eq, ":home_count", 0),
+                (assign, reg0, 100),
+            (try_end),
+            (store_add, ":distance_cost", ":distance", ai_frontier_travel_cost_floor),
+            (val_mul, ":distance_cost", 10000),
+            (val_div, ":distance_cost", reg0),
+            (lt, ":distance_cost", ":score_to_beat"),
 
             (assign, ":target_center", ":center_no"),
-            (assign, ":score_to_beat", ":distance"),
+            (assign, ":score_to_beat", ":distance_cost"),
           (try_end),
 
           (is_between, ":target_center", centers_begin, centers_end),
@@ -64235,7 +64318,7 @@ scripts = [
     #script_calculate_center_assailability_score
     # INPUT: faction_no
     # param1: faction_no
-    # param2: all_vassals_included, (becomes 1 if we want to find attackable center if we collected 20% of vassals during gathering army phase)
+    # param3: all_vassals_included (1 = projected eligible reserve, 0 = current followers only)
     # OUTPUT:
     # reg0 = center_to_attack (-1 if none is logical)
     # reg1 = maximum_attack_score
@@ -64278,54 +64361,20 @@ scripts = [
         #(party_get_slot, ":strength_of_nearby_friend", ":marshal_party", slot_party_nearby_friend_strength),
       (try_end),
 
-      #(try_begin),
-      #  (eq, ":all_vassals_included", 0),
-      #
-      #  (try_begin),
-      #    (gt, ":faction_marshal", 0),
-      #    (troop_get_slot, ":marshal_party", ":faction_marshal", slot_troop_leaded_party),
-      #    (party_is_active, ":marshal_party"),
-      #    (party_get_slot, ":strength_of_potential_followers", ":marshal_party", slot_party_follower_strength),
-      #  (try_end),
-      #(else_try),
-      #  (eq, ":all_vassals_included", 1),
-      #
-      #  (assign, ":strength_of_potential_followers", 0),
-      #
-      #  (try_for_parties, ":party_no"),
-      #    (store_faction_of_party, ":party_faction", ":party_no"),
-      #    (eq, ":party_faction", ":faction_no"),
-      #    (neq, ":party_no", ":marshal_party"),
-      #    (party_slot_eq, ":party_no", slot_party_type, spt_kingdom_hero_party),
-      #    (call_script, "script_party_calculate_strength", ":party_no", 0),
-      #    (val_add, ":strength_of_potential_followers", reg0),
-      #  (try_end),
-      #
-      #  (val_div, ":strength_of_potential_followers", 2), #Ozan - Think about this, will you divide strength_of_potential_followers to 3 or 2.5 or 2
-      #(else_try),
-      #  (assign, ":strength_of_potential_followers", 0),
-      #(try_end),
-
-      (faction_get_slot, ":last_attacked_center", ":faction_no", slot_faction_last_attacked_center),
-      (faction_get_slot, ":last_attacked_hours", ":faction_no", slot_faction_last_attacked_hours),
-
+      # Strategic planning adds a discounted reserve; actual attack checks never do.
+      (store_add, ":army_strength", ":marshal_strength", ":strength_of_current_followers"),
       (try_begin),
-        (store_current_hours, ":hours"),
-        (store_add, ":last_attacked_hours_plus_24", ":last_attacked_hours", 24),
-        (gt, ":hours", ":last_attacked_hours_plus_24"),
-        (faction_set_slot, ":faction_no", slot_faction_last_attacked_center, 0),
-        (assign, ":last_attacked_center", 0),
+        (eq, ":all_vassals_included", 1),
+        (gt, ":marshal_party", 0),
+        (party_is_active, ":marshal_party"),
+        (party_get_slot, ":reserve_strength", ":marshal_party", slot_party_457_projected_reserve),
+        (val_add, ":army_strength", ":reserve_strength"),
       (try_end),
 
+      # No target lock or state writes during scoring. The campaign checklist owns commitment.
       (try_begin),
-        (this_or_next|eq, ":last_attacked_center", 0),
-        (this_or_next|eq, ":last_attacked_center", ":potential_target"),
-        (this_or_next|eq, "$g_do_not_skip_other_than_current_ai_object", 1),
-        (neg|faction_slot_eq, ":faction_no", slot_faction_marshall, ":troop_no"),
-
         (is_between, ":potential_target", centers_begin, centers_end),
         (party_is_active, ":potential_target"),
-        (store_add, ":army_strength", ":marshal_strength", ":strength_of_current_followers"),
         (gt, ":army_strength", 0),
         (store_faction_of_party, ":potential_target_faction", ":potential_target"),
 
@@ -64366,25 +64415,11 @@ scripts = [
         (try_end),
         (eq, ":village_is_looted_or_raided_already", 0),
 
-        #if ":potential_target" is faction object of some other faction which is enemy to owner of
-        #":potential_target" then this target cannot be new target we are looking for.
-        (assign, ":this_potantial_target_is_target_of_some_other_faction", 0),
-        (try_for_range, ":cur_faction", kingdoms_begin, kingdoms_end),
-          (is_between, ":cur_faction", "fac_kingdom_1", kingdoms_end), #Excluding player kingdom
-          (neq, ":cur_faction", ":faction_no"),
-          (faction_slot_eq, ":cur_faction", slot_faction_state, sfs_active),
-          (this_or_next|faction_slot_eq, ":cur_faction", slot_faction_ai_state, sfai_attacking_center),
-          (faction_slot_eq, ":cur_faction", slot_faction_ai_state, sfai_raiding_village),
-          (faction_get_slot, ":faction_object", ":cur_faction", slot_faction_ai_object),
-          (eq, ":faction_object", ":potential_target"),
-          (store_relation, ":rel", ":potential_target_faction", ":cur_faction"),
-          (lt, ":rel", 0),
-          (assign, ":this_potantial_target_is_target_of_some_other_faction", 1),
-        (try_end),
-        (eq, ":this_potantial_target_is_target_of_some_other_faction", 0),
+        # Other factions' paper objectives are not reservations; actual besiegers were checked above.
 
         (try_begin),
           (is_between, ":potential_target", walled_centers_begin, walled_centers_end),
+          (call_script, "script_457_refresh_target_intel", ":potential_target"),
           (party_get_slot, ":potential_target_inside_strength", ":potential_target", slot_party_cached_strength),
           (party_get_slot, ":potential_target_nearby_enemy_strength", ":potential_target", slot_party_nearby_friend_strength),
           # Nearby relief forces are a risk, but not every nearby lord is inside the walls.
@@ -64414,8 +64449,6 @@ scripts = [
           (val_div, ":potential_target_strength", 100),
 
           #(store_add, ":army_strength", ":marshal_strength", ":strength_of_potential_followers"),
-          (assign, ":army_strength", ":marshal_strength"),
-          (val_add, ":army_strength", ":strength_of_current_followers"),
           (store_mul, ":power_ratio", ":army_strength", 100),
 
           #this ratio ":power_ratio" shows (our total army power) / (their total army power)
@@ -64430,8 +64463,6 @@ scripts = [
           (assign, ":potential_target_strength", 1000),
 
           #(store_add, ":army_strength", ":marshal_strength", ":strength_of_potential_followers"),
-          (assign, ":army_strength", ":marshal_strength"),
-          (val_add, ":army_strength", ":strength_of_current_followers"),
           (store_mul, ":power_ratio", ":army_strength", 100),
 
           (try_begin),
@@ -64473,17 +64504,17 @@ scripts = [
           (assign, ":power_ratio_score", 250),
         (try_end),
 
-        (assign, ":number_of_walled_centers", 0),
-        (assign, ":total_distance", 0),
-        (try_for_range, ":walled_center", walled_centers_begin, walled_centers_end),
-          (store_faction_of_party, ":walled_center_faction", ":walled_center"),
-          (eq, ":walled_center_faction", ":faction_no"),
-
-          (store_distance_to_party_from_party, ":dist", ":walled_center", ":potential_target"),
-          (val_add, ":total_distance", ":dist"),
-
-          (val_add, ":number_of_walled_centers", 1),
-        (try_end),
+        # Reuse the same territorial statistics used by target shortlisting.
+        (assign, ":frontier_saved_reg0", reg0),
+        (assign, ":frontier_saved_reg1", reg1),
+        (assign, ":frontier_saved_reg2", reg2),
+        (call_script, "script_457_frontier_stats", ":potential_target", ":faction_no"),
+        (assign, ":nearest_home_distance", reg0),
+        (assign, ":number_of_walled_centers", reg1),
+        (assign, ":total_distance", reg2),
+        (assign, reg0, ":frontier_saved_reg0"),
+        (assign, reg1, ":frontier_saved_reg1"),
+        (assign, reg2, ":frontier_saved_reg2"),
 
         (try_begin),
           (gt, ":number_of_walled_centers", 0),
@@ -64501,50 +64532,24 @@ scripts = [
             (assign, ":marshal_dist_to_potential_target", 100),
           (try_end),
 
+          (store_div, ":marshal_dist_to_potential_target_div_x", ":marshal_dist_to_potential_target", 3),
           (try_begin),
-            #if currently main aim of our faction is attacking to an enemy center and that center is already besieged/raided by one of
-            #our parties then divide marshal_dist_to_potential_target_div_x score for current center to "3/2" instead of "3" and this
-            #result in decrease at distance_score, and also decrease some scores from power_ratio_score in order to avoid frequently
-            #changes at main aimed target city of our faction during sieges.
-
-            (faction_get_slot, ":current_ai_state", ":faction_no", slot_faction_ai_state),
-            (eq, ":current_ai_state", sfai_attacking_center),
-            (faction_get_slot, ":current_ai_object", ":faction_no", slot_faction_ai_object),
-
-            (ge, ":current_ai_object", 0),
-            (neq, ":current_ai_object", ":potential_target"),
-
-            (try_begin),
-              (ge, ":power_ratio_score", 300), #200 max
-              (assign, ":power_ratio_score", 200),
-            (else_try),
-              (ge, ":power_ratio_score", 100), #100..200
-              (val_sub, ":power_ratio_score", 100),
-              (val_div, ":power_ratio_score", 2),
-              (val_add, ":power_ratio_score", 100),
-            (try_end),
-
-            (try_begin),
-              (faction_slot_eq, ":faction_no", slot_faction_marshall, ":troop_no"),
-              (eq, "$g_do_not_skip_other_than_current_ai_object", 0),
-              (assign, ":power_ratio_score", 0), #lets completely forget all other choices if we are already besieging one center.
-            (try_end),
-
-            (faction_set_slot, ":faction_no", slot_faction_last_attacked_center, ":current_ai_object"),
-            (store_current_hours, ":hours"),
-            (faction_set_slot, ":faction_no", slot_faction_last_attacked_hours, ":hours"),
-
-            (eq, ":all_vassals_included", 0),
-
-            (store_mul, ":marshal_dist_to_potential_target_div_x", ":marshal_dist_to_potential_target", 2),
-            (val_div, ":marshal_dist_to_potential_target_div_x", 3),
-          (else_try),
-            (store_div, ":marshal_dist_to_potential_target_div_x", ":marshal_dist_to_potential_target", 3),
+            (is_between, ":potential_target", walled_centers_begin, walled_centers_end),
+            # Favor the actual frontier rather than the geographical center of an empire.
+            (store_mul, ":average_distance", ":nearest_home_distance", 3),
+            (store_div, ":mean_home_distance", ":total_distance", ":number_of_walled_centers"),
+            (val_add, ":average_distance", ":mean_home_distance"),
+            (val_div, ":average_distance", 4),
           (try_end),
-
-          (store_add, ":total_distance", ":average_distance", ":marshal_dist_to_potential_target_div_x"), #in average ":total_distance" is about 150, min : 0, max : 1000
+          (store_add, ":total_distance", ":average_distance", ":marshal_dist_to_potential_target_div_x"),
         (else_try),
+          # Landless factions can still try to regain a foothold.
           (assign, ":total_distance", 100),
+          (try_begin),
+            (gt, ":marshal_party", 0),
+            (party_is_active, ":marshal_party"),
+            (store_distance_to_party_from_party, ":total_distance", ":marshal_party", ":potential_target"),
+          (try_end),
         (try_end),
 
         (try_begin),
@@ -64644,8 +64649,8 @@ scripts = [
           (val_mul, ":target_score", 12),
           (val_div, ":target_score", 10),
         (else_try), #if either that center was our (original center) or (ex center) than bonus is 1.1x
-          (this_or_next|party_slot_eq, ":potential_target", slot_center_ex_faction, ":faction_no"),
-          (party_slot_eq, ":potential_target", slot_center_original_faction, ":faction_no"),
+          (call_script, "script_457_center_has_claim", ":potential_target", ":faction_no"),
+          (eq, reg0, 1),
           (val_mul, ":target_score", 11),
           (val_div, ":target_score", 10),
         (try_end),
@@ -64742,6 +64747,13 @@ scripts = [
           (is_between, ":potential_target", walled_centers_begin, walled_centers_end),
           (val_mul, ":target_score", ai_siege_center_score_percent),
           (val_div, ":target_score", 100),
+          (call_script, "script_457_frontier_multiplier", ":nearest_home_distance"),
+          (try_begin),
+            (eq, ":number_of_walled_centers", 0),
+            (assign, reg0, 100),
+          (try_end),
+          (val_mul, ":target_score", reg0),
+          (val_div, ":target_score", 100),
         (try_end),
 
         (try_begin),
@@ -64768,13 +64780,10 @@ scripts = [
               (eq, ":number_of_walled_centers_player_have", 4),
               (assign, ":hardness_score", 40),
             (else_try),
-              (eq, ":number_of_walled_centers_player_have", 5),
-              (eq, ":number_of_walled_centers_player_have", 6),
+              (is_between, ":number_of_walled_centers_player_have", 5, 7),
               (assign, ":hardness_score", 55),
             (else_try),
-              (eq, ":number_of_walled_centers_player_have", 7),
-              (eq, ":number_of_walled_centers_player_have", 8),
-              (eq, ":number_of_walled_centers_player_have", 9),
+              (is_between, ":number_of_walled_centers_player_have", 7, 10),
               (assign, ":hardness_score", 70),
             (else_try),
               (assign, ":hardness_score", 85),
@@ -64792,13 +64801,10 @@ scripts = [
               (eq, ":number_of_walled_centers_player_have", 3),
               (assign, ":hardness_score", 60),
             (else_try),
-              (eq, ":number_of_walled_centers_player_have", 4),
-              (eq, ":number_of_walled_centers_player_have", 5),
+              (is_between, ":number_of_walled_centers_player_have", 4, 6),
               (assign, ":hardness_score", 75),
             (else_try),
-              (eq, ":number_of_walled_centers_player_have", 6),
-              (eq, ":number_of_walled_centers_player_have", 7),
-              (eq, ":number_of_walled_centers_player_have", 8),
+              (is_between, ":number_of_walled_centers_player_have", 6, 9),
               (assign, ":hardness_score", 85),
             (else_try),
               (assign, ":hardness_score", 92),
@@ -64877,8 +64883,11 @@ scripts = [
           (assign, ":total_prosperity_score", reg0),
 
           (party_get_slot, ":cur_center_strength", ":cur_center", slot_party_cached_strength),
-          (val_mul, ":cur_center_strength", 4),
-          (val_div, ":cur_center_strength", 3), #give 33% bonus to insiders because they are inside a castle
+          (party_get_slot, ":defense_hardness", ":cur_center", slot_center_siege_hardness),
+          (val_add, ":defense_hardness", 100),
+          (val_max, ":defense_hardness", ai_siege_planning_wall_percent),
+          (val_mul, ":cur_center_strength", ":defense_hardness"),
+          (val_div, ":cur_center_strength", 100),
 
           #I removed below line and assigned ":cur_center_nearby_strength" to 0, because if not when defender army comes to help
           #threat become less because of high defence power but not yet enemy cleared.
@@ -65304,8 +65313,6 @@ scripts = [
             (assign, ":party_value", 0),
 		    (try_end),
         (store_faction_of_party, ":party_current_faction", ":party_no"),
-        (party_get_slot, ":party_original_faction", ":party_no", slot_center_original_faction),
-        (party_get_slot, ":party_ex_faction", ":party_no", slot_center_ex_faction),
 
         #Nero, include Allies into strength calculation
         (assign, ":is_ally", 0),#are they allies?, also include allies into strength calculation
@@ -65355,8 +65362,8 @@ scripts = [
             (val_add, ":target_strength", ":party_value"),
 
             (try_begin),
-                (this_or_next|eq, ":party_original_faction", ":actor_faction"),
-                (eq, ":party_ex_faction", ":actor_faction"),
+                (call_script, "script_457_center_has_claim", ":party_no", ":actor_faction"),
+                (eq, reg0, 1),
                 (val_add, ":actor_centers_held_by_target", 1),
                 (try_begin),
                     (eq, "$cheat_mode", 1),
@@ -65439,8 +65446,8 @@ scripts = [
 	(try_end),
 
 	(store_current_hours, ":cur_hours"),
-    (faction_get_slot, ":faction_ai_last_decisive_event", ":actor_faction", slot_faction_ai_last_decisive_event),
-    (store_sub, ":hours_since_last_decisive_event", ":cur_hours", ":faction_ai_last_decisive_event"),
+    (call_script, "script_457_get_war_age", ":actor_faction", ":target_faction"),
+    (assign, ":hours_since_last_decisive_event", reg0),
 
 	(try_begin),
 		# (gt, "$supported_pretender", 0),
@@ -67238,7 +67245,7 @@ scripts = [
 	##This is very vulnerable to map changes, though, so I would prefer to check the terrain type.
 	(party_get_current_terrain, ":terrain_type", ":center_no"),
 	(try_begin),
-	   (eq, reg0, rt_desert_forest),
+	   (eq, ":terrain_type", rt_desert_forest),
 	   (assign, ":terrain_type", rt_desert),
 	(try_end),
 	(try_begin),
@@ -68825,10 +68832,18 @@ scripts = [
             (try_end),
         (try_end),
 
+        (try_begin),
+            (eq, ":nearby_enemy_center", 0),
+            (call_script, "script_457_frontier_distance", ":center_no", ":troop_faction_no"),
+            (gt, reg1, 0),
+            (le, reg0, ai_frontier_shortlist_distance),
+            (assign, ":nearby_enemy_center", 1),
+        (try_end),
+        (call_script, "script_457_center_has_claim", ":center_no", ":troop_faction_no"),
+        (assign, ":has_claim", reg0),
         (this_or_next|faction_slot_eq, ":troop_faction_no", slot_faction_ai_object, ":center_no"),
         (this_or_next|gt, ":sicily_claim_target", 0),
-        (this_or_next|party_slot_eq, ":center_no", slot_center_ex_faction, ":troop_faction_no"),    #always consider      former belongings
-        (this_or_next|party_slot_eq, ":center_no", slot_center_original_faction, ":troop_faction_no"),
+        (this_or_next|eq, ":has_claim", 1),
         (this_or_next|faction_slot_eq, ":center_faction", slot_faction_temp_slot, ":center_no"),	#this center is the closest walled center OR
 
         (eq, ":nearby_enemy_center", 1), # also consider reachable hostile towns and nearby castles
@@ -68932,6 +68947,14 @@ scripts = [
       (try_end),
       ##diplomacy end+
 
+      (call_script, "script_457_frontier_distance", ":potential_target", ":faction_no"),
+      (assign, ":distance_from_our_closest_walled_center", reg0),
+      (try_begin),
+        (eq, reg1, 0),
+        (ge, ":party_no", 0),
+        (party_is_active, ":party_no"),
+        (store_distance_to_party_from_party, ":distance_from_our_closest_walled_center", ":party_no", ":potential_target"),
+      (try_end),
       #THE FIRST BATCH OF DISQUALIFYING CONDITIONS DO NOT REQUIRE THE ATTACKING PARTY TO HAVE CURRENT INTELLIGENCE ON THE TARGET
       (try_begin),
         (lt, ":party_no", 0),
@@ -69008,15 +69031,6 @@ scripts = [
         (assign, ":result", -1),
         (assign, ":explainer_string", "str_center_marshal_does_not_want_to_attack_innocents"),
       (else_try),
-        (assign, ":distance_from_our_closest_walled_center", 1000),
-        (try_for_range, ":cur_center", walled_centers_begin, walled_centers_end),
-           (store_faction_of_party, ":cur_center_faction", ":cur_center"),
-           (eq, ":cur_center_faction", ":faction_no"),
-           (store_distance_to_party_from_party, ":distance_from_cur_center", ":cur_center", ":potential_target"),
-           (lt, ":distance_from_cur_center", ":distance_from_our_closest_walled_center"),
-           (assign, ":distance_from_our_closest_walled_center", ":distance_from_cur_center"),
-        (try_end),
-
         (gt, ":distance_from_our_closest_walled_center", 75),
 		##diplomacy start+ Add support for companion / lady personality types: cautious
 		##OLD:
@@ -69055,10 +69069,21 @@ scripts = [
       # For walled targets, check relief armies here; the score script separately
       # checks garrison strength plus a weighted relief-force estimate.
       (else_try),
+        (try_begin),
+          (is_between, ":potential_target", walled_centers_begin, walled_centers_end),
+          (call_script, "script_457_refresh_target_intel", ":potential_target"),
+        (try_end),
         (party_get_slot, ":party_strength", ":party_no", slot_party_cached_strength),
         (party_get_slot, ":follower_strength", ":party_no", slot_party_follower_strength),
         (party_get_slot, ":strength_of_nearby_friend", ":party_no", slot_party_nearby_friend_strength),
         (store_add, ":total_strength", ":party_strength", ":follower_strength"),
+        (try_begin),
+          (eq, ":all_vassals_included", 1),
+          (eq, ":attack_by_faction", 1),
+          (party_get_slot, ":reserve_strength", ":party_no", slot_party_457_projected_reserve),
+          # Nearby non-followers overlap the reserve; use the larger estimate, not both.
+          (val_max, ":strength_of_nearby_friend", ":reserve_strength"),
+        (try_end),
         (val_add, ":total_strength", ":strength_of_nearby_friend"),
         (call_script, "script_dplmc_store_troop_personality_caution_level", ":troop_no"),
         (assign, ":caution", reg0),
@@ -69093,28 +69118,6 @@ scripts = [
       #To Steve - I moved below two if statement here from upper places, to enable in answering different different answers even
       #if we are close to an unlooted enemy village. For example now it can say "center X" is too far too while our army is
       #looting a village because of its closeness.
-      (else_try),
-        # Preserve a viable ongoing siege instead of switching targets mid-campaign.
-        (faction_slot_eq, ":faction_no", slot_faction_ai_state, sfai_attacking_center),
-        (faction_get_slot, ":current_object", ":faction_no", slot_faction_ai_object),
-        (is_between, ":current_object", walled_centers_begin, walled_centers_end),
-        (neq, ":potential_target", ":current_object"),
-        (party_get_slot, ":current_besieger", ":current_object", slot_center_is_besieged_by),
-        (gt, ":current_besieger", 0),
-        (party_is_active, ":current_besieger"),
-        (store_faction_of_party, ":current_besieger_faction", ":current_besieger"),
-        (eq, ":current_besieger_faction", ":faction_no"),
-
-        (store_current_hours, ":hours_since_siege_began"),
-        (party_get_slot, ":hour_that_siege_began", ":current_object", slot_center_siege_begin_hours),
-        (val_sub, ":hours_since_siege_began", ":hour_that_siege_began"),
-        (gt, ":hours_since_siege_began", 4),
-
-        (call_script, "script_npc_decision_checklist_evaluate_enemy_center_for_attack", ":troop_no", ":current_object", ":attack_by_faction", 0),
-        (gt, reg0, -1),
-
-        (assign, ":result", -1),
-        (assign, ":explainer_string", "str_center_we_have_already_committed_too_much_time_to_our_present_siege_to_move_elsewhere"),
       (else_try),
         #If the party is close to an unlooted village
         (faction_slot_eq, ":faction_no", slot_faction_ai_state, sfai_raiding_village),
@@ -69351,11 +69354,11 @@ scripts = [
 		  (assign, ":number_of_fit_soldiers_in_marshal_party", reg0),
 		  (ge, ":number_of_fit_soldiers_in_marshal_party", 40),
 
-		  (call_script, "script_find_center_to_attack_alt", ":troop_no", 1, 0),
+		  (call_script, "script_find_center_to_attack_alt", ":troop_no", 1, 1),
 		  (assign, ":center_to_attack_all_vassals_included", reg0),
 		  (assign, ":target_value_level_all_vassals_included", reg1),
 
-		  (call_script, "script_find_center_to_attack_alt", ":troop_no", 1, 1),
+		  (call_script, "script_find_center_to_attack_alt", ":troop_no", 1, 0),
 		  (assign, ":center_to_attack_only_marshal_and_followers", reg0),
 		  (assign, ":target_value_level_only_marshal_and_followers", reg1),
 		(else_try),
@@ -69746,8 +69749,8 @@ scripts = [
                 (eq, ":active_besieger_faction", ":faction_no"),
                 (assign, ":keep_current_siege", 1),
             (else_try),
-                (eq, ":center_to_attack_only_marshal_and_followers", ":current_ai_object"),
-                (gt, ":target_value_level_only_marshal_and_followers", 0),
+                (call_script, "script_npc_decision_checklist_evaluate_enemy_center_for_attack", ":troop_no", ":current_ai_object", 1, 0),
+                (gt, reg0, 0),
                 (assign, ":keep_current_siege", 1),
             (try_end),
             (eq, ":keep_current_siege", 1),
@@ -69919,7 +69922,7 @@ scripts = [
 			(val_mul, ":minimum_needed_target_value_level", ai_siege_gathering_score_percent),
 			(val_div, ":minimum_needed_target_value_level", 100),
 			(val_max, ":minimum_needed_target_value_level", ":minimum_possible_attackable_target_value_level"),
-			(le, ":target_value_level", ":minimum_needed_target_value_level"),
+			(le, ":target_value_level_only_marshal_and_followers", ":minimum_needed_target_value_level"),
 			(le, ":hours_at_current_state", ai_siege_gathering_max_hours),
 
 			(str_store_string, s14, "str_we_have_assembled_some_vassals"),
@@ -70720,22 +70723,34 @@ scripts = [
 		(party_set_slot, ":center_no", dplmc_slot_center_last_transfer_time, ":cur_hours"),
 	  (try_end),
 	  ##diplomacy end+
-      (party_set_faction, ":center_no", ":faction_no"),
+      (call_script, "script_457_set_party_faction_frontier", ":center_no", ":faction_no"),
+      (party_set_slot, ":center_no", slot_party_457_raw_cache_hour, 0),
+      (party_set_slot, ":center_no", slot_party_457_nearby_cache_hour, 0),
 
       (try_begin),
         (party_slot_eq, ":center_no", slot_party_type, spt_village),
         #SB : reinforcement
         (try_begin),
           (party_get_slot, ":farmer_party", ":center_no", slot_village_farmer_party),
-          (gt, ":farmer_party", 0),
+          (gt, ":farmer_party", last_static_party),
           (party_is_active, ":farmer_party"),
+          (party_slot_eq, ":farmer_party", slot_party_type, spt_village_farmer),
+          (party_slot_eq, ":farmer_party", slot_party_home_center, ":center_no"),
           (party_set_faction, ":farmer_party", ":faction_no"),
         (try_end),
         (try_begin),
           (party_get_slot, ":reinf_party", ":center_no", slot_village_reinforcement_party),
-          (gt, ":reinf_party", 0),
+          (gt, ":reinf_party", last_static_party),
           (party_is_active, ":reinf_party"),
+          (party_get_template_id, ":reinf_template", ":reinf_party"),
+          (eq, ":reinf_template", "pt_center_reinforcements"),
+          (party_slot_eq, ":reinf_party", slot_party_type, spt_reinforcement),
+          (party_slot_eq, ":reinf_party", slot_party_home_center, ":center_no"),
+          (party_get_slot, ":bound_center", ":center_no", slot_village_bound_center),
+          (party_slot_eq, ":reinf_party", slot_party_ai_object, ":bound_center"),
           (party_set_faction, ":reinf_party", ":faction_no"),
+        (else_try),
+          (party_set_slot, ":center_no", slot_village_reinforcement_party, -1),
         (try_end),
       (try_end),
 
@@ -72835,7 +72850,7 @@ scripts = [
         (eq, "$players_kingdom", ":kingdom_b"),
         (store_relation, ":relation", "fac_player_supporters_faction", ":kingdom_a"),
         (val_add, ":relation", 35),
-        (val_max, ":relation", 0),
+        (val_max, ":relation", 60),
         (call_script, "script_set_player_relation_with_faction", ":kingdom_a", ":relation"),
         #(call_script, "script_event_kingdom_make_peace_with_kingdom", ":kingdom_a", "fac_player_supporters_faction"), #event cancels certain quests
       (try_end),
@@ -72914,7 +72929,7 @@ scripts = [
       (else_try),
         (assign, ":war_peace_count", logent_faction_declares_war_to_fulfil_pact),
       (try_end),
-      (call_script, "script_diplomacy_start_war_between_kingdoms", ":kingdom_a", ":faction_no", ":war_peace_count"),
+      (call_script, "script_diplomacy_start_war_between_kingdoms", ":kingdom_b", ":faction_no", ":war_peace_count"),
     (try_end),
     (try_for_range, ":faction_no", kingdoms_begin, kingdoms_end),
       (faction_slot_eq, ":faction_no", slot_faction_state, sfs_active),
@@ -73643,7 +73658,7 @@ scripts = [
       (party_ignore_player, ":led_party", 48),
     (try_end),
 
-    (party_set_faction,"$current_town","fac_neutral"), #temporarily erase faction so that it is not the closest town
+    (call_script, "script_457_set_party_faction_frontier", "$current_town", "fac_neutral"), #temporarily erase faction so that it is not the closest town
     (party_get_num_attached_parties, ":num_attached_parties_to_castle",":center_no"),
     (try_for_range_backwards, ":iap", 0, ":num_attached_parties_to_castle"),
       (party_get_attached_party_with_rank, ":attached_party", ":center_no", ":iap"),
@@ -76383,7 +76398,8 @@ scripts = [
 				  #goods from the village could be acquired if they were needed.
 					   (neg|party_slot_eq, ":cur_village", slot_village_state, svs_looted),
 					   (neg|party_slot_eq, ":cur_village", slot_village_state, svs_deserted),
-                  (neg|party_slot_eq, ":center_no", slot_village_state, svs_under_siege),
+                  (party_slot_eq, ":center_no", slot_center_is_besieged_by, -1),
+                  (neg|party_slot_ge, ":center_no", slot_center_blockaded, 2),
                   (assign, reg0, 1),
                (try_end),
                (eq, reg0, 1),
@@ -76452,6 +76468,13 @@ scripts = [
 				(val_max, ":worst_price_seen", ":price_factor_2"),
 
             (party_slot_eq, ":trade_town", slot_party_type, spt_town),
+                (party_slot_eq, ":trade_town", slot_center_is_besieged_by, -1),
+                (neg|party_slot_ge, ":trade_town", slot_center_blockaded, 2),
+                (party_slot_eq, ":center_no", slot_center_is_besieged_by, -1),
+                (neg|party_slot_ge, ":center_no", slot_center_blockaded, 2),
+                (store_faction_of_party, ":other_faction", ":trade_town"),
+                (store_relation, ":trade_relation", ":center_faction", ":other_faction"),
+                (ge, ":trade_relation", 0),
 				(call_script, "script_dplmc_good_produced_at_center_or_its_villages", ":good_no", ":trade_town"),
 				#The town has or produces the item
 				(ge, reg0, 1),
@@ -76497,7 +76520,6 @@ scripts = [
 				(val_min, ":penalty", 50),#don't increase above 50%
 
 				#Apply mercantilism
-				(store_faction_of_party, ":other_faction", ":trade_town"),
 				(try_begin),
 					#Decrease penalty for mercantilism, increase for free trade
 					(eq, ":other_faction", ":center_faction"),
@@ -76507,19 +76529,14 @@ scripts = [
 					(val_add, ":penalty", ":mercantilism"),
 				(try_end),
 
-				(try_begin),
-					(ge, ":price_factor_2", average_price_factor),
-					(val_mul, ":price_factor_2", ":penalty"),
-					(val_add, ":price_factor_2", 50),
-					(val_div, ":price_factor_2", 100),
-				(else_try),
-					(store_add, reg0, 100, ":penalty"),
-					(val_mul, reg0, average_price_factor),
-					(val_add, reg0, 50),
-					(val_div, reg0, 100),
-					(val_add, ":price_factor_2", reg0),
-				(try_end),
-				#Make use of the source
+				# Apply a positive transport premium, using at least the average price as its base.
+                (assign, ":transport_premium", ":price_factor_2"),
+                (val_max, ":transport_premium", average_price_factor),
+                (val_mul, ":transport_premium", ":penalty"),
+                (val_add, ":transport_premium", 50),
+                (val_div, ":transport_premium", 100),
+                (val_add, ":price_factor_2", ":transport_premium"),
+                #Make use of the source
 				(assign, ":has_good", 1),
 				(val_min, ":best_foreign_price", ":price_factor_2"),
 			(try_end),
@@ -76819,9 +76836,11 @@ scripts = [
     (try_begin),
         (eq, ":cache_policy", 1),
         (party_set_slot, ":party", slot_party_cached_strength, reg0),
+        (party_set_slot, ":party", slot_party_457_raw_cache_hour, 0),
     (else_try),
         (eq, ":cache_policy", 2),
         (party_set_slot, ":party", slot_party_cached_strength, reg1),
+        (party_set_slot, ":party", slot_party_457_raw_cache_hour, 0),
     (try_end),
 ]),
 
@@ -99647,6 +99666,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
               (store_distance_to_party_from_party, ":distance", ":party_no", ":center_no"),
               (le, ":distance", ":spotting_range"),
 
+              (call_script, "script_457_refresh_raw_strength", ":party_no"),
+
               (party_get_slot, ":cached_strength", ":party_no", slot_party_cached_strength),
               (party_get_slot, ":sortie_strength", ":center_no", slot_center_sortie_strength),
               (val_add, ":sortie_strength", ":cached_strength"),
@@ -99674,6 +99695,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
               (try_begin),
                 (le, ":distance", ":spotting_range"),
+
+                (call_script, "script_457_refresh_raw_strength", ":party_no"),
 
                 (party_get_slot, ":cached_strength", ":party_no", slot_party_cached_strength),
                 (party_get_slot, ":enemy_strength", ":center_no", slot_center_sortie_enemy_strength),
@@ -99835,6 +99858,19 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
           (call_script, "script_party_calculate_strength", ":cur_center", 0), #will update slot_party_cached_strength
         (try_end),
 
+        # Refresh raw strengths before any nearby/follower calculations. Shared hourly
+        # stamps avoid recalculating the same hostile/ally army for each faction.
+        (try_for_range, ":other_troop", heroes_begin, heroes_end),
+          (troop_slot_eq, ":other_troop", slot_troop_occupation, slto_kingdom_hero),
+          (troop_get_slot, ":other_party", ":other_troop", slot_troop_leaded_party),
+          (gt, ":other_party", 0),
+          (party_is_active, ":other_party"),
+          (store_faction_of_party, ":other_faction", ":other_party"),
+          (neq, ":other_faction", ":faction_no"),
+          (store_relation, ":other_relation", ":other_faction", ":faction_no"),
+          (neq, ":other_relation", 0),
+          (call_script, "script_457_refresh_raw_strength", ":other_party"),
+        (try_end),
         (try_for_range, ":cur_center", walled_centers_begin, walled_centers_end),
 	(store_faction_of_party, ":party_faction",":cur_center"),
 	(eq, ":party_faction", ":faction_no"),
@@ -99904,6 +99940,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":kingdom_1_to_kingdom_2", reg0),
         (str_store_string_reg, s57, s14),	#MOTO save diplomatic explanation string
 
+        # Dev 86: initialize pair facts before branching into war/peace/treaties.
+        (store_add, ":slot", slot_faction_neighbors_begin, ":cur_kingdom_2"),
+        (val_sub, ":slot", kingdoms_begin),
+        (faction_get_slot, ":neighbors", ":cur_kingdom", ":slot"),
         (store_relation, ":cur_relation", ":cur_kingdom", ":cur_kingdom_2"),
         (try_begin),
             (lt, ":cur_relation", 0), #AT WAR
@@ -99913,9 +99953,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
             ##diplomacy chief begin
             (try_begin),
-                (store_current_hours, ":cur_hours"),
-                (faction_get_slot, ":faction_ai_last_decisive_event", ":cur_kingdom", slot_faction_ai_last_decisive_event),
-                (store_sub, ":hours_since_last_decisive_event", ":cur_hours", ":faction_ai_last_decisive_event"),
+                (call_script, "script_457_get_war_age", ":cur_kingdom", ":cur_kingdom_2"),
+                (assign, ":hours_since_last_decisive_event", reg0),
                 (this_or_next|eq, ":initializing_war_peace_cond", 0),	#MOTO randomize game start
 
                 (ge, ":hours_since_last_decisive_event", 336),
@@ -99985,11 +100024,6 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
             (call_script, "script_diplomacy_faction_get_diplomatic_status_with_faction", ":cur_kingdom", ":cur_kingdom_2"),
             (le, reg0, 0), #no truce
 
-            #MOTO chief neighbors
-            (store_add, ":slot", slot_faction_neighbors_begin, ":cur_kingdom_2"),
-            (val_sub, ":slot", kingdoms_begin),
-            (faction_get_slot, ":neighbors", ":cur_kingdom", ":slot"),
-            #MOTO chief neighbors end
 
             (assign, ":hostility", ":kingdom_1_to_kingdom_2"),
             (try_begin),
@@ -100732,20 +100766,30 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     [
       (store_script_param_1, ":center"),
       (store_script_param_2, ":affiliate"),
-	(is_between, ":center", walled_centers_begin, walled_centers_end),
+	(is_between, ":center", towns_begin, towns_end),
 	(gt, ":affiliate", 0),
-	(party_get_slot, ":rebel_faction", ":center", slot_party_rebel_faction), #if the center has rebels, prefer to use it
-	(assign, ":end", "fac_rebel_kingdom_3"),
-	(val_add, ":end", 1),
-		(try_for_range, ":fac", "fac_rebel_kingdom_1", ":end"),
-		(le, ":rebel_faction", 0),
-		(faction_slot_eq, ":fac", slot_faction_state, sfs_inactive),
-		(assign, ":rebel_faction", ":fac"),
-		(try_end),
-	(gt, ":rebel_faction", 0),
-	(faction_get_slot, ":faction_leader", ":rebel_faction", slot_faction_leader),
-	(this_or_next|gt, ":faction_leader", 0),
-	(neg|faction_slot_eq, ":rebel_faction", slot_faction_state, sfs_defeated),
+    (party_slot_eq, ":center", slot_party_rebellion_timer, 0),
+    (party_get_slot, ":preferred", ":center", slot_party_rebel_faction),
+    (assign, ":rebel_faction", -1),
+    (assign, ":end", "fac_rebel_kingdom_3"),
+    (val_add, ":end", 1),
+    (try_begin),
+      (is_between, ":preferred", "fac_rebel_kingdom_1", ":end"),
+      (call_script, "script_cf_457_rebel_available", ":preferred"),
+      (assign, ":rebel_faction", ":preferred"),
+    (try_end),
+    (try_for_range, ":fac", "fac_rebel_kingdom_1", ":end"),
+      (le, ":rebel_faction", 0),
+      (call_script, "script_cf_457_rebel_available", ":fac"),
+      (assign, ":rebel_faction", ":fac"),
+    (try_end),
+    (gt, ":rebel_faction", 0),
+    (try_for_range, ":old_center", walled_centers_begin, walled_centers_end),
+      (neq, ":old_center", ":center"),
+      (party_slot_eq, ":old_center", slot_party_rebel_faction, ":rebel_faction"),
+      (party_set_slot, ":old_center", slot_party_rebel_faction, 0),
+      (party_set_slot, ":old_center", slot_party_rebellion_timer, 0),
+    (try_end),
 	(party_set_slot, ":center", slot_party_rebel_faction, ":rebel_faction"),
     (try_begin),
       (this_or_next|eq, ":center", "p_town_23"),
@@ -100800,7 +100844,26 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     [
       (store_script_param_1, ":center"),
 	(party_get_slot, ":rebel_faction", ":center", slot_party_rebel_faction),
-	(gt, ":rebel_faction", 0),
+    (assign, ":end", "fac_rebel_kingdom_3"),
+    (val_add, ":end", 1),
+    (is_between, ":rebel_faction", "fac_rebel_kingdom_1", ":end"),
+    (faction_slot_eq, ":rebel_faction", slot_faction_state, sfs_beginning_rebellion),
+    (party_slot_eq, ":center", slot_party_rebellion_timer, 1),
+    (party_slot_eq, ":center", slot_center_is_besieged_by, -1),
+    (call_script, "script_cf_457_rebel_leader_available", ":rebel_faction"),
+    # Also protect older saves that already contain duplicate pending reservations.
+    (assign, ":has_live_army", 0),
+    (try_for_parties, ":existing_army"),
+      (eq, ":has_live_army", 0),
+      (gt, ":existing_army", last_static_party),
+      (party_is_active, ":existing_army"),
+      (store_faction_of_party, ":existing_owner", ":existing_army"),
+      (eq, ":existing_owner", ":rebel_faction"),
+      (assign, ":has_live_army", 1),
+    (try_end),
+    (eq, ":has_live_army", 0),
+    (store_faction_of_party, ":ai_object_faction", ":center"),
+    (neq, ":ai_object_faction", ":rebel_faction"),
         (faction_get_slot, ":pt_a", ":rebel_faction", slot_faction_reinforcements_a),
         (faction_get_slot, ":pt_b", ":rebel_faction", slot_faction_reinforcements_b),
 	(gt, ":pt_a", 0),
@@ -100808,6 +100871,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	(set_spawn_radius, 0),
 	(spawn_around_party, ":center", "pt_rebel_army"),
 	(assign, ":rebel_army", reg0),
+    (gt, ":rebel_army", last_static_party),
+    (party_is_active, ":rebel_army"),
+    (party_set_slot, ":center", slot_party_rebellion_timer, 0),
+    (set_relation, ":ai_object_faction", ":rebel_faction", -100),
 	(party_set_slot, ":rebel_army", slot_party_home_center, ":center"),
 	(store_random_in_range, ":size", 35, 45),
 		(try_for_range, ":unused", 0, ":size"),
@@ -100822,7 +100889,6 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	(party_set_slot, ":center", slot_center_is_besieged_by, ":rebel_army"),
 	(store_current_hours, ":cur_hours"),
 	(party_set_slot, ":center", slot_center_siege_begin_hours, ":cur_hours"),
-	(store_faction_of_party, ":ai_object_faction", ":center"),
 	(faction_get_color, ":color", ":ai_object_faction"),
 	(str_store_party_name_link, s10, ":center"),
 	(str_store_faction_name_link, s12, ":ai_object_faction"),
@@ -105103,7 +105169,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (party_slot_ge, ":center_no", slot_town_lord, 1), #center belongs to someone.
         (party_slot_eq, ":center_no", slot_center_is_besieged_by, -1), #center not under siege
 
-        (store_faction_of_party, ":center_faction", ":center_no"),
+        (store_faction_of_party, ":political_faction", ":center_no"),
+        (assign, ":center_faction", ":political_faction"),
         ##diplomacy end+
 
             (assign, ":reinforcement_cost", reinforcement_cost_moderate),
@@ -105184,17 +105251,29 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
           (gt, ":hiring_budget", ":reinforcement_cost"),
 
           (party_get_slot, ":result", ":village_reinforcements", slot_village_reinforcement_party),
-          (try_begin), #inactive, etc
-            (this_or_next|le, ":result", 0),
-            (neg|party_is_active, ":result"),
+          (try_begin), # Never reuse a stale dynamic party ID.
+            (gt, ":result", last_static_party),
+            (party_is_active, ":result"),
+            (party_get_template_id, ":reinf_template", ":result"),
+            (eq, ":reinf_template", "pt_center_reinforcements"),
+            (party_slot_eq, ":result", slot_party_type, spt_reinforcement),
+            (party_slot_eq, ":result", slot_party_home_center, ":village_reinforcements"),
+            (party_slot_eq, ":result", slot_party_ai_object, ":center_no"),
+            (store_faction_of_party, ":reinf_faction", ":result"),
+            (eq, ":reinf_faction", ":political_faction"),
+          (else_try),
+            (party_set_slot, ":village_reinforcements", slot_village_reinforcement_party, -1),
+            (set_spawn_radius, 0),
             (spawn_around_party, ":village_reinforcements", "pt_center_reinforcements"),
             (assign, ":result", reg0),
           (try_end),
+          (gt, ":result", last_static_party),
+          (party_is_active, ":result"),
 
           (store_random_in_range, ":rand", 0, 100),
           (try_begin),
-            (is_between, ":center_faction", kingdoms_begin, kingdoms_end),
-            (faction_get_slot, ":dplmc_quality", ":center_faction", dplmc_slot_faction_quality),
+            (is_between, ":political_faction", kingdoms_begin, kingdoms_end),
+            (faction_get_slot, ":dplmc_quality", ":political_faction", dplmc_slot_faction_quality),
             (val_clamp, ":dplmc_quality", -3, 4),
             (val_add, ":rand", ":dplmc_quality"),
           (try_end),
@@ -105222,7 +105301,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
           #one reinforcement per village at a time
           (try_begin), #a new party
             (neg|party_slot_eq, ":village_reinforcements", slot_village_reinforcement_party, ":result"),
-            (party_set_faction, ":result", ":center_faction"),
+            (party_set_faction, ":result", ":political_faction"),
             (party_set_slot, ":result", slot_party_type, spt_reinforcement),
             (party_set_slot, ":result", slot_party_ai_object, ":center_no"),
             (party_set_slot, ":result", slot_party_home_center, ":village_reinforcements"),
@@ -106250,6 +106329,519 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (try_end),
   ]),
 
+
+  # Dev 86: bilateral war clock. Untracked wars (including old saves) start at
+  # first observation; a peace transition clears the clock, even outside the standard treaty script.
+  ("457_get_war_age", [
+    (store_script_param, ":actor", 1),
+    (store_script_param, ":target", 2),
+    (store_current_hours, ":now"),
+    (assign, ":age", 0),
+    (try_begin),
+      (is_between, ":actor", kingdoms_begin, kingdoms_end),
+      (is_between, ":target", kingdoms_begin, kingdoms_end),
+      (neq, ":actor", ":target"),
+      (store_add, ":slot", slot_faction_457_war_started_begin, ":target"),
+      (val_sub, ":slot", kingdoms_begin),
+      (store_add, ":reverse_slot", slot_faction_457_war_started_begin, ":actor"),
+      (val_sub, ":reverse_slot", kingdoms_begin),
+      (store_relation, ":relation", ":actor", ":target"),
+      (try_begin),
+        (lt, ":relation", 0),
+        (faction_get_slot, ":started", ":actor", ":slot"),
+        (faction_get_slot, ":reverse_started", ":target", ":reverse_slot"),
+        (try_begin),
+          (le, ":started", 0),
+          (assign, ":started", ":reverse_started"),
+        (try_end),
+        (try_begin),
+          (le, ":started", 0),
+          (store_add, ":started", ":now", 1),
+        (try_end),
+        (try_begin),
+          (gt, ":reverse_started", 0),
+          (val_min, ":started", ":reverse_started"),
+        (try_end),
+        (faction_set_slot, ":actor", ":slot", ":started"),
+        (faction_set_slot, ":target", ":reverse_slot", ":started"),
+        (store_add, ":age", ":now", 1),
+        (val_sub, ":age", ":started"),
+        (val_max, ":age", 0),
+      (else_try),
+        (faction_set_slot, ":actor", ":slot", 0),
+        (faction_set_slot, ":target", ":reverse_slot", 0),
+      (try_end),
+    (try_end),
+    (assign, reg0, ":age"),
+  ]),
+
+  # Returns closest currently owned active walled center distance and count.
+  # Preserve the old two-register interface for all existing callers.
+  ("457_frontier_distance", [
+    (store_script_param, ":target", 1),
+    (store_script_param, ":faction", 2),
+    (assign, ":saved_reg2", reg2),
+    (call_script, "script_457_frontier_stats", ":target", ":faction"),
+    (assign, reg2, ":saved_reg2"),
+  ]),
+
+  # Linear proximity bonus/penalty, no absolute territorial veto.
+  ("457_frontier_multiplier", [
+    (store_script_param, ":distance", 1),
+    (store_mul, ":percent", ":distance", ai_frontier_penalty_per_unit),
+    (store_sub, ":percent", ai_frontier_base_percent, ":percent"),
+    (val_max, ":percent", ai_frontier_min_percent),
+    (val_min, ":percent", ai_frontier_max_percent),
+    (assign, reg0, ":percent"),
+  ]),
+
+  # Former owner remains mutable; overlapping starting claims are independent.
+  ("457_center_has_claim", [
+    (store_script_param, ":center", 1),
+    (store_script_param, ":faction", 2),
+    (assign, ":claimed", 0),
+    (try_begin),
+      (is_between, ":center", centers_begin, centers_end),
+      (this_or_next|party_slot_eq, ":center", slot_center_ex_faction, ":faction"),
+      (party_slot_eq, ":center", slot_center_original_faction, ":faction"),
+      (assign, ":claimed", 1),
+      (else_try),
+      (eq, ":center", "p_castle_34"),
+      (this_or_next|eq, ":faction", "fac_kingdom_7"),
+      (eq, ":faction", "fac_kingdom_20"),
+      (assign, ":claimed", 1),
+      (else_try),
+      (eq, ":center", "p_castle_11"),
+      (this_or_next|eq, ":faction", "fac_kingdom_20"),
+      (eq, ":faction", "fac_kingdom_7"),
+      (assign, ":claimed", 1),
+      (else_try),
+      (eq, ":center", "p_town_25"),
+      (this_or_next|eq, ":faction", "fac_kingdom_1"),
+      (eq, ":faction", "fac_kingdom_8"),
+      (assign, ":claimed", 1),
+      (else_try),
+      (eq, ":center", "p_castle_55"),
+      (this_or_next|eq, ":faction", "fac_kingdom_1"),
+      (eq, ":faction", "fac_kingdom_8"),
+      (assign, ":claimed", 1),
+      (else_try),
+      (eq, ":center", "p_castle_116"),
+      (this_or_next|eq, ":faction", "fac_kingdom_1"),
+      (eq, ":faction", "fac_kingdom_8"),
+      (assign, ":claimed", 1),
+      (else_try),
+      (eq, ":center", "p_castle_87"),
+      (this_or_next|eq, ":faction", "fac_kingdom_23"),
+      (eq, ":faction", "fac_kingdom_27"),
+      (assign, ":claimed", 1),
+      (else_try),
+      (eq, ":center", "p_castle_9"),
+      (this_or_next|eq, ":faction", "fac_kingdom_25"),
+      (eq, ":faction", "fac_kingdom_26"),
+      (assign, ":claimed", 1),
+    (try_end),
+    (assign, reg0, ":claimed"),
+  ]),
+
+  ("457_refresh_raw_strength", [
+    (store_script_param, ":party", 1),
+    (assign, ":saved_reg0", reg0),
+    (try_begin),
+      (party_is_active, ":party"),
+      (store_current_hours, ":hour"),
+      (val_add, ":hour", 1),
+      (neg|party_slot_eq, ":party", slot_party_457_raw_cache_hour, ":hour"),
+      (call_script, "script_party_calculate_strength", ":party", 0),
+    (try_end),
+    (assign, reg0, ":saved_reg0"),
+  ]),
+
+  ("457_refresh_target_intel", [
+    (store_script_param, ":target", 1),
+    (try_begin),
+      (party_is_active, ":target"),
+      (call_script, "script_457_refresh_raw_strength", ":target"),
+      (store_current_hours, ":hour"),
+      (val_add, ":hour", 1),
+      (neg|party_slot_eq, ":target", slot_party_457_nearby_cache_hour, ":hour"),
+      (call_script, "script_party_calculate_and_set_nearby_friend_enemy_follower_strengths", ":target"),
+    (try_end),
+  ]),
+
+  # Hotfix 3: safe village commerce. Results in reg0; -1 means no reachable diplomatic market.
+  ("457_select_village_market", [
+    (store_script_param_1, ":village"),
+    (store_faction_of_party, ":owner", ":village"),
+    (assign, ":best_town", -1),
+    (assign, ":best_distance", 999999),
+    (assign, ":best_priority", -1),
+    (try_for_range, ":town", towns_begin, towns_end),
+      (party_slot_eq, ":town", slot_center_is_besieged_by, -1),
+      (neg|party_slot_ge, ":town", slot_center_blockaded, 2),
+      (store_faction_of_party, ":town_owner", ":town"),
+      (store_relation, ":relation", ":owner", ":town_owner"),
+      (ge, ":relation", 0),
+      (assign, ":priority", 0),
+      (try_begin),
+        (eq, ":owner", ":town_owner"),
+        (assign, ":priority", 1),
+      (try_end),
+      (store_distance_to_party_from_party, ":distance", ":village", ":town"),
+      (try_begin),
+        (gt, ":priority", ":best_priority"),
+        (assign, ":best_distance", 999999),
+      (try_end),
+      (ge, ":priority", ":best_priority"),
+      (lt, ":distance", ":best_distance"),
+      (assign, ":best_priority", ":priority"),
+      (assign, ":best_distance", ":distance"),
+      (assign, ":best_town", ":town"),
+    (try_end),
+    (party_set_slot, ":village", slot_village_market_town, ":best_town"),
+    (assign, reg0, ":best_town"),
+  ]),
+
+  ("457_ensure_village_market", [
+    (store_script_param_1, ":village"),
+    (party_get_slot, ":town", ":village", slot_village_market_town),
+    (try_begin),
+      (is_between, ":town", towns_begin, towns_end),
+      (party_slot_eq, ":town", slot_center_is_besieged_by, -1),
+      (neg|party_slot_ge, ":town", slot_center_blockaded, 2),
+      (store_faction_of_party, ":owner", ":village"),
+      (store_faction_of_party, ":town_owner", ":town"),
+      (store_relation, ":relation", ":owner", ":town_owner"),
+      (ge, ":relation", 0),
+      (assign, reg0, ":town"),
+    (else_try),
+      (call_script, "script_457_select_village_market", ":village"),
+    (try_end),
+  ]),
+
+  ("cf_457_rebel_leader_available", [
+    (store_script_param_1, ":faction"),
+    (faction_get_slot, ":leader", ":faction", slot_faction_leader),
+    (assign, ":viable", 0),
+    (try_begin),
+      (is_between, ":leader", heroes_begin, heroes_end),
+      (this_or_next|troop_slot_eq, ":leader", slot_troop_occupation, dplmc_slto_exile),
+      (troop_slot_eq, ":leader", slot_troop_occupation, slto_kingdom_hero),
+      (store_troop_faction, ":leader_faction", ":leader"),
+      (this_or_next|eq, ":leader_faction", ":faction"),
+      (this_or_next|eq, ":leader_faction", "fac_commoners"),
+      (eq, ":leader_faction", "fac_outlaws"),
+      (assign, ":viable", 1),
+    (else_try),
+      (this_or_next|le, ":leader", 0),
+      (this_or_next|troop_slot_eq, ":leader", slot_troop_occupation, slto_inactive),
+      (troop_slot_eq, ":leader", slot_troop_occupation, dplmc_slto_dead),
+      (try_for_range, ":candidate", heroes_begin, heroes_end),
+        (eq, ":viable", 0),
+        (store_troop_faction, ":candidate_faction", ":candidate"),
+        (eq, ":candidate_faction", ":faction"),
+        (this_or_next|troop_slot_eq, ":candidate", slot_troop_occupation, dplmc_slto_exile),
+        (troop_slot_eq, ":candidate", slot_troop_occupation, slto_inactive),
+        (assign, ":viable", 1),
+      (try_end),
+    (try_end),
+    (eq, ":viable", 1),
+  ]),
+
+  ("cf_457_rebel_available", [
+    (store_script_param_1, ":faction"),
+    (this_or_next|faction_slot_eq, ":faction", slot_faction_state, sfs_inactive),
+    (faction_slot_eq, ":faction", slot_faction_state, sfs_defeated),
+    (call_script, "script_cf_457_rebel_leader_available", ":faction"),
+    (assign, ":occupied", 0),
+    (try_for_range, ":center", walled_centers_begin, walled_centers_end),
+      (store_faction_of_party, ":owner", ":center"),
+      (try_begin),
+        (eq, ":owner", ":faction"),
+        (assign, ":occupied", 1),
+      (else_try),
+        (party_slot_eq, ":center", slot_party_rebel_faction, ":faction"),
+        (party_slot_ge, ":center", slot_party_rebellion_timer, 1),
+        (assign, ":occupied", 1),
+      (try_end),
+    (try_end),
+    (try_for_parties, ":party"),
+      (eq, ":occupied", 0),
+      (gt, ":party", last_static_party),
+      (party_is_active, ":party"),
+      (store_faction_of_party, ":owner", ":party"),
+      (eq, ":owner", ":faction"),
+      (assign, ":occupied", 1),
+    (try_end),
+    (eq, ":occupied", 0),
+  ]),
+
+  ("457_cleanup_rebellions", [
+    (assign, ":end", "fac_rebel_kingdom_3"),
+    (val_add, ":end", 1),
+    (try_for_range, ":faction", "fac_rebel_kingdom_1", ":end"),
+      (faction_slot_eq, ":faction", slot_faction_state, sfs_beginning_rebellion),
+      (assign, ":pending", 0),
+      (try_for_range, ":center", walled_centers_begin, walled_centers_end),
+        (party_slot_eq, ":center", slot_party_rebel_faction, ":faction"),
+        (party_slot_ge, ":center", slot_party_rebellion_timer, 1),
+        (assign, ":pending", 1),
+      (try_end),
+      (try_for_parties, ":army"),
+        (gt, ":army", last_static_party),
+        (party_is_active, ":army"),
+        (store_faction_of_party, ":owner", ":army"),
+        (eq, ":owner", ":faction"),
+        (party_get_template_id, ":template", ":army"),
+        (try_begin),
+          (eq, ":template", "pt_rebel_army"),
+          (party_get_slot, ":home", ":army", slot_party_home_center),
+          (is_between, ":home", walled_centers_begin, walled_centers_end),
+          (party_slot_eq, ":home", slot_center_is_besieged_by, ":army"),
+          (assign, ":pending", 1),
+        (else_try),
+          (eq, ":template", "pt_rebel_army"),
+          (party_get_battle_opponent, ":opponent", ":army"),
+          (party_get_attached_to, ":attached", ":army"),
+          (this_or_next|ge, ":opponent", 0),
+          (ge, ":attached", 0),
+          (assign, ":pending", 1),
+        (else_try),
+          (eq, ":template", "pt_rebel_army"),
+          # A surviving army whose revolt failed is no longer a government in waiting.
+          (party_set_faction, ":army", "fac_outlaws"),
+        (else_try),
+          (assign, ":pending", 1),
+        (try_end),
+      (try_end),
+      (eq, ":pending", 0),
+      (faction_set_slot, ":faction", slot_faction_state, sfs_inactive),
+      (faction_set_note_available, ":faction", 0),
+    (try_end),
+  ]),
+
+
+  # Return cached static territorial distances: reg0 nearest, reg1 count, reg2 sum.
+  # Exact original scan on cache miss; never cache marshal/army movement distances.
+  ("457_frontier_stats", [
+    (store_script_param, ":target", 1),
+    (store_script_param, ":faction", 2),
+    (assign, ":cacheable", 0),
+    (assign, ":hit", 0),
+    (assign, ":nearest", 10000),
+    (assign, ":count", 0),
+    (assign, ":total", 0),
+    (try_begin),
+      (is_between, ":target", centers_begin, centers_end),
+      (party_is_active, ":target"),
+      (is_between, ":faction", 0, "fac_religion_end"),
+      (assign, ":cacheable", 1),
+      (call_script, "script_457_check_frontier_ownership"),
+      (faction_get_slot, ":revision", ":faction", slot_faction_457_frontier_revision),
+      (try_begin),
+        (le, ":revision", 0),
+        (assign, ":revision", 1),
+        (faction_set_slot, ":faction", slot_faction_457_frontier_revision, ":revision"),
+      (try_end),
+      (store_sub, ":slot", ":target", centers_begin),
+      (val_mul, ":slot", 4),
+      (val_add, ":slot", slot_faction_457_frontier_cache_begin),
+      (store_add, ":nearest_slot", ":slot", 1),
+      (store_add, ":count_slot", ":slot", 2),
+      (store_add, ":sum_slot", ":slot", 3),
+      (try_begin),
+        (faction_slot_eq, ":faction", ":slot", ":revision"),
+        (faction_get_slot, ":nearest", ":faction", ":nearest_slot"),
+        (faction_get_slot, ":count", ":faction", ":count_slot"),
+        (faction_get_slot, ":total", ":faction", ":sum_slot"),
+        (assign, ":hit", 1),
+      (try_end),
+    (try_end),
+    (try_begin),
+      (eq, ":hit", 0),
+      (try_for_range, ":center", walled_centers_begin, walled_centers_end),
+        (party_is_active, ":center"),
+        (store_faction_of_party, ":owner", ":center"),
+        (eq, ":owner", ":faction"),
+        (store_distance_to_party_from_party, ":distance", ":center", ":target"),
+        (val_min, ":nearest", ":distance"),
+        (val_add, ":count", 1),
+        (val_add, ":total", ":distance"),
+      (try_end),
+      (try_begin),
+        (eq, ":cacheable", 1),
+        (faction_set_slot, ":faction", ":nearest_slot", ":nearest"),
+        (faction_set_slot, ":faction", ":count_slot", ":count"),
+        (faction_set_slot, ":faction", ":sum_slot", ":total"),
+        (faction_set_slot, ":faction", ":slot", ":revision"),
+      (try_end),
+    (try_end),
+    (assign, reg0, ":nearest"),
+    (assign, reg1, ":count"),
+    (assign, reg2, ":total"),
+  ]),
+
+  # Defensive ownership/active-state snapshot, checked at most once per game hour.
+  # Also initializes the cache generation automatically in old saves.
+  ("457_check_frontier_ownership", [
+    (store_current_hours, ":hour"),
+    (val_add, ":hour", 1),
+    (try_begin),
+      (neg|faction_slot_eq, "fac_neutral", slot_faction_457_frontier_checked_hour, ":hour"),
+      (faction_set_slot, "fac_neutral", slot_faction_457_frontier_checked_hour, ":hour"),
+      (try_for_range, ":center", walled_centers_begin, walled_centers_end),
+        (assign, ":owner", 0),
+        (try_begin),
+          (party_is_active, ":center"),
+          (store_faction_of_party, ":owner", ":center"),
+          (val_add, ":owner", 1),
+        (try_end),
+        (party_get_slot, ":previous", ":center", slot_party_457_frontier_owner_snapshot),
+        (neq, ":previous", ":owner"),
+        (party_set_slot, ":center", slot_party_457_frontier_owner_snapshot, ":owner"),
+        (val_sub, ":previous", 1),
+        (val_sub, ":owner", 1),
+        (call_script, "script_457_bump_frontier_revision", ":previous"),
+        (call_script, "script_457_bump_frontier_revision", ":owner"),
+      (try_end),
+    (try_end),
+  ]),
+
+  # Ownership mutations invalidate immediately, even within the same campaign hour.
+  # No registers or string registers are changed by this helper.
+  ("457_set_party_faction_frontier", [
+    (store_script_param, ":party", 1),
+    (store_script_param, ":faction", 2),
+    (try_begin),
+      (is_between, ":party", walled_centers_begin, walled_centers_end),
+      (store_faction_of_party, ":old_owner", ":party"),
+      (neq, ":old_owner", ":faction"),
+      (call_script, "script_457_bump_frontier_revision", ":old_owner"),
+      (call_script, "script_457_bump_frontier_revision", ":faction"),
+      (try_begin),
+        (party_is_active, ":party"),
+        (store_add, ":snapshot", ":faction", 1),
+        (party_set_slot, ":party", slot_party_457_frontier_owner_snapshot, ":snapshot"),
+      (try_end),
+    (try_end),
+    (party_set_faction, ":party", ":faction"),
+  ]),
+
+  # Compact only expired commercial traffic/road reports and obsolete bandit sightings.
+  # The entry_type column is temporarily used for an in-place prefix map; other eight
+  # columns are copied forward. Codes 1..255 represent retained types -127..127;
+  # zero means removed. All defined log event types currently fit this range.
+  # Remap chronological comment cursors and exact event references before restoring types.
+  ("457_compact_event_history", [
+    (store_current_hours, ":hour"),
+    (faction_get_slot, ":next_cleanup", "fac_neutral", slot_faction_457_log_next_cleanup),
+    (try_begin),
+      (ge, ":hour", ":next_cleanup"),
+      (store_add, ":next_cleanup", ":hour", ai_log_cleanup_interval),
+      (faction_set_slot, "fac_neutral", slot_faction_457_log_next_cleanup, ":next_cleanup"),
+      (gt, "$num_log_entries", 0),
+      # Guard the packed map against 32-bit overflow even in an enormous legacy save.
+      (lt, "$num_log_entries", 8388608),
+      (store_sub, ":cutoff", ":hour", ai_log_recent_hours),
+      (gt, ":cutoff", 0),
+      (store_add, ":old_end", "$num_log_entries", 1),
+      (store_add, ":arrays_end", "trp_log_array_faction_object", 1),
+      (assign, ":kept", 0),
+      (try_for_range, ":old", 1, ":old_end"),
+        (troop_get_slot, ":type", "trp_log_array_entry_type", ":old"),
+        (troop_get_slot, ":time", "trp_log_array_entry_time", ":old"),
+        (assign, ":remove", 0),
+        (try_begin),
+          (le, ":time", ":cutoff"),
+          (try_begin),
+            (this_or_next|eq, ":type", logent_party_traded),
+            (eq, ":type", logent_party_spots_wanted_bandits),
+            (assign, ":remove", 1),
+          (else_try),
+            # Traveller attacks and political caravan accosting share type 3.
+            # Preserve the latter (-1/-1), and only expire actual road reports.
+            (eq, ":type", logent_traveller_attacked),
+            (troop_get_slot, ":origin", "trp_log_array_center_object", ":old"),
+            (troop_get_slot, ":destination", "trp_log_array_troop_object", ":old"),
+            (this_or_next|neq, ":origin", -1),
+            (neq, ":destination", -1),
+            (assign, ":remove", 1),
+          (try_end),
+        (try_end),
+        (assign, ":code", 0),
+        (try_begin),
+          (eq, ":remove", 0),
+          (val_add, ":kept", 1),
+          (store_add, ":code", ":type", 128),
+          (try_begin),
+            (neq, ":kept", ":old"),
+            (try_for_range, ":array", "trp_log_array_entry_time", ":arrays_end"),
+              (troop_get_slot, ":value", ":array", ":old"),
+              (troop_set_slot, ":array", ":kept", ":value"),
+            (try_end),
+          (try_end),
+        (try_end),
+        (store_mul, ":packed", ":kept", 256),
+        (val_add, ":packed", ":code"),
+        (troop_set_slot, "trp_log_array_entry_type", ":old", ":packed"),
+      (try_end),
+      (try_begin),
+        (lt, ":kept", "$num_log_entries"),
+        # Only heroes can hold these references; don't touch data-array troop slots.
+        (try_for_range, ":hero", heroes_begin, heroes_end),
+          (troop_get_slot, ":cursor", ":hero", slot_troop_last_comment_slot),
+          (try_begin),
+            (gt, ":cursor", 0),
+            (val_min, ":cursor", "$num_log_entries"),
+            (troop_get_slot, ":mapped", "trp_log_array_entry_type", ":cursor"),
+            (val_div, ":mapped", 256),
+            (troop_set_slot, ":hero", slot_troop_last_comment_slot, ":mapped"),
+          (try_end),
+          (troop_get_slot, ":present", ":hero", slot_troop_present_at_event),
+          (try_begin),
+            (gt, ":present", 0),
+            (assign, ":mapped", 0),
+            (try_begin),
+              (lt, ":present", ":old_end"),
+              (troop_get_slot, ":packed", "trp_log_array_entry_type", ":present"),
+              (store_mod, ":code", ":packed", 256),
+              (gt, ":code", 0),
+              (store_div, ":mapped", ":packed", 256),
+            (try_end),
+            (troop_set_slot, ":hero", slot_troop_present_at_event, ":mapped"),
+          (try_end),
+        (try_end),
+      (try_end),
+      # Restore the type column in ascending order, always writing at/below its source.
+      (try_for_range, ":old", 1, ":old_end"),
+        (troop_get_slot, ":packed", "trp_log_array_entry_type", ":old"),
+        (store_mod, ":code", ":packed", 256),
+        (gt, ":code", 0),
+        (store_div, ":new", ":packed", 256),
+        (val_sub, ":code", 128),
+        (troop_set_slot, "trp_log_array_entry_type", ":new", ":code"),
+      (try_end),
+      # Clear obsolete data and reuse these indices for future entries.
+      (store_add, ":new_end", ":kept", 1),
+      (try_for_range, ":old", ":new_end", ":old_end"),
+        (try_for_range, ":array", "trp_log_array_entry_type", ":arrays_end"),
+          (troop_set_slot, ":array", ":old", 0),
+        (try_end),
+      (try_end),
+      (assign, "$num_log_entries", ":kept"),
+    (try_end),
+  ]),
+
+  # Invalid/absent owners use -1; no change for them. Revisions never use zero.
+  ("457_bump_frontier_revision", [
+    (store_script_param, ":faction", 1),
+    (try_begin),
+      (is_between, ":faction", 0, "fac_religion_end"),
+      (faction_get_slot, ":revision", ":faction", slot_faction_457_frontier_revision),
+      (val_add, ":revision", 1),
+      (faction_set_slot, ":faction", slot_faction_457_frontier_revision, ":revision"),
+    (try_end),
+  ]),
 
 ]
 

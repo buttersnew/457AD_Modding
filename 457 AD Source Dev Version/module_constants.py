@@ -826,7 +826,7 @@ slot_party_messenger_time         = 282 #used for but a single value; global sho
 # recruiter kit begin
 dplmc_slot_party_recruiter_needed_recruits = 325           # Amount of recruits the employer ordered.
 dplmc_slot_party_recruiter_origin = 326                    # Walled center from where the recruiter was hired.
-dplmc_slot_village_reserved_by_recruiter = 327             # This prevents recruiters from going to villages targeted by other recruiters.
+dplmc_slot_village_reserved_by_recruiter = 327             # HF3: live recruiter party ID; 0 = free. Legacy boolean 1 is reclaimed lazily.
 dplmc_slot_party_recruiter_needed_recruits_faction = 328   # Alkhadias Master, you forgot this one from the PM you sent me :D
 dplmc_spt_recruiter     = 12
 # recruiter kit end
@@ -3445,3 +3445,24 @@ player_func_none      = 0
 player_func_creeping  = 0x01
 player_func_trait     = 0x02
 player_func_horsecall = 0x04
+
+slot_faction_457_war_started_begin = 1500 # indexed by kingdom offset; reserve 100 slots
+slot_party_457_raw_cache_hour = 817
+slot_party_457_nearby_cache_hour = 818
+slot_party_457_projected_reserve = 819
+ai_projected_reserve_percent = 35 # only eligible non-followers, never used for live assaults
+ai_projected_reserve_distance = 80
+ai_frontier_base_percent = 160
+ai_frontier_penalty_per_unit = 2
+ai_frontier_min_percent = 25
+ai_frontier_max_percent = 150
+ai_frontier_shortlist_distance = 45
+ai_frontier_travel_cost_floor = 5
+
+slot_faction_457_frontier_revision = 1600 # per-faction territorial generation
+slot_faction_457_frontier_checked_hour = 1601 # hour + 1; stored on fac_neutral
+slot_faction_457_log_next_cleanup = 1602 # stored on fac_neutral
+slot_faction_457_frontier_cache_begin = 1610 # four slots per center, per faction
+slot_party_457_frontier_owner_snapshot = 820 # owner + 1, or zero when inactive
+ai_log_recent_hours = 1344 # 56 days: includes the mayor's eight-week statistics
+ai_log_cleanup_interval = 168 # seven days, checked by the existing daily trigger

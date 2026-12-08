@@ -2840,6 +2840,8 @@ strings = [
   ("kingdom_35_adjective",                     "Mordvin"),
   ("kingdom_36_adjective",                     "Hephthalite"),
   ("kingdom_37_adjective", "Lakhmid"),
+  ("kingdom_38_adjective", "Makurian"),
+  ("kingdom_39_adjective", "Alodian"),
 
   ("credits_1", "Mount&Blade: Warband Copyright 2008-2015 Taleworlds Entertainment"),
   ("credits_2", "Game design:^Armagan Yavuz^Steve Negus^Cem Cimenbicer"),
@@ -4583,6 +4585,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_title_male_35", "{s0}"),
   ("faction_title_male_36", "Yaghbu {s0}"),
   ("faction_title_male_37", "Comes {s0}"),
+  ("faction_title_male_38", "Phylarch {s0}"),
+  ("faction_title_male_39", "Phylarch {s0}"),
   ("faction_title_male_rebel_1", "Dominus {s0}"),
   ("faction_title_male_rebel_2", "Dominus {s0}"),
   ("faction_title_male_rebel_3", "Dominus {s0}"),
@@ -4625,6 +4629,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_title_female_35", "{s0}"),
   ("faction_title_female_36", "{s0}"),
   ("faction_title_female_37", "{s0}"),
+  ("faction_title_female_38", "{s0}"),
+  ("faction_title_female_39", "{s0}"),
   ("faction_title_female_rebel_1", "{s0}"),
   ("faction_title_female_rebel_2", "{s0}"),
   ("faction_title_female_rebel_3", "{s0}"),
@@ -4667,6 +4673,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_leader_title_male_35", "Rex {s0}"),
   ("faction_leader_title_male_36", "Rex {s0}"),
   ("faction_leader_title_male_37", "Malik {s0}"),
+  ("faction_leader_title_male_38", "Basiliskos {s0}"),
+  ("faction_leader_title_male_39", "Basiliskos {s0}"),
   ("faction_leader_title_male_rebel_1", "Defensor Civitatis {s0}"),
   ("faction_leader_title_male_rebel_2", "Defensor Civitatis {s0}"),
   ("faction_leader_title_male_rebel_3", "Defensor Civitatis {s0}"),
@@ -4709,6 +4717,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_leader_title_female_35", "Queen {s0}"),
   ("faction_leader_title_female_36", "Queen {s0}"),
   ("faction_leader_title_female_37", "Queen {s0}"),
+  ("faction_leader_title_female_38", "Queen {s0}"),
+  ("faction_leader_title_female_39", "Queen {s0}"),
   ("faction_leader_title_female_rebel_1", "{s0}"),
   ("faction_leader_title_female_rebel_2", "{s0}"),
   ("faction_leader_title_female_rebel_3", "{s0}"),
@@ -7158,6 +7168,8 @@ Even in the last case, the player can make formations up to four lines by orderi
 ("desc_kingdom_35", "The Mordvins are a barbarous tribe beyond the lands of the Sarmatians, dwelling amidst endless forests and marshes, living by hunting and fishing, clad in furs, and ignorant of the sun's warmth."),
 ("desc_kingdom_36", "East of Persia lies the distant kingdom of the Hephthalites, known to its inhabitants as Ebodalo. The Hephthalites are powerful, organized, and politically sophisticated, capable of challenging the mighty Persian Empire."),
 ("desc_kingdom_37", "The Lakhmid kings rule the Arab lands around Al-Hirah on the desert frontier of Eranshahr. Their cavalry guards the approaches to Mesopotamia, while the royal house honours the ancestral gods and Christian communities flourish in its lands."),
+("desc_kingdom_38", "The emerging kingdom of Makuria lies along the Middle Nile, with its court in the region of ancient Napata. Its nobles draw on the heritage of Kush and the agricultural communities of the river valley."),
+("desc_kingdom_39", "The southern Nubian kingdom of Alodia holds the lands near the meeting of the Niles and the former Meroitic heartland. Its early court at Soba represents the rise of new regional powers after Kush."),
 
 ("desc_rebel_kingdom_1", "The rebels fight for their freedom."),
 ("desc_rebel_kingdom_2", "The rebels fight for their freedom."),
@@ -7228,7 +7240,7 @@ Even in the last case, the player can make formations up to four lines by orderi
 ("desc_zurvanism", "Zurvanite Zoroastrians are devout to a branch of Zoroastrianism known as Zurvanism, which posits Zurvan, the deity of infinite time and space, as the primordial creator. This belief system proposes that Zurvan begots twin entities: Ahura Mazda, representing good, and Angra Mainyu, embodying evil. This interpretation introduced a monist perspective, differing from the traditional Zoroastrian dualism that emphasizes a clear distinction between good and evil forces. It faces opposition from orthodox Zoroastrians who view the Zurvanite interpretation as a deviation from established teachings. The orthodox faction maintains the traditional dualistic framework, emphasizing the independent and opposing nature of Ahura Mazda and Angra Mainyu."),
 
 ("desc_jews", "Judaism is a monotheistic religion centered on the belief in one transcendent God who revealed Himself to figures like Abraham and Moses. Jewish religious life is guided by Scriptures and rabbinic traditions, emphasizing adherence to the Mosaic covenant. They hold to the belief in a coming Messiah, a future anointed king who would restore Israel, rebuild the Temple in Jerusalem, and bring peace and justice to the world. The majority of Jews are now living in diaspora, with significant populations in the east as well in places like Alexandria, Babylon and Persia."),
-("desc_semitic_pagans", "Semitic Paganism represents the diverse traditional polytheistic cults of Arabia and neighbouring Semitic-speaking communities. Local deities, sacred stones, sanctuaries and offerings remain important in some communities. This is a broad category, not a single organised church; many Arabs are Christians or Jews."),
+("desc_semitic_pagans", "Semitic Paganism represents the diverse traditional polytheistic cults of Arabia and neighbouring Semitic-speaking communities. Local deities, sacred stones, sanctuaries and offerings remain important in some communities."),
 #description strings end
 
 ("generic_lord_intro", "I am {s10}."),

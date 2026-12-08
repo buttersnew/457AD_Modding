@@ -5792,4 +5792,7 @@ scene_props = [
 ("alano_tent_01",0,"Alantent1","bo_Alantent1",[]),
 ("alano_tent_02",0,"AlanTent2","bo_AlanTent2",[]),
 
+
+  ("banner_kingdom_41", 0, "banner_kingdom_41", "0", []),
+  ("banner_kingdom_42", 0, "banner_kingdom_42", "0", []),
 ]

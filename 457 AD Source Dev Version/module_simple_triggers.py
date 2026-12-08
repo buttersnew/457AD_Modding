@@ -1193,15 +1193,7 @@ simple_triggers = [
 	##NEW:
 	(store_random_in_range, ":kingdom_hero", heroes_begin, heroes_end),
 
-    (try_begin),
-		(this_or_next|is_between, ":kingdom_hero", active_npcs_begin, active_npcs_end),
-		(troop_slot_eq, ":kingdom_hero", slot_troop_occupation, slto_kingdom_hero),
-	##diplomacy end+
-		(troop_get_slot, ":impatience", ":kingdom_hero", slot_troop_intrigue_impatience),
-		(val_sub, ":impatience", 5),
-		(val_max, ":impatience", 0),
-		(troop_set_slot, ":kingdom_hero", slot_troop_intrigue_impatience, ":impatience"),
-	(try_end),
+
 	(try_begin),
 		(this_or_next|is_between, ":kingdom_hero", active_npcs_begin, active_npcs_end),
 		(troop_slot_eq, ":kingdom_hero", slot_troop_occupation, slto_kingdom_hero),
@@ -1216,6 +1208,15 @@ simple_triggers = [
 
     (24,
     [
+    # Daily predictable cooldown for lords, including exiles and promoted ladies.
+    (try_for_range, ":hero", heroes_begin, heroes_end),
+      (troop_get_slot, ":impatience", ":hero", slot_troop_intrigue_impatience),
+      (gt, ":impatience", 0),
+      (val_min, ":impatience", 169), # recover legacy 500-point cooldowns
+      (val_sub, ":impatience", 5),
+      (val_max, ":impatience", 0),
+      (troop_set_slot, ":hero", slot_troop_intrigue_impatience, ":impatience"),
+    (try_end),
 	(troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
 	(val_sub, ":controversy", 2),
 	(val_max, ":controversy", 0),
@@ -2942,8 +2943,13 @@ simple_triggers = [
            (else_try),
              (store_random_in_range, ":random_no", 0, 100),
              (lt, ":random_no", 10),
-             (call_script, "script_cf_get_random_active_faction_except_player_faction_and_faction", ":cur_faction"),
-             (troop_set_slot, ":troop_no", slot_troop_change_to_faction, reg0),
+             (call_script, "script_457_lord_choose_refuge", ":troop_no", -1, 0),
+             (try_begin),
+               (is_between, reg0, npc_kingdoms_begin, npc_kingdoms_end),
+               (troop_set_slot, ":troop_no", slot_troop_change_to_faction, reg0),
+             (else_try),
+               (troop_set_slot, ":troop_no", slot_troop_change_to_faction, "fac_outlaws"),
+             (try_end),
            (try_end),
          (try_end),
        # (try_end),
@@ -3708,7 +3714,9 @@ simple_triggers = [
       				(assign, ":new_icon", "icon_caucasian_army"),
       				(else_try),
       				(this_or_next|eq, "$players_kingdom", "fac_kingdom_25"),
-      				(eq, "$players_kingdom", "fac_kingdom_26"),
+      				(this_or_next|eq, "$players_kingdom", "fac_kingdom_26"),
+      				(this_or_next|eq, "$players_kingdom", "fac_kingdom_38"),
+      				(eq, "$players_kingdom", "fac_kingdom_39"),
       				(assign, ":new_icon", "icon_african_army"),
       				(else_try),
       				(this_or_next|eq, "$players_kingdom", "fac_kingdom_23"),
@@ -5534,6 +5542,7 @@ simple_triggers = [
       (troop_slot_eq, ":troop_no", slot_troop_occupation, slto_kingdom_hero),
    ##diplomacy end+
       (troop_slot_ge, ":troop_no", slot_troop_change_to_faction, 1),
+      (troop_slot_eq, ":troop_no", slot_troop_occupation, slto_kingdom_hero),
       (store_troop_faction, ":faction_no", ":troop_no"),
       (troop_get_slot, ":new_faction_no", ":troop_no", slot_troop_change_to_faction),
       (troop_get_slot, ":party_no", ":troop_no", slot_troop_leaded_party),
@@ -5582,8 +5591,29 @@ simple_triggers = [
       (try_end),
       (eq, ":continue", 1),
 
-      (call_script, "script_change_troop_faction", ":troop_no", ":new_faction_no"),
+      # Re-score at execution (including old saves with a queued random kingdom).
+      (try_begin),
+        (neq, ":new_faction_no", "fac_commoners"), # defeated rulers still retire
+        (neg|faction_slot_eq, ":faction_no", slot_faction_state, sfs_active),
+        (call_script, "script_457_lord_choose_refuge", ":troop_no", -1, 0),
+        (assign, ":new_faction_no", reg0),
+        (try_begin),
+          (neg|is_between, ":new_faction_no", npc_kingdoms_begin, npc_kingdoms_end),
+          (assign, ":new_faction_no", "fac_outlaws"),
+        (try_end),
+      (else_try),
+        (faction_slot_eq, ":faction_no", slot_faction_state, sfs_active),
+        # A revived kingdom no longer needs its deferred collapse migration.
+        (assign, ":new_faction_no", ":faction_no"),
+      (try_end),
       (troop_set_slot, ":troop_no", slot_troop_change_to_faction, 0),
+      (neq, ":new_faction_no", ":faction_no"),
+      (try_begin),
+        (eq, ":new_faction_no", "fac_outlaws"),
+        (call_script, "script_457_lord_exile_no_refuge", ":troop_no"),
+      (else_try),
+        (call_script, "script_change_troop_faction", ":troop_no", ":new_faction_no"),
+      (try_end),
       (try_begin),
         (is_between, ":new_faction_no", kingdoms_begin, kingdoms_end),
         (str_store_troop_name_link, s1, ":troop_no"),
@@ -7047,45 +7077,19 @@ simple_triggers = [
 		#Kings/pretenders do not return in this manner (it should be different if it does happen).
 		#Companions have a separate mechanism for return.
 		(assign, ":chosen_lord", -1),
-		(assign, ":best_score", -101),
-		(assign, ":num_exiles", 0),
-		#iterate over lords from a random start point, wrapping back to zero
-		(store_random_in_range, ":rand_no", lords_begin, lords_end),
-		(try_for_range, ":index", lords_begin, lords_end),
-		  (store_add, ":troop_no", ":rand_no", ":index"),
-		  (try_begin),
-			 #wrap back around when you go off the end
-			  (ge, ":troop_no", lords_end),
-			(val_sub, ":troop_no", lords_end),
-			(val_add, ":troop_no", lords_begin),
-		  (try_end),
-		  #Elsewhere we do the bookkeeping of ensuring that when a lord gets exiled
-		  #his occupation changes to dplmc_slto_exile, and when loading a Native
-		  #saved gamed with diplomacy we make this change for any lords required.
-		  (troop_slot_eq, ":troop_no", slot_troop_occupation, dplmc_slto_exile),
-
-		  (store_troop_faction, ":faction_no", ":troop_no"),
-		  (this_or_next|eq, ":faction_no", -1),
-		  (this_or_next|eq, ":faction_no", "fac_commoners"),
-			 (eq, ":faction_no", "fac_outlaws"),
-		  (val_add, ":num_exiles", 1),
-		  (try_begin),
-		     #Pick the lord with the best relation with his original liege.
-			  #In most cases this will be the lord that has been in exile
-			  #the longest.
-			  (troop_get_slot, ":new_faction", ":troop_no", slot_troop_original_faction),
-			  (is_between, ":new_faction", kingdoms_begin, kingdoms_end),
-			  (faction_get_slot, ":faction_leader", ":new_faction", slot_faction_leader),
-			  (gt, ":faction_leader", 0),
-			  (call_script, "script_troop_get_relation_with_troop", ":troop_no", ":faction_leader"),
-			  (this_or_next|eq, ":chosen_lord", -1),
-			     (gt, reg0, ":best_score"),
-			  (assign, ":chosen_lord", ":troop_no"),
-			  (assign, ":best_score", reg0),
-		  (else_try),
-		     (eq, ":chosen_lord", -1),
-			 (assign, ":chosen_lord", ":troop_no"),
-		  (try_end),
+        (assign, ":num_exiles", 0),
+        # Reservoir sample: an exile with no plausible refuge must not block
+        # every other exile from returning on subsequent recycling ticks.
+        (try_for_range, ":troop_no", lords_begin, lords_end),
+          (troop_slot_eq, ":troop_no", slot_troop_occupation, dplmc_slto_exile),
+          (store_troop_faction, ":faction_no", ":troop_no"),
+          (this_or_next|eq, ":faction_no", -1),
+          (this_or_next|eq, ":faction_no", "fac_commoners"),
+          (eq, ":faction_no", "fac_outlaws"),
+          (val_add, ":num_exiles", 1),
+          (store_random_in_range, ":pick", 0, ":num_exiles"),
+          (eq, ":pick", 0),
+          (assign, ":chosen_lord", ":troop_no"),
       (try_end),
 		#search is done
 		(try_begin),
@@ -7095,37 +7099,18 @@ simple_triggers = [
 			(ge, "$cheat_mode", 1),
 			#(display_message, "@{!}DEBUG - no eligible lords in exile"),
 		 (try_end),
-	    (else_try),
-			#If there were fewer than 3 lords in exile, random chance that none will return.
-			(lt, ":num_exiles", 3),
-			(store_random_in_range, ":random", 0, 256),
-			(ge, ":random", 128),
-			(try_begin),
-				(ge, "$cheat_mode", 1),
-				(assign, reg0, ":num_exiles"),
-				#(display_message, "@{!}DEBUG - {reg0} lords found in exile; randomly decided not to try to return anyone."),
-			(try_end),
-		(else_try),
+(else_try),
 		 #found a lord
 		 (neq, ":chosen_lord", -1),
 		 (try_begin),
 			(ge, "$cheat_mode", 1),
 			(str_store_troop_name, s4, ":chosen_lord"),
-			(assign, reg0, ":best_score"),
 			(assign, reg1, ":num_exiles"),
-			#(display_message, "@{!}DEBUG - {reg1} lords found in exile; {s4} chosen to return, score was {reg0}"),
+			#(display_message, "@{!}DEBUG - {reg1} lords found in exile; {s4} chosen to return"),
 		 (try_end),
-		 #To decrease the displeasing fragmentation of lord cultures, bias towards assigning
-		 #the lord back to his original faction if possible.
-		 (troop_get_slot, ":new_faction", ":chosen_lord", slot_troop_original_faction),
-		 (try_begin),
-			 #If the original faction is not active, or the lord's relation is too low, use a different faction
-			 (this_or_next|lt, ":best_score", -50),
-			 (this_or_next|neg|is_between, ":new_faction", kingdoms_begin, kingdoms_end),
-			    (neg|faction_slot_eq, ":new_faction", slot_faction_state, sfs_active),
-		    (call_script, "script_lord_find_alternative_faction", ":chosen_lord"),
-			(assign, ":new_faction", reg0),
-		 (try_end),
+         # All returning exiles use the same criteria, including homecoming bonus.
+         (call_script, "script_lord_find_alternative_faction", ":chosen_lord"),
+         (assign, ":new_faction", reg0),
 		 (try_begin),
 		   (neg|is_between, ":new_faction", kingdoms_begin, kingdoms_end),
 			(ge, "$cheat_mode", 1),

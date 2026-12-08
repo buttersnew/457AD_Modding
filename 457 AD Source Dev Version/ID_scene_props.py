@@ -1999,3 +1999,5 @@ spr_terrain_mountain_far = 1997
 spr_alano_yurt = 1998
 spr_alano_tent_01 = 1999
 spr_alano_tent_02 = 2000
+spr_banner_kingdom_41 = 2001
+spr_banner_kingdom_42 = 2002

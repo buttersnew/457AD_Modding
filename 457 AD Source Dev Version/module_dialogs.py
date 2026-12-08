@@ -3784,13 +3784,16 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
   (neq, "$supported_pretender", ":cur_troop"),
   (store_troop_faction, ":cur_faction", ":cur_troop"),
   (eq, ":cur_faction", "fac_player_supporters_faction"),
-	(try_begin),
-	(this_or_next|faction_slot_eq, ":original_faction", slot_faction_state, sfs_defeated),
-	(neg|is_between, ":original_faction", npc_kingdoms_begin, npc_kingdoms_end),
-	(call_script, "script_cf_get_random_active_faction_except_player_faction_and_faction", ":original_faction"),
-	(assign, ":original_faction", reg0),
-	(try_end),
-  (call_script, "script_change_troop_faction", ":cur_troop", ":original_faction"),
+  # Each follower chooses independently; keep the claimant's original faction
+  # unchanged for the rebellion cleanup below.
+  (call_script, "script_457_lord_choose_refuge", ":cur_troop", -1, 0),
+  (assign, ":destination", reg0),
+  (try_begin),
+    (is_between, ":destination", npc_kingdoms_begin, npc_kingdoms_end),
+    (call_script, "script_change_troop_faction", ":cur_troop", ":destination"),
+  (else_try),
+    (call_script, "script_457_lord_exile_no_refuge", ":cur_troop"),
+  (try_end),
 (try_end),
 (troop_set_faction, "$g_talk_troop", "fac_neutral"),
 (faction_set_slot, "fac_player_supporters_faction", slot_faction_leader, "trp_player"),
@@ -6360,6 +6363,50 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [],
 "Is there anything you wish done?", "minister_talk",
 []],
+
+# 457: invite a historically eligible exile to petition at the independent player court.
+[anyone|plyr, "minister_talk", [
+    (eq, "$players_kingdom", "fac_player_supporters_faction"),
+    (call_script, "script_457_player_can_recruit_lords"),
+    (eq, reg0, 1),
+], "Are any dispossessed nobles seeking a new patron?", "457_exile_invite_list", []],
+[anyone, "457_exile_invite_list", [],
+"We may invite a suitable exile to petition at court. Whom shall I approach?", "457_exile_invite_choose", []],
+[anyone|plyr|repeat_for_troops, "457_exile_invite_choose", [
+    (store_repeat_object, ":lord"),
+    (call_script, "script_cf_457_exile_invitable", ":lord"),
+    (str_store_troop_name, s11, ":lord"),
+], "Invite {s11}.", "457_exile_invite_result", [
+    (store_repeat_object, "$g_457_exile_invitee"),
+    (assign, "$g_457_exile_invite_success", 0),
+    (try_begin),
+      (call_script, "script_cf_457_exile_invitable", "$g_457_exile_invitee"),
+      (call_script, "script_457_recruitment_bonus", "$g_457_exile_invitee", "$players_kingdom", -1),
+      (store_add, ":chance", 35, reg0),
+      (store_div, ":legitimacy", "$player_right_to_rule", 2),
+      (val_add, ":chance", ":legitimacy"),
+      (call_script, "script_troop_get_relation_with_troop", "$g_457_exile_invitee", "trp_player"),
+      (val_add, ":chance", reg0),
+      (val_clamp, ":chance", 5, 96),
+      (troop_get_slot, ":seed", "$g_457_exile_invitee", slot_troop_temp_decision_seed),
+      (store_mod, ":roll", ":seed", 100),
+      (try_begin),
+        (lt, ":roll", ":chance"),
+        (call_script, "script_dplmc_lord_return_from_exile", "$g_457_exile_invitee", "$players_kingdom"),
+        (troop_slot_eq, "$g_457_exile_invitee", slot_troop_occupation, slto_inactive),
+        (store_faction_of_troop, ":new", "$g_457_exile_invitee"),
+        (eq, ":new", "$players_kingdom"),
+        (assign, "$g_457_exile_invite_success", 1),
+      (else_try),
+        (call_script, "script_change_troop_intrigue_impatience", "$g_457_exile_invitee", 134),
+      (try_end),
+    (try_end),
+]],
+[anyone|plyr, "457_exile_invite_choose", [], "No one for now.", "minister_pretalk", []],
+[anyone, "457_exile_invite_result", [(eq, "$g_457_exile_invite_success", 1)],
+"The noble has accepted our invitation and will petition at court.", "minister_pretalk", []],
+[anyone, "457_exile_invite_result", [],
+"The noble has declined our invitation for now. We may approach again in a week's time.", "minister_pretalk", []],
 
 [anyone|plyr,"minister_talk",
 [
@@ -13933,7 +13980,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (call_script, "script_cf_has_companion_emissary"), #SB : script call
 
 ],
-"Your emissary can't go with empty hands we have to offer a fief. Which one do you want to offer?", "dplmc_minister_persuasion_fief",
+"A grant of land would strengthen our offer. Which estate, if any, shall we promise?", "dplmc_minister_persuasion_fief",
 []],
 
 [anyone, "dplmc_minister_persuasion_fief_ask",
@@ -13944,26 +13991,15 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 
 
 [anyone|plyr|repeat_for_parties,"dplmc_minister_persuasion_fief", [
-(store_repeat_object, ":center"),
-  (is_between, ":center", centers_begin, centers_end),
-(neq, ":center", "$g_player_court"),
-(store_faction_of_party, ":center_faction", ":center"),
-##diplomacy start+ Handle player is co-ruler of kingdom
-(assign, ":alt_faction", "fac_player_supporters_faction"),
-(try_begin),
-	(is_between, "$players_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
-	(call_script, "script_dplmc_get_troop_standing_in_faction", "trp_player", "$players_kingdom"),
-	(ge, reg0, DPLMC_FACTION_STANDING_LEADER_SPOUSE),
-	(assign, ":alt_faction", "$players_kingdom"),
-(try_end),
-(this_or_next|eq, ":alt_faction", ":center_faction"),
-##diplomacy end+
-(eq, ":center_faction", "fac_player_supporters_faction"),
-(neg|party_slot_ge, ":center", slot_town_lord, active_npcs_begin), #ie, owned by player or unassigned
-(str_store_party_name, s11, ":center"),
-
-  ], "{s11}", "dplmc_minister_persuade_lord_faction_ask",[
-(store_repeat_object, "$diplomacy_var2"),
+    (store_repeat_object, ":center"),
+    (call_script, "script_cf_457_recruitment_fief_available", ":center", "$players_kingdom"),
+    (str_store_party_name, s11, ":center"),
+], "{s11}", "dplmc_minister_persuade_lord_faction_ask", [
+    (store_repeat_object, "$diplomacy_var2"),
+]],
+[anyone|plyr,"dplmc_minister_persuasion_fief", [],
+"Make an offer without promising land.", "dplmc_minister_persuade_lord_faction_ask", [
+    (assign, "$diplomacy_var2", -1),
 ]],
 
 [anyone|plyr, "dplmc_minister_persuasion_fief", [
@@ -14010,6 +14046,8 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (troop_slot_eq, ":troop_no", slot_troop_met, 1),
 #target still wants to talk
 (neg|troop_slot_ge, ":troop_no", slot_troop_intrigue_impatience, 100),
+(call_script, "script_457_emissary_target_valid", ":troop_no", ":faction"),
+(eq, reg0, 1),
 (str_store_troop_name, s11, ":troop_no"),
 ],
 "{s11}", "dplmc_minister_persuasion_emissary",
@@ -14036,7 +14074,12 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (str_store_faction_name, s12, "$g_faction_selected"),
 (eq, "$g_initiative_selected", dplmc_npc_mission_persuasion),
 (str_store_troop_name, s13, "$diplomacy_var"),
-(str_store_party_name, s14, "$diplomacy_var2"),
+(try_begin),
+  (is_between, "$diplomacy_var2", centers_begin, centers_end),
+  (str_store_party_name, s14, "$diplomacy_var2"),
+(else_try),
+  (str_store_string, s14, "@our patronage, without a specific estate"),
+(try_end),
 ##diplomacy start+ Use correct pronoun
 (call_script, "script_dplmc_store_troop_is_female", "$diplomacy_var"),
 (assign, reg4, reg0),#Next line, "him" -> {reg4?her:him}
@@ -14044,405 +14087,75 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 ##diplomacy end+
 ]],
 
-##companion returning after persuasion request
-#madsci make it easier to recruit landless lords
+# Invalid or no longer plausible target: stop before any success or normal evaluation.
 [anyone, "event_triggered", [
     (store_conversation_troop, "$map_talk_troop"),
     (eq, "$map_talk_troop", "$npc_to_rejoin_party"),
-	(assign, "$g_talk_troop", "$map_talk_troop"),
-    (troop_get_slot, ":mission", "$g_talk_troop", slot_troop_current_mission),
-    (eq, ":mission", dplmc_npc_mission_persuasion),
-    (troop_get_slot, ":string", "$map_talk_troop", slot_troop_honorific),
-    (str_store_string, s21, ":string"),
-    (troop_get_slot, ":mission_object", "$g_talk_troop", slot_troop_mission_object),
-    (str_store_faction_name, s31, ":mission_object"),
+    (assign, "$g_talk_troop", "$map_talk_troop"),
+    (troop_slot_eq, "$g_talk_troop", slot_troop_current_mission, dplmc_npc_mission_persuasion),
     (troop_get_slot, ":target_troop", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy),
-	(neg|troop_slot_eq, ":target_troop", slot_troop_occupation, dplmc_slto_dead),
+    (troop_get_slot, ":mission_object", "$g_talk_troop", slot_troop_mission_object),
+    (call_script, "script_457_emissary_target_valid", ":target_troop", ":mission_object"),
+    (eq, reg0, 0),
+], "I have returned from my persuasion mission. The lord is no longer available or considers our court an unsuitable refuge.", "companion_rejoin_response", []],
 
+# An offer which ceases to be available is cancelled, not silently replaced.
+[anyone, "event_triggered", [
+    (store_conversation_troop, "$map_talk_troop"),
+    (eq, "$map_talk_troop", "$npc_to_rejoin_party"),
+    (assign, "$g_talk_troop", "$map_talk_troop"),
+    (troop_slot_eq, "$g_talk_troop", slot_troop_current_mission, dplmc_npc_mission_persuasion),
+    (troop_get_slot, ":offered", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy2),
+    (ge, ":offered", 0),
+    (assign, ":available", 0),
+    (try_begin),
+      (call_script, "script_cf_457_recruitment_fief_available", ":offered", "$players_kingdom"),
+      (assign, ":available", 1),
+    (try_end),
+    (eq, ":available", 0),
+], "The estate we offered is no longer available. I could not conclude the agreement.", "companion_rejoin_response", []],
+
+# One political roll, with the emissary's skill counted as a bonus rather than a second veto.
+[anyone, "event_triggered", [
+    (store_conversation_troop, "$map_talk_troop"),
+    (eq, "$map_talk_troop", "$npc_to_rejoin_party"),
+    (assign, "$g_talk_troop", "$map_talk_troop"),
+    (troop_slot_eq, "$g_talk_troop", slot_troop_current_mission, dplmc_npc_mission_persuasion),
+    (troop_get_slot, ":target_troop", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy),
+    (troop_get_slot, ":mission_object", "$g_talk_troop", slot_troop_mission_object),
+    (call_script, "script_457_emissary_target_valid", ":target_troop", ":mission_object"),
+    (eq, reg0, 1),
+    (call_script, "script_457_emissary_recruitment_chance", "$g_talk_troop", ":target_troop"),
+    (assign, ":chance", reg0),
+    (troop_get_slot, ":seed", ":target_troop", slot_troop_temp_decision_seed),
+    (store_mod, ":roll", ":seed", 100),
+    (ge, ":roll", ":chance"),
     (str_store_troop_name, s14, ":target_troop"),
-	(store_troop_faction, ":kingdom_hero_faction", ":target_troop"),
-        (neg|faction_slot_eq, ":kingdom_hero_faction", slot_faction_leader, ":target_troop"),
-	(neq, ":kingdom_hero_faction", "$players_kingdom"),
+], "I have returned from my mission. {s14} considers our offer less attractive than remaining with the current liege. We may try again when circumstances improve.", "companion_rejoin_response", [
+    (troop_get_slot, ":target_troop", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy),
+    (call_script, "script_change_troop_intrigue_impatience", ":target_troop", 134),
+]],
 
-	(assign, ":centers", 0),
-	(assign, ":lord_centers", 0),
-	(try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
-		(store_faction_of_party, ":party_faction", ":center_no"),
-		(try_begin),
-		(eq, ":party_faction", "$players_kingdom"),
-		(val_add, ":centers", 1),
-		(else_try),
-		(party_slot_eq, ":center_no", slot_town_lord, ":target_troop"),
-		(val_add, ":lord_centers", 1),
-		(try_end),
-	(try_end),
-
-	(assign, ":lords", 0),
-	(try_for_range, ":lord", heroes_begin, heroes_end),
-        (troop_slot_eq, ":lord", slot_troop_occupation, slto_kingdom_hero),
-	(store_troop_faction, ":troop_faction", ":lord"),
-	(eq, ":troop_faction", "$players_kingdom"),
-	(val_add, ":lords", 1),
-	(try_end),
-
-	(gt, ":centers", ":lords"), #need a walled center for the lord
-	(eq, ":lord_centers", 0), #doesnt already have one
-
-	(troop_get_slot, ":lord_religion", ":lord", slot_troop_religion),
-	(troop_get_slot, ":player_religion", "trp_player", slot_troop_religion),
-	(store_skill_level, ":persuasion_skill", "skl_persuasion", "$g_talk_troop"),
-	(this_or_next|faction_slot_eq, ":troop_faction", slot_faction_state, sfs_defeated),
-	(this_or_next|eq, ":lord_religion", ":player_religion"),
-	(gt, ":persuasion_skill", 4),
-               ],
-"Well, {s21}, at last I've found you. I have returned from my persuasion mission to {s31}. {s14} agreed to join you.","companion_rejoin_response", [
+[anyone, "event_triggered", [
+    (store_conversation_troop, "$map_talk_troop"),
+    (eq, "$map_talk_troop", "$npc_to_rejoin_party"),
+    (assign, "$g_talk_troop", "$map_talk_troop"),
+    (troop_slot_eq, "$g_talk_troop", slot_troop_current_mission, dplmc_npc_mission_persuasion),
+    (troop_get_slot, ":target_troop", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy),
+    (troop_get_slot, ":mission_object", "$g_talk_troop", slot_troop_mission_object),
+    (call_script, "script_457_emissary_target_valid", ":target_troop", ":mission_object"),
+    (eq, reg0, 1),
+    (str_store_troop_name, s14, ":target_troop"),
+], "I have returned from my mission. {s14} has agreed to join our kingdom.", "companion_rejoin_response", [
   (troop_get_slot, ":target_troop", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy),
-  (call_script, "script_change_troop_faction", ":target_troop", "$players_kingdom"),
-
   (store_faction_of_troop, ":target_faction", ":target_troop"),
   (faction_get_slot, ":other_liege", ":target_faction", slot_faction_leader),
+  (call_script, "script_change_troop_faction", ":target_troop", "$players_kingdom"),
+  (troop_get_slot, ":offered", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy2),
   (try_begin),
-    (store_relation, ":relation", "$players_kingdom", ":target_faction"),
-    (ge, ":relation", 0),
-
-    (call_script, "script_add_log_entry", logent_border_incident_troop_suborns_lord, "trp_player", -1, ":target_troop",":target_faction"),
-    (store_add, ":slot_provocation_days", "$players_kingdom", slot_faction_provocation_days_with_factions_begin),
-    (val_sub, ":slot_provocation_days", kingdoms_begin),
-    (faction_set_slot, ":target_faction", ":slot_provocation_days", 30),
-
-    (faction_get_slot, ":other_liege", ":target_faction", slot_faction_leader),
-    (call_script, "script_troop_change_relation_with_troop", "trp_player", ":other_liege", -3),
+    (call_script, "script_cf_457_recruitment_fief_available", ":offered", "$players_kingdom"),
+    (call_script, "script_give_center_to_lord", ":offered", ":target_troop", 0),
   (try_end),
-
-  #SB : add 2 relation between emissary
-  (call_script, "script_troop_change_relation_with_troop", "$g_talk_troop", ":target_troop", 2),
-  (call_script, "script_change_troop_renown", "$g_talk_troop", dplmc_companion_skill_renown), #total of 5 for success
-  (call_script, "script_change_player_right_to_rule", 2),
-]],
-
-##companion returning after persuasion request
-[anyone, "event_triggered", [
-(store_conversation_troop, "$map_talk_troop"),
-(eq, "$map_talk_troop", "$npc_to_rejoin_party"),
-(assign, "$g_talk_troop", "$map_talk_troop"),
-(troop_get_slot, ":mission", "$g_talk_troop", slot_troop_current_mission),
-(eq, ":mission", dplmc_npc_mission_persuasion),
-(troop_get_slot, ":string", "$map_talk_troop", slot_troop_honorific),
-(str_store_string, s21, ":string"),
-(troop_get_slot, ":mission_object", "$g_talk_troop", slot_troop_mission_object),
-(str_store_faction_name, s30, ":mission_object"),
-(troop_get_slot, ":target_troop", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy),
-(str_store_troop_name, s14, ":target_troop"),
-#SB : change this to script call with right troop
-# (troop_set_slot, "$g_talk_troop", slot_troop_intrigue_impatience, 500),
-(call_script, "script_change_troop_intrigue_impatience", ":target_troop", 500),
-
-(assign, ":no_join", 0),
-(str_clear, s40),
-
-  #player is still king
-(faction_get_slot, ":faction_leader", "fac_player_supporters_faction", slot_faction_leader),
-(try_begin),
-  (neq, ":faction_leader", "trp_player"),
-  (call_script, "script_dplmc_store_troop_is_female", ":faction_leader"), #SB : gender string
-  (str_store_string, s40, "@Your leader is not even a {reg0?queen:king} and I shall join you?"),
-  (assign, ":no_join", 1),
-(try_end),
-
-#player has fief
-#SB : add loop break
-(assign, ":one_fortress_found", walled_centers_end),
-(try_for_range, ":walled_center", walled_centers_begin, ":one_fortress_found"),
-  (this_or_next|party_slot_eq, ":walled_center", slot_town_lord, "$g_talk_troop"),
-  (party_slot_eq, ":walled_center", slot_town_lord, "trp_player"),
-  (assign, ":one_fortress_found", walled_centers_begin),
-(try_end),
-
-(try_begin), #SB : check loop was not broken
-  (eq, ":one_fortress_found", walled_centers_end),
-  (str_store_string, s40, "@{s40} I would never join someone who doesn't own a town or castle."),
-  (assign, ":no_join", 1),
-(try_end),
-
-(assign, ":enough_renown", 1),
-(try_begin),
-  (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_martial),
-  (this_or_next|lt, "$player_right_to_rule", 10),
-  (neg|troop_slot_ge, "trp_player", slot_troop_renown, 400),
-  (assign, ":enough_renown", 0),
-(else_try),
-  (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_upstanding),
-  (this_or_next|lt, "$player_right_to_rule", 20),
-  (neg|troop_slot_ge, "trp_player", slot_troop_renown, 200),
-  (assign, ":enough_renown", 0),
-(else_try),
-  (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_selfrighteous),
-  (this_or_next|lt, "$player_right_to_rule", 10),
-  (neg|troop_slot_ge, "trp_player", slot_troop_renown, 200),
-  (assign, ":enough_renown", 0),
-(else_try),
-  (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_cunning),
-  (neg|troop_slot_ge, "trp_player", slot_troop_renown, 400),
-    (assign, ":enough_renown", 0),
-(else_try),
-  (neg|troop_slot_ge, "trp_player", slot_troop_renown, 200),
-  (assign, ":enough_renown", 0),
-(try_end),
-
-(try_begin),
-  (eq, ":enough_renown", 0),
-  ##diplomacy start+ "to" to "too"
-  (str_store_string, s40, "@{s40} I know too little about your leader."),
-  ##diplomacy end+
-  (assign, ":no_join", 1),
-(try_end),
-
-#init random seed
-(troop_get_slot, ":temp_ai_seed", ":target_troop", slot_troop_temp_decision_seed),
-(store_div, ":persuasion_random", ":temp_ai_seed", 100),  #I used div instead of mod to have a different random value, value generated from (mod 100) will be used in next steps. These two values should be non-related.
-##diplomacy start+
-(troop_get_slot, ":target_reputation", ":target_troop", slot_lord_reputation_type),
-(try_begin),
-	(store_mod, reg0, ":target_troop", 2),
-	(eq, reg0, 0),
-	(val_add, ":persuasion_random", 50),#because we take mod 100, the average effect of this is zero, but it addresses problems such as "all high" or "all low"
-(try_end),
-(val_mod, ":persuasion_random", 100),#should take mod 100 after division
-(val_clamp, ":persuasion_random", 0, 100),
-##diplomacy end+
-(val_add, ":persuasion_random", 1),
-(store_skill_level, ":persuasion_skill", "skl_persuasion", "$g_talk_troop"),
-(val_mul, ":persuasion_skill", 7),
-##diplomacy start+
-#Add a base success chance, so that skill 5 has a 50% chance of failure instead of a 65% chance of failure.
-(val_add, ":persuasion_skill", 15),
-#SB : add relation between emissary and subject
-(try_begin),
-  (call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", ":target_troop"),
-  (val_add, ":persuasion_skill", reg0),
-(try_end),
-##diplomacy end+
-
-#madsci the player's offer should be a bit more tempting if the lord's faction is dead or there's a religion/culture match
-(troop_get_slot, ":target_religion", ":target_troop", slot_troop_religion),
-(troop_get_slot, ":target_culture", ":target_troop", slot_troop_culture),
-(troop_get_slot, ":player_religion", "trp_player", slot_troop_religion),
-(troop_get_slot, ":player_culture", "trp_player", slot_troop_culture),
-	(try_begin),
-	(this_or_next|eq, ":target_religion", ":player_religion"),
-	(eq, ":target_culture", ":player_culture"),
-	(val_add, ":persuasion_skill", 10),
-	(try_end),
-(store_faction_of_troop, ":target_troop_faction", ":target_troop"),
-(assign, ":centers", 0),
-	(try_for_range, ":target_center", walled_centers_begin, walled_centers_end),
-	(store_faction_of_party, ":target_center_faction", ":target_center"),
-	(eq, ":target_center_faction", ":target_troop_faction"),
-	(val_add, ":centers", 1),
-	(try_end),
-	(try_begin),
-	(eq, ":centers", 0), #faction is dead
-	(val_add, ":persuasion_skill", 20),
-	(try_end),
-
-	(try_begin),
-  	(lt, ":persuasion_skill", ":persuasion_random"),
-  		(try_begin),
-     		(ge, "$cheat_mode", 1),
-	 	(assign, reg0, ":persuasion_random"),
-	 	(assign, reg1, ":persuasion_skill"),
-	 	(display_message, "@{!} Emissary persuasion attempt: skill factor {reg1} versus random number {reg0}"),
-  		(try_end),
-  	(store_mul, reg0, ":persuasion_skill", 2),
-  		(try_begin),
-     		(this_or_next|ge, reg0, ":persuasion_random"),
-		(eq, ":target_reputation", lrep_goodnatured),
-	 	(neq, ":target_reputation", lrep_debauched),
-	 	(neq, ":target_reputation", lrep_quarrelsome),
-	 	(str_store_string, s40, "@{s40} I found your messenger unconvincing."),
-  		(else_try),
-	 	(this_or_next|eq, ":target_reputation", lrep_debauched),
-	 	(this_or_next|eq, ":target_reputation", lrep_quarrelsome),
-	 	(this_or_next|eq, ":target_reputation", lrep_selfrighteous),
-	 	(this_or_next|eq, ":target_reputation", lrep_ambitious),
-		(is_between, ":target_reputation", lrep_roguish, lrep_conventional),
-     		(str_store_string, s40, "@{s40} Next time I would prefer to talk to someone who doesn't act like a fool."),
-  		(else_try),
-     		(str_store_string, s40, "@{s40} Next time I would prefer to talk to someone more versed in courtly manners."),
-  		(try_end),
-  	(assign, ":no_join", 1),
-	(try_end),
-
-   (call_script, "script_calculate_troop_political_factors_for_liege", ":target_troop", "trp_player"),
-   (assign, ":result_for_security", reg2),
-   (assign, ":result_for_political", reg4),
-   (assign, ":change_penalty", reg10),
-   (assign, ":result_for_new_liege", reg0),
-   (store_faction_of_troop, ":target_faction", ":target_troop"),
-   (faction_get_slot, ":cur_liege", ":target_faction", slot_faction_leader),
-   (call_script, "script_calculate_troop_political_factors_for_liege", ":target_troop", ":cur_liege"),
-
-   (store_sub, ":result_for_security_comparative", ":result_for_security", reg2),
-   (store_sub, ":result_for_political_comparative", ":result_for_political", reg4),
-   (assign, ":result_for_old_liege", reg0),
-   (store_sub, "$pledge_chance", ":result_for_new_liege", ":result_for_old_liege"),
-   (val_add, "$pledge_chance", 50),
-   (val_div, "$pledge_chance", 2),
-
-(store_mod, ":random", ":temp_ai_seed", 100),
-
-(try_begin),
-  (eq, "$cheat_mode", 1),
-  (assign, reg2, ":result_for_security"),
-  (display_message, "@{!}DEBUG - result_for_security: {reg2} > 10"),
-  (assign, reg2, ":result_for_political"),
-  (display_message, "@{!}DEBUG - result_for_political: {reg2} > 0"),
-  (assign, reg2, ":change_penalty"),
-  (display_message, "@{!}DEBUG - change_penalty: {reg2} < 20"),
-  (assign, reg2, ":random"),
-  (display_message, "@{!}DEBUG - random: {reg2}"),
-  (assign, reg2, "$pledge_chance"),
-  (display_message, "@{!}DEBUG - > pledge_chance: {reg2}"),
-  (assign, reg2, ":result_for_security_comparative"),
-  (display_message, "@{!}DEBUG - result_for_security_comparative: {reg2} > 0"),
-  (assign, reg2, ":result_for_political_comparative"),
-  (display_message, "@{!}DEBUG - result_for_political_comparative: {reg2} > 0"),
-(try_end),
-
-(try_begin),
-  (gt, ":random", "$pledge_chance"),
-	(gt, ":centers", 0), #madsci the lord should not be staying in a dead faction if he otherwise wants to change factions
-  (assign, ":no_join", 1),
-  #SB : king -> liege, added I "would"
-  (str_store_string, s40, "@{s40} I would rather stay with my current liege."),
-(try_end),
-
-(try_begin),
-  (eq, ":no_join", 0),
-   (try_begin),
-      (lt, ":result_for_political", 0),
-      (assign, ":no_join", 1),
-      (try_begin),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_upstanding),
-         (str_store_string, s31, "str_i_worry_about_those_with_whom_you_have_chosen_to_surround_yourself" ),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_martial),
-         (str_store_string, s31, "str_there_are_some_outstanding_matters_between_me_and_some_of_your_vassals_"),
-         (try_begin),
-           (assign, reg41, ":result_for_political"),
-           ##diplomacy start+ Only show debug messages with cheat mode on
-           (ge, "$cheat_mode", 1),
-           ##diplomacy end+
-           (display_message, "str_result_for_political___reg41"),
-         (try_end),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_quarrelsome),
-         (str_store_string, s31, "str_my_liege_has_his_faults_but_i_dont_care_for_your_toadies"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_goodnatured),
-         (str_store_string, s31, "str_i_think_youre_a_good_man_but_im_worried_that_you_might_be_pushed_in_the_wrong_direction_by_some_of_those_around_you"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_selfrighteous),
-         (str_store_string, s31, "str_i_am_loathe_to_fight_alongside_you_so_long_as_you_take_under_your_wing_varlots_and_base_men"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_cunning),
-         (str_store_string, s31, "str_ill_be_honest__with_some_of_those_who_follow_you_i_think_id_be_more_comfortable_fighting_against_you_than_with_you"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_debauched),
-         (str_store_string, s31, "str_i_say_that_you_can_judge_a_man_by_the_company_he_keeps_and_you_have_surrounded_yourself_with_vipers_and_vultures"),
-      (else_try),
-         (troop_slot_ge, ":target_troop", slot_lord_reputation_type, lrep_roguish),
-         (str_store_string, s31, "str_you_know_that_i_have_always_had_a_problem_with_some_of_our_companions"),
-      (try_end),
-   (else_try),
-      (lt, ":result_for_political_comparative", 0),
-      (assign, ":no_join", 1),
-      (str_store_string, s31, "str_politically_i_would_be_a_better_position_in_the_court_of_my_current_liege_than_in_yours"),
-   (else_try),
-      (str_store_string, s31, "str_i_am_more_comfortable_with_you_and_your_companions_than_with_my_current_liege"),
-   (try_end),
-
-   (try_begin),
-      (lt, ":result_for_security", 10),
-      (assign, ":no_join", 1),
-
-      (try_begin),
-         (this_or_next|troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_cunning),
-         (troop_slot_ge, ":target_troop", slot_lord_reputation_type, lrep_roguish),
-         (str_store_string, s32, "str_militarily_youre_in_no_position_to_protect_me_should_i_be_attacked_id_be_reluctant_to_join_you_until_you_could"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_upstanding),
-         (str_store_string, s32, "str_militarily_when_i_consider_the_lay_of_the_land_i_realize_that_to_pledge_myself_to_you_now_would_endanger_my_faithful_retainers_and_my_family"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_martial),
-         (str_store_string, s32, "str_militarily_youre_in_no_position_to_come_to_my_help_if_someone_attacked_me_i_dont_mind_a_good_fight_but_i_like_to_have_a_chance_of_winning"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_goodnatured),
-         (str_store_string, s32, "str_militarily_youre_in_no_position_to_come_to_my_help_if_someone_attacked_me_i_dont_mind_a_good_fight_but_i_like_to_have_a_chance_of_winning"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_debauched),
-         (str_store_string, s32, "str_militarily_you_would_have_me_join_you_only_to_find_myself_isolated_amid_a_sea_of_enemies"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_selfrighteous),
-         (str_store_string, s32, "str_militarily_you_would_have_me_join_you_only_to_find_myself_isolated_amid_a_sea_of_enemies"),
-      (else_try),
-         (troop_slot_eq, ":target_troop", slot_lord_reputation_type, lrep_quarrelsome),
-         (str_store_string, s32, "str_militarily_youre_in_no_position_to_come_to_my_help_if_someone_attacked_me_youd_let_me_be_cut_down_like_a_dog_id_bet"),
-      (try_end),
-   (else_try),
-      (lt, ":result_for_security_comparative", 0),
-      (assign, ":no_join", 1),
-      (str_store_string, s32, "str_militarily_i_wouldnt_be_any_safer_if_i_joined_you"),
-   (else_try),
-      (str_store_string, s32, "str_militarily_i_might_be_safer_if_i_joined_you"),
-   (try_end),
-
-   (try_begin),
-      (gt, ":change_penalty", 40),
-      (assign, ":no_join", 1),
-      (str_store_string, s34, "str_finally_there_is_a_cost_to_ones_reputation_to_change_sides_in_this_case_the_cost_would_be_very_high"),
-   (else_try),
-      (gt, ":change_penalty", 20),
-      (assign, ":no_join", 1),
-      (str_store_string, s34, "str_finally_there_is_a_cost_to_ones_reputation_to_change_sides_in_this_case_the_cost_would_be_significant"),
-   (else_try),
-      (str_store_string, s34, "str_finally_there_is_a_cost_to_ones_reputation_to_change_sides_in_this_case_however_many_men_would_understand"),
-   (try_end),
-   (str_store_string, s40, "@{s31} {s32} {s34}"),
-(try_end),
-
-(eq, ":no_join", 1),
-##diplomacy start+ use reg0 for gender
-(call_script, "script_dplmc_store_troop_is_female", ":target_troop"),
-(str_store_troop_name, s14, ":target_troop"),
-],#Next line "He" to {reg0?She:he}
-"Well, {s21}, at last I've found you. I have returned from my persuasion mission to {s30}. {s14} doesn't want to join you. {reg0?She:He} said: {s40}","companion_rejoin_response",
-##diplomacy end+
-[
-]],
-
-
-##companion returning after persuasion request
-[anyone, "event_triggered", [
-    (store_conversation_troop, "$map_talk_troop"),
-    (eq, "$map_talk_troop", "$npc_to_rejoin_party"),
-	(assign, "$g_talk_troop", "$map_talk_troop"),
-    (troop_get_slot, ":mission", "$g_talk_troop", slot_troop_current_mission),
-    (eq, ":mission", dplmc_npc_mission_persuasion),
-    (troop_get_slot, ":string", "$map_talk_troop", slot_troop_honorific),
-    (str_store_string, s21, ":string"),
-    (troop_get_slot, ":mission_object", "$g_talk_troop", slot_troop_mission_object),
-    (str_store_faction_name, s31, ":mission_object"),
-    (troop_get_slot, ":target_troop", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy),
-
-    (str_store_troop_name, s14, ":target_troop"),
-               ],
-"Well, {s21}, at last I've found you. I have returned from my persuasion mission to {s31}. {s14} agreed to join you.","companion_rejoin_response", [
-  (troop_get_slot, ":target_troop", "$g_talk_troop", dplmc_slot_troop_mission_diplomacy),
-  (call_script, "script_change_troop_faction", ":target_troop", "$players_kingdom"),
-
-  (store_faction_of_troop, ":target_faction", ":target_troop"),
-  (faction_get_slot, ":other_liege", ":target_faction", slot_faction_leader),
   (try_begin),
     (store_relation, ":relation", "$players_kingdom", ":target_faction"),
     (ge, ":relation", 0),
@@ -14452,7 +14165,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
     (val_sub, ":slot_provocation_days", kingdoms_begin),
     (faction_set_slot, ":target_faction", ":slot_provocation_days", 30),
 
-    (faction_get_slot, ":other_liege", ":target_faction", slot_faction_leader),
+    (ge, ":other_liege", 0),
     (call_script, "script_troop_change_relation_with_troop", "trp_player", ":other_liege", -3),
   (try_end),
 
@@ -19524,6 +19237,7 @@ Here, take this purse of {reg3} siliquae, as I promised. I hope we can travel to
 
 [anyone|plyr ,"lord_requests_recruitment",
 [
+(call_script, "script_cf_457_lord_can_join", "$g_talk_troop", "$g_talk_troop_faction"),
 (str_store_string, s9, "str_lord_indicted_dialog_approach_yes"),
 ], #And I would be honored to accept your pledge.
 "{s9}", "close_window", [
@@ -19560,7 +19274,7 @@ Here, take this purse of {reg3} siliquae, as I promised. I hope we can travel to
 (try_end),
 
 (call_script, "script_troop_change_relation_with_troop", "$g_talk_troop", "trp_player", -10),
-(call_script, "script_lord_find_alternative_faction", "$g_talk_troop"),
+(call_script, "script_457_lord_choose_refuge", "$g_talk_troop", "$players_kingdom", 0),
 (assign, ":new_faction", reg0),
 
 	(try_begin), #madsci allowing the rejected lord to stay would result in a zoo of rejected lords in the player court when they have nowhere else to go
@@ -22346,6 +22060,11 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 ##diplomacy end+
 []],
 
+[anyone,"lord_husband_auto_recruit", [
+  (call_script, "script_457_lord_can_join", "$g_talk_troop", "$players_kingdom"),
+  (eq, reg0, 0),
+], "Our marriage does not oblige my followers to abandon their homeland for an unsuitable court.", "lord_pretalk", []],
+
 [anyone,"lord_husband_auto_recruit",
 [
 (is_between, "$g_encountered_party", centers_begin, centers_end),
@@ -23869,6 +23588,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 (else_try),
   (store_add, ":score", ":persuasion", "$g_talk_troop_relation"),
   (val_add, ":score", ":willingness_to_intrigue"),
+  (val_add, ":score", 5), # less punitive private discussion threshold
   (game_get_reduce_campaign_ai, ":reduce_campaign_ai"),
   (try_begin),
     (eq, ":reduce_campaign_ai", 0), #hard
@@ -23909,7 +23629,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 ##diplomacy end+
 (eq, ":continue", 0),
 ],
-"{s12}", "lord_pretalk",[]],
+"{s12}", "lord_pretalk",[(call_script, "script_change_troop_intrigue_impatience", "$g_talk_troop", 109)]],
 
 [anyone,"lord_recruit_1_relation", [],
 "{s12}", "lord_recruit_2",[]],
@@ -24754,6 +24474,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 
 #(store_random_in_range, ":random", -2, ":max_random_value"),
 (store_sub, ":max_random_value", 14, ":open_up_desire"),
+(val_max, ":max_random_value", 1),
 (troop_get_slot, ":temp_ai_seed", "$g_talk_troop", slot_troop_temp_decision_seed),
 (store_mod, ":random", ":temp_ai_seed", ":max_random_value"),
 (val_sub, ":random", 2), #random changes between -2 to (14 - (":result_for_political" div 3))
@@ -24766,7 +24487,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 
 [anyone, "lord_recruit_hesitant_persuade", [
 #SB : replace call
-(call_script, "script_change_troop_intrigue_impatience", "$g_talk_troop", 100),
+(call_script, "script_change_troop_intrigue_impatience", "$g_talk_troop", 114),
 (call_script, "script_troop_change_relation_with_troop", "$g_talk_troop", "trp_player", -1),
 ],
 "You try my patience. I said that I have nothing to say.", "lord_pretalk", []],
@@ -25215,9 +24936,9 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 
 
 #the lord refuses. s12 is set by the previous
-[anyone,"lord_recruit_3_claim",  [
-                  ],
+[anyone,"lord_recruit_3_claim", [],
 "{s12}", "lord_pretalk",[
+(call_script, "script_change_troop_intrigue_impatience", "$g_talk_troop", 114),
 ]],
 
 
@@ -25276,8 +24997,18 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
    (try_end),
 
    (store_sub, "$pledge_chance", ":result_for_new_liege", ":result_for_old_liege"),
-   (val_add, "$pledge_chance", 50),
+   (try_begin),
+     (eq, ":recruitment_candidate", "trp_player"),
+     (call_script, "script_457_lord_recruitment_destination", "$g_talk_troop"),
+     (assign, ":destination", reg0),
+     (call_script, "script_457_recruitment_bonus", "$g_talk_troop", ":destination", -1),
+     (val_add, "$pledge_chance", reg0),
+     (val_add, "$pledge_chance", 100),
+   (else_try),
+     (val_add, "$pledge_chance", 50),
+   (try_end),
    (val_div, "$pledge_chance", 2),
+   (val_clamp, "$pledge_chance", 0, 101),
 
    (try_begin),
       (lt, ":result_for_political", 0),
@@ -25426,6 +25157,14 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 ]],
 
 
+# Historical eligibility applies even when persuasion chance would otherwise succeed.
+[anyone,"lord_recruit_7_decision", [
+  (call_script, "script_457_lord_recruitment_destination", "$g_talk_troop"),
+  (assign, ":destination", reg0),
+  (call_script, "script_457_lord_can_join", "$g_talk_troop", ":destination"),
+  (eq, reg0, 0),
+], "I cannot see a future for myself and my followers at that court. I must decline.", "lord_pretalk", []],
+
 [anyone,"lord_recruit_7_decision",
 [
 #(store_random_in_range, ":random", 0, 100),
@@ -25445,39 +25184,42 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 
 (try_begin),
   (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),
-  (gt, ":random", "$pledge_chance"),
+  (ge, ":random", "$pledge_chance"),
   (str_store_string, s12, "str_i_will_not_have_it_be_said_about_me_that_i_am_a_traitor_that_is_my_final_decision_i_have_nothing_more_to_say_on_this_matter"),
 (else_try),
   (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),
-  (gt, ":random", "$pledge_chance"),
+  (ge, ":random", "$pledge_chance"),
 
   (str_store_string, s12, "str_i_am_pledged_to_defend_s14_i_am_sorry_though_we_may_meet_on_the_battlefield_i_hope_that_we_will_still_be_friends"),
 (else_try),
   (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),
   (troop_slot_ge, "$g_talk_troop", slot_lord_reputation_type, lrep_roguish),
-  (gt, ":random", "$pledge_chance"),
+  (ge, ":random", "$pledge_chance"),
 
   (str_store_string, s12, "str_i_really_cannot_bring_myself_to_renounce_s14_i_am_sorry_please_lets_not_talk_about_this_any_more"),
 (else_try),
   (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),
-  (gt, ":random", "$pledge_chance"),
+  (ge, ":random", "$pledge_chance"),
 
   (str_store_string, s12, "str_however_i_have_decided_that_i_must_remain_loyal_to_s14_i_am_sorry"),
 (else_try),
   (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),
-  (gt, ":random", "$pledge_chance"),
+  (ge, ":random", "$pledge_chance"),
 
   (str_store_string, s12, "str_however_i_will_not_let_you_lead_me_into_treason_do_not_talk_to_me_of_this_again"),
 (else_try),
   (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_cunning),
-  (gt, ":random", "$pledge_chance"),
+  (ge, ":random", "$pledge_chance"),
 
   (str_store_string, s12, "str_its_not_good_to_get_a_reputation_as_one_who_abandons_his_liege_that_is_my_decision_let_us_speak_no_more_of_this_matter"),
 (else_try),
   (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),
-  (gt, ":random", "$pledge_chance"),
+  (ge, ":random", "$pledge_chance"),
 
   (str_store_string, s12, "str_ive_decided_to_stick_with_s14_i_dont_want_to_talk_about_this_matter_any_more"),
+(else_try),
+  (ge, ":random", "$pledge_chance"),
+  (str_store_string, s12, "@I have decided to remain loyal to my current liege."),
 (else_try),
   (assign, ":continue_to_pledge", 1),
 (try_end),
@@ -25486,7 +25228,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 ],
 "{s12}", "lord_pretalk",
 [
-(call_script, "script_change_troop_intrigue_impatience", "$g_talk_troop", 500),
+(call_script, "script_change_troop_intrigue_impatience", "$g_talk_troop", 169),
 ]],
 
 [anyone,"lord_recruit_7_decision",
@@ -28098,7 +27840,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
 
         (call_script, "script_457_install_new_faction_leader", ":faction_no", ":new_leader", ":old_leader", 0),
 		(try_begin),
-		(call_script, "script_lord_find_alternative_faction", ":old_leader"),
+		(call_script, "script_457_lord_choose_refuge", ":old_leader", ":faction_no", 0),
 		(assign, ":new_faction", reg0),
 		(is_between, ":new_faction", npc_kingdoms_begin, npc_kingdoms_end),
 		(neq, ":new_faction", ":faction_no"),
@@ -29986,10 +29728,12 @@ I will use this to make amends to those you have wronged, and I will let it be k
 (str_store_troop_name, s10, ":bride"),
 (call_script, "script_troop_get_family_relation_to_troop", ":bride", "$g_talk_troop"),
 
+(call_script, "script_457_courtship_marriage_threshold", ":bride", "trp_player"),
+(assign, ":required_relation", reg0),
 (call_script, "script_troop_get_relation_with_troop", "trp_player", ":bride"),
 
 (try_begin),
-   (gt, reg0, 20),
+   (ge, reg0, ":required_relation"),
    (str_store_string, s19, "str_i_wish_to_marry_your_s11_s10_i_ask_for_your_blessing"),
 (else_try),
    (str_store_string, s19, "str_i_wish_to_marry_your_s11_s10_i_ask_for_your_help"),
@@ -30297,8 +30041,10 @@ I will use this to make amends to those you have wronged, and I will let it be k
 [anyone,"lord_marriage_permission", [
 (troop_slot_eq, "$g_talk_troop", slot_lord_granted_courtship_permission, 1),
 (quest_get_slot, ":bride", "qst_formal_marriage_proposal", slot_quest_giver_troop),
+(call_script, "script_457_courtship_marriage_threshold", ":bride", "trp_player"),
+(assign, ":required_relation", reg0),
 (call_script, "script_troop_get_relation_with_troop", "trp_player", ":bride"),
-(lt, reg0, 20),
+(lt, reg0, ":required_relation"),
 (neg|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_debauched),
 (neg|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_selfrighteous),
 (neg|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),
@@ -30316,8 +30062,10 @@ I will use this to make amends to those you have wronged, and I will let it be k
 [anyone,"lord_marriage_permission", [
 (troop_slot_eq, "$g_talk_troop", slot_lord_granted_courtship_permission, 1),
 (quest_get_slot, ":bride", "qst_formal_marriage_proposal", slot_quest_giver_troop),
+(call_script, "script_457_courtship_marriage_threshold", ":bride", "trp_player"),
+(assign, ":required_relation", reg0),
 (call_script, "script_troop_get_relation_with_troop", "trp_player", ":bride"),
-(lt, reg0, 20),
+(lt, reg0, ":required_relation"),
 (assign, ":highest_competitor_score", "$g_talk_troop_relation"),
 (try_for_range, ":competitor", lords_begin, lords_end),
    (this_or_next|troop_slot_eq, ":competitor", slot_troop_love_interest_1, ":bride"),
@@ -37576,7 +37324,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	  (try_for_range, ":possible_rival", lords_begin, lords_end),
 	    (this_or_next|troop_slot_eq, ":possible_rival", slot_troop_love_interest_1, "$g_talk_troop"),
 	    (this_or_next|troop_slot_eq, ":possible_rival", slot_troop_love_interest_2, "$g_talk_troop"),
-	    (troop_slot_eq, ":possible_rival", slot_troop_love_interest_2, "$g_talk_troop"),
+	    (troop_slot_eq, ":possible_rival", slot_troop_love_interest_3, "$g_talk_troop"),
 	    (call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", ":possible_rival"),
 
 	    (try_begin),
@@ -37613,7 +37361,10 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     "Ah {playername}, although you are kind to me, I am not certain enough of your moral fiber to risk such a thing. Although I bear little affection for my betrothed, it would be a weighty thing to go against my family's wishes, and I am not certain enough of you to take that step.", "lady_conclude_relationship",[]],
 	##diplomacy end+
 
-	[anyone,"lady_suggest_elope", [(le, "$g_talk_troop_effective_relation", 20),],
+	[anyone,"lady_suggest_elope", [
+    (call_script, "script_457_courtship_marriage_threshold", "$g_talk_troop", "trp_player"),
+    (val_add, reg0, 6),
+    (lt, "$g_talk_troop_effective_relation", reg0),],
     "Good {playername} -- to elope would be to throw away my ties with my family, which are everything to me! I have a considerable affection for you, but I am not sure that I am prepared to risk that.", "lady_conclude_relationship",[]],
 
 	[anyone,"lady_suggest_elope", [
@@ -38432,7 +38183,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	(try_for_range, ":possible_rival", lords_begin, lords_end),
 		(this_or_next|troop_slot_eq, ":possible_rival", slot_troop_love_interest_1, "$g_talk_troop"),
 		(this_or_next|troop_slot_eq, ":possible_rival", slot_troop_love_interest_2, "$g_talk_troop"),
-			(troop_slot_eq, ":possible_rival", slot_troop_love_interest_2, "$g_talk_troop"),
+			(troop_slot_eq, ":possible_rival", slot_troop_love_interest_3, "$g_talk_troop"),
 		(call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", ":possible_rival"),
 
 		(try_begin),
@@ -38469,7 +38220,17 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"lady_marriage_discussion",
     [
-	(lt, "$g_talk_troop_relation", 20),
+    (call_script, "script_457_courtship_faith_modifier", "$g_talk_troop", "trp_player"),
+    (lt, reg0, 0),
+    (call_script, "script_457_courtship_marriage_threshold", "$g_talk_troop", "trp_player"),
+    (lt, "$g_talk_troop_relation", reg0),
+    ],
+    "I value your affection, but our religious customs differ. I would need to know you better before agreeing to share a household and raise a family with you.", "lady_proposal_refused",[]],
+
+  [anyone,"lady_marriage_discussion",
+    [
+    (call_script, "script_457_courtship_marriage_threshold", "$g_talk_troop", "trp_player"),
+	(lt, "$g_talk_troop_relation", reg0),
     ],
     "Sir -- it is comforting to hear that your intentions towards me are honorable. But perhaps we should take the time to get to allow our affections for each other to grow a little stronger, before making any such decision.", "lady_proposal_refused",[
     ]],
@@ -38515,7 +38276,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone|plyr,"lady_proposal_refused",
     [
-	(is_between, "$g_talk_troop_relation", 12, 20),
+    (call_script, "script_457_courtship_marriage_threshold", "$g_talk_troop", "trp_player"),
+    (store_sub, ":minimum_to_persuade", reg0, 8),
+	(is_between, "$g_talk_troop_relation", ":minimum_to_persuade", reg0),
     (this_or_next|neg|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
 		(troop_slot_ge, "trp_player", slot_troop_renown, 350),
     (this_or_next|neg|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
@@ -38529,15 +38292,19 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	],
     "What do you have to say?", "lady_proposal_refused_persuade_player_response",[
 
-	(assign, reg4, 20),
+    (call_script, "script_457_courtship_marriage_threshold", "$g_talk_troop", "trp_player"),
+    (assign, ":required_relation", reg0),
 	(call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", "trp_player"),
 	(assign, ":cur_relation", reg0),
+    (assign, reg4, ":required_relation"),
 	(assign, reg5, ":cur_relation"),
 	(assign, reg9, 1),
     (store_skill_level, ":persuasion_level", "skl_persuasion", "trp_player"),
-	(store_sub, ":difference", 20, ":cur_relation"),
+	(store_sub, ":difference", ":required_relation", ":cur_relation"),
+    (val_max, ":difference", 0),
 	(val_mul, ":persuasion_level", 2),
 	(try_begin),
+        (this_or_next|le, ":persuasion_level", 0),
 		(gt, ":difference", ":persuasion_level"),
 		(assign, "$g_persuasion_failure_chance", 100),
 	(else_try),
@@ -38587,7 +38354,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	],#Change "his" to "{reg4?her:his}"
     "Oh {playername}, I could never allow that to happen! Oh, if only we could be wed! But my {s11} {s4} would never give {reg4?her:his} permission... Perhaps it is best that we part...", "lady_betrothed", [
 	##diplomacy end+
-	(call_script, "script_troop_change_relation_with_troop", "$g_talk_troop", "trp_player", 5),
+	(call_script, "script_457_courtship_marriage_threshold", "$g_talk_troop", "trp_player"),
+    (assign, ":required_relation", reg0),
+    (call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", "trp_player"),
+    (store_sub, ":relation_gain", ":required_relation", reg0),
+    (val_max, ":relation_gain", 5),
+    (val_min, ":relation_gain", 8),
+    (call_script, "script_troop_change_relation_with_troop", "$g_talk_troop", "trp_player", ":relation_gain"),
 	]],
 
   [anyone,"lady_proposal_refused_persuade_result",
@@ -38601,7 +38374,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     "Oh {playername}, I could never allow that to happen! Go ask my {s11} {s4} {reg4?her:his} permission for us to be wed!", "close_window",[
 	##diplomacy end+
 
-	(call_script, "script_troop_change_relation_with_troop", "$g_talk_troop", "trp_player", 5),
+	(call_script, "script_457_courtship_marriage_threshold", "$g_talk_troop", "trp_player"),
+    (assign, ":required_relation", reg0),
+    (call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", "trp_player"),
+    (store_sub, ":relation_gain", ":required_relation", reg0),
+    (val_max, ":relation_gain", 5),
+    (val_min, ":relation_gain", 8),
+    (call_script, "script_troop_change_relation_with_troop", "$g_talk_troop", "trp_player", ":relation_gain"),
 	(call_script, "script_get_kingdom_lady_social_determinants", "$g_talk_troop"),
 	(assign, ":guardian", reg0),
 	(str_store_troop_name, s12, ":guardian"),
@@ -44676,9 +44455,15 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (try_begin), #add flag
       (troop_get_slot, ":flag", "trp_player", slot_troop_banner_scene_prop),
       (gt, ":flag", banner_scene_props_begin),
-      (val_sub, ":flag", banner_scene_props_begin),
-      (val_add, ":flag", banner_map_icons_begin),
-      (party_set_banner_icon, "$g_encountered_party", ":flag"),
+      (try_begin),
+        (this_or_next|eq, ":flag", "spr_banner_kingdom_41"),
+        (eq, ":flag", "spr_banner_kingdom_42"),
+        (party_set_banner_icon, "$g_encountered_party", "icon_heraldic_banner_03"),
+      (else_try),
+        (val_sub, ":flag", banner_scene_props_begin),
+        (val_add, ":flag", banner_map_icons_begin),
+        (party_set_banner_icon, "$g_encountered_party", ":flag"),
+      (try_end),
     (try_end),
 
     ]

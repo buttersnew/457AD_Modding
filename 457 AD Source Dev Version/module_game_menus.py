@@ -3526,7 +3526,9 @@ TOTAL:  {reg5}"),
           (this_or_next|eq, ":faction", "fac_kingdom_13"),
           (this_or_next|eq, ":faction", "fac_kingdom_22"),
           (this_or_next|eq, ":faction", "fac_kingdom_25"),
-          (eq, ":faction", "fac_kingdom_26"),
+          (this_or_next|eq, ":faction", "fac_kingdom_26"),
+          (this_or_next|eq, ":faction", "fac_kingdom_38"),
+          (eq, ":faction", "fac_kingdom_39"),
           (assign, ":weapon", "itm_sword_khergit_3"),
         (else_try),
           (this_or_next|eq, ":faction", fac_kingdom_3), #germanic
@@ -20144,7 +20146,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       ],"Appoint {s10}", [
        (assign, "$g_player_minister", "trp_npc"+str(x)),
        (jump_to_menu, "mnu_minister_confirm"),
-      ]) for x in range (1, 17)]
+      ]) for x in range (1, 31)]
 
     +[
       ("appoint_default",[],"Appoint a prominent citizen from the area...",

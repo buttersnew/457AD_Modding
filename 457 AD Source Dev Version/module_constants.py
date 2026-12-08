@@ -38,7 +38,7 @@ slot_item_num_positions            = 22
 slot_item_positions_begin          = 23 #reserve around 5 slots after this
 
 
-slot_item_multiplayer_faction_price_multipliers_begin = 30 #reserve around 10 slots after this
+slot_item_multiplayer_faction_price_multipliers_begin = 80 # reserve 48 slots for kingdom price multipliers; avoid economy and Diplomacy slots
 
 slot_item_primary_raw_material          = 50
 slot_item_is_raw_material_only_for      = 51
@@ -51,7 +51,7 @@ slot_item_secondary_raw_material        = 57 #in this case, the amount used is o
 slot_item_enterprise_building_cost      = 58 #enterprise building cost
 
 slot_item_multiplayer_item_class   = 60 #temporary, can be moved to higher values
-slot_item_multiplayer_availability_linked_list_begin = 61 #temporary, can be moved to higher values
+slot_item_multiplayer_availability_linked_list_begin = 128 # after the expanded faction price multiplier range
 
 
 ########################################################

@@ -507,7 +507,9 @@ presentations = [
         (eq, "$g_quick_battle_team_2_faction", "fac_kingdom_25"),
         (assign, ":cur_troop", "trp_nubian_horseman"),
       (else_try),
-        (eq, "$g_quick_battle_team_2_faction", "fac_kingdom_26"),
+        (this_or_next|eq, "$g_quick_battle_team_2_faction", "fac_kingdom_26"),
+        (this_or_next|eq, "$g_quick_battle_team_2_faction", "fac_kingdom_38"),
+        (eq, "$g_quick_battle_team_2_faction", "fac_kingdom_39"),
         (assign, ":cur_troop", "trp_nubian_horseman"),
       (else_try),
         (eq, "$g_quick_battle_team_2_faction", "fac_kingdom_27"),
@@ -7478,8 +7480,9 @@ presentations = [
               (eq, ":color_set", 0),
               (troop_get_slot, ":banner", "$g_player_troop", slot_troop_banner_scene_prop),
               (gt, ":banner", 0),
-              (val_sub, ":banner", banner_scene_props_begin),
-              (troop_get_slot, ":color", "trp_banner_background_color_array", ":banner"),
+              (call_script, "script_457_banner_resource_for_prop", ":banner", 2),
+              (ge, reg0, 0),
+              (troop_get_slot, ":color", "trp_banner_background_color_array", reg0),
               (gt, ":color", 0),
               (faction_set_color, "fac_player_supporters_faction", ":color"),
             (try_end),
@@ -7643,11 +7646,13 @@ presentations = [
           (eq, "$g_presentation_state", recolor_heraldic),
           (overlay_set_display, "$g_presentation_obj_1", 0),
           (troop_get_slot, ":banner", "$g_player_troop", slot_troop_banner_scene_prop),
-          (val_sub, ":banner", banner_scene_props_begin),
-          (troop_get_slot, ":faction_color", "trp_banner_background_color_array", ":banner"),
-          (assign, "$temp", ":banner"), #store offset
+          (call_script, "script_457_banner_resource_for_prop", ":banner", 2),
+          (ge, reg0, 0),
+          (assign, "$temp", reg0), #store offset
+          (troop_get_slot, ":faction_color", "trp_banner_background_color_array", "$temp"),
           (troop_set_slot, "trp_temp_array_b", "$temp", ":faction_color"),
-          (val_add, ":banner", banner_meshes_begin),
+          (call_script, "script_457_banner_resource_for_prop", ":banner", 0),
+          (assign, ":banner", reg0),
           (create_mesh_overlay, reg0, ":banner"),
           (position_set_x, pos1, 800),
           (position_set_y, pos1, 600),
@@ -8052,6 +8057,8 @@ presentations = [
 		(assign, ":new_ban", banner_scene_props_end_minus_one),
 		(try_end),
 	(store_add, ":end", banner_scene_props_end_minus_one, 1),
+	(this_or_next|eq, ":new_ban", "spr_banner_kingdom_41"),
+	(this_or_next|eq, ":new_ban", "spr_banner_kingdom_42"),
 	(is_between, ":new_ban", banner_scene_props_begin, ":end"),
 	(troop_set_slot, ":other_troop", slot_troop_banner_scene_prop, ":new_ban"),
 	(troop_get_slot, ":other_party", ":other_troop", slot_troop_leaded_party),
@@ -18925,6 +18932,13 @@ presentations = [
             (try_end),
         (try_end),
         (val_min, "$g_max", ":companion_limit"),
+        # Vexillarii are specialist standard-bearers, not mass infantry.
+        # Keep the existing commoner/noble pool and limit each purchase to two.
+        (try_begin),
+            (eq, "$temp_troop", "trp_imperial_signifer"),
+            (val_min, "$g_max", 2),
+            (val_max, "$g_max", 0),
+        (try_end),
 
         # Alert that click opens detail
         (create_text_overlay, reg1, "@(Click on the name to select a unit and click again to show unit details)", tf_left_align),
@@ -19014,7 +19028,7 @@ presentations = [
 
         #lines
         (position_set_x, pos1, 0),
-        (position_set_y, pos1, 19*30 + 11*40 + 30), # 30 for each checkbox or gap + 40 for each other elements + 30 buffer at the end
+        (position_set_y, pos1, 19*30 + 13*40 + 30), # allow two extra recruit rows (native and occupying culture)
 
         (position_set_x, pos2, 920),
         (position_set_y, pos2, 920),
@@ -19880,6 +19894,7 @@ presentations = [
                 (eq, ":culture", "fac_culture_1"), #goths
                 (this_or_next|eq, ":troop", "trp_gothic_freeman"),
                 (this_or_next|eq, ":troop", "trp_gothic_skirmisher"),
+                (this_or_next|eq, ":troop", "trp_gothic_bowman"),
                 (this_or_next|eq, ":troop", "trp_gothic_horseman"),
                 (eq, ":troop", "trp_gothic_centurion"),
                 (assign, ":c", 1),
@@ -19887,12 +19902,14 @@ presentations = [
                 (eq, ":culture", "fac_culture_2"), #vandals
                 (this_or_next|eq, ":troop", "trp_eastern_germanic_spearman"),
                 (this_or_next|eq, ":troop", "trp_eastern_germanic_skirmisher"),
+                (this_or_next|eq, ":troop", "trp_eastern_germanic_bowman"),
                 (eq, ":troop", "trp_eastern_germanic_mounted_warrior"),
                 (assign, ":c", 1),
               (else_try),
                 (eq, ":culture", "fac_culture_3"), #britons
                 (this_or_next|eq, ":troop", "trp_briton_footman"),
                 (this_or_next|eq, ":troop", "trp_briton_skirmisher"),
+                (this_or_next|eq, ":troop", "trp_imperial_signifer"),
                 (this_or_next|eq, ":troop", "trp_briton_horseman"),
                 (eq, ":troop", "trp_pedes_secunda_britannica"),
                 (assign, ":c", 1),
@@ -19900,6 +19917,7 @@ presentations = [
                 (eq, ":culture", "fac_culture_4"), #northern germanic
                 (this_or_next|eq, ":troop", "trp_northern_germanic_freeman"),
                 (this_or_next|eq, ":troop", "trp_northern_germanic_skirmisher"),
+                (this_or_next|eq, ":troop", "trp_northern_germanic_bowman"),
                 (eq, ":troop", "trp_northern_germanic_horseman"),
                 (assign, ":c", 1),
               (else_try),
@@ -19922,6 +19940,7 @@ presentations = [
                 (eq, ":culture", "fac_culture_7"), #western germans
                 (this_or_next|eq, ":troop", "trp_western_germanic_freeman"), #t1
                 (this_or_next|eq, ":troop", "trp_western_germanic_skirmisher"), #t3 inf.
+                (this_or_next|eq, ":troop", "trp_western_germanic_bowman"),
                 (eq, ":troop", "trp_western_germanic_horseman"), #noble
                 (assign, ":c", 1),
               (else_try),
@@ -19934,6 +19953,7 @@ presentations = [
                 (eq, ":culture", "fac_culture_11"), #mauri
                 (this_or_next|eq, ":troop", "trp_ferentarius_indiginae_africani"),
                 (this_or_next|eq, ":troop", "trp_civis_armatura_mauri"),
+                (this_or_next|eq, ":troop", "trp_imperial_signifer"),
                 (eq, ":troop", "trp_eques_romano_mauri"),
                 (assign, ":c", 1),
               (else_try),
@@ -20202,18 +20222,21 @@ presentations = [
                     (eq, ":culture", "fac_culture_1"), #goths
                     (this_or_next|eq, ":troop", "trp_gothic_freeman"),
                     (this_or_next|eq, ":troop", "trp_gothic_skirmisher"),
+                    (this_or_next|eq, ":troop", "trp_gothic_bowman"),
                     (eq, ":troop", "trp_gothic_horseman"),
                     (assign, ":c", 1),
                   (else_try),
                     (eq, ":culture", "fac_culture_2"), #vandals
                     (this_or_next|eq, ":troop", "trp_eastern_germanic_spearman"),
                     (this_or_next|eq, ":troop", "trp_eastern_germanic_skirmisher"),
+                    (this_or_next|eq, ":troop", "trp_eastern_germanic_bowman"),
                     (eq, ":troop", "trp_eastern_germanic_mounted_warrior"),
                     (assign, ":c", 1),
                   (else_try),
                     (eq, ":culture", "fac_culture_3"), #britons
                     (this_or_next|eq, ":troop", "trp_briton_footman"),
                     (this_or_next|eq, ":troop", "trp_briton_skirmisher"),
+                    (this_or_next|eq, ":troop", "trp_imperial_signifer"),
                     (this_or_next|eq, ":troop", "trp_briton_horseman"),
                     (eq, ":troop", "trp_pedes_secunda_britannica"),
                     (assign, ":c", 1),
@@ -20221,6 +20244,7 @@ presentations = [
                     (eq, ":culture", "fac_culture_4"), #northern germanic
                     (this_or_next|eq, ":troop", "trp_northern_germanic_freeman"),
                     (this_or_next|eq, ":troop", "trp_northern_germanic_skirmisher"),
+                    (this_or_next|eq, ":troop", "trp_northern_germanic_bowman"),
                     (eq, ":troop", "trp_northern_germanic_horseman"),
                     (assign, ":c", 1),
                   (else_try),
@@ -20243,6 +20267,7 @@ presentations = [
                     (eq, ":culture", "fac_culture_7"), #western germans
                     (this_or_next|eq, ":troop", "trp_western_germanic_freeman"), #t1
                     (this_or_next|eq, ":troop", "trp_western_germanic_skirmisher"), #t3 inf.
+                    (this_or_next|eq, ":troop", "trp_western_germanic_bowman"),
                     (eq, ":troop", "trp_western_germanic_companion"), #noble
                     (assign, ":c", 1),
                   (else_try),
@@ -20255,6 +20280,7 @@ presentations = [
                     (eq, ":culture", "fac_culture_11"), #mauri
                     (this_or_next|eq, ":troop", "trp_ferentarius_indiginae_africani"),
                     (this_or_next|eq, ":troop", "trp_civis_armatura_mauri"),
+                    (this_or_next|eq, ":troop", "trp_imperial_signifer"),
                     (eq, ":troop", "trp_eques_romano_mauri"),
                     (assign, ":c", 1),
                   (else_try),
@@ -20337,6 +20363,15 @@ presentations = [
                     (eq, ":troop", "trp_centenarius"),
                     (assign, ":c", 1),
                   (try_end),
+                (try_end),
+                # A Roman, Briton or Mauri local roster already lists this same troop.
+                # Do not show a second Vexillarius entry under occupying-culture troops.
+                (try_begin),
+                    (eq, ":troop", "trp_imperial_signifer"),
+                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, "fac_culture_empire"),
+                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, "fac_culture_3"),
+                    (party_slot_eq, "$g_encountered_party", slot_center_culture, "fac_culture_11"),
+                    (assign, ":c", 0),
                 (try_end),
                 (eq, ":c", 1),
 
@@ -20455,6 +20490,11 @@ presentations = [
 
             (party_get_slot, ":recruits", "$current_town", ":slot_troop_type"),
             (try_begin),
+              # Enforce the same limit at purchase time, not just in the slider.
+              (eq, "$temp_troop", "trp_imperial_signifer"),
+              (gt, reg43, 2),
+              (display_message, "@You can recruit at most two Vexillarii at a time."),
+            (else_try),
               (ge, ":recruits", reg43),
               (troops_can_join, reg43),
               (ge, ":g", reg44),

@@ -501,6 +501,8 @@ meshes = [
   ("banner_kingdom_37", 0, "banner_kingdom_37", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("banner_kingdom_38", 0, "banner_kingdom_38", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("banner_kingdom_39", 0, "banner_kingdom_39", 0, 0, 0, -90, 0, 0, 1, 1, 1),
+  ("banner_kingdom_41", 0, "banner_kingdom_41", 0, 0, 0, -90, 0, 0, 1, 1, 1),
+  ("banner_kingdom_42", 0, "banner_kingdom_42", 0, 0, 0, -90, 0, 0, 1, 1, 1),
 
   ("banner_end", 0, "banner_a15", 0, 0, 0, -90, 0, 0, 1, 1, 1),
 
@@ -725,6 +727,8 @@ meshes = [
   ("arms_kingdom_37", 0, "arms_kingdom_37", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("arms_kingdom_38", 0, "arms_kingdom_38", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("arms_kingdom_39", 0, "arms_kingdom_39", 0, 0, 0, -90, 0, 0, 1, 1, 1),
+  ("arms_kingdom_41", 0, "arms_kingdom_41", 0, 0, 0, -90, 0, 0, 1, 1, 1),
+  ("arms_kingdom_42", 0, "arms_kingdom_42", 0, 0, 0, -90, 0, 0, 1, 1, 1),
 
   ("arms_end", 0, "banner_a15", 0, 0, 0, -90, 0, 0, 1, 1, 1),
 
@@ -868,6 +872,7 @@ meshes = [
   ("banner_religion09", 0, "banner_religion09", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("banner_religion10", 0, "banner_religion10", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("banner_religion11", 0, "banner_religion11", 0, 0, 0, -90, 0, 0, 1, 1, 1),
+  ("banner_religion12", 0, "banner_religion12", 0, 0, 0, -90, 0, 0, 1, 1, 1),
 
 #madsci VC sea battles
 ###	PHAIAK begin ( sea battles

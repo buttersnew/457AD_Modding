@@ -32203,7 +32203,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
 	(try_begin),
 	(is_between, ":object", walled_centers_begin, walled_centers_end),
 	(eq, "$g_encountered_party", ":object"),
-   	(str_store_string, s14, "@We are or resting at {s1}."),
+   	(str_store_string, s14, "@We are resting at {s1}."),
 	(else_try),
    	(str_store_string, s14, "@We are making for {s1}."),
 	(try_end),

@@ -106,8 +106,7 @@ parties = [
   ("town_39", "Ancyra", icon_town|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (41.43,14.31), [], 170),
   ("town_40", "Tarraco", icon_town|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-208.99, 13.8), [], 170),
   ("town_41", "Ephesus", icon_town|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-1.42,-6.21), [], 170),
-  ("town_42", "Pachoras", icon_town_desert|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (78.00, -158.00), [], 170),           #[swycartographr] prev. coords: (76.74, -158.03) #[swycartographr] prev. coords: (78, -158)
-  # new town 8/23/21
+  ("town_42", "Pachoras", icon_town_desert|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (78.00, -158.00), [], 170),
   ("town_43", "Usupa", icon_town_snow|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (100.21, 113.85), [], 170),
   ("town_44", "Phanagoria", icon_town_old|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (61.14, 83.77), [], 170),
   ("town_45", "Dvin", icon_town_desert|pf_town, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(138.91, 40.46),[], 45),
@@ -118,7 +117,7 @@ parties = [
   # mauria 15/02/26
   ("town_50", "Tamdoult", icon_town|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-317.10, -114.8), [], 220),
   ("town_51", "Syracuse", icon_town|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-94, -29), [], 150),
-  ("town_52", "Bukhara", icon_town_snow|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (290.54, 120.26), [], 170),              #[swycartographr] prev. coords: (296.07, 120.59)
+  ("town_52", "Bukhara", icon_town_snow|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (290.54, 120.26), [], 170),
   ("town_53", "Kath", icon_town_snow|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (247.98, 121.69), [], 170),
   ("town_54", "Al_Hirah", icon_town|pf_town, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (158.57, -28.86), [], 190),
      
@@ -130,7 +129,7 @@ parties = [
   ("castle_6", "Kydonia", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-20.07, -38.62), [], 55),
   ("castle_7", "Civitas_Riedonum", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-215.38, 94.01), [], 45),
   ("castle_8", "Sabratha", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-122.56,-72.17), [], 30), 
-  ("castle_9", "Ptolemais", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (66.46, -118.29), [], 100),          #[swycartographr] prev. coords: (66.69, -117.45)
+  ("castle_9", "Ptolemais", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (66.46, -118.29), [], 100),
   ("castle_10", "Veh-Ardashir", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (295.45, -4.27), [], 110),
   ("castle_11", "Asciburgium", icon_castle_b|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-161.64, 127.35), [], 75),
   ("castle_12", "Augusta_Suessionum", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-182.58, 96.86), [], 95),
@@ -146,7 +145,7 @@ parties = [
   ("castle_22", "Icosium", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-187.89, -31.09), [], 260),
   ("castle_23", "Theodosiopolis", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (114.85, 30.13), [], 80),
   ("castle_24", "Nicaea", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (26.34, 9.76), [], 226),
-  ("castle_25", "Aesmos", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-22.24, 46.53), [], 260), #was novae, however was abandoned bc of Attila. Aesemos was able to stand and win against the huns #[swycartographr] prev. coords: (-76.84, 41.27)
+  ("castle_25", "Aesmos", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-22.24, 46.53), [], 260),
   ("castle_26", "Dyrrhachium", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-61.26, 8.26), [], 260),
   ("castle_27", "Melitene", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (89.09, 20.07), [], 260),
   ("castle_28", "Bagacum", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-174.43, 112.53), [], 260),
@@ -204,8 +203,8 @@ parties = [
   #new castles 1/11/21
   ("castle_78", "Tingis", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-271.71, -36.84), [], 260),
   ("castle_79", "Volubilis", icon_castle_a|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-270.26, -49.61), [], 260),
-  ("castle_80", "Berenike_Troglodytike", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (110.89, -135.38), [], 260),
-  ("castle_81", "Talmis", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (85.30, -144.50), [], 260),            #[swycartographr] prev. coords: (85.12, -144.41) #[swycartographr] prev. coords: (85.3, -144.5)
+  ("castle_80", "Berenike_Troglodytike", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (110.36, -133.63), [], 260), #[swycartographr] prev. coords: (110.89, -135.38)
+  ("castle_81", "Talmis", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (85.30, -144.50), [], 260),            #[swycartographr] prev. coords: (85.12, -144.41) #[swycartographr] prev. coords: (84.66, -144.99) #[swycartographr] prev. coords: (84.89, -144.26) #[swycartographr] prev. coords: (85.3, -144.5)
   #new castles 8/23/21
   ("castle_82", "Siracena", icon_castle_b|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (95.76, 86.28), [], 260),
   ("castle_83", "Seraca", icon_castle_b|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (122.53, 82.1), [], 260),
@@ -267,10 +266,10 @@ parties = [
   ("castle_127", "Thapsus_Minor", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-130, -48), [], 110),
   ("castle_128", "Al_Khawarnaq", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (166.0,-42.0), [], 110),
   ("castle_129", "Ayn_al_Tamr", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (145.0,-25.0), [], 110),
-  ("castle_130", "Primis", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (89.30, -148.00), [], 260), # Qasr Ibrim; late antique fortress #[swycartographr] prev. coords: (90.49, -147.25) #[swycartographr] prev. coords: (89.3, -148)
-  ("castle_131", "Napata", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (94.00, -195.00), [], 260), # regional reconstruction #[swycartographr] prev. coords: (95.74, -196.84) #[swycartographr] prev. coords: (94, -195)
-  ("castle_132", "Soba", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (121.00, -232.00), [], 260), # regional reconstruction #[swycartographr] prev. coords: (121, -232)
-  ("castle_133", "Ptolemais_Theron", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (166.00, -195.00), [], 260), # regional reconstruction
+  ("castle_130", "Primis", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (89.30, -148.00), [], 260),
+  ("castle_131", "Napata", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (93.6, -197.0), [], 260),
+  ("castle_132", "Soba", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (121.00, -232.00), [], 260),
+  ("castle_133", "Ptolemais_Theron", icon_castle_d|pf_castle, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (166.00, -195.00), [], 260),
 
   # == VILLAGES == 
   ("village_1", "Olisipo", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (-292.93, 5.89), [], 100),
@@ -384,7 +383,7 @@ parties = [
   ("village_109", "Diospolis", icon_village_c|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (50.51, -68.66), []),
   ("village_110", "Gaza", icon_village_c|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (78.03, -64.45), [], 40),
   #New Villages in Mod
-  ("village_111","Sarakhs",  icon_village_c|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(291.52, 51.84),[], 40),              #[swycartographr] prev. coords: (295, 47) #[swycartographr] prev. coords: (294.57, 52.09)
+  ("village_111","Sarakhs",  icon_village_c|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(291.52, 51.84),[], 40),
   ("village_112","Royan",  icon_village_c|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(186.14,39.44),[], 40),
   ("village_113", "Hormirzad", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (289.1,-27.78), [], 180),
   ("village_114","Daba",  icon_village_c|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(288.34,-46.06),[], 40),
@@ -534,14 +533,12 @@ parties = [
   ("village_248","Satala",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(101.82, 32.42),[], 40),
   ("village_249","Sabastea",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(77.62, 23.33),[], 40),
   ("village_250","Traianopolis",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(-6.2, 21.06),[], 40),
-
-  ("village_251","Diospolis_Magna",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(83.17, -125.8),[], 40),      #[swycartographr] prev. coords: (82.99, -126.66)
-  ("village_252","Syene",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(88.50, -136.00),[], 40),               #[swycartographr] prev. coords: (87.08, -134.38) #[swycartographr] prev. coords: (88.5, -136)
-  ("village_253","Silimi",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(89.42, -151.65),[], 40),              #[swycartographr] prev. coords: (89.1, -150.84) #[swycartographr] prev. coords: (89.83, -152.26)
-  ("village_254","Oosook",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(113, -141.67),[], 40),
-  ("village_255","Ballana",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(81.00, -154.00),[], 40),             #[swycartographr] prev. coords: (80.46, -152.52) #[swycartographr] prev. coords: (81, -154)
-  ("village_256","Philae",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(89.00, -140.50),[], 40),              #[swycartographr] prev. coords: (89.54, -140.3) #[swycartographr] prev. coords: (89, -140.5)
-  # new villages 8/23/21
+  ("village_251","Diospolis_Magna",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(83.17, -125.8),[], 40),
+  ("village_252","Syene",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(88.50, -136.00),[], 40),
+  ("village_253","Silimi",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(89.16, -152.54),[], 40),
+  ("village_254","Oosook",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(112.45, -142.36),[], 40),
+  ("village_255","Ballana",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(81.00, -154.00),[], 40),
+  ("village_256","Philae",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(89.00, -140.50),[], 40),
   ("village_257","Marubius",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(108.14,111.3),[], 40),
   ("village_258","Suruba",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(92.3,102.59),[], 40),
   ("village_259","Udon",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(116.99,100.8),[], 40),
@@ -605,27 +602,26 @@ parties = [
   ("village_308","Aquae_Dacicae",  icon_village_c|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(-268.32, -57.41), [], 40),
   ("village_309","Abiward",  icon_village_c|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(260.94, 75.63),[], 40),
   ("village_310","Hazarasp",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(253.96, 116.85),[], 40),
-  ("village_311","Paykent",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(291.11, 113.27),[], 40),             #[swycartographr] prev. coords: (293.55, 111.96)
-  ("village_312","Amul",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(288.21, 102.35),[], 40),                #[swycartographr] prev. coords: (290.53, 101.91)
+  ("village_311","Paykent",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(291.11, 113.27),[], 40),
+  ("village_312","Amul",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(288.21, 102.35),[], 40),
   ("village_313","Khiva",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(244, 115),[], 40),
   ("village_314","Kurdar",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(244.37, 135.2),[], 40),
-  ("village_315","Zamm",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(308.16, 102.78),[], 40),                #[swycartographr] prev. coords: (312, 104)
+  ("village_315","Zamm",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(308.16, 102.78),[], 40),
   ("village_316","Kish",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(303.2, 132.6),[], 40),
   ("village_317","Darghan",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(268.3, 107.4),[], 40),
   ("village_318","Termez",  icon_village_a|pf_village, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(318.3, 106.5),[], 40),
   ("village_319", "Al_Qadisiyya", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (150.0,-40.0), [], 10),
   ("village_320", "Al_Sadir", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (180.0,-48.0), [], 10),
-  ("village_321", "Al_Qusayr", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (131.0,-32.0), [], 10),         #[swycartographr] prev. coords: (131, -32)
-  ("village_322", "Taphis", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (83.50, -141.50), [], 40), # Tafa; contested Blemmyan/Nobadian frontier #[swycartographr] prev. coords: (83.11, -139.22) #[swycartographr] prev. coords: (83.5, -141.5)
-  ("village_323", "Qustul", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (85.50, -155.50), [], 40), # Lower Nubian settlement and elite cemetery #[swycartographr] prev. coords: (86.31, -155.88) #[swycartographr] prev. coords: (85.5, -155.5)
-  ("village_324", "Shaat", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (74.00, -165.00), [], 40), # ancient name; rural regional proxy #[swycartographr] prev. coords: (73.13, -164.32) #[swycartographr] prev. coords: (74, -165)
-  ("village_325", "Atiya", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (75.00, -171.00), [], 40), # ancient name; rural regional proxy #[swycartographr] prev. coords: (75.9, -172.36) #[swycartographr] prev. coords: (75, -171)
-  ("village_326", "Pnubs", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (70.00, -176.00), [], 40), # ancient name; rural regional proxy #[swycartographr] prev. coords: (68.35, -175.52) #[swycartographr] prev. coords: (70, -176)
-  ("village_327", "Gematon", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (76.00, -189.00), [], 40), # ancient name; rural regional proxy #[swycartographr] prev. coords: (76, -189)
-  ("village_328", "Meroe", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (114.00, -209.00), [], 40), # ancient name; rural regional proxy #[swycartographr] prev. coords: (115.39, -210.37) #[swycartographr] prev. coords: (114, -209)
-  ("village_329", "Tolkte", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (122.00, -221.00), [], 40), # ancient name; rural regional proxy
-  ("village_330", "Evangelon", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (157.00, -184.00), [], 40), # ancient name; rural regional proxy
-
+  ("village_321", "Al_Qusayr", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (131.0,-32.0), [], 10),
+  ("village_322", "Taphis", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (83.50, -141.50), [], 40),
+  ("village_323", "Qustul", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (85.5, -157.00), [], 40),
+  ("village_324", "Shaat", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (74.00, -165.00), [], 40),
+  ("village_325", "Atiya", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (77, -171.6), [], 40),
+  ("village_326", "Pnubs", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (67.7, -175.8), [], 40),
+  ("village_327", "Gematon", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (76.00, -189.00), [], 40),
+  ("village_328", "Meroe", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (113.8, -210.8), [], 40),
+  ("village_329", "Tolkte", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (122.00, -221.00), [], 40),  
+  ("village_330", "Evangelon", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (157.00, -184.00), [], 40),
   # == SPECIAL LOCATIONS ==
   ("salt_mine","Salt_Mine",icon_village_a|pf_disabled|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(14.2, -31),[]), 
   ("diocletians_palace","Old Palace",icon_village_snow_a|pf_is_static|pf_hide_defenders, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(-79.14, 34.56),[]),

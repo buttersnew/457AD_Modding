@@ -63121,6 +63121,9 @@ scripts = [
           (faction_slot_eq, ":faction_no", slot_faction_marshall, ":troop_no"),
           (faction_slot_eq, ":faction_no", slot_faction_ai_state, sfai_attacking_center),
           (faction_get_slot, ":faction_object", ":faction_no", slot_faction_ai_object),
+          # Recheck stored campaign targets before issuing a marshal siege order.
+          (call_script, "script_457_siege_target_allowed", ":faction_object", ":faction_no"),
+          (eq, reg0, 1),
 
           (assign, ":action", spai_besieging_center),
           (assign, ":object", ":faction_object"),
@@ -63473,6 +63476,9 @@ scripts = [
 
             (store_distance_to_party_from_party, ":distance", ":center_no", ":party_no"),
             (lt, ":distance", 50),
+            # Local expansion doctrine: test distance from owned territory, not this lord.
+            (call_script, "script_457_siege_target_allowed", ":center_no", ":faction_no"),
+            (eq, reg0, 1),
             (call_script, "script_457_refresh_target_intel", ":center_no"),
             # Independent lords use the same wall/relief estimate as campaign planners.
             (party_get_slot, ":center_strength", ":center_no", slot_party_cached_strength),
@@ -68830,6 +68836,12 @@ scripts = [
         (assign, ":result", -1),
         (assign, ":explainer_string", "str_center_is_friendly"),
         #(assign, ":reason_is_obvious", 1),
+      (else_try),
+        # Reject distant unclaimed sieges before military viability/scoring.
+        (call_script, "script_457_siege_target_allowed", ":potential_target", ":faction_no"),
+        (eq, reg0, 0),
+        (assign, ":result", -1),
+        (assign, ":explainer_string", "str_center_party_to_far_away"),
       (else_try),
         (is_between, ":potential_target", walled_centers_begin, walled_centers_end),
         (assign, ":faction_of_besieger_party", -1),
@@ -107887,6 +107899,39 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (lt, reg0, 0),
       (assign, reg0, 218),
     (try_end),
+  ]),
+  # AI-only geographical eligibility; existing military and diplomacy checks still apply.
+  # INPUT: target center, attacking faction. OUTPUT: reg0 = 1 allowed, 0 vetoed.
+  # Distance follows the current frontier; claims and landless recovery are exempt.
+  ("457_siege_target_allowed", [
+    (store_script_param, ":target", 1),
+    (store_script_param, ":faction", 2),
+    (assign, ":allowed", 1),
+    (assign, ":limit", -1),
+    (try_begin),
+      (this_or_next|eq, ":faction", "fac_kingdom_22"), #Mauritania
+      (eq, ":faction", "fac_kingdom_37"), # Lakhmids
+      (assign, ":limit", ai_siege_lakhmid_frontier_limit),
+    (else_try),
+      (this_or_next|eq, ":faction", "fac_kingdom_16"), #kartli
+      (this_or_next|eq, ":faction", "fac_kingdom_24"), #lazika-egrisi
+      (this_or_next|eq, ":faction", "fac_kingdom_28"), #Arran
+      (this_or_next|eq, ":faction", "fac_kingdom_32"), #Scotii
+      (eq, ":faction", "fac_kingdom_5"), # Picts
+      (assign, ":limit", ai_siege_pict_frontier_limit),
+    (try_end),
+    (try_begin),
+      (ge, ":limit", 0),
+      (is_between, ":target", walled_centers_begin, walled_centers_end),
+      (neg|faction_slot_eq, ":faction", slot_faction_leader, "trp_player"),
+      (call_script, "script_457_frontier_distance", ":target", ":faction"),
+      (gt, reg1, 0), # no extra restriction for a faction with no walled holdings
+      (gt, reg0, ":limit"),
+      (call_script, "script_457_center_has_claim", ":target", ":faction"),
+      (eq, reg0, 0),
+      (assign, ":allowed", 0),
+    (try_end),
+    (assign, reg0, ":allowed"),
   ]),
 
 ]

@@ -3459,6 +3459,10 @@ ai_frontier_max_percent = 150
 ai_frontier_shortlist_distance = 45
 ai_frontier_travel_cost_floor = 5
 
+# AI-only siege reach from the closest currently held walled center.
+ai_siege_lakhmid_frontier_limit = 45
+ai_siege_pict_frontier_limit = 20
+
 slot_faction_457_frontier_revision = 1600 # per-faction territorial generation
 slot_faction_457_frontier_checked_hour = 1601 # hour + 1; stored on fac_neutral
 slot_faction_457_log_next_cleanup = 1602 # stored on fac_neutral

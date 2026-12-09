@@ -3854,7 +3854,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("i_am_following_the_marshals_orders", "I am following the marshal's orders."),
   ("the_marshal_has_given_me_this_command", "The marshal has given me this command."),
   ("i_am_answering_the_marshals_summons", "I am answering the marshal's summons."),
-  ("our_realm_needs_my_support_there_is_enemy_raiding_one_of_our_villages_which_is_not_to_far_from_here_i_am_going_there", "Our realm needs my support. There is enemy raiding one of our villages which is not to far from here. I am going there."),
+  ("our_realm_needs_my_support_there_is_enemy_raiding_one_of_our_villages_which_is_not_to_far_from_here_i_am_going_there", "Our realm needs my support. There is enemy raiding one of our villages which is not too far from here. I am going there."),
   ("the_marshal_has_issued_a_summons", "The marshal has issued a summons."),
   ("comradeinarms", "comrade-in-arms."),
   ("i_am_supporting_my_s11_s10", "I am supporting my {s11} {s10}."),

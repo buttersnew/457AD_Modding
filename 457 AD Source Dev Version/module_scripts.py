@@ -2373,9 +2373,9 @@ scripts = [
     (troop_set_slot, "trp_knight_25_2", slot_troop_banner_scene_prop, "spr_banner_empire_b20"),
     (troop_set_slot, "trp_knight_25_3", slot_troop_banner_scene_prop, "spr_banner_empire_b21"),
     (troop_set_slot, "trp_knight_26_1", slot_troop_banner_scene_prop, "spr_banner_kingdom_29"),
-    (troop_set_slot, "trp_knight_38_1", slot_troop_banner_scene_prop, "spr_banner_kingdom_41"), # own kingdom standard
-    (troop_set_slot, "trp_knight_38_2", slot_troop_banner_scene_prop, "spr_banner_kingdom_41"), # own kingdom standard
-    (troop_set_slot, "trp_knight_39_1", slot_troop_banner_scene_prop, "spr_banner_kingdom_42"), # own kingdom standard
+    (troop_set_slot, "trp_knight_38_1", slot_troop_banner_scene_prop, "spr_banner_kingdom_41"),
+    (troop_set_slot, "trp_knight_38_2", slot_troop_banner_scene_prop, "spr_banner_kingdom_41"),
+    (troop_set_slot, "trp_knight_39_1", slot_troop_banner_scene_prop, "spr_banner_kingdom_42"),
     #alans
     (troop_set_slot, "trp_knight_27_1", slot_troop_banner_scene_prop, "spr_banner_empire_a07"),
     (troop_set_slot, "trp_knight_27_2", slot_troop_banner_scene_prop, "spr_banner_empire_a08"),

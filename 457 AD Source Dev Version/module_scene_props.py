@@ -1345,6 +1345,8 @@ scene_props = [
   ("banner_kingdom_37", 0, "banner_kingdom_37", "0", []),
   ("banner_kingdom_38", 0, "banner_kingdom_38", "0", []),
   ("banner_kingdom_39", 0, "banner_kingdom_39", "0", []),
+  ("banner_kingdom_41", 0, "banner_kingdom_41", "0", []),
+  ("banner_kingdom_42", 0, "banner_kingdom_42", "0", []),
 
   ("banner_end", 0, "banner_a15", "0", []),
 
@@ -5791,8 +5793,4 @@ scene_props = [
 ("alano_yurt",0,"alano_yurt","bo_alano_yurt",[]),
 ("alano_tent_01",0,"Alantent1","bo_Alantent1",[]),
 ("alano_tent_02",0,"AlanTent2","bo_AlanTent2",[]),
-
-
-  ("banner_kingdom_41", 0, "banner_kingdom_41", "0", []),
-  ("banner_kingdom_42", 0, "banner_kingdom_42", "0", []),
 ]

@@ -863,11 +863,15 @@ simple_triggers = [
 	(store_time_of_day, ":oclock"),
 	(store_current_day, ":day_mod"),
 	(val_mod, ":day_mod", 8),	#eighth the rate of incidents moto chief
+	# Proportional hourly partitions cover the whole village range, including the tail.
 	(store_sub, ":num_villages", villages_end, villages_begin),
-	(val_div, ":num_villages", 23),
 	(store_mul, ":start_village", ":oclock", ":num_villages"),
+	(val_div, ":start_village", 24),
 	(val_add, ":start_village", villages_begin),
-	(store_add, ":end_village", ":start_village", ":num_villages"),
+	(store_add, ":next_hour", ":oclock", 1),
+	(store_mul, ":end_village", ":next_hour", ":num_villages"),
+	(val_div, ":end_village", 24),
+	(val_add, ":end_village", villages_begin),
 	(val_min, ":end_village", villages_end),
 	#MOTO ramp up border incidents
 	(try_for_range, ":acting_village", ":start_village", ":end_village"),

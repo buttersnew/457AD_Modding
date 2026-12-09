@@ -982,21 +982,40 @@ scripts = [
     (party_set_slot, "p_village_140", slot_village_bound_center, "p_town_19"),
     # Nile/Red Sea: reserve historically regional village affiliations before automatic binding.
     (party_set_slot, "p_village_104", slot_village_bound_center, "p_castle_9"),
-    (party_set_slot, "p_village_251", slot_village_bound_center, "p_castle_9"),
-    (party_set_slot, "p_village_252", slot_village_bound_center, "p_castle_9"),
-    (party_set_slot, "p_village_256", slot_village_bound_center, "p_castle_9"),
+    (party_set_slot, "p_village_251", slot_village_bound_center, "p_town_56"),
+    (party_set_slot, "p_village_256", slot_village_bound_center, "p_castle_138"),
     (party_set_slot, "p_village_323", slot_village_bound_center, "p_town_42"),
     (party_set_slot, "p_village_255", slot_village_bound_center, "p_town_42"),
     (party_set_slot, "p_village_254", slot_village_bound_center, "p_castle_80"),
     (party_set_slot, "p_village_322", slot_village_bound_center, "p_castle_81"),
     (party_set_slot, "p_village_253", slot_village_bound_center, "p_castle_130"),
     (party_set_slot, "p_village_324", slot_village_bound_center, "p_town_42"),
-    (party_set_slot, "p_village_325", slot_village_bound_center, "p_castle_131"),
-    (party_set_slot, "p_village_326", slot_village_bound_center, "p_castle_131"),
-    (party_set_slot, "p_village_327", slot_village_bound_center, "p_castle_131"),
-    (party_set_slot, "p_village_328", slot_village_bound_center, "p_castle_132"),
+    (party_set_slot, "p_village_325", slot_village_bound_center, "p_castle_135"),
+    (party_set_slot, "p_village_326", slot_village_bound_center, "p_castle_135"),
+    (party_set_slot, "p_village_327", slot_village_bound_center, "p_castle_135"),
+    (party_set_slot, "p_village_328", slot_village_bound_center, "p_castle_136"),
     (party_set_slot, "p_village_329", slot_village_bound_center, "p_castle_132"),
     (party_set_slot, "p_village_330", slot_village_bound_center, "p_castle_133"),
+    # East Africa phase 2: reserve all new village bindings before automatic passes.
+    (party_set_slot, "p_village_212", slot_village_bound_center, "p_town_55"),
+    (party_set_slot, "p_village_109", slot_village_bound_center, "p_town_21"),
+    (party_set_slot, "p_village_92", slot_village_bound_center, "p_town_21"), # Paraetonium: western Egyptian coastal village
+    (party_set_slot, "p_village_189", slot_village_bound_center, "p_castle_137"),
+    (party_set_slot, "p_village_331", slot_village_bound_center, "p_town_55"),
+    (party_set_slot, "p_village_332", slot_village_bound_center, "p_town_55"),
+    (party_set_slot, "p_village_333", slot_village_bound_center, "p_town_56"),
+    (party_set_slot, "p_village_334", slot_village_bound_center, "p_town_56"),
+    (party_set_slot, "p_village_335", slot_village_bound_center, "p_castle_134"),
+    (party_set_slot, "p_village_336", slot_village_bound_center, "p_town_42"),
+    (party_set_slot, "p_village_337", slot_village_bound_center, "p_town_42"),
+    (party_set_slot, "p_village_338", slot_village_bound_center, "p_castle_130"),
+    (party_set_slot, "p_village_339", slot_village_bound_center, "p_castle_130"),
+    (party_set_slot, "p_village_340", slot_village_bound_center, "p_castle_80"),
+    (party_set_slot, "p_village_341", slot_village_bound_center, "p_castle_81"),
+    (party_set_slot, "p_village_342", slot_village_bound_center, "p_castle_135"),
+    (party_set_slot, "p_village_343", slot_village_bound_center, "p_castle_131"),
+    (party_set_slot, "p_village_344", slot_village_bound_center, "p_castle_136"),
+    (party_set_slot, "p_village_345", slot_village_bound_center, "p_castle_136"),
     #pass 1: Give one village to each castle
     (try_for_range, ":cur_center", castles_begin, castles_end),
         (neq, ":cur_center", "p_castle_44"),
@@ -1009,6 +1028,11 @@ scripts = [
         (neq, ":cur_center", "p_castle_131"),
         (neq, ":cur_center", "p_castle_132"),
         (neq, ":cur_center", "p_castle_133"),
+        (neq, ":cur_center", "p_castle_134"),
+        (neq, ":cur_center", "p_castle_135"),
+        (neq, ":cur_center", "p_castle_136"),
+        (neq, ":cur_center", "p_castle_137"),
+        (neq, ":cur_center", "p_castle_138"),
         (assign, ":min_dist", 999999),
         (assign, ":min_dist_village", -1),
         (try_for_range, ":cur_village", villages_begin, villages_end),
@@ -1207,8 +1231,8 @@ scripts = [
     (party_set_slot, "p_village_76", slot_village_bound_center, "p_town_27"),
     (store_faction_of_party, ":town_faction", "p_town_27"),
     (call_script, "script_give_center_to_faction_aux", "p_village_76", ":town_faction"),
-    (party_set_slot, "p_village_189", slot_village_bound_center, "p_town_21"),
-    (store_faction_of_party, ":town_faction", "p_town_21"),
+    (party_set_slot, "p_village_189", slot_village_bound_center, "p_castle_137"),
+    (store_faction_of_party, ":town_faction", "p_castle_137"),
     (call_script, "script_give_center_to_faction_aux", "p_village_189", ":town_faction"),
     (party_set_slot, "p_village_82", slot_village_bound_center, "p_castle_64"),
     (store_faction_of_party, ":town_faction", "p_castle_64"),
@@ -2024,6 +2048,22 @@ scripts = [
     (party_set_slot, "p_castle_133", slot_town_castle, "scn_castle_80_interior"),
     (party_set_slot, "p_castle_133", slot_town_prison, "scn_castle_80_prison"),
 
+    # East African phase 2 fortress scene reuse.
+    (party_set_slot, "p_castle_134", slot_castle_exterior, "scn_castle_40_exterior_var6_gate_town_medi"),
+    (party_set_slot, "p_castle_134", slot_town_castle, "scn_castle_34_interior"),
+    (party_set_slot, "p_castle_134", slot_town_prison, "scn_castle_34_prison"),
+    (party_set_slot, "p_castle_135", slot_castle_exterior, "scn_dumatha_exterior"),
+    (party_set_slot, "p_castle_135", slot_town_castle, "scn_castle_80_interior"),
+    (party_set_slot, "p_castle_135", slot_town_prison, "scn_castle_80_prison"),
+    (party_set_slot, "p_castle_136", slot_castle_exterior, "scn_dumatha_exterior"),
+    (party_set_slot, "p_castle_136", slot_town_castle, "scn_castle_80_interior"),
+    (party_set_slot, "p_castle_136", slot_town_prison, "scn_castle_80_prison"),
+    (party_set_slot, "p_castle_137", slot_castle_exterior, "scn_castle_40_exterior_var6_gate_town_medi"),
+    (party_set_slot, "p_castle_137", slot_town_castle, "scn_castle_34_interior"),
+    (party_set_slot, "p_castle_137", slot_town_prison, "scn_castle_34_prison"),
+    (party_set_slot, "p_castle_138", slot_castle_exterior, "scn_castle_40_exterior_var6_gate_town_medi"),
+    (party_set_slot, "p_castle_138", slot_town_castle, "scn_castle_34_interior"),
+    (party_set_slot, "p_castle_138", slot_town_prison, "scn_castle_34_prison"),
     (party_set_slot,"p_castle_84", slot_castle_exterior, "scn_castle_84_exterior"), #Ulpia_Traiana_Sarmizegetusa
     (party_set_slot,"p_castle_84", slot_town_castle, "scn_castle_73_interior"),
     (party_set_slot,"p_castle_84", slot_town_prison, "scn_castle_73_prison"),
@@ -2376,6 +2416,8 @@ scripts = [
     (troop_set_slot, "trp_knight_38_1", slot_troop_banner_scene_prop, "spr_banner_kingdom_41"),
     (troop_set_slot, "trp_knight_38_2", slot_troop_banner_scene_prop, "spr_banner_kingdom_41"),
     (troop_set_slot, "trp_knight_39_1", slot_troop_banner_scene_prop, "spr_banner_kingdom_42"),
+    (troop_set_slot, "trp_knight_26_2", slot_troop_banner_scene_prop, "spr_banner_kingdom_29"),
+    (troop_set_slot, "trp_knight_39_2", slot_troop_banner_scene_prop, "spr_banner_kingdom_42"),
     #alans
     (troop_set_slot, "trp_knight_27_1", slot_troop_banner_scene_prop, "spr_banner_empire_a07"),
     (troop_set_slot, "trp_knight_27_2", slot_troop_banner_scene_prop, "spr_banner_empire_a08"),
@@ -2746,6 +2788,13 @@ scripts = [
     (call_script, "script_give_center_to_faction_aux", "p_castle_123", "fac_kingdom_6"),
 
 	#lakhmids
+    (call_script, "script_give_center_to_faction_aux", "p_town_55", "fac_kingdom_2"),
+    (call_script, "script_give_center_to_faction_aux", "p_town_56", "fac_kingdom_2"),
+    (call_script, "script_give_center_to_faction_aux", "p_castle_134", "fac_kingdom_2"),
+    (call_script, "script_give_center_to_faction_aux", "p_castle_135", "fac_kingdom_38"),
+    (call_script, "script_give_center_to_faction_aux", "p_castle_136", "fac_kingdom_39"),
+    (call_script, "script_give_center_to_faction_aux", "p_castle_137", "fac_kingdom_2"),
+    (call_script, "script_give_center_to_faction_aux", "p_castle_138", "fac_kingdom_2"),
     (call_script, "script_give_center_to_faction_aux", "p_town_54", "fac_kingdom_37"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_44", "fac_kingdom_37"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_128", "fac_kingdom_37"),
@@ -2920,9 +2969,34 @@ scripts = [
     (call_script, "script_give_center_to_lord", "p_village_325", "trp_knight_38_1", 0),
     (call_script, "script_give_center_to_lord", "p_village_326", "trp_knight_38_2", 0),
     (call_script, "script_give_center_to_lord", "p_village_327", "trp_kingdom_38_lord", 0),
-    (call_script, "script_give_center_to_lord", "p_village_328", "trp_knight_39_1", 0),
+    (call_script, "script_give_center_to_lord", "p_village_328", "trp_knight_39_2", 0),
     (call_script, "script_give_center_to_lord", "p_village_329", "trp_kingdom_39_lord", 0),
     (call_script, "script_give_center_to_lord", "p_village_330", "trp_knight_26_1", 0),
+    # East Africa phase 2 starting fiefs.
+    (call_script, "script_give_center_to_lord", "p_castle_80", "trp_knight_26_2", 0),
+    (call_script, "script_give_center_to_lord", "p_village_254", "trp_knight_26_2", 0),
+    (call_script, "script_give_center_to_lord2", "p_town_55", "trp_knight_2_6", 0),
+    (call_script, "script_give_center_to_lord2", "p_town_56", "trp_knight_2_4", 0),
+    (call_script, "script_give_center_to_lord2", "p_castle_134", "trp_knight_2_6", 0),
+    (call_script, "script_give_center_to_lord", "p_castle_135", "trp_knight_38_1", 0),
+    (call_script, "script_give_center_to_lord", "p_castle_136", "trp_knight_39_1", 0),
+    (call_script, "script_give_center_to_lord2", "p_castle_137", "trp_knight_2_6", 0),
+    (call_script, "script_give_center_to_lord2", "p_castle_138", "trp_knight_2_4", 0),
+    (call_script, "script_give_center_to_lord", "p_village_331", "trp_knight_2_4", 0),
+    (call_script, "script_give_center_to_lord", "p_village_332", "trp_knight_2_4", 0),
+    (call_script, "script_give_center_to_lord", "p_village_333", "trp_knight_2_4", 0),
+    (call_script, "script_give_center_to_lord", "p_village_334", "trp_knight_2_4", 0),
+    (call_script, "script_give_center_to_lord", "p_village_335", "trp_knight_2_6", 0),
+    (call_script, "script_give_center_to_lord", "p_village_336", "trp_knight_25_1", 0),
+    (call_script, "script_give_center_to_lord", "p_village_337", "trp_knight_25_3", 0),
+    (call_script, "script_give_center_to_lord", "p_village_338", "trp_knight_25_2", 0),
+    (call_script, "script_give_center_to_lord", "p_village_339", "trp_knight_25_2", 0),
+    (call_script, "script_give_center_to_lord", "p_village_340", "trp_knight_26_2", 0),
+    (call_script, "script_give_center_to_lord", "p_village_341", "trp_kingdom_26_lord", 0),
+    (call_script, "script_give_center_to_lord", "p_village_342", "trp_knight_38_1", 0),
+    (call_script, "script_give_center_to_lord", "p_village_343", "trp_knight_38_2", 0),
+    (call_script, "script_give_center_to_lord", "p_village_344", "trp_knight_39_1", 0),
+    (call_script, "script_give_center_to_lord", "p_village_345", "trp_knight_39_2", 0),
     (call_script, "script_give_center_to_lord", "p_town_43", "trp_kingdom_27_lord", 0),
     (call_script, "script_give_center_to_lord", "p_town_44", "trp_kingdom_23_lord", 0),
 
@@ -2992,7 +3066,7 @@ scripts = [
     (troop_set_slot, "trp_kingdom_5_pretender", slot_troop_home, "p_town_15"),
     (troop_set_slot, "trp_kingdom_6_pretender", slot_troop_home, "p_town_20"),
 
-    (troop_set_slot, "trp_knight_2_6", slot_troop_home, "p_town_21"), #Home is alexandria
+    (troop_set_slot, "trp_knight_2_6", slot_troop_home, "p_town_55"), # Arsinoe: new regional seat
  	  #add ancestral fiefs to home slots (mods not using standard NPCs should remove this)
 	  #Also the primary six towns:
     (troop_set_slot, "trp_kingdom_1_lord", slot_troop_home, "p_town_13"),
@@ -3025,9 +3099,9 @@ scripts = [
     (troop_set_slot, "trp_knight_25_2", slot_troop_home, "p_castle_130"), # Tantani at Primis
     (troop_set_slot, "trp_kingdom_38_lord", slot_troop_home, "p_castle_131"),
     (troop_set_slot, "trp_kingdom_39_lord", slot_troop_home, "p_castle_132"),
-    (troop_set_slot, "trp_knight_38_1", slot_troop_home, "p_castle_131"),
+    (troop_set_slot, "trp_knight_38_1", slot_troop_home, "p_castle_135"),
     (troop_set_slot, "trp_knight_38_2", slot_troop_home, "p_castle_131"),
-    (troop_set_slot, "trp_knight_39_1", slot_troop_home, "p_castle_132"),
+    (troop_set_slot, "trp_knight_39_1", slot_troop_home, "p_castle_136"),
     (troop_set_slot, "trp_kingdom_26_lord", slot_troop_home, "p_castle_81"),
     (troop_set_slot, "trp_kingdom_27_lord", slot_troop_home, "p_town_43"),
     (troop_set_slot, "trp_kingdom_29_lord", slot_troop_home, "p_castle_68"),
@@ -3037,6 +3111,8 @@ scripts = [
     (troop_set_slot, "trp_knight_34_2", slot_troop_home, "p_castle_111"),
     (troop_set_slot, "trp_kingdom_35_lord", slot_troop_home, "p_castle_113"), #mordvin
     (troop_set_slot, "trp_kingdom_36_lord", slot_troop_home, "p_town_52"),
+    (troop_set_slot, "trp_knight_26_2", slot_troop_home, "p_castle_80"),
+    (troop_set_slot, "trp_knight_39_2", slot_troop_home, "p_castle_132"),
     (troop_set_slot, "trp_kingdom_37_lord", slot_troop_home, "p_town_54"),
     (troop_set_slot, "trp_knight_37_1", slot_troop_home, "p_castle_128"),
     (troop_set_slot, "trp_knight_37_2", slot_troop_home, "p_castle_129"),
@@ -3083,15 +3159,37 @@ scripts = [
     (try_end),
 
     ##set special culture for centers
+    (party_set_slot, "p_town_55", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_town_56", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_castle_134", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_castle_135", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_castle_136", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_331", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_332", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_333", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_334", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_335", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_336", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_337", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_338", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_339", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_340", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_341", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_342", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_343", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_344", slot_center_culture, "fac_culture_15"),
+    (party_set_slot, "p_village_345", slot_center_culture, "fac_culture_15"),
     # Egyptian and Arabian regional cultures; political ownership is unchanged.
+    (party_set_slot, "p_town_21", slot_center_culture, "fac_culture_empire"), # Alexandria: mixed imperial urban recruitment
     (party_set_slot, "p_castle_9", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_97", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_castle_137", slot_center_culture, "fac_culture_coptic"),
     (party_set_slot, "p_village_104", slot_center_culture, "fac_culture_coptic"),
     (party_set_slot, "p_village_109", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_village_92", slot_center_culture, "fac_culture_coptic"), # Paraetonium
     (party_set_slot, "p_village_189", slot_center_culture, "fac_culture_coptic"),
     (party_set_slot, "p_village_212", slot_center_culture, "fac_culture_coptic"),
     (party_set_slot, "p_village_251", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_252", slot_center_culture, "fac_culture_coptic"),
+    (party_set_slot, "p_castle_138", slot_center_culture, "fac_culture_coptic"),
     (party_set_slot, "p_village_256", slot_center_culture, "fac_culture_coptic"), # Philae, Roman Egyptian frontier
     (party_set_slot, "p_castle_44", slot_center_culture, "fac_culture_arabic"),
     (party_set_slot, "p_castle_49", slot_center_culture, "fac_culture_arabic"),
@@ -3463,6 +3561,11 @@ scripts = [
         (try_end),
     (try_end),
 
+    (party_set_slot, "p_village_331", slot_castle_exterior, "scn_village_desert_4"),
+    (party_set_slot, "p_village_332", slot_castle_exterior, "scn_village_desert_4"),
+    (party_set_slot, "p_village_333", slot_castle_exterior, "scn_village_desert_4"),
+    (party_set_slot, "p_village_334", slot_castle_exterior, "scn_village_desert_1"),
+    (party_set_slot, "p_village_335", slot_castle_exterior, "scn_village_desert_1"),
     (party_set_slot,"p_village_13", slot_castle_exterior, "scn_village_13"),
     (party_set_slot,"p_village_14", slot_castle_exterior, "scn_village_14"),
     (party_set_slot,"p_village_29", slot_castle_exterior, "scn_village_roman_2"), #post roman
@@ -3481,7 +3584,7 @@ scripts = [
     (party_set_slot,"p_village_91", slot_castle_exterior, "scn_village_91"),
     (party_set_slot,"p_village_94", slot_castle_exterior, "scn_village_94"),
     (party_set_slot,"p_village_95", slot_castle_exterior, "scn_village_desert_1"),
-    (party_set_slot,"p_village_97", slot_castle_exterior, "scn_village_97"),
+    # Pelusium is now a castle; its former village scene is retained as an unused asset.
     (party_set_slot,"p_village_102", slot_castle_exterior, "scn_village_desert_3"),
     (party_set_slot,"p_village_105", slot_castle_exterior, "scn_village_desert_1"),
     (party_set_slot,"p_village_108", slot_castle_exterior, "scn_village_desert_1"),
@@ -4044,7 +4147,9 @@ scripts = [
       (eq, ":faction_no", "fac_kingdom_6"),
       (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_zoroastrianism),
   (else_try),
-      (this_or_next|eq, ":faction_no", "fac_kingdom_25"),
+      (eq, ":faction_no", "fac_kingdom_25"),
+      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_christian_chalcedonian), # Migi court: design abstraction
+  (else_try),
       (this_or_next|eq, ":faction_no", "fac_kingdom_26"),
       (this_or_next|eq, ":faction_no", "fac_kingdom_38"),
       (eq, ":faction_no", "fac_kingdom_39"),
@@ -4125,7 +4230,7 @@ scripts = [
   (party_set_slot,"p_village_80",slot_center_religion, slot_religion_paganism), # Paganism
   (party_set_slot,"p_village_84",slot_center_religion, slot_religion_christian_arian), # Arian christianity
   (party_set_slot,"p_village_92",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
-  (party_set_slot,"p_village_97",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
+  (party_set_slot,"p_castle_137",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_village_102",slot_center_religion, slot_religion_christian_nestorian), # Nestorian Christianity
   (party_set_slot,"p_village_104",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_village_105",slot_center_religion, slot_religion_christian_nestorian), # Nestorian Christianity
@@ -4152,8 +4257,31 @@ scripts = [
   (party_set_slot,"p_village_214",slot_center_religion, slot_religion_roman_paganism), # Roman pagansim
   (party_set_slot,"p_village_229",slot_center_religion, slot_religion_christian_chalcedonian), # Roman christianity
   (party_set_slot,"p_village_251",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
-  (party_set_slot,"p_village_252",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
+  (party_set_slot,"p_castle_138",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_village_256",slot_center_religion, slot_religion_roman_paganism), # Philae: Isis sanctuary still active in 457; mixed population abstracted
+    (party_set_slot, "p_town_55", slot_center_religion, slot_religion_christian_miaphysite),
+    (party_set_slot, "p_town_56", slot_center_religion, slot_religion_christian_miaphysite),
+    (party_set_slot, "p_castle_134", slot_center_religion, slot_religion_christian_miaphysite),
+    (party_set_slot, "p_castle_135", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_castle_136", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_village_331", slot_center_religion, slot_religion_christian_miaphysite),
+    (party_set_slot, "p_village_332", slot_center_religion, slot_religion_christian_miaphysite),
+    (party_set_slot, "p_village_333", slot_center_religion, slot_religion_christian_miaphysite),
+    (party_set_slot, "p_village_334", slot_center_religion, slot_religion_christian_miaphysite),
+    (party_set_slot, "p_village_335", slot_center_religion, slot_religion_christian_miaphysite),
+    (party_set_slot, "p_village_336", slot_center_religion, slot_religion_christian_chalcedonian),
+    (party_set_slot, "p_village_337", slot_center_religion, slot_religion_christian_chalcedonian),
+    (party_set_slot, "p_village_338", slot_center_religion, slot_religion_christian_chalcedonian),
+    (party_set_slot, "p_village_339", slot_center_religion, slot_religion_christian_chalcedonian),
+    (party_set_slot, "p_village_340", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_village_341", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_village_342", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_village_343", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_village_344", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_village_345", slot_center_religion, slot_religion_roman_paganism),
+  # Older Nile cults persist despite the Christian-leaning Migi court.
+  (party_set_slot, "p_village_255", slot_center_religion, slot_religion_roman_paganism), # Ballana
+  (party_set_slot, "p_village_323", slot_center_religion, slot_religion_roman_paganism), # Qustul
   (party_set_slot,"p_village_264",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_village_265",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_castle_3",slot_center_religion, slot_religion_christian_chalcedonian), # Roman christianity
@@ -4181,6 +4309,7 @@ scripts = [
   (party_set_slot,"p_town_16",slot_center_religion, slot_religion_christian_chalcedonian),
   (party_set_slot,"p_town_17",slot_center_religion, slot_religion_christian_arian), # Arian christianity
   (party_set_slot,"p_town_21",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
+  (party_set_slot, "p_castle_9", slot_center_religion, slot_religion_christian_miaphysite), # Egyptian local population
   (party_set_slot,"p_town_23",slot_center_religion, slot_religion_christian_chalcedonian), # Roman christianity
   (party_set_slot,"p_town_36",slot_center_religion, slot_religion_christian_chalcedonian), # Roman christianity
   (party_set_slot,"p_castle_93",slot_center_religion, slot_religion_paganism),
@@ -4294,10 +4423,9 @@ scripts = [
   (troop_set_slot, "trp_knight_7_1", slot_troop_religion, slot_religion_christian_chalcedonian), # Christian - Paul
   (troop_set_slot, "trp_kingdom_15_lady_1", slot_troop_religion, slot_religion_christian_chalcedonian), #Eudocia was a chalcedonian christian, married to an arian
   (troop_set_slot, "trp_knight_16_5", slot_troop_religion, slot_religion_zoroastrianism), # Zoroastrian - Varksen
-  (troop_set_slot, "trp_knight_25_1", slot_troop_religion, slot_religion_christian_miaphysite), # Coptic - Nubian lord 1
-  (troop_set_slot, "trp_knight_25_2", slot_troop_religion, slot_religion_christian_miaphysite), # Coptic - Nubian lord 2
-  (troop_set_slot, "trp_kingdom_25_lady_4", slot_troop_religion, slot_religion_roman_paganism), # fictional
-  (troop_set_slot, "trp_kingdom_25_lady_5", slot_troop_religion, slot_religion_roman_paganism), # fictional
+  (troop_set_slot, "trp_knight_25_3", slot_troop_religion, slot_religion_roman_paganism), # Silko: gameplay reconstruction; old cults
+  (troop_set_slot, "trp_kingdom_25_lady_4", slot_troop_religion, slot_religion_christian_chalcedonian), # Mnipilde
+  (troop_set_slot, "trp_kingdom_25_lady_5", slot_troop_religion, slot_religion_christian_chalcedonian), # Asta
   (troop_set_slot, "trp_kingdom_26_lady_2", slot_troop_religion, slot_religion_roman_paganism), # fictional
   (troop_set_slot, "trp_kingdom_26_lady_3", slot_troop_religion, slot_religion_roman_paganism), # fictional
   (troop_set_slot, "trp_kingdom_2_pretender", slot_troop_religion, slot_religion_christian_arian), # patricus
@@ -11261,6 +11389,8 @@ scripts = [
     (troop_set_slot, "trp_kingdom_39_lord", slot_troop_age, 46),
     (troop_set_slot, "trp_knight_38_1", slot_troop_age, 39),
     (troop_set_slot, "trp_knight_38_2", slot_troop_age, 34),
+    (troop_set_slot, "trp_knight_26_2", slot_troop_age, 43),
+    (troop_set_slot, "trp_knight_39_2", slot_troop_age, 45),
     (troop_set_slot, "trp_knight_39_1", slot_troop_age, 37),
     (troop_set_slot, "trp_knight_6_14", slot_troop_age, 42),
     (troop_set_slot, "trp_knight_6_13", slot_troop_age, 25),
@@ -12005,7 +12135,7 @@ scripts = [
   (troop_set_slot, "trp_kingdom_26_lady_2", slot_troop_spouse, -1),
   (troop_set_slot, "trp_kingdom_26_lady_2", slot_troop_betrothed, -1),
   (troop_set_slot, "trp_kingdom_26_lady_3", slot_troop_father, "trp_knight_26_1"),
-  (troop_set_slot, "trp_kingdom_26_lady_3", slot_troop_mother, -1),
+  (troop_set_slot, "trp_kingdom_26_lady_3", slot_troop_mother, "trp_kingdom_26_lady_1"), # Haddey
   (troop_set_slot, "trp_kingdom_26_lady_3", slot_troop_spouse, -1),
   (troop_set_slot, "trp_kingdom_26_lady_3", slot_troop_betrothed, -1),
 
@@ -12301,6 +12431,8 @@ scripts = [
     (troop_set_slot, "trp_kingdom_39_lord", slot_lord_reputation_type, lrep_martial),
     (troop_set_slot, "trp_knight_38_1", slot_lord_reputation_type, lrep_upstanding),
     (troop_set_slot, "trp_knight_38_2", slot_lord_reputation_type, lrep_cunning),
+    (troop_set_slot, "trp_knight_26_2", slot_lord_reputation_type, lrep_cunning),
+    (troop_set_slot, "trp_knight_39_2", slot_lord_reputation_type, lrep_martial),
     (troop_set_slot, "trp_knight_39_1", slot_lord_reputation_type, lrep_goodnatured),
     (troop_set_slot, "trp_knight_6_14", slot_lord_reputation_type, lrep_cunning),
     (troop_set_slot, "trp_knight_21_1", slot_lord_reputation_type, lrep_selfrighteous), #odoacer
@@ -12458,7 +12590,7 @@ scripts = [
 	  #Ecbatana - 2 routes + t7, t17, t19
       (call_script, "script_set_trade_route_between_centers", "p_town_20", "p_town_26"), #Rhagae
       (call_script, "script_set_trade_route_between_centers", "p_town_20", "p_town_22"), #Jerusalem
-      (call_script, "script_set_trade_route_between_centers", "p_town_20", "p_town_42"), #Pachoras
+
 
 	  #Alexandria - 3 routes + t8, t10, t11, t13, t19
       (call_script, "script_set_trade_route_between_centers", "p_town_21", "p_town_6"), #Constantinople
@@ -12524,7 +12656,7 @@ scripts = [
       (call_script, "script_set_trade_route_between_centers", "p_town_35", "p_town_3"), #tolosa
       (call_script, "script_set_trade_route_between_centers", "p_town_35", "p_town_17"), #carthago
       (call_script, "script_set_trade_route_between_centers", "p_town_35", "p_town_21"), #alexandria
-      (call_script, "script_set_trade_route_between_centers", "p_town_35", "p_town_42"), #pachoras
+
     #chersoneus - 3 routes + t27,
       (call_script, "script_set_trade_route_between_centers", "p_town_36", "p_town_31"), #Eburodunum
       (call_script, "script_set_trade_route_between_centers", "p_town_36", "p_town_8"), #constantinople
@@ -12550,11 +12682,13 @@ scripts = [
       (call_script, "script_set_trade_route_between_centers", "p_town_41", "p_town_10"), #Sirmium
       (call_script, "script_set_trade_route_between_centers", "p_town_41", "p_town_30"), #Aregalia
       (call_script, "script_set_trade_route_between_centers", "p_town_41", "p_town_37"), #Mshteka
-    #Pachoras - 5 routes + t20 + t35
-      (call_script, "script_set_trade_route_between_centers", "p_town_42", "p_town_4"), #Sepahan
-      (call_script, "script_set_trade_route_between_centers", "p_town_42", "p_town_21"), #Alexandria
-      (call_script, "script_set_trade_route_between_centers", "p_town_42", "p_town_28"), #Bishapur
-      (call_script, "script_set_trade_route_between_centers", "p_town_42", "p_town_40"), #Tarraco
+    # Pachoras: Nile/Egypt and eastern trade corridors; no direct Iberian or Iranian routes.
+
+      (call_script, "script_set_trade_route_between_centers", "p_town_42", "p_town_56"), # Kaine: Nile corridor
+      (call_script, "script_set_trade_route_between_centers", "p_town_42", "p_town_22"), # Jerusalem
+      (call_script, "script_set_trade_route_between_centers", "p_town_42", "p_town_38"), # Antiochea
+      (call_script, "script_set_trade_route_between_centers", "p_town_42", "p_town_54"), # Al-Hirah: alternative eastern market (gameplay abstraction)
+
     #Maghas - 3 routes + t4 + t37
       (call_script, "script_set_trade_route_between_centers", "p_town_43", "p_town_7"), #Thessalonika
       (call_script, "script_set_trade_route_between_centers", "p_town_43", "p_town_12"), #Apahida
@@ -12600,6 +12734,10 @@ scripts = [
       (call_script, "script_set_trade_route_between_centers", "p_town_52", "p_town_4"),
       (call_script, "script_set_trade_route_between_centers", "p_town_52", "p_town_43"),
 
+    (call_script, "script_set_trade_route_between_centers", "p_town_21", "p_town_55"),
+    (call_script, "script_set_trade_route_between_centers", "p_town_55", "p_town_56"),
+    (call_script, "script_set_trade_route_between_centers", "p_town_56", "p_town_22"),
+    (call_script, "script_set_trade_route_between_centers", "p_town_55", "p_town_22"),
       (call_script, "script_set_trade_route_between_centers", "p_town_54", "p_town_21"),
       (call_script, "script_set_trade_route_between_centers", "p_town_54", "p_town_22"),
       (call_script, "script_set_trade_route_between_centers", "p_town_54", "p_town_53"),
@@ -12775,6 +12913,12 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_a, "pt_kingdom_15_reinforcements_a"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_15_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_15_reinforcements_c"),
+        (try_begin),
+          (eq, ":faction_no", "fac_kingdom_26"),
+          (faction_set_slot, ":faction_no", slot_faction_reinforcements_a, "pt_blemmyan_reinforcements_a"),
+          (faction_set_slot, ":faction_no", slot_faction_reinforcements_b, "pt_blemmyan_reinforcements_b"),
+          (faction_set_slot, ":faction_no", slot_faction_reinforcements_c, "pt_blemmyan_reinforcements_c"),
+        (try_end),
       (else_try),
         (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_16"),
 
@@ -13678,6 +13822,18 @@ scripts = [
       (party_set_slot,"p_town_53", slot_town_arena_melee_3_num_teams,   2),
       (party_set_slot,"p_town_53", slot_town_arena_melee_3_team_size,   8),
 
+      (party_set_slot,"p_town_55", slot_town_arena_melee_1_num_teams,   3),
+      (party_set_slot,"p_town_55", slot_town_arena_melee_1_team_size,   3),
+      (party_set_slot,"p_town_55", slot_town_arena_melee_2_num_teams,   2),
+      (party_set_slot,"p_town_55", slot_town_arena_melee_2_team_size,   6),
+      (party_set_slot,"p_town_55", slot_town_arena_melee_3_num_teams,   2),
+      (party_set_slot,"p_town_55", slot_town_arena_melee_3_team_size,   8),
+      (party_set_slot,"p_town_56", slot_town_arena_melee_1_num_teams,   3),
+      (party_set_slot,"p_town_56", slot_town_arena_melee_1_team_size,   3),
+      (party_set_slot,"p_town_56", slot_town_arena_melee_2_num_teams,   2),
+      (party_set_slot,"p_town_56", slot_town_arena_melee_2_team_size,   6),
+      (party_set_slot,"p_town_56", slot_town_arena_melee_3_num_teams,   2),
+      (party_set_slot,"p_town_56", slot_town_arena_melee_3_team_size,   8),
       (party_set_slot,"p_town_54", slot_town_arena_melee_1_num_teams,   4),
       (party_set_slot,"p_town_54", slot_town_arena_melee_1_team_size,   3),
       (party_set_slot,"p_town_54", slot_town_arena_melee_2_num_teams,   3),
@@ -14817,7 +14973,7 @@ scripts = [
     (party_set_slot, "p_village_96", slot_center_fishing_fleet, 10),
     (party_set_slot, "p_village_91", slot_center_fishing_fleet, 10),
     (party_set_slot, "p_village_110", slot_center_fishing_fleet, 10),
-    (party_set_slot, "p_village_97", slot_center_fishing_fleet, 10),
+    (party_set_slot, "p_castle_137", slot_center_fishing_fleet, 10),
     (party_set_slot, "p_village_109", slot_center_fishing_fleet, 10),
     (party_set_slot, "p_village_92", slot_center_fishing_fleet, 10),
     (party_set_slot, "p_village_213", slot_center_fishing_fleet, 10),
@@ -14841,6 +14997,250 @@ scripts = [
     (party_set_slot, "p_village_304", slot_center_fishing_fleet, 10),
     (party_set_slot, "p_village_305", slot_center_fishing_fleet, 10),
 
+    # Nile/Red Sea village production: fixed by geography, not by nearest market owner.
+    # These are gameplay allocations in the existing production slots, not measured ancient yields.
+    (party_set_slot, "p_village_253", slot_center_acres_grain, 5500),
+    (party_set_slot, "p_village_253", slot_center_acres_dates, 2300),
+    (party_set_slot, "p_village_253", slot_center_acres_flax, 1600),
+    (party_set_slot, "p_village_253", slot_center_head_cattle, 180),
+    (party_set_slot, "p_village_253", slot_center_head_sheep, 120),
+    (party_set_slot, "p_village_253", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_255", slot_center_acres_grain, 5200),
+    (party_set_slot, "p_village_255", slot_center_acres_dates, 2500),
+    (party_set_slot, "p_village_255", slot_center_acres_flax, 1200),
+    (party_set_slot, "p_village_255", slot_center_head_cattle, 180),
+    (party_set_slot, "p_village_255", slot_center_head_sheep, 160),
+    (party_set_slot, "p_village_255", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_323", slot_center_acres_grain, 4700),
+    (party_set_slot, "p_village_323", slot_center_acres_dates, 2200),
+    (party_set_slot, "p_village_323", slot_center_acres_flax, 1000),
+    (party_set_slot, "p_village_323", slot_center_head_cattle, 160),
+    (party_set_slot, "p_village_323", slot_center_head_sheep, 160),
+    (party_set_slot, "p_village_323", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_324", slot_center_acres_grain, 5500),
+    (party_set_slot, "p_village_324", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_324", slot_center_acres_flax, 1200),
+    (party_set_slot, "p_village_324", slot_center_head_cattle, 220),
+    (party_set_slot, "p_village_324", slot_center_head_sheep, 180),
+    (party_set_slot, "p_village_324", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_325", slot_center_acres_grain, 5200),
+    (party_set_slot, "p_village_325", slot_center_acres_dates, 2000),
+    (party_set_slot, "p_village_325", slot_center_acres_flax, 1100),
+    (party_set_slot, "p_village_325", slot_center_head_cattle, 220),
+    (party_set_slot, "p_village_325", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_325", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_326", slot_center_acres_grain, 5700),
+    (party_set_slot, "p_village_326", slot_center_acres_dates, 2000),
+    (party_set_slot, "p_village_326", slot_center_acres_flax, 1300),
+    (party_set_slot, "p_village_326", slot_center_head_cattle, 240),
+    (party_set_slot, "p_village_326", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_326", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_327", slot_center_acres_grain, 4500),
+    (party_set_slot, "p_village_327", slot_center_acres_dates, 2100),
+    (party_set_slot, "p_village_327", slot_center_acres_flax, 1000),
+    (party_set_slot, "p_village_327", slot_center_head_cattle, 200),
+    (party_set_slot, "p_village_327", slot_center_head_sheep, 220),
+    (party_set_slot, "p_village_327", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_328", slot_center_acres_grain, 5000),
+    (party_set_slot, "p_village_328", slot_center_acres_dates, 1000),
+    (party_set_slot, "p_village_328", slot_center_acres_flax, 900),
+    (party_set_slot, "p_village_328", slot_center_head_cattle, 300),
+    (party_set_slot, "p_village_328", slot_center_head_sheep, 220),
+    (party_set_slot, "p_village_328", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_329", slot_center_acres_grain, 4300),
+    (party_set_slot, "p_village_329", slot_center_acres_dates, 800),
+    (party_set_slot, "p_village_329", slot_center_acres_flax, 600),
+    (party_set_slot, "p_village_329", slot_center_head_cattle, 300),
+    (party_set_slot, "p_village_329", slot_center_head_sheep, 240),
+    (party_set_slot, "p_village_329", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_322", slot_center_acres_grain, 3200),
+    (party_set_slot, "p_village_322", slot_center_acres_dates, 1700),
+    (party_set_slot, "p_village_322", slot_center_acres_flax, 600),
+    (party_set_slot, "p_village_322", slot_center_head_cattle, 130),
+    (party_set_slot, "p_village_322", slot_center_head_sheep, 220),
+    (party_set_slot, "p_village_322", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_254", slot_center_acres_grain, 350),
+    (party_set_slot, "p_village_254", slot_center_acres_dates, 0),
+    (party_set_slot, "p_village_254", slot_center_acres_flax, 0),
+    (party_set_slot, "p_village_254", slot_center_head_cattle, 50),
+    (party_set_slot, "p_village_254", slot_center_head_sheep, 180),
+    (party_set_slot, "p_village_254", slot_center_fishing_fleet, 10),
+    (party_set_slot, "p_village_254", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_330", slot_center_acres_grain, 300),
+    (party_set_slot, "p_village_330", slot_center_acres_dates, 0),
+    (party_set_slot, "p_village_330", slot_center_acres_flax, 0),
+    (party_set_slot, "p_village_330", slot_center_head_cattle, 60),
+    (party_set_slot, "p_village_330", slot_center_head_sheep, 220),
+    (party_set_slot, "p_village_330", slot_center_fishing_fleet, 8),
+    (party_set_slot, "p_village_330", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_castle_80", slot_center_acres_grain, 600),
+    (party_set_slot, "p_castle_80", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_80", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_80", slot_center_fishing_fleet, 10),
+    (party_set_slot, "p_castle_133", slot_center_acres_grain, 600),
+    (party_set_slot, "p_castle_133", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_133", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_133", slot_center_fishing_fleet, 8),
+    (party_set_slot, "p_castle_81", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_81", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_81", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_castle_130", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_130", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_130", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_castle_131", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_131", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_131", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_castle_132", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_132", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_132", slot_center_acres_dates, 500),
+
+    # East Africa phase 2: local geography, not market identity, determines production.
+    (party_set_slot, "p_town_55", slot_center_wine_presses, 0),
+    (party_set_slot, "p_town_55", slot_center_olive_presses, 0),
+    (party_set_slot, "p_town_55", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_town_55", slot_center_acres_grain, 3200),
+    (party_set_slot, "p_town_55", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_town_55", slot_center_mills, 18),
+    (party_set_slot, "p_town_55", slot_center_linen_looms, 10),
+    (party_set_slot, "p_town_55", slot_center_pottery_kilns, 8),
+    (party_set_slot, "p_town_56", slot_center_wine_presses, 0),
+    (party_set_slot, "p_town_56", slot_center_olive_presses, 0),
+    (party_set_slot, "p_town_56", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_town_56", slot_center_acres_grain, 3200),
+    (party_set_slot, "p_town_56", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_town_56", slot_center_mills, 18),
+    (party_set_slot, "p_town_56", slot_center_linen_looms, 10),
+    (party_set_slot, "p_town_56", slot_center_pottery_kilns, 8),
+    (party_set_slot, "p_castle_134", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_134", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_134", slot_center_acres_dates, 0),
+    (party_set_slot, "p_castle_134", slot_center_acres_grain, 450),
+    (party_set_slot, "p_castle_134", slot_center_fishing_fleet, 8),
+    (party_set_slot, "p_castle_135", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_135", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_135", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_castle_135", slot_center_acres_grain, 3200),
+    (party_set_slot, "p_castle_135", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_castle_136", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_136", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_136", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_castle_136", slot_center_acres_grain, 3200),
+    (party_set_slot, "p_castle_136", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_castle_137", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_137", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_137", slot_center_acres_dates, 800),
+    (party_set_slot, "p_castle_137", slot_center_acres_grain, 2300),
+    (party_set_slot, "p_castle_137", slot_center_fishing_fleet, 10),
+    (party_set_slot, "p_castle_138", slot_center_wine_presses, 0),
+    (party_set_slot, "p_castle_138", slot_center_olive_presses, 0),
+    (party_set_slot, "p_castle_138", slot_center_acres_dates, 1200),
+    (party_set_slot, "p_castle_138", slot_center_acres_grain, 1600),
+    (party_set_slot, "p_castle_138", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_331", slot_center_acres_grain, 6500),
+    (party_set_slot, "p_village_331", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_331", slot_center_acres_flax, 1800),
+    (party_set_slot, "p_village_331", slot_center_head_cattle, 240),
+    (party_set_slot, "p_village_331", slot_center_head_sheep, 240),
+    (party_set_slot, "p_village_331", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_331", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_332", slot_center_acres_grain, 6500),
+    (party_set_slot, "p_village_332", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_332", slot_center_acres_flax, 1800),
+    (party_set_slot, "p_village_332", slot_center_head_cattle, 240),
+    (party_set_slot, "p_village_332", slot_center_head_sheep, 240),
+    (party_set_slot, "p_village_332", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_332", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_333", slot_center_acres_grain, 6500),
+    (party_set_slot, "p_village_333", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_333", slot_center_acres_flax, 1800),
+    (party_set_slot, "p_village_333", slot_center_head_cattle, 240),
+    (party_set_slot, "p_village_333", slot_center_head_sheep, 240),
+    (party_set_slot, "p_village_333", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_333", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_334", slot_center_acres_grain, 350),
+    (party_set_slot, "p_village_334", slot_center_acres_dates, 0),
+    (party_set_slot, "p_village_334", slot_center_acres_flax, 0),
+    (party_set_slot, "p_village_334", slot_center_head_cattle, 50),
+    (party_set_slot, "p_village_334", slot_center_head_sheep, 180),
+    (party_set_slot, "p_village_334", slot_center_fishing_fleet, 8),
+    (party_set_slot, "p_village_334", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_335", slot_center_acres_grain, 500),
+    (party_set_slot, "p_village_335", slot_center_acres_dates, 350),
+    (party_set_slot, "p_village_335", slot_center_acres_flax, 0),
+    (party_set_slot, "p_village_335", slot_center_head_cattle, 65),
+    (party_set_slot, "p_village_335", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_335", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_335", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_336", slot_center_acres_grain, 5000),
+    (party_set_slot, "p_village_336", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_336", slot_center_acres_flax, 1000),
+    (party_set_slot, "p_village_336", slot_center_head_cattle, 220),
+    (party_set_slot, "p_village_336", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_336", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_336", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_337", slot_center_acres_grain, 5000),
+    (party_set_slot, "p_village_337", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_337", slot_center_acres_flax, 1000),
+    (party_set_slot, "p_village_337", slot_center_head_cattle, 220),
+    (party_set_slot, "p_village_337", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_337", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_337", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_338", slot_center_acres_grain, 500),
+    (party_set_slot, "p_village_338", slot_center_acres_dates, 350),
+    (party_set_slot, "p_village_338", slot_center_acres_flax, 0),
+    (party_set_slot, "p_village_338", slot_center_head_cattle, 65),
+    (party_set_slot, "p_village_338", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_338", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_338", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_339", slot_center_acres_grain, 500),
+    (party_set_slot, "p_village_339", slot_center_acres_dates, 350),
+    (party_set_slot, "p_village_339", slot_center_acres_flax, 0),
+    (party_set_slot, "p_village_339", slot_center_head_cattle, 65),
+    (party_set_slot, "p_village_339", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_339", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_339", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_340", slot_center_acres_grain, 500),
+    (party_set_slot, "p_village_340", slot_center_acres_dates, 350),
+    (party_set_slot, "p_village_340", slot_center_acres_flax, 0),
+    (party_set_slot, "p_village_340", slot_center_head_cattle, 65),
+    (party_set_slot, "p_village_340", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_340", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_340", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_341", slot_center_acres_grain, 5000),
+    (party_set_slot, "p_village_341", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_341", slot_center_acres_flax, 1000),
+    (party_set_slot, "p_village_341", slot_center_head_cattle, 220),
+    (party_set_slot, "p_village_341", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_341", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_341", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_342", slot_center_acres_grain, 5000),
+    (party_set_slot, "p_village_342", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_342", slot_center_acres_flax, 1000),
+    (party_set_slot, "p_village_342", slot_center_head_cattle, 220),
+    (party_set_slot, "p_village_342", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_342", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_342", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_343", slot_center_acres_grain, 5000),
+    (party_set_slot, "p_village_343", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_343", slot_center_acres_flax, 1000),
+    (party_set_slot, "p_village_343", slot_center_head_cattle, 220),
+    (party_set_slot, "p_village_343", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_343", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_343", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_344", slot_center_acres_grain, 5000),
+    (party_set_slot, "p_village_344", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_344", slot_center_acres_flax, 1000),
+    (party_set_slot, "p_village_344", slot_center_head_cattle, 220),
+    (party_set_slot, "p_village_344", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_344", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_344", slot_center_kirmiz_farms, 0),
+    (party_set_slot, "p_village_345", slot_center_acres_grain, 5000),
+    (party_set_slot, "p_village_345", slot_center_acres_dates, 1800),
+    (party_set_slot, "p_village_345", slot_center_acres_flax, 1000),
+    (party_set_slot, "p_village_345", slot_center_head_cattle, 220),
+    (party_set_slot, "p_village_345", slot_center_head_sheep, 200),
+    (party_set_slot, "p_village_345", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_345", slot_center_kirmiz_farms, 0),
    #Initialize pastureland
     (try_for_range, ":center", centers_begin, centers_end),
         (party_get_slot, ":head_cattle", ":center", slot_center_head_cattle),
@@ -39184,10 +39584,15 @@ scripts = [
     (try_end),
   (try_end),
   (try_for_range, ":center_1", centers_begin, centers_end),
+    (party_is_active, ":center_1"),
     (store_faction_of_party, ":faction_1", ":center_1"),
+    (is_between, ":faction_1", kingdoms_begin, kingdoms_end),
     (store_add, ":already_done", ":center_1", 1),
     (try_for_range, ":center_2", ":already_done", centers_end),
+      (party_is_active, ":center_2"),
       (store_faction_of_party, ":faction_2", ":center_2"),
+      (is_between, ":faction_2", kingdoms_begin, kingdoms_end),
+      (neq, ":faction_1", ":faction_2"),
       (store_add, ":slot", slot_faction_neighbors_begin, ":faction_2"),
       (val_sub, ":slot", kingdoms_begin),
       (faction_slot_eq, ":faction_1", ":slot", 0),
@@ -74436,6 +74841,23 @@ scripts = [
       # (try_end),
       #SB : randomize mercantilism as well via script below
       (call_script, "script_dplmc_randomize_faction_domestic_policy", ":kingdom"), #everyone else
+      (try_begin),
+        (eq, ":kingdom", "fac_kingdom_25"), # Migitin Goul
+        (faction_set_slot, ":kingdom", dplmc_slot_faction_centralization, 0),
+        (faction_set_slot, ":kingdom", dplmc_slot_faction_aristocracy, 2),
+        (faction_set_slot, ":kingdom", dplmc_slot_faction_quality, 1),
+      (else_try),
+        (eq, ":kingdom", "fac_kingdom_26"), # Blemmyae
+        (faction_set_slot, ":kingdom", dplmc_slot_faction_centralization, -2),
+        (faction_set_slot, ":kingdom", dplmc_slot_faction_aristocracy, 2),
+        (faction_set_slot, ":kingdom", dplmc_slot_faction_quality, 0),
+      (else_try),
+        (this_or_next|eq, ":kingdom", "fac_kingdom_38"),
+        (eq, ":kingdom", "fac_kingdom_39"), # Emerging Middle Nile courts
+        (faction_set_slot, ":kingdom", dplmc_slot_faction_centralization, -1),
+        (faction_set_slot, ":kingdom", dplmc_slot_faction_aristocracy, 2),
+        (faction_set_slot, ":kingdom", dplmc_slot_faction_quality, 0),
+      (try_end),
     (try_end),
   (try_end),
   ]),
@@ -82848,7 +83270,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 #       (party_set_slot, "p_village_94", slot_center_linen_looms, 0), #sekhtem
 #       (party_set_slot, "p_village_95", slot_center_linen_looms, 0), #qalyut
 #       (party_set_slot, "p_village_96", slot_center_linen_looms, 0), #tilimsal
-#       (party_set_slot, "p_village_97", slot_center_linen_looms, 0), #shibal zumr
+#       (party_set_slot, "p_castle_137", slot_center_linen_looms, 0), #shibal zumr
 #       (party_set_slot, "p_village_102", slot_center_linen_looms, 0), #tamnuh
 #       (party_set_slot, "p_village_109", slot_center_linen_looms, 0), #habba
 
@@ -98393,6 +98815,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     #nubians
     (this_or_next|eq, ":troop", "trp_nubian_warrior"),
     (this_or_next|eq, ":troop", "trp_nubian_horseman"),
+    # Egyptian elite guard and cavalry draw on noble manpower for direct recruitment.
+    (this_or_next|eq, ":troop", "trp_coptic_guard"),
+    (this_or_next|eq, ":troop", "trp_eques_sexto_dalmatae"),
     #alans
     (this_or_next|eq, ":troop", "trp_caucasian_alan_retainer"),
     (this_or_next|eq, ":troop", "trp_caucasian_alan_companion"),
@@ -107261,6 +107686,13 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (this_or_next|eq, ":center", "p_castle_130"), # Primis
       (this_or_next|eq, ":center", "p_castle_131"), # Napata
       (this_or_next|eq, ":center", "p_castle_132"), # Soba
+      (this_or_next|eq, ":center", "p_town_55"),
+      (this_or_next|eq, ":center", "p_town_56"),
+      (this_or_next|eq, ":center", "p_castle_134"),
+      (this_or_next|eq, ":center", "p_castle_135"),
+      (this_or_next|eq, ":center", "p_castle_136"),
+      (this_or_next|eq, ":center", "p_castle_137"),
+      (this_or_next|eq, ":center", "p_castle_138"),
       (eq, ":center", "p_castle_133"), # Ptolemais Theron
       (assign, reg0, 1),
     (try_end),

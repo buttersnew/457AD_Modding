@@ -196,9 +196,9 @@ party_templates = [
   ("kingdom_12_reinforcements_b", "{!}Hunnic Reinforcements", 0, 0, fac_commoners, 0, [(trp_hunnic_horse_archer,2,6),(trp_akatziri_tribesman,2,6),(trp_meotian_horseman,2,5),(trp_draco_bearer,1,1)]),
   ("kingdom_12_reinforcements_c", "{!}Hunnic Reinforcements", 0, 0, fac_commoners, 0, [(trp_hunnic_retainer,2,6),(trp_crimean_gothic_horseman,1,2),(trp_akatziri_retainer,1,2)]),
 
-  ("kingdom_15_reinforcements_a", "{!}Nubian Reinforcements", 0, 0, fac_commoners, 0, [(trp_nubian_bowman,4,10),(trp_nubian_tribesman,4,10)]), 
-  ("kingdom_15_reinforcements_b", "{!}Nubian Reinforcements", 0, 0, fac_commoners, 0, [(trp_nubian_tribesman,3,8),(trp_nubian_archer,3,7)]),
-  ("kingdom_15_reinforcements_c", "{!}Nubian Reinforcements", 0, 0, fac_commoners, 0, [(trp_nubian_warrior,2,5),(trp_nubian_horseman,2,5)]), 
+  ("kingdom_15_reinforcements_a", "{!}Nile Reinforcements", 0, 0, fac_commoners, 0, [(trp_nubian_bowman,4,10),(trp_nubian_tribesman,4,10)]), 
+  ("kingdom_15_reinforcements_b", "{!}Nile Reinforcements", 0, 0, fac_commoners, 0, [(trp_nubian_tribesman,3,8),(trp_nubian_archer,3,7)]),
+  ("kingdom_15_reinforcements_c", "{!}Nile Reinforcements", 0, 0, fac_commoners, 0, [(trp_nubian_warrior,2,5),(trp_nubian_horseman,2,5)]), 
 
   ("kingdom_16_reinforcements_a", "{!}Alan Reinforcements", 0, 0, fac_commoners, 0, [(trp_caucasian_alan_skirmisher,3,7),(trp_caucasian_alan_tribesman,3,7),(trp_caucasian_alan_footman,2,6)]),
   ("kingdom_16_reinforcements_b", "{!}Alan Reinforcements", 0, 0, fac_commoners, 0, [(trp_caucasian_alan_footman,2,5),(trp_caucasian_alan_tribesman,3,6),(trp_barsil_horse_archer,1,4),(trp_draco_bearer,1,1)]),
@@ -534,6 +534,10 @@ party_templates = [
   ("numeri_isaurorum_a", "{!}numeri isaurorum reinforcements", 0, 0, fac_commoners, 0, [(trp_mountain_bandit,8,18)]), 
   ("numeri_isaurorum_b", "{!}numeri isaurorum reinforcements", 0, 0, fac_commoners, 0, [(trp_isaurian_warrior,5,12),(trp_sagittarius,3,8),(trp_imperial_signifer,1,1)]),
   ("numeri_isaurorum_c", "{!}numeri isaurorum reinforcements", 0, 0, fac_commoners, 0, [(trp_isaurian_infantry,3,10),(trp_centenarius,1,1)]),
+
+  ("blemmyan_reinforcements_a", "{!}Blemmyan Reinforcements", 0, 0, fac_commoners, 0, [(trp_nubian_tribesman,6,12),(trp_nubian_bowman,2,8)]),
+  ("blemmyan_reinforcements_b", "{!}Blemmyan Reinforcements", 0, 0, fac_commoners, 0, [(trp_nubian_tribesman,4,9),(trp_nubian_archer,1,4),(trp_nubian_horseman,1,2)]),
+  ("blemmyan_reinforcements_c", "{!}Blemmyan Reinforcements", 0, 0, fac_commoners, 0, [(trp_nubian_warrior,1,3),(trp_nubian_horseman,3,7)]),
 
   #eventually with have Magister Militum per Illyricum
   #lanciarii iuniores (comitatenses)

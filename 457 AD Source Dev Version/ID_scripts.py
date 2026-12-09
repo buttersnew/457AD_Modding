@@ -1052,3 +1052,4 @@ script_457_courtship_marriage_threshold = 1050
 script_457_banner_resource_for_prop = 1051
 script_457_banner_prop_for_mesh = 1052
 script_457_banner_background_for_mesh = 1053
+script_457_siege_target_allowed = 1054

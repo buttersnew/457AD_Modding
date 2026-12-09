@@ -19485,8 +19485,8 @@ presentations = [
             (else_try), #coptic troops - alexandria / egypt
               (troop_get_slot, ":player_religion", "trp_player", slot_troop_religion),
               (eq, ":player_religion", slot_religion_christian_miaphysite),
-              (this_or_next|eq, "$current_town", "p_castle_9"),
               (eq, "$current_town", "p_town_21"),
+              (neg|party_slot_eq, "$current_town", slot_center_culture, "fac_culture_coptic"),
               (eq, ":troop", "trp_coptic_youth"),
               (assign, ":c", 1),
             (else_try), #cynocephalus
@@ -19531,6 +19531,8 @@ presentations = [
               (assign, ":c", 1),
             (else_try), #Quinta Macedonica
               (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (this_or_next|eq, "$current_town", "p_castle_138"),
+              (this_or_next|eq, "$current_town", "p_town_56"),
               (this_or_next|eq, "$current_town", "p_castle_9"),
               (this_or_next|eq, "$current_town", "p_castle_25"),
               (eq, "$current_town", "p_town_21"),
@@ -19664,6 +19666,8 @@ presentations = [
               (this_or_next|eq, "$current_town", "p_town_11"),
               (this_or_next|eq, "$current_town", "p_town_13"),
               (this_or_next|eq, "$current_town", "p_town_17"),
+              (this_or_next|eq, "$current_town", "p_castle_137"),
+              (this_or_next|eq, "$current_town", "p_castle_134"),
               (this_or_next|eq, "$current_town", "p_town_21"),
               (this_or_next|eq, "$current_town", "p_town_36"),
               (this_or_next|eq, "$current_town", "p_town_38"),
@@ -19691,6 +19695,8 @@ presentations = [
               (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
               (this_or_next|eq, "$current_town", "p_castle_41"),
               (this_or_next|eq, "$current_town", "p_castle_46"),
+              (this_or_next|eq, "$current_town", "p_castle_137"),
+              (this_or_next|eq, "$current_town", "p_castle_134"),
               (this_or_next|eq, "$current_town", "p_town_21"),
               (this_or_next|eq, "$current_town", "p_town_22"),
               (eq, "$current_town", "p_town_38"),
@@ -19701,6 +19707,7 @@ presentations = [
               (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
               (this_or_next|eq, "$current_town", "p_castle_9"),
               (eq, "$current_town", "p_town_21"),
+              (neg|party_slot_eq, "$current_town", slot_center_culture, "fac_culture_coptic"),
               (eq, ":troop", "trp_eques_sexto_dalmatae"),
               (assign, ":c", 1),
             #ROMAN AOR END
@@ -20041,7 +20048,9 @@ presentations = [
                 (eq, ":culture", "fac_culture_coptic"), #copts
                 (this_or_next|eq, ":troop", "trp_coptic_youth"),
                 (this_or_next|eq, ":troop", "trp_coptic_watchman"),
-                (eq, ":troop", "trp_coptic_footman"),
+                (this_or_next|eq, ":troop", "trp_coptic_footman"),
+                (this_or_next|eq, ":troop", "trp_coptic_guard"),
+                (eq, ":troop", "trp_eques_sexto_dalmatae"),
                 (assign, ":c", 1),
               (else_try),
                 (eq, ":culture", "fac_culture_arabic"),

@@ -50010,7 +50010,6 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"town_dweller_ask_rumor", [ #must be in n. egypt, palestine - new start for the holy lance quest
   (this_or_next|eq, "$current_town", "p_village_91"),
-  (this_or_next|eq, "$current_town", "p_village_97"),
   (this_or_next|eq, "$current_town", "p_village_109"),
   (this_or_next|eq, "$current_town", "p_village_110"),
   (this_or_next|eq, "$current_town", "p_village_137"),

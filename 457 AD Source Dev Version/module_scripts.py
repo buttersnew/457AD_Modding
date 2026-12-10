@@ -14663,6 +14663,8 @@ scripts = [
             (party_set_slot, ":village_no", slot_center_salt_pans, 1),
          #Ahmerrad (village productions : Mawiti, Uzgha and Mijayet)
         (else_try),
+            (this_or_next|party_slot_eq, ":village_no", slot_village_market_town, "p_town_55"),
+            (this_or_next|party_slot_eq, ":village_no", slot_village_market_town, "p_town_56"),
             (party_slot_eq, ":village_no", slot_village_market_town, "p_town_21"),
             (party_set_slot, ":village_no", slot_center_acres_grain, 10000), #alexandria, lots of grain
             (party_set_slot, ":village_no", slot_center_acres_dates, 2000),

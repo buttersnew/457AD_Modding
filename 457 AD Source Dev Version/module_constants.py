@@ -3470,3 +3470,37 @@ slot_faction_457_frontier_cache_begin = 1610 # four slots per center, per factio
 slot_party_457_frontier_owner_snapshot = 820 # owner + 1, or zero when inactive
 ai_log_recent_hours = 1344 # 56 days: includes the mayor's eight-week statistics
 ai_log_cleanup_interval = 168 # seven days, checked by the existing daily trigger
+
+# Dev 99 performance: reserved, non-overlapping runtime slots.
+slot_faction_457_ai_busy = 1603 # fac_neutral only
+slot_faction_457_ai_last_hour = 1604
+slot_faction_457_ai_pending = 1605
+slot_faction_457_notes_dirty = 1606 # fac_neutral
+slot_faction_457_notes_due = 1607 # fac_neutral
+slot_faction_457_log_frozen_prefix = 1608 # fac_neutral
+slot_faction_457_migration_centers = 4000
+slot_faction_457_migration_vacant = 4001
+slot_faction_457_migration_vacant_walled = 4002
+slot_faction_457_migration_walled = 4003
+slot_faction_457_migration_lords = 4004
+slot_faction_457_migration_list = 4010 # at most number of walled centers
+slot_troop_457_refuge_retry_hour = 166
+slot_party_457_orphan_since = 821 # hour + 1
+slot_party_457_neighbor_count = 822 # count + 1, zero = unbuilt
+slot_party_457_neighbor_list = 900 # higher-index geographical neighbors
+ai_457_refuge_retry_hours = 72
+ai_457_collapse_attempts = 2
+ai_457_deferred_attempts = 4
+ai_457_political_log_hours = 8760 # one year of NPC-only quarrel history
+ai_457_orphan_hours = 720 # 30 days of unresolved travel / failed revolt
+
+slot_party_457_neighbor_active = 823 # static center activation snapshot
+slot_faction_457_war_reason_begin = 4500 # signed latest war reason by other kingdom offset
+slot_faction_457_perf_migrations = 4600 # counters on fac_neutral
+slot_faction_457_perf_ai = 4601
+slot_faction_457_perf_compactions = 4602
+slot_faction_457_perf_removed = 4603
+ai_457_performance_trace = 0 # 1 enables daily diagnostics and entry/exit breadcrumbs
+ai_457_cleanup_daily_cap = 8
+slot_party_457_orphan_last_distance = 824 # distance + 1, zero = unobserved
+slot_party_457_orphan_destination = 825 # target + 1

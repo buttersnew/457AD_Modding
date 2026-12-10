@@ -317,12 +317,27 @@ simple_triggers = [
 (val_add, "$total_days_passed", 1),
 # Dev 87 performance: automatic rolling log maintenance, including existing saves.
 (call_script, "script_457_compact_event_history"),
+(call_script, "script_457_cleanup_stranded_parties"),
+(call_script, "script_457_performance_report"),
 
 (try_begin),
 (eq, "$total_days_passed", 750), #let remaining factions eat the indigenoi if player has ignored them for long enough
 	(try_for_range, ":fac", npc_kingdoms_begin, npc_kingdoms_end),
-	(neq, ":fac", "$players_kingdom"),
-	(set_relation, "fac_indigenoi", ":fac", -50),
+        (neq, ":fac", "$players_kingdom"),
+        (faction_slot_eq, ":fac", slot_faction_state, sfs_active),
+        (assign, ":nearby", 0),
+        (try_for_range, ":target", walled_centers_begin, walled_centers_end),
+          (eq, ":nearby", 0),
+          (party_is_active, ":target"),
+          (store_faction_of_party, ":owner", ":target"),
+          (eq, ":owner", "fac_indigenoi"),
+          (call_script, "script_457_frontier_stats", ":target", ":fac"),
+          (gt, reg1, 0),
+          (lt, reg0, 45),
+          (assign, ":nearby", 1),
+        (try_end),
+        (eq, ":nearby", 1),
+        (set_relation, "fac_indigenoi", ":fac", -50),
 	(try_end),
 (try_end),
 
@@ -1216,7 +1231,6 @@ simple_triggers = [
     (try_for_range, ":hero", heroes_begin, heroes_end),
       (troop_get_slot, ":impatience", ":hero", slot_troop_intrigue_impatience),
       (gt, ":impatience", 0),
-      (val_min, ":impatience", 169), # recover legacy 500-point cooldowns
       (val_sub, ":impatience", 5),
       (val_max, ":impatience", 0),
       (troop_set_slot, ":hero", slot_troop_intrigue_impatience, ":impatience"),
@@ -2160,6 +2174,16 @@ simple_triggers = [
     (call_script, "script_check_king_has_town", "$checked_faction"),
     (call_script, "script_check_lords_but_no_centers", "$checked_faction"),
     (call_script, "script_recalculate_ais_for_faction", "$checked_faction"),
+    (try_begin),
+      (faction_slot_eq, "fac_neutral", slot_faction_457_notes_dirty, 1),
+      (store_current_hours, ":note_hour"),
+      (faction_get_slot, ":note_due", "fac_neutral", slot_faction_457_notes_due),
+      (ge, ":note_hour", ":note_due"),
+      (val_add, ":note_hour", 6),
+      (faction_set_slot, "fac_neutral", slot_faction_457_notes_due, ":note_hour"),
+      (faction_set_slot, "fac_neutral", slot_faction_457_notes_dirty, 0),
+      (call_script, "script_update_all_notes"),
+    (try_end),
 
     # Refresh any normal walled settlements owned by minor factions, without running
     # major-faction elections or changing the existing main kingdom rotation.
@@ -2171,6 +2195,10 @@ simple_triggers = [
         (try_begin),
             (neg|is_between, "$g_457_minor_cache_faction", minor_kingdoms_begin, minor_kingdoms_end),
             (assign, "$g_457_minor_cache_faction", minor_kingdoms_begin),
+        (try_end),
+        (try_begin),
+            (faction_slot_eq, "$g_457_minor_cache_faction", slot_faction_457_ai_pending, 1),
+            (call_script, "script_recalculate_ais_for_faction", "$g_457_minor_cache_faction"),
         (try_end),
         (try_for_range, ":minor_center", walled_centers_begin, walled_centers_end),
             (party_is_active, ":minor_center"),
@@ -2947,13 +2975,9 @@ simple_triggers = [
            (else_try),
              (store_random_in_range, ":random_no", 0, 100),
              (lt, ":random_no", 10),
-             (call_script, "script_457_lord_choose_refuge", ":troop_no", -1, 0),
-             (try_begin),
-               (is_between, reg0, npc_kingdoms_begin, npc_kingdoms_end),
-               (troop_set_slot, ":troop_no", slot_troop_change_to_faction, reg0),
-             (else_try),
-               (troop_set_slot, ":troop_no", slot_troop_change_to_faction, "fac_outlaws"),
-             (try_end),
+             (troop_slot_eq, ":troop_no", slot_troop_change_to_faction, 0),
+             # Queue marker; the existing execution path re-scores the destination.
+             (troop_set_slot, ":troop_no", slot_troop_change_to_faction, "fac_outlaws"),
            (try_end),
          (try_end),
        # (try_end),
@@ -5581,10 +5605,12 @@ simple_triggers = [
    ##OLD:
    #[(try_for_range, ":troop_no", active_npcs_begin, active_npcs_end),
    ##NEW:
-   [(try_for_range, ":troop_no", heroes_begin, heroes_end),
+   [(assign, ":migration_attempts", 0),
+    (try_for_range, ":troop_no", heroes_begin, heroes_end),
       (this_or_next|is_between, ":troop_no", active_npcs_begin, active_npcs_end),
       (troop_slot_eq, ":troop_no", slot_troop_occupation, slto_kingdom_hero),
    ##diplomacy end+
+      (lt, ":migration_attempts", ai_457_deferred_attempts),
       (troop_slot_ge, ":troop_no", slot_troop_change_to_faction, 1),
       (troop_slot_eq, ":troop_no", slot_troop_occupation, slto_kingdom_hero),
       (store_troop_faction, ":faction_no", ":troop_no"),
@@ -5634,6 +5660,7 @@ simple_triggers = [
         (assign, ":continue", 1),
       (try_end),
       (eq, ":continue", 1),
+      (val_add, ":migration_attempts", 1),
 
       # Re-score at execution (including old saves with a queued random kingdom).
       (try_begin),

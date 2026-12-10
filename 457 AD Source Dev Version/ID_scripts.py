@@ -1053,3 +1053,6 @@ script_457_banner_resource_for_prop = 1051
 script_457_banner_prop_for_mesh = 1052
 script_457_banner_background_for_mesh = 1053
 script_457_siege_target_allowed = 1054
+script_457_cleanup_stranded_parties = 1055
+script_457_get_war_reason = 1056
+script_457_performance_report = 1057

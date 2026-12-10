@@ -5793,4 +5793,93 @@ scene_props = [
 ("alano_yurt",0,"alano_yurt","bo_alano_yurt",[]),
 ("alano_tent_01",0,"Alantent1","bo_Alantent1",[]),
 ("alano_tent_02",0,"AlanTent2","bo_AlanTent2",[]),
+  ("door_a_dest",sokf_moveable|sokf_show_hit_point_bar|sokf_destructible|spr_use_time(0),"door_a","bo_door_a", [
+    check_castle_door_use_trigger,
+
+   (ti_on_init_scene_prop,
+    [
+      (store_trigger_param_1, ":instance_no"),
+      (scene_prop_set_hit_points, ":instance_no", 100),
+    ]),
+     
+   (ti_on_scene_prop_destroy,
+    [
+      (play_sound, "snd_dummy_destroyed"),
+      
+      (assign, ":rotate_side", 86),
+      
+      (try_begin),
+        (this_or_next|multiplayer_is_server),
+		(neg|game_in_multiplayer_mode),
+
+        (store_trigger_param_1, ":instance_no"),      
+        (store_trigger_param_2, ":attacker_agent_no"),
+
+        (set_fixed_point_multiplier, 100),
+        (prop_instance_get_position, pos1, ":instance_no"),
+
+        (try_begin),
+          (ge, ":attacker_agent_no", 0),
+          (agent_get_position, pos2, ":attacker_agent_no"),
+          (try_begin),
+            (position_is_behind_position, pos2, pos1),
+            (val_mul, ":rotate_side", -1),
+          (try_end),
+        (try_end),
+      
+        (init_position, pos3),
+
+        (try_begin),
+          (ge, ":rotate_side", 0),
+          (position_move_y, pos3, -100),
+        (else_try),
+          (position_move_y, pos3, 100),
+        (try_end),
+      
+        (position_move_x, pos3, -50),
+        (position_transform_position_to_parent, pos4, pos1, pos3),
+        (position_move_z, pos4, 100),
+        (position_get_distance_to_ground_level, ":height_to_terrain", pos4),
+        (val_sub, ":height_to_terrain", 100),
+        (assign, ":z_difference", ":height_to_terrain"),
+        #(assign, reg0, ":z_difference"),
+        #(display_message, "@{!}z dif : {reg0}"),
+        (val_div, ":z_difference", 3),
+
+        (try_begin),
+          (ge, ":rotate_side", 0),
+          (val_add, ":rotate_side", ":z_difference"),
+        (else_try),
+          (val_sub, ":rotate_side", ":z_difference"),
+        (try_end),
+
+        (position_rotate_x, pos1, ":rotate_side"),
+        (prop_instance_animate_to_position, ":instance_no", pos1, 70), #animate to position 1 in 0.7 second
+      (try_end),
+    ]),       
+  
+    (ti_on_scene_prop_hit,
+    [
+      (store_trigger_param_1, ":instance_no"),       
+      (store_trigger_param_2, ":damage"),
+      
+      (try_begin),
+        (scene_prop_get_hit_points, ":hit_points", ":instance_no"),
+        (val_sub, ":hit_points", ":damage"),
+        (gt, ":hit_points", 0),
+        (play_sound, "snd_dummy_hit"),
+      (else_try),
+        (neg|multiplayer_is_server),
+        (play_sound, "snd_dummy_destroyed"),
+      (try_end),
+
+      (try_begin),
+        (this_or_next|multiplayer_is_server),
+		(neg|game_in_multiplayer_mode),
+
+        (particle_system_burst, "psys_dummy_smoke", pos1, 3),
+        (particle_system_burst, "psys_dummy_straw", pos1, 10),
+      (try_end),      
+    ]),
+  ]),
 ]

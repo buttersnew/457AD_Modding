@@ -21230,6 +21230,7 @@ scripts = [
 
 	(val_clamp, ":limit", 180, 600), #madsci
     	(else_try),
+	(this_or_next|eq, ":party_no", "p_town_31"),
 	(this_or_next|eq, ":party_no", "p_town_19"),
 	(this_or_next|eq, ":party_no", "p_town_8"),
 	(eq, ":party_no", "p_town_6"),

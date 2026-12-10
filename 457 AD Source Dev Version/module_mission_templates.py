@@ -25106,6 +25106,7 @@ convert_horse_props_to_living_horses,
  (ti_before_mission_start, 0, 0, [
              ],
     [
+(replace_scene_props, "spr_door_a", "spr_door_a_dest"),
     (try_begin),
         (eq, "$temp3", 1),
         (scene_set_day_time, 16),

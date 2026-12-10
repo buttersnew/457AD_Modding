@@ -2001,3 +2001,4 @@ spr_terrain_mountain_far = 1999
 spr_alano_yurt = 2000
 spr_alano_tent_01 = 2001
 spr_alano_tent_02 = 2002
+spr_door_a_dest = 2003

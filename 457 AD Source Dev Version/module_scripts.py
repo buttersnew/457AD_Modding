@@ -104924,17 +104924,19 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         	(try_end),
   ]),
 
+  # Return the first port within range, or -1. Stop iterating after a match.
   ("check_ports",
     [
-      	(store_script_param_1, ":party_no"),
-      	(assign, reg0, -1),
-        	(try_for_range, ":other_party", ports_begin, ports_end),
-		(eq, reg0, -1),
-		(neq, ":other_party", ":party_no"),
-        	(store_distance_to_party_from_party, ":party_distance", ":party_no", ":other_party"),
-        	(lt, ":party_distance", 4), #madsci maybe too much, drop to 3 if people turn into ships in rivers
-        	(assign, reg0, ":other_party"),
-        	(try_end),
+      (store_script_param_1, ":party_no"),
+      (assign, reg0, -1),
+      (assign, ":port_end", ports_end),
+      (try_for_range, ":other_party", ports_begin, ":port_end"),
+        (neq, ":other_party", ":party_no"),
+        (store_distance_to_party_from_party, ":party_distance", ":party_no", ":other_party"),
+        (lt, ":party_distance", 4),
+        (assign, reg0, ":other_party"),
+        (assign, ":port_end", -1), # terminate range loop on first match
+      (try_end),
   ]),
 
   ("inflict_casualties_to_party_vc", [

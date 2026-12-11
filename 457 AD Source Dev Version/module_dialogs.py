@@ -43830,8 +43830,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (neq, "$g_encountered_party_faction", "$players_kingdom"),
 (eq, "$talk_context", tc_town_talk),
 (eq, "$g_talk_troop", "trp_jewish_agitator"),
+(eq, "$jewish_rebellion", 1),
 (neg|main_party_has_troop, "$g_talk_troop"),],
-   "I hope you are ready...", "jewish_agitator_start_riot_ask", [(assign, "$jewish_rebellion", 2),]],
+   "I hope you are ready...", "jewish_agitator_start_riot_ask", []],
 
   [anyone|plyr, "jewish_agitator_start_riot_ask",
    [],
@@ -43866,6 +43867,10 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	(agent_is_human, ":cur_agent"),
 	(agent_is_alive, ":cur_agent"),
 	(agent_get_troop_id, ":troop_type", ":cur_agent"),
+	# Release both Native and ToCan walkers before assigning combat/flee teams.
+	(agent_clear_scripted_mode, ":cur_agent"),
+	(agent_set_slot, ":cur_agent", slot_agent_walker_occupation, 0),
+	(agent_set_speed_limit, ":cur_agent", 60),
 		(try_begin),
         	(eq, ":troop_type", ":troop_prison_guard"),
         	(agent_set_team, ":cur_agent", 7),
@@ -43909,6 +43914,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (str_store_string, s2, "str_jewish_riot"),
 (setup_quest_text,"qst_jewish_riot"),
 (call_script, "script_start_quest", "qst_jewish_riot", "$g_talk_troop"),
+# Do not arm the mission trigger until the player has committed and teams are assigned.
+(assign, "$jewish_rebellion", 2),
 ]],
 
 #jewish agitator in the tavern
@@ -43960,8 +43967,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (neq, "$g_encountered_party_faction", "$players_kingdom"),
 (eq, "$talk_context", tc_town_talk),
 (eq, "$g_talk_troop", "trp_armenian_agitator"),
+(eq, "$armenian_rebellion", 1),
 (neg|main_party_has_troop, "$g_talk_troop"),],
-   "I hope you are ready...", "armenian_agitator_start_riot_ask", [(assign, "$armenian_rebellion", 2),]],
+   "I hope you are ready...", "armenian_agitator_start_riot_ask", []],
 
   [anyone|plyr, "armenian_agitator_start_riot_ask",
    [],
@@ -43996,6 +44004,10 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	(agent_is_human, ":cur_agent"),
 	(agent_is_alive, ":cur_agent"),
 	(agent_get_troop_id, ":troop_type", ":cur_agent"),
+	# Release both Native and ToCan walkers before assigning combat/flee teams.
+	(agent_clear_scripted_mode, ":cur_agent"),
+	(agent_set_slot, ":cur_agent", slot_agent_walker_occupation, 0),
+	(agent_set_speed_limit, ":cur_agent", 60),
 		(try_begin),
         	(eq, ":troop_type", ":troop_prison_guard"),
         	(agent_set_team, ":cur_agent", 7),
@@ -44039,6 +44051,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (str_store_string, s2, "str_armenian_riot"),
 (setup_quest_text,"qst_armenian_riot"),
 (call_script, "script_start_quest", "qst_armenian_riot", "$g_talk_troop"),
+# Do not arm the mission trigger until the player has committed and teams are assigned.
+(assign, "$armenian_rebellion", 2),
 ]],
 
 #armenian agitator in the tavern

@@ -2372,6 +2372,9 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["omani_broad_spatha", "Broad Spatha", [("omani_broad_spatha",0),("omani_broad_spatha_scab", ixmesh_carry)], itp_type_two_handed_wpn| itp_two_handed|itp_primary|itp_cant_use_on_horseback, itc_greatsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  1200 , weight(2.35)|difficulty(8)|spd_rtng(86) | weapon_length(101)|swing_damage(37 , cut) | thrust_damage(17 ,  pierce),imodbits_sword_high, [],  culture_sassanid ],
 
+["elite_spatha", "Elite Spatha", [("Pouan2",0),("Pouan2_scabbard", ixmesh_carry)], itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
+5600 , weight(1.5)|abundance(60)|difficulty(7)|spd_rtng(99) | weapon_length(89)|swing_damage(36 , cut) | thrust_damage(28 ,  pierce),imodbits_sword_high, [], culture_germanic+culture_gothic ],
+
 ["gothic_semispatha_b", "Semispatha", [("gothic_semispatha_b",0),("gothic_semispatha_c_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  850 , weight(1)|abundance(10)|difficulty(0)|spd_rtng(97) | weapon_length(55)|swing_damage(27 , cut)| thrust_damage(22 ,  pierce),imodbits_sword_high, [], culture_gothic ],
 

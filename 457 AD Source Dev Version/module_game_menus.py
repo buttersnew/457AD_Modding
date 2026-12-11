@@ -14358,7 +14358,7 @@ TOTAL:  {reg5}"),
 
 	(try_begin), #madsci quest troop spawns go here
 	(eq, "$current_town", "p_town_45"),
-	(eq, "$jewish_rebellion", 0),
+	(eq, "$armenian_rebellion", 0),
 	(troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_17"),
 	(neg|faction_slot_eq, "fac_kingdom_31", slot_faction_state, sfs_active),
 	(neg|troop_slot_eq, "trp_armenian_agitator", slot_troop_occupation, dplmc_slto_dead),

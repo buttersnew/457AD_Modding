@@ -51972,8 +51972,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", -2),
    ]],
 
-  [trp_mithraist_leader|plyr, "mithraist_leader_talk_met", [(eq, "$g_player_faith", 6),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the crypta.", "mithraist_leader_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 5),]],
+  [trp_mithraist_leader|plyr, "mithraist_leader_talk_met", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_roman_paganism),
+    (store_relation, ":religious_relation", "fac_roman_pagans", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the crypta. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "mithraist_leader_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 3),
+   ]],
   [trp_mithraist_leader, "mithraist_leader_talk_donate_1", [], #after player donates
    "Thank you for the donation, {playername}.", "close_window", []],
 
@@ -52247,8 +52261,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [anyone|plyr, "chalcedonian_bishop_talk", [(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the church.", "chalcedonian_bishop_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 5),]],
+  [anyone|plyr, "chalcedonian_bishop_talk", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),
+    (store_relation, ":religious_relation", "fac_roman_christians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the church. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "chalcedonian_bishop_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 3),
+   ]],
   [anyone, "chalcedonian_bishop_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [anyone, "chalcedonian_bishop_talk_donate_1", [], #after player donates
@@ -52331,8 +52359,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [anyone|plyr, "miaphysite_talk_1", [(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the church.", "miaphysite_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_coptic_christians", 5),]],
+  [anyone|plyr, "miaphysite_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
+    (store_relation, ":religious_relation", "fac_coptic_christians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the church. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "miaphysite_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_coptic_christians", 3),
+   ]],
   [anyone, "miaphysite_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [anyone, "miaphysite_talk_donate_1", [], #after player donates
@@ -52402,8 +52444,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [anyone|plyr, "arian_bishop_talk_1", [(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the church.", "arian_bishop_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_arian_christians", 5),]],
+  [anyone|plyr, "arian_bishop_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),
+    (store_relation, ":religious_relation", "fac_arian_christians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the church. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "arian_bishop_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_arian_christians", 3),
+   ]],
   [anyone, "arian_bishop_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [anyone, "arian_bishop_talk_donate_1", [], #after player donates
@@ -52470,8 +52526,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [anyone|plyr, "nestorian_talk_1", [(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the church.", "nestorian_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_nestorian_christians", 5),]],
+  [anyone|plyr, "nestorian_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),
+    (store_relation, ":religious_relation", "fac_nestorian_christians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the church. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "nestorian_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_nestorian_christians", 3),
+   ]],
   [anyone, "nestorian_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [anyone, "nestorian_talk_donate_1", [], #after player donates
@@ -58485,8 +58555,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [trp_roman_abbot|plyr, "roman_abbot_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the church.", "roman_abbot_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 5),]],
+  [trp_roman_abbot|plyr, "roman_abbot_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),
+    (store_relation, ":religious_relation", "fac_roman_christians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the church. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "roman_abbot_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 3),
+   ]],
   [trp_roman_abbot, "roman_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [trp_roman_abbot, "roman_abbot_talk_donate_1", [], #after player donates
@@ -58520,8 +58604,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [trp_arian_abbot|plyr, "arian_abbot_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the church.", "arian_abbot_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_arian_christians", 5),]],
+  [trp_arian_abbot|plyr, "arian_abbot_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),
+    (store_relation, ":religious_relation", "fac_arian_christians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the church. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "arian_abbot_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_arian_christians", 3),
+   ]],
   [trp_arian_abbot, "arian_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [trp_arian_abbot, "arian_abbot_talk_donate_1", [], #after player donates
@@ -58557,8 +58655,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [trp_coptic_abbot|plyr, "coptic_abbot_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the church.", "coptic_abbot_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_coptic_christians", 5),]],
+  [trp_coptic_abbot|plyr, "coptic_abbot_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
+    (store_relation, ":religious_relation", "fac_coptic_christians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the church. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "coptic_abbot_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_coptic_christians", 3),
+   ]],
   [trp_coptic_abbot, "coptic_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [trp_coptic_abbot, "coptic_abbot_talk_donate_1", [], #after player donates
@@ -58593,8 +58705,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [trp_nestorian_abbot|plyr, "nestorian_abbot_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the church.", "nestorian_abbot_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_nestorian_christians", 5),]],
+  [trp_nestorian_abbot|plyr, "nestorian_abbot_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),
+    (store_relation, ":religious_relation", "fac_nestorian_christians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the church. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "nestorian_abbot_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_nestorian_christians", 3),
+   ]],
   [trp_nestorian_abbot, "nestorian_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [trp_nestorian_abbot, "nestorian_abbot_talk_donate_1", [], #after player donates
@@ -58629,8 +58755,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [trp_donatist_abbot|plyr, "donatist_abbot_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_donatist),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the church.", "donatist_abbot_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_donatist_christians", 5),]],
+  [trp_donatist_abbot|plyr, "donatist_abbot_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_donatist),
+    (store_relation, ":religious_relation", "fac_donatist_christians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the church. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "donatist_abbot_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_donatist_christians", 3),
+   ]],
   [trp_donatist_abbot, "donatist_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [trp_donatist_abbot, "donatist_abbot_talk_donate_1", [], #after player donates
@@ -58672,8 +58812,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [anyone|plyr, "pagan_high_priest_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the sanctuary.", "pagan_high_priest_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_pagans", 5),]],
+  [anyone|plyr, "pagan_high_priest_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),
+    (store_relation, ":religious_relation", "fac_pagans", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the sanctuary. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "pagan_high_priest_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_pagans", 3),
+   ]],
   [anyone, "pagan_high_priest_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [anyone, "pagan_high_priest_talk_donate_1", [], #after player donates
@@ -58716,8 +58870,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
           (assign, "$g_player_converted", 1),
    ]],
-  [anyone|plyr, "semitic_pagan_high_priest_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the sanctuary.", "semitic_pagan_high_priest_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_semitic_pagans", 5),]],
+  [anyone|plyr, "semitic_pagan_high_priest_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),
+    (store_relation, ":religious_relation", "fac_semitic_pagans", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the sanctuary. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "semitic_pagan_high_priest_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_semitic_pagans", 3),
+   ]],
   [anyone, "semitic_pagan_high_priest_talk_convert_1", [], #after player converts
    "May the gods favour your offerings, {playername}.", "close_window", []],
   [anyone, "semitic_pagan_high_priest_talk_donate_1", [], #after player donates
@@ -58764,9 +58932,20 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zoroastrianism),
-    (store_troop_gold,":money","trp_player"),
-    (gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the temple.", "zoroastrian_high_priest_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_zoroastrians", 5),]],
+    (store_relation, ":religious_relation", "fac_zoroastrians", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the temple. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "zoroastrian_high_priest_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_zoroastrians", 3),
+   ]],
   [trp_zoroastrian_high_priest, "zoroastrian_high_priest_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [trp_zoroastrian_high_priest, "zoroastrian_high_priest_talk_donate_1", [], #after player donates
@@ -58843,8 +59022,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [anyone|plyr, "roman_pagan_high_priest_quest_3", [],
    "I will head to Alexandria to help him.", "close_window", []],
-  [anyone|plyr, "roman_pagan_high_priest_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_roman_paganism),(store_troop_gold,":money","trp_player"),(gt,":money",499),], #player is of the religion
-   "I would like to donate 500 siliquae to the temple.", "roman_pagan_high_priest_talk_donate_1", [(troop_remove_gold, "trp_player", 500),(call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 5),]],
+  [anyone|plyr, "roman_pagan_high_priest_talk_1", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_roman_paganism),
+    (store_relation, ":religious_relation", "fac_roman_pagans", "fac_player_supporters_faction"),
+    (ge, ":religious_relation", 0),
+    (store_current_hours, ":service_now"),
+    (ge, ":service_now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"),
+    (ge, ":money", 500),],
+   "I would like to donate 500 siliquae to the temple. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "roman_pagan_high_priest_talk_donate_1", [
+    (store_current_hours, ":service_now"),
+    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 3),
+   ]],
   [anyone, "roman_pagan_high_priest_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
   [anyone, "roman_pagan_high_priest_talk_donate_1", [], #after player donates

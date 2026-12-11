@@ -106,6 +106,10 @@ scripts = [
     (assign, "$g_player_converted", 0), #checks if the player has converted or not
     (assign, "$prayer",0),
     (assign, "$memorial_performed",0),
+    (assign, "$g_457_prayer_ready_hour", 0),
+    (assign, "$g_457_memorial_ready_hour", 0),
+    (assign, "$g_457_donation_ready_hour", 0),
+    (assign, "$g_457_memorial_losses_until", 0),
     (assign, "$g_paganism_dedication",0), #generic paganism 1 - germanic 2 - celtic 3 - steppe
     (assign, "$g_paganism_roman_dedication",0), #roman paganism 1 - roman 2 - egyptian
     (assign, "$piety",0), #used to check the players's piety - used for miracles
@@ -24329,12 +24333,21 @@ scripts = [
     (assign, ":num_player_party_shares", reg0),
 
     (assign, ":our_loss_score", 0),
+    (assign, ":memorial_dead", 0),
     (party_get_num_companion_stacks, ":num_stacks","p_player_casualties"),
     (try_for_range, ":i_stack", 0, ":num_stacks"),
       (party_stack_get_troop_id, ":stack_troop", "p_player_casualties", ":i_stack"),
       (party_stack_get_size, ":stack_size", "p_player_casualties", ":i_stack"),
 
       (party_stack_get_num_wounded, ":num_wounded", "p_player_casualties", ":i_stack"),
+      (try_begin),
+        (neg|troop_is_hero, ":stack_troop"),
+        (troop_get_slot, ":memorial_routed", ":stack_troop", slot_troop_player_routed_agents),
+        (store_sub, ":memorial_killed", ":stack_size", ":num_wounded"),
+        (val_sub, ":memorial_killed", ":memorial_routed"),
+        (val_max, ":memorial_killed", 0),
+        (val_add, ":memorial_dead", ":memorial_killed"),
+      (try_end),
       (store_mul, ":stack_size_mul_2", ":stack_size", 2),
       ##diplomacy start+ Fix what appears to be a mistake in Native
       #(store_sub, ":stack_size_mul_2_sub_wounded", ":num_wounded"),##OLD
@@ -24371,6 +24384,12 @@ scripts = [
         (display_message, "str_our_per_person__reg0_num_people__reg1_total_gain__reg2"),
       (try_end),
       (val_add, ":our_loss_score", ":gain"),
+    (try_end),
+
+    (try_begin),
+      (ge, ":memorial_dead", 3),
+      (store_current_hours, ":memorial_now"),
+      (store_add, "$g_457_memorial_losses_until", ":memorial_now", 336),
     (try_end),
 
     (assign, ":died_enemy_population", 0),
@@ -43635,7 +43654,15 @@ scripts = [
         (gt, ":enemy_party_strength_for_p", 0),
         (eq, ":spare_player", 0),
         (gt, ":player_party_strength", 0),
+        (party_get_num_companions, ":memorial_before", "p_main_party"),
         (inflict_casualties_to_party_group, "p_main_party", ":enemy_party_strength_for_p", "p_temp_casualties"),
+        (party_get_num_companions, ":memorial_after", "p_main_party"),
+        (store_sub, ":memorial_dead", ":memorial_before", ":memorial_after"),
+        (try_begin),
+          (ge, ":memorial_dead", 3),
+          (store_current_hours, ":memorial_now"),
+          (store_add, "$g_457_memorial_losses_until", ":memorial_now", 336),
+        (try_end),
         (call_script, "script_print_casualties_to_s0", "p_temp_casualties", 0),
         (str_store_string_reg, s8, s0),
       (else_try),
@@ -98548,7 +98575,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
   (call_script, "script_give_center_to_faction_aux", "p_religious_site_6", "fac_nestorian_christians"),
 
-  (party_set_slot, "p_religious_site_6", slot_center_religion, slot_religion_christian_miaphysite),
+  (party_set_slot, "p_religious_site_6", slot_center_religion, slot_religion_christian_nestorian),
 
   (party_set_slot, "p_religious_site_6", slot_town_center, "scn_christian_monastery_desert"),
 

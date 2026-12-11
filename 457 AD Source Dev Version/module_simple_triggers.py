@@ -2818,7 +2818,14 @@ simple_triggers = [
            (call_script, "script_party_prisoners_add_party_prisoners", ":destination", ":troop_party_no"),#Moving prisoners to the center
            (assign, "$g_move_heroes", 1),
            (call_script, "script_party_remove_all_prisoners", ":troop_party_no"),
-		(try_begin), #madsci lords reinforce empty centers they own
+		(try_begin), #madsci lords reinforce empty centers they own (ordinary centers only)
+                (party_get_slot, ":transfer_time", ":destination", dplmc_slot_center_last_transfer_time),
+                (store_current_hours, ":transfer_age"),
+                (val_sub, ":transfer_age", ":transfer_time"),
+                (this_or_next|neg|is_between, ":destination_faction_no", kingdoms_begin, kingdoms_end),
+                (this_or_next|le, ":transfer_time", 0),
+                (this_or_next|lt, ":transfer_age", 0),
+                (ge, ":transfer_age", 72),
 		(party_get_slot, ":town_lord", ":destination", slot_town_lord),
 		(this_or_next|eq, ":town_lord", ":troop_no"),
 		(eq, ":town_lord", -1),
@@ -2848,6 +2855,13 @@ simple_triggers = [
 			(val_add, ":given", ":stack_size"),
 			(try_end),
 		(try_end),
+         (try_end),
+         # 457: recently captured friendly centers receive detachments on arrival,
+         # even when the visiting lord has no prisoners and does not own the fief.
+         (try_begin),
+           (party_get_attached_to, ":actual_center", ":troop_party_no"),
+           (eq, ":actual_center", ":destination"),
+           (call_script, "script_457_donate_recent_garrison", ":troop_party_no", ":destination"),
          (try_end),
        (try_end),
 
@@ -7740,6 +7754,9 @@ simple_triggers = [
 (party_slot_eq,  "p_town_21", slot_town_lord, "trp_knight_2_4"), # belongs to a specific lord
 (store_faction_of_party, ":party_faction", "p_town_21"),
 (neq, ":party_faction", "fac_coptic_rebels"),
+# Do not launch the historical uprising or replace the local lord under a protected ruler.
+(call_script, "script_457_coptic_revolt_protected", "p_town_21"),
+(eq, reg0, 0),
 (set_relation, "fac_coptic_rebels", ":party_faction", -50),
 (set_spawn_radius, 8),
 	(try_for_range, ":unused", 1, 6),
@@ -10334,5 +10351,28 @@ simple_triggers = [
           (try_end),
     (try_end),
      ]),
+
+
+  # Coptic Rebels petition for a sovereign after securing a walled center.
+  # Poll actual ownership instead of interrupting the siege resolution script.
+  (6, [
+    (eq, "$g_457_coptic_lordship_state", 0), # not yet offered
+    (eq, "$g_infinite_camping", 0),
+    (neg|party_slot_eq, "p_main_party", slot_party_on_water, 1),
+    (call_script, "script_cf_457_coptic_lordship_eligible"),
+    (assign, ":petition_center", -1),
+    (try_for_range, ":center", walled_centers_begin, walled_centers_end),
+      (lt, ":petition_center", 0),
+      (party_is_active, ":center"),
+      (store_faction_of_party, ":owner", ":center"),
+      (eq, ":owner", "fac_coptic_rebels"),
+      (party_slot_eq, ":center", slot_center_is_besieged_by, -1),
+      (assign, ":petition_center", ":center"),
+    (try_end),
+    (ge, ":petition_center", 0),
+    (assign, "$g_457_coptic_lordship_center", ":petition_center"),
+    (assign, "$g_457_coptic_lordship_state", 1),
+    (call_script, "script_add_notification_menu", "mnu_457_coptic_lordship_petition", ":petition_center", 0),
+  ]),
 
 ]#end of file

@@ -7119,6 +7119,8 @@ scripts = [
 			     (val_add, "$newglob_total_prosperity_from_townloot", -5),
 			   (try_end),
                (call_script, "script_order_best_besieger_party_to_guard_center", ":root_defeated_party", ":winner_faction"),
+               # 457: the victorious lord leaves a limited detachment before moving on.
+               (call_script, "script_457_donate_recent_garrison", ":root_winner_party", ":root_defeated_party"),
                (call_script, "script_cf_reinforce_party", ":root_defeated_party"),
                (call_script, "script_cf_reinforce_party", ":root_defeated_party"),
 		(try_end),
@@ -50522,9 +50524,16 @@ scripts = [
         (set_spawn_radius, 15), #egypt
         (spawn_around_party, ":spawn_point", "pt_coptic_rebels"),
         (assign, ":spawned_party", reg0),
-        (party_set_ai_behavior, ":spawned_party", ai_bhvr_patrol_party),
-        (party_set_ai_object, ":spawned_party", ":spawn_point"),
-        (party_set_slot, ":spawned_party", slot_party_spawn_point, ":spawn_point"),
+        # Random spawn radius may cross a border; test the actual candidate position.
+        (call_script, "script_457_coptic_revolt_protected", ":spawned_party"),
+        (try_begin),
+          (eq, reg0, 1),
+          (remove_party, ":spawned_party"),
+        (else_try),
+          (party_set_ai_behavior, ":spawned_party", ai_bhvr_patrol_party),
+          (party_set_ai_object, ":spawned_party", ":spawn_point"),
+          (party_set_slot, ":spawned_party", slot_party_spawn_point, ":spawn_point"),
+        (try_end),
 
         #(display_message, "@DEBUG: ADDED COPTS"),
     (try_end),
@@ -50683,7 +50692,13 @@ scripts = [
 # rt_snow_forest = 12
 # rt_desert_forest = 13
 
-		(try_begin),
+        (try_begin),
+          (eq, ":bandit_template", "pt_coptic_rebels"),
+          (call_script, "script_457_coptic_revolt_protected", ":new_camp"),
+          (eq, reg0, 1),
+          (party_template_set_slot, ":bandit_template", slot_party_template_lair_party, 0),
+          (remove_party, ":new_camp"),
+        (else_try),
 		(this_or_next|eq, ":new_camp_terrain", rt_river),
 		(this_or_next|eq, ":new_camp_terrain", rt_water),
 		(this_or_next|eq, ":new_camp_terrain", rt_deep_water),
@@ -63781,6 +63796,19 @@ scripts = [
             (eq, ":troop_no", "$g_talk_troop"),
             (str_store_string, s14, "str_i_have_too_much_loot_and_too_many_prisoners_and_need_to_secure_them"),
             (str_store_string, s16, "str_i_should_think_of_dropping_off_some_of_my_prisoners"),
+          (try_end),
+
+          # 457: nearby recent conquests take priority over ordinary garrison visits.
+        (else_try),
+          (eq, ":operation_in_progress", 0),
+          (call_script, "script_457_find_recent_garrison", ":party_no"),
+          (gt, reg0, 0),
+          (assign, ":object", reg0),
+          (assign, ":action", spai_holding_center),
+          (try_begin),
+            (eq, ":troop_no", "$g_talk_troop"),
+            (str_store_string, s14, "str_i_need_to_reinforce_it_as_it_is_poorly_garrisoned"),
+            (str_store_string, s16, "str_there_is_a_hole_in_our_defenses"),
           (try_end),
 
           #Reinforce a weak center
@@ -94773,6 +94801,25 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, "$g_player_faith", "$background_answer_4"),
         (troop_set_slot, "trp_player", slot_troop_religion, "$background_answer_4"),
         (troop_set_slot, "trp_player", slot_troop_culture, "$background_answer_5"),
+        (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, "$background_answer_4"),
+
+        # Starting religious relations (only when the character is finalized).
+        # Religion IDs match the ordered religious factions in module_factions.py.
+        (try_begin),
+            (store_add, ":starting_religion_faction", "fac_roman_christians", "$background_answer_4"),
+            (is_between, ":starting_religion_faction", "fac_roman_christians", "fac_religion_end"),
+            (store_relation, ":starting_religion_relation", ":starting_religion_faction", "fac_player_supporters_faction"),
+            (try_begin),
+                (lt, ":starting_religion_relation", -5),
+                (call_script, "script_set_player_relation_with_faction", ":starting_religion_faction", 1),
+            (else_try),
+                (call_script, "script_change_player_relation_with_faction", ":starting_religion_faction", 5),
+            (try_end),
+            (try_begin),
+                (eq, "$background_answer_4", slot_religion_christian_miaphysite),
+                (call_script, "script_set_player_relation_with_faction", "fac_coptic_rebels", 20),
+            (try_end),
+        (try_end),
 
         ### UPDATE THE PLAYER'S STATS ###
         # Update abilties.
@@ -105614,6 +105661,11 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
             (assign, ":reinforcement_cost", reinforcement_cost_moderate),
             (assign, ":num_hiring_rounds", 2),
+            (call_script, "script_457_recent_garrison_need", ":center_no", ":political_faction"),
+            (try_begin),
+              (gt, reg0, 0),
+              (assign, ":num_hiring_rounds", 3), # one extra paid round, not free troops
+            (try_end),
 
         (try_begin),
           (gt, "$g_king_start", 0),
@@ -108776,6 +108828,261 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (assign, reg4, ":sieges_saved"),
     (assign, reg5, ":compactions_saved"),
     (assign, reg6, ":removed_saved"),
+  ]),
+
+
+  # Coptic lordship petition.  The rebel faction is outside kingdoms_begin/end;
+  # use the normal player kingdom instead of making it a playable minor faction.
+  ("cf_457_coptic_lordship_eligible", [
+    (this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_coptic"),
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
+    (eq, "$freelancer_state", 0),
+    (eq, "$g_player_is_captive", 0),
+    (try_begin),
+      (eq, "$players_kingdom", "fac_player_supporters_faction"),
+      (faction_slot_eq, "fac_player_supporters_faction", slot_faction_state, sfs_active),
+      (faction_slot_eq, "fac_player_supporters_faction", slot_faction_leader, "trp_player"),
+      (assign, ":eligible", 1),
+    (else_try),
+      (this_or_next|le, "$players_kingdom", 0),
+      (eq, "$players_kingdom", "fac_player_faction"),
+      (eq, "$player_has_homage", 0),
+      (assign, ":eligible", 1),
+    (else_try),
+      (assign, ":eligible", 0),
+    (try_end),
+    (eq, ":eligible", 1),
+  ]),
+
+  ("cf_457_coptic_lordship_valid", [
+    (eq, "$g_457_coptic_lordship_state", 1), # queued
+    (call_script, "script_cf_457_coptic_lordship_eligible"),
+    (is_between, "$g_457_coptic_lordship_center", walled_centers_begin, walled_centers_end),
+    (party_is_active, "$g_457_coptic_lordship_center"),
+    (store_faction_of_party, ":owner", "$g_457_coptic_lordship_center"),
+    (eq, ":owner", "fac_coptic_rebels"),
+    (party_slot_eq, "$g_457_coptic_lordship_center", slot_center_is_besieged_by, -1),
+  ]),
+
+  ("457_accept_coptic_lordship", [
+    (try_begin),
+      (call_script, "script_cf_457_coptic_lordship_valid"),
+      (assign, "$g_457_coptic_lordship_state", 3), # accepted, never queue again
+      (try_begin),
+        (neq, "$players_kingdom", "fac_player_supporters_faction"),
+        (call_script, "script_activate_player_faction", "trp_player"),
+      (try_end),
+      # Transfer all rebel-held towns/castles, keeping the existing garrisons.
+      (try_for_range, ":center", walled_centers_begin, walled_centers_end),
+        (party_is_active, ":center"),
+        (store_faction_of_party, ":owner", ":center"),
+        (eq, ":owner", "fac_coptic_rebels"),
+        (party_get_slot, ":former_owner", ":center", slot_center_ex_faction),
+        (call_script, "script_give_center_to_faction", ":center", "fac_player_supporters_faction"),
+        (call_script, "script_give_center_to_lord", ":center", "trp_player", 0),
+        (try_for_range, ":village", villages_begin, villages_end),
+          (party_slot_eq, ":village", slot_village_bound_center, ":center"),
+          (call_script, "script_give_center_to_lord", ":village", "trp_player", 0),
+        (try_end),
+        # Inherit the conflict over the occupied land, not every rebel hostility.
+        (try_begin),
+          (is_between, ":former_owner", npc_kingdoms_begin, npc_kingdoms_end),
+          (faction_slot_eq, ":former_owner", slot_faction_state, sfs_active),
+          (store_relation, ":rebel_relation", ":former_owner", "fac_coptic_rebels"),
+          (lt, ":rebel_relation", 0),
+          (store_relation, ":player_relation", ":former_owner", "fac_player_supporters_faction"),
+          (ge, ":player_relation", 0),
+          (call_script, "script_diplomacy_start_war_between_kingdoms", ":former_owner", "fac_player_supporters_faction", 1),
+        (try_end),
+      (try_end),
+      # Independent roaming rebel bands retain their own AI and become friendly.
+      (store_relation, ":relation", "fac_coptic_rebels", "fac_player_supporters_faction"),
+      (val_max, ":relation", 20),
+      (call_script, "script_set_player_relation_with_faction", "fac_coptic_rebels", ":relation"),
+      (call_script, "script_update_all_notes"),
+      (display_log_message, "@The Coptic Rebels have sworn allegiance to you!"),
+    (else_try),
+      (assign, "$g_457_coptic_lordship_state", 0), # invalidated before acceptance
+    (try_end),
+    (assign, "$g_457_coptic_lordship_center", 0),
+  ]),
+
+  # INPUT: walled center or map party; OUTPUT: reg0 = 1 if protected, else 0.
+  # A sovereign's vassal-held fiefs count as part of the same realm.
+  # Use personal culture/faith, not faction religion or petition eligibility.
+  ("457_coptic_revolt_protected", [
+    (store_script_param_1, ":location"),
+    (assign, ":protected", 0),
+    (try_begin),
+      (this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_coptic"),
+      (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
+      (eq, "$players_kingdom", "fac_player_supporters_faction"),
+      (faction_slot_eq, "fac_player_supporters_faction", slot_faction_state, sfs_active),
+      (faction_slot_eq, "fac_player_supporters_faction", slot_faction_leader, "trp_player"),
+      (assign, ":center", ":location"),
+      (try_begin),
+        (neg|is_between, ":location", walled_centers_begin, walled_centers_end),
+        # Warband has no territorial borders: use the nearest active walled center.
+        (assign, ":center", -1),
+        (assign, ":min_distance", 9999999),
+        (try_for_range, ":candidate", walled_centers_begin, walled_centers_end),
+          (party_is_active, ":candidate"),
+          (store_distance_to_party_from_party, ":distance", ":location", ":candidate"),
+          (lt, ":distance", ":min_distance"),
+          (assign, ":min_distance", ":distance"),
+          (assign, ":center", ":candidate"),
+        (try_end),
+      (try_end),
+      (is_between, ":center", walled_centers_begin, walled_centers_end),
+      (party_is_active, ":center"),
+      (store_faction_of_party, ":owner", ":center"),
+      (eq, ":owner", "fac_player_supporters_faction"),
+      (assign, ":protected", 1),
+    (try_end),
+    (assign, reg0, ":protected"),
+  ]),
+
+  # Recent conquest garrisons: 72h window, target 40% of normal ideal size.
+  # INPUT center, faction. OUTPUT reg0 = shortfall (0 if ineligible).
+  ("457_recent_garrison_need", [
+    (store_script_param_1, ":center"),
+    (store_script_param_2, ":faction"),
+    (assign, ":need", 0),
+    (try_begin),
+      (is_between, ":center", walled_centers_begin, walled_centers_end),
+      (party_is_active, ":center"),
+      (is_between, ":faction", kingdoms_begin, kingdoms_end),
+      (store_faction_of_party, ":owner", ":center"),
+      (eq, ":owner", ":faction"),
+      (neg|party_slot_eq, ":center", slot_town_lord, "trp_player"),
+      (party_slot_eq, ":center", slot_center_is_besieged_by, -1),
+      (party_get_slot, ":transfer", ":center", dplmc_slot_center_last_transfer_time),
+      (gt, ":transfer", 0), # exclude starting/uninitialized centers
+      (store_current_hours, ":age"),
+      (val_sub, ":age", ":transfer"),
+      (is_between, ":age", 0, 72),
+      (call_script, "script_party_get_ideal_size", ":center"),
+      (store_mul, ":target", reg0, 40),
+      (val_div, ":target", 100),
+      (store_party_size_wo_prisoners, ":size", ":center"),
+      (store_sub, ":need", ":target", ":size"),
+      (val_max, ":need", 0),
+    (try_end),
+    (assign, reg0, ":need"),
+  ]),
+
+  # INPUT lord party. OUTPUT reg0 = safe detachment size (healthy regulars only).
+  # Keep at least 60% of ideal field strength (and at least 60 fit men).
+  # At most 20% of fit men and 40 troops per detachment.
+  ("457_garrison_donation_budget", [
+    (store_script_param_1, ":party"),
+    (assign, ":budget", 0),
+    (try_begin),
+      (gt, ":party", 0),
+      (neq, ":party", "p_main_party"),
+      (party_is_active, ":party"),
+      (party_slot_eq, ":party", slot_party_type, spt_kingdom_hero_party),
+      (party_get_num_companion_stacks, ":stacks", ":party"),
+      (gt, ":stacks", 0),
+      (call_script, "script_party_get_ideal_size", ":party"),
+      (store_mul, ":reserve", reg0, 60),
+      (val_div, ":reserve", 100),
+      (val_max, ":reserve", 60),
+      (call_script, "script_party_count_fit_for_battle", ":party"),
+      (store_sub, ":surplus", reg0, ":reserve"),
+      (gt, ":surplus", 0),
+      (store_div, ":budget", reg0, 5),
+      (val_min, ":budget", ":surplus"),
+      (val_min, ":budget", 40),
+      # Only unwounded stacks can donate; do not heal casualties by transferring them.
+      (assign, ":available", 0),
+      (party_get_num_companion_stacks, ":stacks", ":party"),
+      (try_for_range, ":stack", 0, ":stacks"),
+        (party_stack_get_troop_id, ":troop", ":party", ":stack"),
+        (neg|troop_is_hero, ":troop"),
+        (party_stack_get_num_wounded, ":wounded", ":party", ":stack"),
+        (eq, ":wounded", 0),
+        (party_stack_get_size, ":size", ":party", ":stack"),
+        (val_add, ":available", ":size"),
+      (try_end),
+      (val_min, ":budget", ":available"),
+    (try_end),
+    (assign, reg0, ":budget"),
+  ]),
+
+  # INPUT lord party, center. Transfer existing troops, never spawn them.
+  ("457_donate_recent_garrison", [
+    (store_script_param_1, ":party"),
+    (store_script_param_2, ":center"),
+    (try_begin),
+      (gt, ":party", 0),
+      (party_is_active, ":party"),
+      (store_faction_of_party, ":faction", ":party"),
+      (call_script, "script_457_recent_garrison_need", ":center", ":faction"),
+      (assign, ":need", reg0),
+      (gt, ":need", 0),
+      (call_script, "script_457_garrison_donation_budget", ":party"),
+      (assign, ":remaining", reg0),
+      (val_min, ":remaining", ":need"),
+      (gt, ":remaining", 0),
+      (party_get_num_companion_stacks, ":stacks", ":party"),
+      (try_for_range_backwards, ":stack", 0, ":stacks"),
+        (gt, ":remaining", 0),
+        (party_stack_get_troop_id, ":troop", ":party", ":stack"),
+        (neg|troop_is_hero, ":troop"),
+        (party_stack_get_num_wounded, ":wounded", ":party", ":stack"),
+        (eq, ":wounded", 0),
+        (party_stack_get_size, ":amount", ":party", ":stack"),
+        (val_min, ":amount", ":remaining"),
+        (gt, ":amount", 0),
+        (party_remove_members, ":party", ":troop", ":amount"),
+        (assign, ":removed", reg0),
+        (gt, ":removed", 0),
+        (party_add_members, ":center", ":troop", ":removed"),
+        (assign, ":added", reg0),
+        (store_sub, ":unplaced", ":removed", ":added"),
+        (try_begin),
+          (gt, ":unplaced", 0),
+          (party_add_members, ":party", ":troop", ":unplaced"),
+        (try_end),
+        (val_sub, ":remaining", ":added"),
+      (try_end),
+      # Invalidate the current-hour strength caches for siege planning.
+      (party_set_slot, ":party", slot_party_457_raw_cache_hour, 0),
+      (party_set_slot, ":party", slot_party_457_nearby_cache_hour, 0),
+      (party_set_slot, ":center", slot_party_457_raw_cache_hour, 0),
+      (party_set_slot, ":center", slot_party_457_nearby_cache_hour, 0),
+    (try_end),
+  ]),
+
+  # INPUT lord party. OUTPUT reg0 = nearby eligible recent conquest, or -1.
+  # Called only in the normal personal-AI decision chain (not overriding orders).
+  ("457_find_recent_garrison", [
+    (store_script_param_1, ":party"),
+    (assign, ":best", -1),
+    (try_begin),
+      (call_script, "script_457_garrison_donation_budget", ":party"),
+      (ge, reg0, 10), # avoid a dedicated journey for a handful of troops
+      (store_faction_of_party, ":faction", ":party"),
+      (is_between, ":faction", kingdoms_begin, kingdoms_end),
+      (party_get_attached_to, ":current_center", ":party"),
+      (assign, ":best_score", 99999),
+      (try_for_range, ":center", walled_centers_begin, walled_centers_end),
+        (neq, ":center", ":current_center"), # arrival has already offered a detachment
+        (call_script, "script_457_recent_garrison_need", ":center", ":faction"),
+        (ge, reg0, 10),
+        (assign, ":need", reg0),
+        (store_distance_to_party_from_party, ":distance", ":party", ":center"),
+        (le, ":distance", 15),
+        (store_mul, ":score", ":distance", 4),
+        (val_div, ":need", 10),
+        (val_sub, ":score", ":need"), # prefer nearby and more understrength centers
+        (lt, ":score", ":best_score"),
+        (assign, ":best_score", ":score"),
+        (assign, ":best", ":center"),
+      (try_end),
+    (try_end),
+    (assign, reg0, ":best"),
   ]),
 
 ]

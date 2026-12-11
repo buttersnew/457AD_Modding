@@ -37164,6 +37164,38 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       ]),
     ]),
 
+
+  ("457_coptic_lordship_petition", mnf_scale_picture,
+    "{s10}", "none",
+    [
+      (set_background_mesh, "mesh_pic_messenger"),
+      (assign, "$g_457_coptic_lordship_menu_valid", 0),
+      (try_begin),
+        (call_script, "script_cf_457_coptic_lordship_valid"),
+        (assign, "$g_457_coptic_lordship_menu_valid", 1),
+        (str_store_party_name, s11, "$g_457_coptic_lordship_center"),
+        (str_store_string, s10, "@A delegation of Coptic rebels approaches your camp. Having seized {s11}, they seek a protector who will stand with their people. The elders offer you their allegiance and ask you to rule their lands in your own name.^^If you accept, their towns, castles and dependent villages will become your holdings, together with their garrisons. The former rulers may wage war against you. Will you take up their cause?"),
+      (else_try),
+        (str_store_string, s10, "@The Coptic delegation's offer is no longer available."),
+      (try_end),
+    ],
+    [
+      ("accept", [(call_script, "script_cf_457_coptic_lordship_valid")],
+        "I accept your allegiance. I shall protect your people and rule your lands.",
+        [(call_script, "script_457_accept_coptic_lordship"),
+         (jump_to_menu, "mnu_auto_return_to_map")]),
+      ("decline", [(call_script, "script_cf_457_coptic_lordship_valid")],
+        "I cannot take responsibility for your lands. Return to your people.",
+        [(assign, "$g_457_coptic_lordship_state", 2), # declined, never queue again
+         (assign, "$g_457_coptic_lordship_center", 0),
+         (jump_to_menu, "mnu_auto_return_to_map")]),
+      ("outdated", [(eq, "$g_457_coptic_lordship_menu_valid", 0)],
+        "Continue.",
+        [(assign, "$g_457_coptic_lordship_state", 0),
+         (assign, "$g_457_coptic_lordship_center", 0),
+         (jump_to_menu, "mnu_auto_return_to_map")]),
+    ]),
+
 ]#end of file
 
 

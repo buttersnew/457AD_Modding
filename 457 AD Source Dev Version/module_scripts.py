@@ -108834,7 +108834,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   # Coptic lordship petition.  The rebel faction is outside kingdoms_begin/end;
   # use the normal player kingdom instead of making it a playable minor faction.
   ("cf_457_coptic_lordship_eligible", [
-    (this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_coptic"),
+    (troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_coptic"),
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
     (eq, "$freelancer_state", 0),
     (eq, "$g_player_is_captive", 0),

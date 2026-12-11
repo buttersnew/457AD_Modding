@@ -5616,7 +5616,7 @@ Only you know exactly what caused you to give up your old life and become an adv
   ("imod_deadly", "Deadly "),
   ("imod_exquisite", "Exquisite "),
   ("imod_masterwork", "Masterwork "),
-  ("imod_heavy", "Heavy "),
+  ("imod_heavy", "Massive "),
   ("imod_strong", "Strong "),
   ("imod_powerful", "Powerful "),
   ("imod_tattered", "Tattered "),

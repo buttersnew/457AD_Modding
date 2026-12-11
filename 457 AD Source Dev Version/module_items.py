@@ -2571,9 +2571,9 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["throwing_axes_melee", "Francisca", [("francisca2",0)], itp_type_one_handed_wpn |itp_primary|itp_bonus_against_shield,itc_scimitar,
 490, weight(1)|difficulty(2)|spd_rtng(91) | swing_damage(29,cut)|weapon_length(43),imodbits_axe, [], culture_germanic ],
 ["heavy_throwing_axes", "Heavy Francisca", [("gallic_axe_2",0)], itp_type_thrown |itp_merchandise|itp_primary|itp_next_item_as_melee,itcf_throw_axe,
-620, weight(5)|difficulty(3)|spd_rtng(97) | shoot_speed(18) | thrust_damage(36,cut)|max_ammo(1)|weapon_length(65),imodbits_axe ],
+620, weight(2)|difficulty(3)|spd_rtng(97) | shoot_speed(18) | thrust_damage(36,cut)|max_ammo(1)|weapon_length(65),imodbits_axe ],
 ["heavy_throwing_axes_melee", "Heavy Francisca", [("gallic_axe_2",0)], itp_type_one_handed_wpn |itp_primary|itp_bonus_against_shield,itc_scimitar,
-620, weight(1)|difficulty(3)|spd_rtng(90) | swing_damage(31,cut)|weapon_length(65),imodbits_axe, [], culture_germanic ],
+620, weight(2)|difficulty(3)|spd_rtng(90) | swing_damage(31,cut)|weapon_length(65),imodbits_axe, [], culture_germanic ],
 
 ["torch_old",         "Torch", [("torch_h",0)], itp_type_one_handed_wpn|itp_primary, itc_scimitar, 11 , weight(2.5)|difficulty(0)|spd_rtng(98) | weapon_length(95)|swing_damage(31 , blunt) | thrust_damage(0 ,  pierce),imodbits_none,
  [(ti_on_init_item, [(set_position_delta,0,60,0),(particle_system_add_new, "psys_torch_fire"),(particle_system_add_new, "psys_torch_smoke"),(set_current_color,150, 130, 70),(add_point_light, 10, 30),

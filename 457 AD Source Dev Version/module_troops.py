@@ -26,7 +26,7 @@ from ID_scenes import *
 #           wp_one_handed(55)|wp_two_handed(90)|wp_polearm(36)|wp_archery(80)|wp_crossbow(24)|wp_throwing(45)
 #     The function wp(x) will create random weapon proficiencies close to value x.
 #     To make an expert archer with other weapon proficiencies close to 60 you can use something like:
-#           wp_archery(160) | wp(60)
+#           override_proficiencies(wp(60), wp_archery(160))
 # 11) Skills (int): See header_skills.py to see a list of skills. Example:
 #           knows_ironflesh_3|knows_power_strike_2|knows_athletics_2|knows_riding_2
 # 12) Face code (int): You can obtain the face code by pressing ctrl+E in face generator screen
@@ -50,6 +50,30 @@ from ID_scenes import *
 ####################################################################################################################
 
 # Some constant and function declarations to be used below...
+# Packed troop fields: a later nonzero field replaces the earlier value.
+# Ordinary bitwise OR is safe only when fields do not overlap. These helpers
+# preserve any bits outside the payload (including the attribute bignum tags).
+# Use a dedicated explicit mask if a field must be cleared to zero.
+def _override_packed_fields(width, count, *parts):
+  result = 0
+  field_mask = (1 << width) - 1
+  for part in parts:
+    for i in range(count):
+      mask = field_mask << (i * width)
+      if part & mask:
+        result &= ~mask
+    result |= part
+  return result
+
+def override_attributes(*parts):
+  return _override_packed_fields(8, 5, *parts)
+
+def override_proficiencies(*parts):
+  return _override_packed_fields(10, 7, *parts)
+
+def override_skills(*parts):
+  return _override_packed_fields(4, 42, *parts)
+
 # wp_one_handed () | wp_two_handed () | wp_polearm () | wp_archery () | wp_crossbow () | wp_throwing ()
 def wp(x):
   n = 0
@@ -737,16 +761,16 @@ troops = [
   ["multiplayer_profile_troop_female","multiplayer_profile_troop_female","multiplayer_profile_troop_female", tf_hero|tf_female|tf_guarantee_all, 0, 0,fac_commoners,
    [itm_tribal_warrior_outfit, itm_leather_boots],
    0, 0, 0, 0x000000018000000136db6db6db6db6db00000000001db6db0000000000000000],
-  ["temp_troop","Temp Troop","Temp Troop",tf_hero,no_scene,reserved,fac_commoners,[],def_attrib|str_30|agi_30,0,knows_common|knows_inventory_management_10|knows_power_throw_10|knows_power_draw_10,0],
+  ["temp_troop","Temp Troop","Temp Troop",tf_hero,no_scene,reserved,fac_commoners,[],override_attributes(def_attrib, str_30, agi_30),0,override_skills(knows_common, knows_inventory_management_10, knows_power_throw_10, knows_power_draw_10),0],
 ##  ["game","Game","Game",tf_hero,no_scene,reserved,fac_commoners,[],def_attrib,0,knows_common,0],
 ##  ["unarmed_troop","Unarmed Troop","Unarmed Troops",tf_hero,no_scene,reserved,fac_commoners,[itm_arrows,itm_short_bow],def_attrib|str_14,0,knows_common|knows_power_draw_2,0],
 
 ####################################################################################################################
 # Troops before this point are hardwired into the game and their order should not be changed!
 ####################################################################################################################
-  ["find_item_cheat","find_item_cheat","find_item_cheat",tf_hero|tf_is_merchant,no_scene,reserved,fac_commoners,[],def_attrib,0,knows_common|knows_inventory_management_10,0],
-  ["random_town_sequence","Random Town Sequence","Random Town Sequence",tf_hero,no_scene,reserved,fac_commoners,[],def_attrib,0,knows_common|knows_inventory_management_10,0],
-  ["tournament_participants","Tournament Participants","Tournament Participants",tf_hero,no_scene,reserved,fac_commoners,[],def_attrib,0,knows_common|knows_inventory_management_10,0],
+  ["find_item_cheat","find_item_cheat","find_item_cheat",tf_hero|tf_is_merchant,no_scene,reserved,fac_commoners,[],def_attrib,0,override_skills(knows_common, knows_inventory_management_10),0],
+  ["random_town_sequence","Random Town Sequence","Random Town Sequence",tf_hero,no_scene,reserved,fac_commoners,[],def_attrib,0,override_skills(knows_common, knows_inventory_management_10),0],
+  ["tournament_participants","Tournament Participants","Tournament Participants",tf_hero,no_scene,reserved,fac_commoners,[],def_attrib,0,override_skills(knows_common, knows_inventory_management_10),0],
   ["tutorial_maceman","Maceman","Maceman",tf_guarantee_boots|tf_guarantee_armor,no_scene,reserved,fac_commoners,
    [itm_tutorial_club,itm_leather_jerkin,itm_hide_boots],
    str_6|agi_6|level(1),wp(50),knows_common,man_face_1,man_face_2],
@@ -759,7 +783,7 @@ troops = [
 
   ["novice_fighter","Novice Fighter","Novice Fighters",tf_guarantee_basic,no_scene,reserved,fac_commoners,
    [itm_roman_spear_1,itm_round_shield_wood_1,itm_round_shield_wood_2,itm_round_shield_wood_3]+tunics_generic_2+shoes_generic, #tunic, boots, spear, shield
-   def_attrib_lvl_9|level(9),wp(70),knows_lvl_9|knows_shield_2|knows_power_strike_2|knows_riding_2,man_face_1, man_face_2],
+   def_attrib_lvl_9|level(9),wp(70),override_skills(knows_lvl_9, knows_shield_2, knows_power_strike_2, knows_riding_2),man_face_1, man_face_2],
   ["regular_fighter","Regular Fighter","Regular Fighters",tf_guarantee_basic,no_scene,reserved,fac_commoners,
    [itm_roman_spear_2,itm_fighting_axe,itm_round_shield_wood_1,itm_round_shield_wood_2,itm_round_shield_wood_3,itm_woolen_cap_b,itm_woolen_cap_1]+tunics_generic_2+shoes_generic, #tunics, spear, axe, shield, cap
    def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,man_face_1, man_face_2],
@@ -768,7 +792,7 @@ troops = [
    def_attrib_lvl_18|level(18),wp(130),knows_lvl_18,man_face_1, man_face_2],
   ["champion_fighter","Champion Fighter","Champion Fighters",tf_guarantee_basic,no_scene,reserved,fac_commoners,
    [itm_sword_medieval_a,itm_mail_shirt,itm_byrnie,itm_intercisa_helmet_1,itm_iatrus_1,itm_iatrus_helmet_mail,itm_augst_helmet_1,itm_haditha_1,itm_narona_helmet_mail,itm_round_shield_wood_1,itm_round_shield_wood_2,itm_round_shield_wood_3]+tunics_generic_2+shoes_generic, #sword, shield, mail, helmet
-   def_attrib_lvl_23|level(23),wp(170),knows_lvl_23|knows_shield_5|knows_power_strike_5|knows_riding_4,man_face_1, man_face_2],
+   def_attrib_lvl_23|level(23),wp(170),override_skills(knows_lvl_23, knows_shield_5, knows_power_strike_5, knows_riding_4),man_face_1, man_face_2],
 
   ["arena_training_fighter_1","Novice Fighter","Novice Fighters",tf_guarantee_boots|tf_guarantee_armor,no_scene,reserved,fac_commoners,
    [itm_hide_boots],
@@ -836,7 +860,7 @@ troops = [
 
   ["mercenary_archer","Sagittarius Mercenarii","Sagittarii Mercenarii",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,no_scene,reserved,fac_commoners,
    [itm_woolen_cap_4,itm_woolen_cap_b,itm_woolen_cap_3,itm_woolen_cap_6,itm_woolen_cap_8,itm_woolen_cap_1,itm_leather_cap,itm_new_hood_d,itm_brown_hood1,itm_new_hood_c,itm_short_bow,itm_long_bow,itm_arrows,itm_arrows,itm_fighting_axe]+shoes_generic+tunics_generic_2,
-   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(130)|wp_throwing(140)|wp_archery(150)|wp_crossbow(100)|wp_firearm(100),knows_archer,man_face_1, man_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(130)|wp_throwing(140)|wp_archery(150)|wp_crossbow(100)|wp_firearm(100),override_skills(knows_archer, knows_ironflesh_5),man_face_1, man_face_2],
 
   #Herulian slaves are known to have accompanied them into combat. Slaves were forbidden from donning a shield until having proven themselves brave on the battlefield
   ["heruli_slave","Heruli Slave","Heruli Slave",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm,no_scene,reserved,fac_minor_heruli,
@@ -861,7 +885,7 @@ troops = [
 
   ["draco_bearer","Draconarius","Draconarii",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse,no_scene,reserved,fac_commoners,
    [itm_draco,itm_wrapping_boots,itm_ankle_boots,itm_simple_shoes]+tunics_generic_1+tunics_generic_2+horses_hunnic_1,
-   def_attrib_lvl_18|level(18),wp(130),knows_common|knows_ironflesh_8|knows_athletics_4|knows_power_strike_5|knows_riding_5,man_face_1, man_face_2],
+   def_attrib_lvl_18|level(18),wp(130),override_skills(knows_common, knows_ironflesh_8, knows_athletics_4, knows_power_strike_5, knows_riding_5),man_face_1, man_face_2],
 
   ["mercenaries_end","mercenaries_end","mercenaries_end",tf_hero,no_scene,reserved,fac_commoners,
    [],
@@ -1077,7 +1101,7 @@ troops = [
    itm_intercisa_helmet_1,itm_pilna_helmet_mail,itm_breda_helmet_1,itm_fernpass_helmet_1,itm_war_spear,itm_war_spear_1,itm_long_seax_4,itm_sword_medieval_c,itm_gothic_semispatha_b]+shields_gothic_2+cloaks_gothic_1+cloaks_gothic_2+mail_gothic_1+angons,
    def_attrib_lvl_23|level(23),wp_one_handed(175)|wp_two_handed(160)|wp_polearm(175)|wp_throwing(165)|wp_archery(100),knows_lvl_23,germanic_face_1, germanic_face_2],
 
-  ["gothic_noble","Gothic Noble (Athalings)","Gothic Nobles (Athalingos)",tf_mounted|tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_1,
+  ["gothic_noble","Gothic Noble (Athalings)","Gothic Nobles (Athalingos)",tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_1,
    [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_khergit_leather_boots,itm_wrapping_boots,itm_turaevo_helmet,itm_pilna_helmet_mail,itm_tarasovsky_782,itm_breda_helmet_1,itm_christies_helmet_1,itm_fernpass_helmet_1,itm_concesti_helmet,itm_war_spear_1,itm_sword_viking_2,itm_tab_shield_round_e]+shields_gothic_2+mail_gothic_1+angons,
    def_attrib_lvl_28|level(28),wp_one_handed(200)|wp_two_handed(190)|wp_polearm(210)|wp_throwing(210)|wp_archery(115),knows_lvl_28,germanic_face_1, germanic_face_2],
 
@@ -1087,11 +1111,11 @@ troops = [
 
   ["gothic_bowman","Gothic Bowman (Bugamanna)","Gothic Bowmen (Bugamans)",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_1,
    [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_khergit_leather_boots,itm_wrapping_boots,itm_long_seax_4,itm_short_bow,itm_hunting_bow,itm_strong_bow,itm_roman_arrows_2,itm_roman_arrows_2,itm_new_hood_a,itm_new_hood_e,itm_brown_hood1,itm_gothic_semispatha]+tunics_gothic_1+hats_goth,
-   def_attrib_lvl_18|level(17),wp_one_handed(120)|wp_two_handed(120)|wp_polearm(120)|wp_archery(125)|wp_throwing(115),knows_archer,germanic_face_1, germanic_face_2],
+   override_attributes(def_attrib_lvl_18|level(17), agi_18),wp_one_handed(120)|wp_two_handed(120)|wp_polearm(120)|wp_archery(125)|wp_throwing(115),knows_archer,germanic_face_1, germanic_face_2],
 
   ["gothic_mounted_skirmisher","Gothic Scout (Spaikulatur)","Gothic Scout (Spaikulatureis)",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_1,
    [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_khergit_leather_boots,itm_wrapping_boots,itm_new_hood_a,itm_new_hood_e,itm_brown_hood1,itm_fighting_axe,itm_roman_spear_3,itm_cavalry_javelins,itm_cavalry_javelins,itm_gothic_semispatha_b]+tunics_gothic_1+horses_eastern_germanic_1+hats_goth+shields_small,
-   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(100)|wp_polearm(140)|wp_throwing(140)|wp_archery(115),knows_lvl_18,germanic_face_1, germanic_face_2],
+   override_attributes(def_attrib_lvl_18|level(18), agi_18),wp_one_handed(130)|wp_two_handed(100)|wp_polearm(140)|wp_throwing(140)|wp_archery(115),override_skills(knows_lvl_18, knows_power_throw_5),germanic_face_1, germanic_face_2],
 
   ["gothic_horseman","Gothic Horseman (Aihvja)","Gothic Horsemen (Aihvjans)",tf_mounted|tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_culture_1,
    [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_khergit_leather_boots,itm_wrapping_boots,itm_tab_shield_small_round_c,itm_intercisa_helmet_1,itm_pilna_helmet_mail,itm_breda_helmet_1,itm_fernpass_helmet_1,itm_roman_spear_3,itm_sword_viking_2,itm_gothic_semispatha_b]+shields_gothic_cavalry_1+horses_eastern_germanic_1+horses_eastern_germanic_2+cloaks_gothic_1+cloaks_gothic_2,
@@ -1111,9 +1135,9 @@ troops = [
    [itm_common_mail_short_1,itm_common_mail_short_2,itm_pilna_helmet_mail,itm_narona_helmet_mail,itm_intercisa_helmet_1,itm_iatrus_1,itm_deurne_campagi_1,itm_deurne_campagi_3,itm_deurne_campagi_greaves_2,itm_war_spear_3,itm_sword_medieval_b,itm_tab_shield_heater_a],
    def_attrib_lvl_25|level(25),wp_one_handed(180)|wp_two_handed(180)|wp_polearm(180)|wp_archery(100)|wp_throwing(180),knows_lvl_25,germanic_face_1, germanic_face_2],
 
-  ["gothic_messenger","Gothic Messenger (Airus)","Gothic Messengers (Airus)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_1,
+  ["gothic_messenger","Gothic Messenger (Airus)","Gothic Messengers (Airus)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_1,
    [itm_narona_helmet_mail,itm_sword_viking_2,itm_cavalry_javelins]+tunics_gothic_1+horses_eastern_germanic_1+shoes_generic,
-   def_attrib_lvl_23|level(25),wp(180),knows_common|knows_riding_7|knows_horse_archery_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_23|level(25),wp(180),override_skills(knows_common, knows_riding_7, knows_horse_archery_5, knows_power_throw_2),germanic_face_1, germanic_face_2],
   ["gothic_deserter","Gothic Deserter","Gothic Deserters",tf_guarantee_basic,0,0,fac_culture_1,
    [itm_roman_spear_1,itm_seax_1,itm_iatrus_helmet_light,itm_iatrus_helmet_mail,itm_narona_helmet_leather]+tunics_gothic_1+shoes_generic+hats_goth+shields_gothic_1,
    def_attrib_lvl_18|level(18),wp_one_handed(135)|wp_two_handed(110)|wp_polearm(140)|wp_throwing(130)|wp_archery(100),knows_lvl_18,germanic_face_1, germanic_face_2],
@@ -1128,13 +1152,13 @@ troops = [
 #gepids
   ["iuthungi_scout","Iuthungi Scout (Spaikulatur)","Iuthungi Scouts (Spaikulatureis)",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_1,
    [itm_cavalry_javelins,itm_cavalry_javelins,itm_late_roman_spear_1,itm_fighting_axe,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_tunic_4,itm_tunic_2,itm_tunic_1,itm_tunic_16,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_new_hood_a,itm_new_hood_e,itm_brown_hood1,itm_gothic_semispatha_b]+horses_eastern_germanic_1+shoes_generic+shields_small,
-   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(100)|wp_polearm(140)|wp_throwing(150)|wp_archery(130),knows_lvl_18|knows_horse_archery_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(100)|wp_polearm(140)|wp_throwing(150)|wp_archery(130),override_skills(knows_lvl_18, knows_horse_archery_5),germanic_face_1, germanic_face_2],
   ["sadages_horse_archer","Sadages Horse Archer","Sadages Horse Archers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_1,
    [itm_nomad_boots,itm_simple_shoes,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_hunnic_phrygian_leather,itm_kaftan_hunnic_red,itm_kaftan_hunnic_1,itm_khergit_bow,itm_roman_spear_3,itm_roman_arrows_1,itm_roman_arrows_1]+horses_hunnic_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(120)|wp_two_handed(110)|wp_polearm(120)|wp_throwing(120)|wp_archery(150),knows_common|knows_riding_5|knows_horse_archery_5|knows_power_strike_1|knows_power_draw_4|knows_ironflesh_2,hunnic_face_1, hunnic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(120)|wp_two_handed(110)|wp_polearm(120)|wp_throwing(120)|wp_archery(150),override_skills(knows_common, knows_riding_5, knows_horse_archery_5, knows_power_strike_1, knows_power_draw_4, knows_ironflesh_2),hunnic_face_1, hunnic_face_2],
   ["sadagarii_horseman","Sadagarii Horseman","Sadagarii Horsemen",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged|tf_guarantee_polearm,0,0,fac_culture_1,
    [itm_nomad_boots,itm_simple_shoes,itm_kaftan_hunnic_green,itm_roman_spear_4,itm_jarid,itm_jarid]+horses_hunnic_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(145)|wp_throwing(145)|wp_archery(120),knows_common|knows_riding_5|knows_horse_archery_5|knows_power_strike_3|knows_power_throw_5|knows_ironflesh_4,hunnic_face_1, hunnic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(145)|wp_throwing(145)|wp_archery(120),override_skills(knows_common, knows_riding_5, knows_horse_archery_5, knows_power_strike_3, knows_power_throw_5, knows_ironflesh_4),hunnic_face_1, hunnic_face_2],
   ["victufali_mounted_warrior","Victufali Mounted Warrior (Aihwadrauhteis)","Victufali Mounted Warrior (Aihwardrauhtjos)",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_polearm|tf_guarantee_shield,0,0,fac_culture_1,
    [itm_late_roman_spear_1,itm_sword_viking_3,itm_deurne_campagi_2,itm_deurne_campagi_1,itm_tunic_9,itm_tunic_16,itm_tunic_9_cloak,itm_tunic_16_cloak,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_woolen_cap_2,itm_pilna_helmet_mail]+horses_eastern_germanic_2+shoes_generic+shields_small,
    def_attrib_lvl_23|level(23),wp_one_handed(175)|wp_two_handed(140)|wp_polearm(175)|wp_throwing(175)|wp_archery(110),knows_lvl_23,germanic_face_1, germanic_face_2],
@@ -1144,11 +1168,11 @@ troops = [
 #amali goths (ostrogoths)
   ["alpidzuri_rider","Alpidzuri Rider","Alpidzuri Riders",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_1,
    [itm_nomad_boots,itm_simple_shoes,itm_sassanid_cavalry_boots_1,itm_skirmisher_tunic_1,itm_skirmisher_tunic_3,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_hunnic_phrygian_leather,itm_long_seax_5,itm_khergit_bow,itm_khergit_arrows,itm_khergit_arrows]+horses_hunnic_1+horses_hunnic_2,
-   def_attrib_lvl_18|level(17),wp_one_handed(125)|wp_two_handed(100)|wp_polearm(110)|wp_throwing(130)|wp_archery(150),knows_common|knows_ironflesh_1|knows_power_strike_3|knows_riding_4|knows_horse_archery_6|knows_power_draw_5,hunnic_face_1, hunnic_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(125)|wp_two_handed(100)|wp_polearm(110)|wp_throwing(130)|wp_archery(150),override_skills(knows_common, knows_ironflesh_1, knows_power_strike_3, knows_riding_4, knows_horse_archery_6, knows_power_draw_5),hunnic_face_1, hunnic_face_2],
   ["tuncarsi_mounted_skirmisher","Tuncarsi Mounted Skirmisher","Tuncarsi Mounted Skirmishers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_1,
    [itm_nomad_boots,itm_simple_shoes,itm_sassanid_cavalry_boots_1,itm_skirmisher_tunic_4,itm_hunnic_phrygian_1,itm_hunnic_phrygian_4,itm_hunnic_phrygian_5,itm_hunnic_phrygian_leather,itm_medium_spear_3,itm_cavalry_javelins,itm_cavalry_javelins]+shields_simple+shields_small+horses_hunnic_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(150)|wp_throwing(150)|wp_archery(120),knows_common|knows_ironflesh_2|knows_power_strike_2|knows_riding_5|knows_horse_archery_5|knows_power_throw_5,hunnic_face_1, hunnic_face_2],
-  ["boisci_lancer","Boisci Lancer","Boisci Lancers",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_polearm|tf_guarantee_shield,0,0,fac_culture_1,
+   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(150)|wp_throwing(150)|wp_archery(120),override_skills(knows_common, knows_ironflesh_2, knows_power_strike_2, knows_riding_5, knows_horse_archery_5, knows_power_throw_5),hunnic_face_1, hunnic_face_2],
+  ["boisci_lancer","Boisci Lancer","Boisci Lancers",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_1,
    [itm_warhorse,itm_heavy_lance,itm_aquincum_spatha_1,itm_kaftan_alan_3,itm_kaftan_alan_4,itm_kaftan_alan_2,itm_old_spangenhelm_2,itm_tarasovsky_1784_helmet_mail_2,itm_breda_helmet_plume_1,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2]+horses_eastern_germanic_3,
    def_attrib_lvl_21|level(21),wp_one_handed(150)|wp_two_handed(100)|wp_polearm(165)|wp_throwing(160)|wp_archery(130),knows_lvl_21,sarmatian_face_1, sarmatian_face_2],
 
@@ -1159,7 +1183,7 @@ troops = [
 #balthi goths
   ["roxolani_horseman","Roxolani Horseman","Roxolani Horsemen",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_polearm|tf_guarantee_helmet,0,0,fac_culture_minor_9,
    [itm_sassanid_cavalry_boots_1,itm_common_mail_short_5,itm_battered_mail_2,itm_pilna_helmet_mail,itm_christies_helmet_1,itm_breda_helmet_plume_1,itm_aquincum_spatha_2,itm_long_lance,itm_strong_bow,itm_roman_arrows_2]+horses_eastern_germanic_3,
-   def_attrib_lvl_23|level(23),wp_one_handed(175)|wp_two_handed(100)|wp_polearm(180)|wp_throwing(130)|wp_archery(140),knows_lvl_23|knows_horse_archery_4,sarmatian_face_1, sarmatian_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(175)|wp_two_handed(100)|wp_polearm(180)|wp_throwing(130)|wp_archery(140),override_skills(knows_lvl_23, knows_horse_archery_4, knows_power_draw_3),sarmatian_face_1, sarmatian_face_2],
 
   ["visigoth_guard","Balthi Guard (Gardingi)","Balthi Guards (Gardingi)",tf_mounted|tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_1,
    [itm_khergit_leather_boots,itm_hunter_boots,itm_deurne_campagi_2,itm_deurne_campagi_3,(itm_common_mail_long_1,imod_reinforced),itm_common_mail_long_1_cloak,itm_rich_mail_8,itm_khergit_elite_armor,itm_fernpass_helmet_1,itm_jarak_helmet_1,itm_augsburg_2_helmet,itm_tarasovsky_782,itm_long_lance,itm_sword_viking_3,itm_jarid,itm_tab_shield_small_round_c,itm_tab_shield_round_e]+horses_eastern_germanic_3,
@@ -1179,7 +1203,7 @@ troops = [
    [itm_tab_shield_round_d,itm_leather_armor_d,itm_pilna_helmet_leather,itm_pilna_helmet_mail,itm_breda_helmet_1,itm_fernpass_helmet_1,itm_sword_medieval_c,itm_long_seax_2,itm_polehammer,itm_throwing_spear_3]+shoes_generic+shields_eastern_germanic_2+cloaks_eastern_germanic_1+cloaks_eastern_germanic_2+mail_eastern_germanic_1,
    def_attrib_lvl_23|level(23),wp_one_handed(175)|wp_two_handed(150)|wp_polearm(175)|wp_throwing(170)|wp_archery(100),knows_lvl_23,germanic_face_1, germanic_face_2],
 
-  ["eastern_germanic_noble","E. Germanic Noble (Athalings)","E. Germanic Nobles (Athalingos)",tf_mounted|tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_2,
+  ["eastern_germanic_noble","E. Germanic Noble (Athalings)","E. Germanic Nobles (Athalingos)",tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_culture_2,
    [itm_khergit_leather_boots,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_fernpass_helmet_1,itm_pilna_helmet_mail,itm_tarasovsky_782,itm_tarasovsky_782_mail,itm_breda_helmet_plume_1,itm_sword_viking_3,itm_throwing_spear_3,itm_tab_shield_round_e]+shields_eastern_germanic_2+mail_eastern_germanic_1,
    def_attrib_lvl_28|level(28),wp_one_handed(200)|wp_two_handed(200)|wp_polearm(200)|wp_throwing(200)|wp_archery(100),knows_lvl_28,germanic_face_1, germanic_face_2],
 
@@ -1193,7 +1217,7 @@ troops = [
 
   ["eastern_germanic_mounted_skirmisher","E. Germanic Mounted Skirmisher (Aihwamanna)","E. Germanic Mounted Skirmishers (Aihwamans)",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_2,
    [itm_cavalry_javelins,itm_cavalry_javelins,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_3,itm_woolen_cap_6,itm_germanic_cap_1,itm_germanic_cap_2,itm_brown_hood1,itm_new_hood_b,itm_new_hood_d,itm_fighting_axe,itm_medium_spear_3]+tunics_eastern_germanic_1+horses_eastern_germanic_1+shoes_generic+shields_small+shields_simple,
-   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(100)|wp_polearm(135)|wp_throwing(140)|wp_archery(110),knows_lvl_18,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(100)|wp_polearm(135)|wp_throwing(140)|wp_archery(110),override_skills(knows_lvl_18, knows_power_throw_5),germanic_face_1, germanic_face_2],
 
   ["eastern_germanic_mounted_warrior","E. Germanic Mounted Warrior (Aihwadrauhteis)","E. Germanic Mounted Warriors (Aihwardrauhtjos)",tf_mounted|tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_culture_2,
    [itm_tab_shield_small_round_c,itm_tab_shield_small_round_b,itm_leather_armor_d,itm_pilna_helmet_leather,itm_pilna_helmet_mail,itm_breda_helmet_1,itm_fernpass_helmet_1,itm_sword_viking_3,itm_battle_axe_2,itm_war_spear]+shields_eastern_germanic_cavalry_1+horses_eastern_germanic_1+shoes_generic+cloaks_eastern_germanic_1+cloaks_eastern_germanic_2,
@@ -1203,9 +1227,9 @@ troops = [
    [itm_khergit_leather_boots,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_tab_shield_small_round_c,itm_fernpass_helmet_1,itm_tarasovsky_782,itm_tarasovsky_782_mail,itm_breda_helmet_plume_1,itm_pilna_helmet_mail,itm_heavy_lance,itm_sword_viking_3,itm_battle_axe]+horses_eastern_germanic_2+shields_eastern_germanic_cavalry_2+mail_eastern_germanic_1+mail_eastern_germanic_2,
    def_attrib_lvl_28|level(28),wp_one_handed(205)|wp_two_handed(200)|wp_polearm(210)|wp_throwing(200)|wp_archery(100),knows_lvl_28,germanic_face_1, germanic_face_2],
 
-  ["eastern_germanic_messenger","E. Germanic Messenger (Airus)","E. Germanic Messengers (Airus)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_2,
+  ["eastern_germanic_messenger","E. Germanic Messenger (Airus)","E. Germanic Messengers (Airus)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_2,
    [itm_sword_viking_3,itm_cavalry_javelins]+tunics_eastern_germanic_1+horses_eastern_germanic_1+shoes_generic,
-   def_attrib_lvl_23|level(23),wp(170),knows_common|knows_riding_7|knows_horse_archery_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_23|level(23),wp(170),override_skills(knows_common, knows_riding_7, knows_horse_archery_5, knows_power_throw_2),germanic_face_1, germanic_face_2],
   ["eastern_germanic_deserter","E. Germanic Deserter","E. Germanic Deserters",tf_guarantee_basic,0,0,fac_culture_2,
    [itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_3,itm_woolen_cap_6,itm_germanic_cap_1,itm_germanic_cap_2,itm_medium_spear_3,itm_medium_spear_1,itm_basic_axe,itm_battle_axe_1,itm_seax_9,itm_throwing_spear_1,itm_round_shield_wood_1,(itm_intercisa_helmet_1,imod_battered),(itm_intercisa_helmet_2,imod_battered),(itm_augst_helmet_1,imod_battered),itm_leather_cap,itm_iatrus_helmet_light,itm_iatrus_helmet_mail]+tunics_eastern_germanic_1+tunics_eastern_germanic_2+cloaks_eastern_germanic_1+shoes_generic+shields_eastern_germanic_1,
    def_attrib_lvl_18|level(17),wp_one_handed(135)|wp_two_handed(120)|wp_polearm(135)|wp_throwing(130)|wp_archery(100),knows_lvl_18,germanic_face_1, germanic_face_2],
@@ -1221,7 +1245,7 @@ troops = [
   ["warenae_armatus","Armatus Waerne","Armati Waerne",tf_guarantee_basic,0,0,fac_culture_2,
    [itm_deurne_campagi_3,itm_khergit_leather_boots,itm_tunic_1,itm_tunic_3,itm_tunic_16,itm_tunic_1_cloak,itm_tunic_16_cloak,itm_woolen_cap_c,itm_woolen_cap_4,itm_germanic_cap_2,itm_germanic_cap_3,itm_new_hood_b,itm_brown_hood1,itm_throwing_spear_3,itm_mace_1,itm_seax_1,itm_long_seax_3,itm_medium_spear_3,itm_round_shield_yellow_1,itm_round_shield_gray_1,itm_round_shield_gray_2,itm_kerch_shield_wood,itm_kerch_shield_5,itm_kerch_shield_2]+shoes_generic,
    def_attrib_lvl_18|level(18),wp_one_handed(145)|wp_two_handed(140)|wp_polearm(140)|wp_throwing(145)|wp_archery(100),knows_lvl_18,germanic_face_1, germanic_face_2],
-  ["warenae_optimas","Optimas Waerne","Optimates Waerne",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_2,
+  ["warenae_optimas","Optimas Waerne","Optimates Waerne",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_2,
    [itm_deurne_campagi_3,itm_khergit_leather_boots,itm_tunic_16_cloak,itm_tunic_1_cloak,itm_common_mail_short_9_cloak,itm_breda_helmet_1,itm_pilna_helmet_mail,itm_sword_viking_3,itm_sword_medieval_c,itm_concave_shield_germanic_4,itm_concave_shield_germanic_18,itm_kerch_shield_6,itm_kerch_shield_14,itm_kerch_shield_8]+shoes_generic+angons,
    def_attrib_lvl_23|level(23),wp_one_handed(185)|wp_two_handed(170)|wp_polearm(180)|wp_throwing(170)|wp_archery(100),knows_lvl_23,germanic_face_1, germanic_face_2],
 
@@ -1234,7 +1258,7 @@ troops = [
   ["cynocephalus","Cynocephalus","Cynocephali",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_2,
    [itm_simple_shoes,itm_wrapping_boots,itm_pants_7,itm_pants_8,itm_pants_9,itm_throwing_spears,itm_war_spear,itm_sword_viking_3,itm_round_shield_germanic_12,itm_round_shield_germanic_19,itm_round_shield_germanic_21]+furs_wolf,
    def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(190)|wp_polearm(190)|wp_archery(100)|wp_crossbow(100)|wp_throwing(190),knows_berserker,germanic_face_1, germanic_face_2],
-  ["charudes_retainer","Charudes Retainer","Charudes Retainers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_2,
+  ["charudes_retainer","Charudes Retainer","Charudes Retainers",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_2,
    [itm_tab_shield_round_d,itm_tunic_5_cloak,itm_tunic_4_cloak,itm_common_mail_short_3_cloak,itm_breda_helmet_1,itm_fernpass_helmet_1,itm_tarasovsky_782,itm_pilna_helmet_mail,itm_sword_viking_3,itm_round_shield_germanic_11,itm_round_shield_germanic_12,itm_round_shield_germanic_14,itm_round_shield_germanic_20]+shoes_generic+angons,
    def_attrib_lvl_28|level(28),wp_one_handed(210)|wp_two_handed(190)|wp_polearm(205)|wp_throwing(190)|wp_archery(100),knows_lvl_28,germanic_face_1, germanic_face_2],
 
@@ -1274,7 +1298,7 @@ troops = [
 
   ["briton_archer","Sagittarius Britanni","Sagittarii Britanni",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_3,
    [itm_woolen_hose,itm_securis,itm_hunting_bow,itm_short_bow,itm_long_bow,itm_strong_bow,itm_roman_arrows_2,itm_roman_arrows_2]+tunics_briton_1+tunics_briton_2+shoes_roman+pannonian_hats+hoods_roman_1,
-   def_attrib_lvl_18|level(17),wp_one_handed(125)|wp_two_handed(100)|wp_polearm(130)|wp_throwing(110)|wp_archery(140),knows_archer,briton_face_1, briton_face_2],
+   override_attributes(def_attrib_lvl_18|level(17), agi_18),wp_one_handed(125)|wp_two_handed(100)|wp_polearm(130)|wp_throwing(110)|wp_archery(140),knows_archer,briton_face_1, briton_face_2],
 
   ["briton_horseman","Eques Britanni","Equites Britanni",tf_mounted|tf_guarantee_horse|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_shield|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_culture_3,
    [itm_tab_shield_small_round_c,itm_black_armor,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_intercisa_helmet_gilded_1,itm_burgh_helmet_1,itm_iatrus_1,itm_arabian_sword_a,itm_throwing_spears,itm_roman_spear_3]+shields_britons_cavalry_1+shoes_roman+horses_roman_1+tunics_briton_2+cloaks_briton_1+mail_briton_1+subarmalis_briton,
@@ -1292,7 +1316,7 @@ troops = [
 #limited to riothamus
   ["armorican_horseman","Caballarius Armoricae","Caballari Armoricani",tf_mounted|tf_guarantee_boots|tf_guarantee_shield|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_polearm|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_3,
    [itm_iatrus_2,itm_iatrus_plume_2,itm_koblenz_crested_2,itm_augsburg_2_helmet,itm_intercisa_helmet_gilded_1,itm_intercisa_helmet_rich_3,itm_christies_helmet_crest_1,itm_christies_helmet_crest_2,itm_burgh_helmet_2,itm_burgh_helmet_plume_2,itm_koblenz_helmet_3,itm_intercisa_helmet_gilded_plume_1,itm_late_roman_spear_1,itm_jarid,itm_sword_khergit_4,itm_tab_shield_small_round_c]+shoes_roman+greaves_roman+horses_roman_3+scale_roman_1+mail_briton_2,
-   def_attrib_lvl_30|level(30),wp_one_handed(220)|wp_two_handed(200)|wp_polearm(240)|wp_throwing(225),knows_lvl_30|knows_power_strike_8|knows_shield_5|knows_horse_archery_5,briton_face_1, briton_face_2],
+   def_attrib_lvl_30|level(30),wp_one_handed(220)|wp_two_handed(200)|wp_polearm(240)|wp_throwing(225),override_skills(knows_lvl_30, knows_power_strike_8, knows_shield_5, knows_horse_archery_5),briton_face_1, briton_face_2],
 
 #british legion(s) - armed with spear, spiculum + sword (feltwell)
 #based off of the secunda britannica
@@ -1310,14 +1334,14 @@ troops = [
 
   ["eques_votadini","Votadini Horseman (Marchauc)","Votadini Horsemen (Marchauc)",tf_mounted|tf_guarantee_horse|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_3,
    [itm_ankle_boots,itm_wrapping_boots,itm_pictish_mail_2,itm_pictish_mail_4,itm_common_mail_short_1_cloak,itm_intercisa_helmet_2,itm_burgh_helmet_1,itm_burgh_helmet_plume_3,itm_burgh_helmet_mail,itm_iatrus_plume_1,itm_iatrus_plume_2,itm_concave_shield_blue_small_2,itm_concave_shield_yellow_small_1,itm_late_roman_spear_1,itm_cavalry_javelins,itm_pictish_sword]+shoes_roman+horses_pictish_1+horses_pictish_2,
-   def_attrib_lvl_28|level(28),wp_one_handed(205)|wp_two_handed(180)|wp_polearm(205)|wp_throwing(210),knows_lvl_28|knows_horse_archery_5,celtic_face_1, celtic_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(205)|wp_two_handed(180)|wp_polearm(205)|wp_throwing(210),override_skills(knows_lvl_28, knows_horse_archery_5),celtic_face_1, celtic_face_2],
 
   ["briton_deserter","Transfuga Britanni","Transfugae Britanni",tf_guarantee_basic,0,0,fac_culture_3,
    [itm_roman_spear_2,itm_dagger,itm_securis,(itm_sword_medieval_a,imod_rusty),(itm_intercisa_helmet_1,imod_battered),(itm_intercisa_helmet_2,imod_battered),itm_woolen_hose,itm_round_shield_roman_2,itm_round_shield_roman_3,itm_round_shield_roman_4,itm_round_shield_roman_5,itm_round_shield_roman_6,itm_round_shield_roman_26]+tunics_briton_1+tunics_briton_2+cloaks_briton_1+shields_britons_1+shoes_roman+pannonian_hats,
    def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(130)|wp_throwing(130)|wp_archery(100),knows_lvl_18,briton_face_1, briton_face_2],
-  ["briton_messenger","Briton Messenger","Briton Messengers",tf_mounted|tf_guarantee_horse|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_culture_3,
+  ["briton_messenger","Briton Messenger","Briton Messengers",tf_mounted|tf_guarantee_horse|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_3,
    [itm_arabian_sword_a]+shoes_roman+tunics_briton_2+horses_roman_2,
-   def_attrib_lvl_23|level(25),wp_one_handed(190)|wp_two_handed(160)|wp_polearm(200)|wp_throwing(190)|wp_archery(140),knows_lvl_23|knows_shield_5|knows_power_strike_5,briton_face_1, briton_face_2],
+   def_attrib_lvl_23|level(25),wp_one_handed(190)|wp_two_handed(160)|wp_polearm(200)|wp_throwing(190)|wp_archery(140),override_skills(knows_lvl_23, knows_shield_5, knows_power_strike_5),briton_face_1, briton_face_2],
   ["briton_prison_guard","Prison Guard","Prison Guards",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_3,
    [itm_tab_shield_heater_a,itm_late_roman_spear_2,itm_intercisa_helmet_1,itm_burgh_helmet_1,itm_koblenz_helmet_1,itm_iatrus_1,itm_sword_khergit_4]+shoes_roman+mail_briton_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,briton_face_1, briton_face_2],
@@ -1346,13 +1370,13 @@ troops = [
 
   ["northern_germanic_bowman","N. Germanic Bowman (Bogomanna)","N. Germanic Bowmen (Bogomanni)",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_4,
    [itm_obenaltendorf_shoes_1,itm_obenaltendorf_shoes_2,itm_germanic_arrows,itm_germanic_arrows,itm_hunting_bow,itm_short_bow,itm_long_bow,itm_seax_2,itm_fighting_axe]+tunics_northern_germanic_1+hats_northern,
-   def_attrib_lvl_18|level(17),wp_one_handed (135) | wp_two_handed (130) | wp_polearm (120) | wp_archery (130) | wp_crossbow (90) | wp_throwing (130) | wp_firearm(130),knows_archer,germanic_face_1, germanic_face_2],
+   override_attributes(def_attrib_lvl_18|level(17), agi_18),wp_one_handed (135) | wp_two_handed (130) | wp_polearm (120) | wp_archery (130) | wp_crossbow (90) | wp_throwing (130) | wp_firearm(130),knows_archer,germanic_face_1, germanic_face_2],
 
   ["northern_germanic_horseman","N. Germanic Horseman (Hrossmanna)","N. Germanic Horsemen (Hrossmanni)",tf_mounted|tf_guarantee_horse|tf_guarantee_boots|tf_guarantee_shield|tf_guarantee_armor|tf_guarantee_polearm,0,0,fac_culture_4,
    [itm_obenaltendorf_shoes_1,itm_obenaltendorf_shoes_2,itm_triveres_leather,itm_triveres_mail,itm_pilna_helmet_mail,itm_drengsted_helmet_mail,itm_intercisa_helmet_2,itm_battle_axe,itm_medium_spear_3,itm_sword_medieval_c_long]+horses_northern_1+horses_northern_2+shields_northern_germanic_cavalry_1+tunics_northern_germanic_2+cloaks_northern_germanic_2+hats_northern+shoes_generic,
    def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(135)|wp_polearm(145)|wp_archery(90)|wp_throwing(140),knows_lvl_18,germanic_face_1, germanic_face_2],
 
-  ["northern_germanic_messenger","Northern Germanic Messenger","Northern Germanic Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_4,
+  ["northern_germanic_messenger","Northern Germanic Messenger","Northern Germanic Messengers",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_4,
    [itm_sword_medieval_c_long,itm_wrapping_boots,itm_hunting_bow,itm_germanic_arrows]+tunics_northern_germanic_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,germanic_face_1, germanic_face_2],
 
@@ -1369,7 +1393,7 @@ troops = [
 
   ["kouadoi_warrior","Kouadoi Warrior (Duguthi)","Kouadoi Warriors (Duguthi)",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_4,
    [itm_tunic_1_cloak,itm_tunic_6_cloak,itm_tunic_7_cloak,itm_jarid,itm_jarid,itm_mace_1,itm_seax_2,itm_round_shield_germanic_small_13,itm_round_shield_germanic_small_20]+hats_northern+shoes_generic,
-   def_attrib_lvl_18|level(16),wp_one_handed(150)|wp_two_handed(130)|wp_polearm(135)|wp_archery(100)|wp_crossbow(100)|wp_throwing(150)|wp_firearm(100),knows_skirmisher|knows_ironflesh_5|knows_power_strike_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(16),wp_one_handed(150)|wp_two_handed(130)|wp_polearm(135)|wp_archery(100)|wp_crossbow(100)|wp_throwing(150)|wp_firearm(100),override_skills(knows_skirmisher, knows_ironflesh_5, knows_power_strike_5),germanic_face_1, germanic_face_2],
 
   #germanic heroic-age inspired AOR troops
   ["jute_swordsman","Jute Sword-Keen (Sweordcenan)","Jute Sword-Keen (Sweordcenan)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_culture_4, #swordsman
@@ -1399,10 +1423,10 @@ troops = [
 
   ["pictish_messenger","Pictish Messenger","Pictish Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_5,
    [itm_sword_medieval_c_small,itm_wrapping_boots,itm_leather_gloves,itm_spear,itm_javelin,itm_javelin]+tunics_pictish_1+horses_pictish_1,
-   def_attrib_lvl_23|agi_21|level(25),wp(200),knows_common|knows_riding_7|knows_horse_archery_5|knows_power_throw_5,celtic_face_1, celtic_face_2],
+   override_attributes(def_attrib_lvl_23, agi_21, level(25)),wp(200),override_skills(knows_common, knows_riding_7, knows_horse_archery_5, knows_power_throw_5),celtic_face_1, celtic_face_2],
   ["pictish_deserter","Pictish Deserter","Pictish Deserter",tf_guarantee_basic,0,0,fac_culture_5,
    [itm_war_spear,itm_medium_spear_1,itm_spear,itm_glaive,itm_pict_axe_a,itm_pict_axe_b,itm_sword_medieval_b_small,itm_sword_medieval_c_small,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,(itm_intercisa_helmet_1,imod_battered),itm_intercisa_helmet_1,itm_iatrus_helmet_mail,itm_iatrus_helmet_light,itm_woolen_hose,itm_ragged_outfit,itm_wrapping_boots,itm_javelin,itm_javelin]+tunics_pictish_1+shields_pictish_1+pictish_naked+hats_pict+shields_pictish_small,
-   def_attrib_lvl_18|level(18),wp_one_handed (170) | wp_two_handed (165) | wp_polearm (170) | wp_archery (105) | wp_crossbow (105) | wp_throwing (160),knows_lvl_18|knows_shield_4|knows_power_strike_4,celtic_face_1, celtic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed (170) | wp_two_handed (165) | wp_polearm (170) | wp_archery (105) | wp_crossbow (105) | wp_throwing (160),override_skills(knows_lvl_18, knows_shield_4, knows_power_strike_4),celtic_face_1, celtic_face_2],
   ["pictish_prison_guard","Prison Guard","Prison Guards",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_5,
    [itm_war_spear,itm_leather_gloves,itm_wrapping_boots,itm_intercisa_helmet_1,itm_pictish_sword]+shields_pictish_2+mail_pictish_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,celtic_face_1, celtic_face_2],
@@ -1414,14 +1438,14 @@ troops = [
    [itm_sword_medieval_b_small,itm_medium_spear_2,itm_cavalry_javelins,itm_concave_shield_leather_small_1,itm_concave_shield_leather_small_3,itm_concave_shield_red_small_3,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_woolen_hose,itm_pictish_tunic_9,itm_pictish_tunic_4,itm_pictish_tunic_1,itm_wrapping_boots,itm_hunter_boots]+horses_pictish_1,
    def_attrib_lvl_18|level(18),wp_one_handed (135) | wp_two_handed (130) | wp_polearm (150) | wp_archery (100) | wp_crossbow (105) | wp_throwing (160),knows_athletics_2|knows_riding_6|knows_ironflesh_3|knows_power_throw_5|knows_weapon_master_3|knows_inventory_management_2|knows_power_strike_4|knows_shield_2|knows_horse_archery_5,celtic_face_1, celtic_face_2],
 
-  ["dycalidones_fanatic","Dycalidones Fanatic (Llathuur)","Dycalidones Fanatics (Llathuuir)",tf_guarantee_basic,0,0,fac_culture_5,
+  ["dycalidones_fanatic","Dycalidones Fanatic (Llathuur)","Dycalidones Fanatics (Llathuuir)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_culture_5,
    [itm_sword_viking_2_small,itm_concave_shield_red_small_2,itm_concave_shield_blue_small_2,itm_concave_shield_yellow_small_1,itm_woolen_hose,itm_wrapping_boots,itm_pict_body_1m,itm_pict_body_2m,itm_pict_body_3m,itm_pict_body_4m,itm_pants_5,itm_pants_10,itm_pants_11],
-   def_attrib_lvl_18|level(19),wp_one_handed (150) | wp_two_handed (130) | wp_polearm (130) | wp_archery (100) | wp_crossbow (100) | wp_throwing (140),knows_lvl_18|knows_power_strike_6,celtic_face_1, celtic_face_2],
+   def_attrib_lvl_18|level(19),wp_one_handed (150) | wp_two_handed (130) | wp_polearm (130) | wp_archery (100) | wp_crossbow (100) | wp_throwing (140),override_skills(knows_lvl_18, knows_power_strike_6),celtic_face_1, celtic_face_2],
 
 #MERCS FOR BRITAIN
   ["attecotti_raider","Attecotti Raider (Mor-Lathr)","Attecotti Raiders (Mor-Lathr)",tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_5,
    [itm_simple_shoes,itm_woolen_hose,itm_wrapping_boots,itm_pictish_tunic_1,itm_pictish_tunic_5,itm_pictish_tunic_7,itm_pictish_tunic_8,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_pict_axe_b,itm_jarid,itm_jarid,itm_pict_shield_4,itm_concave_shield_blue_small_2,itm_round_shield_blue_small_2,itm_round_shield_blue_small_3],
-   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_polearm(140)|wp_throwing(150)|wp_archery(130),knows_skirmisher|knows_ironflesh_5|knows_power_strike_5,celtic_face_1, celtic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_polearm(140)|wp_throwing(150)|wp_archery(130),override_skills(knows_skirmisher, knows_ironflesh_5, knows_power_strike_5),celtic_face_1, celtic_face_2],
 
   ["angle_mercenary","Angle Warrior (Duguthi)","Angle Warriors (Duguthi)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_3,
    [itm_ankle_boots,itm_wrapping_boots,itm_simple_shoes,itm_seax_2,itm_war_spear,itm_battle_axe_5,itm_tunic_4,itm_leather_armor_d,itm_tunic_4_cloak,itm_tunic_3_cloak,itm_common_mail_short_4_cloak,itm_intercisa_helmet_2,itm_burgh_helmet_1,itm_burgh_helmet_mail,itm_burgh_helmet_light,itm_triveres_leather,itm_triveres_mail,itm_drengsted_helmet_mail,itm_drengsted_helmet_leather,itm_round_shield_green_1,itm_round_shield_green_2,itm_round_shield_germanic_5,itm_round_shield_roman_17,itm_iatrus_helmet_mail] + angons,
@@ -1448,7 +1472,7 @@ troops = [
   #Kamanadaran
  ["sassanid_archer","Persian Archer (Kamanadaran)","Persian Archers (Kamanadaran)",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_6,
    [itm_roman_arrows_2,itm_roman_arrows_2,itm_yrzi_bow_1,itm_strong_bow,itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3,itm_woolen_cap_b,itm_woolen_cap_c,itm_woolen_cap_1,itm_woolen_cap_5,itm_samad_sword,]+tunics_persian+hats_sassanids,
-   def_attrib_lvl_18|level(18),wp_one_handed (115) | wp_two_handed (115) | wp_polearm (120) | wp_archery (140) | wp_crossbow (100) | wp_throwing (100),knows_archer,persian_face_1, persian_face_2],
+   override_attributes(def_attrib_lvl_18|level(18), agi_18),wp_one_handed (115) | wp_two_handed (115) | wp_polearm (120) | wp_archery (140) | wp_crossbow (100) | wp_throwing (100),knows_archer,persian_face_1, persian_face_2],
 #cavalry
  ["sassanid_horse_archer","Persian Horse Archer","Persian Horse Archers",tf_mounted|tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse,0,0,fac_culture_6,
    [itm_strong_bow,itm_yrzi_bow_1,itm_roman_arrows_1,itm_roman_arrows_1,itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_samad_sword,itm_sassanid_sword,itm_woolen_cap_b,itm_woolen_cap_c,itm_woolen_cap_1,itm_woolen_cap_5]+tunics_persian+coats_persian+horses_persian_1,
@@ -1457,17 +1481,17 @@ troops = [
  ["sassanid_cavalry","Persian Cavalry (Aswar)","Persian Cavalry (Aswaran)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_shield,0,0,fac_culture_6,
    [itm_tab_shield_small_round_c,itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,
    itm_sassanid_lamellenhelm_1,itm_sassanid_lamellenhelm_2,itm_sassanid_lamellenhelm_3,itm_sassanid_lamellenhelm_4,itm_sassanid_lamellenhelm_5,itm_lance,itm_samad_sword,itm_mace_sassanid,itm_sassanid_sword,itm_yrzi_bow_1,itm_roman_arrows_2]+helmets_sassanid_2+horses_persian_2+mail_persian_1+mail_persian_2+mail_persian_coat_1,
-   def_attrib_lvl_23|level(23),wp_one_handed(170)|wp_two_handed(180)|wp_polearm(180)|wp_archery(150),knows_lvl_23|knows_horse_archery_4,persian_face_1, persian_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(170)|wp_two_handed(180)|wp_polearm(180)|wp_archery(150),override_skills(knows_lvl_23, knows_horse_archery_4),persian_face_1, persian_face_2],
 
  ["sassanid_cataphract","Persian Cataphract (Grivpanvar)","Persian Cataphracts (Grivpanvar)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_6,
    [itm_heavy_lance,itm_long_lance,itm_mace_sassanid,itm_ingushetia_spatha,itm_sassanid_sword,itm_sarranid_elite_armor,itm_long_cataphract_mail,itm_cataphract_armor_1,itm_cataphract_armor_4,itm_cataphract_armor_5,itm_sarranid_horseman_helmet,itm_tsaritsyno_1,itm_tsaritsyno_1_veiled,itm_sassanid_lamellenhelm_4,itm_sassanid_lamellenhelm_5,itm_sassanid_cataphract_helmet_1,itm_sassanid_cataphract_helmet_2,itm_sassanid_cataphract_helmet_3,itm_sassanid_cataphract_helmet_4,itm_sassanid_cataphract_helmet_5,itm_sassanid_helmet_mail_4,itm_sassanid_helmet_mail_5,
    itm_leather_gloves,itm_roman_arrows_2,itm_strong_bow,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_heavy_greaves]+horses_persian_3+horses_persian_4,
-   def_attrib_lvl_28|level(28),wp_one_handed (205) | wp_two_handed (205) | wp_polearm (210) | wp_archery (130) | wp_crossbow (75) | wp_throwing (100),knows_cataphract,persian_face_1, persian_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed (205) | wp_two_handed (205) | wp_polearm (210) | wp_archery(150) | wp_crossbow (75) | wp_throwing (100),knows_cataphract,persian_face_1, persian_face_2],
 
  ["sassanid_bodyguard","Persian Bodyguard (Pustigban)","Persian Bodyguards (Pustigban)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_6,
    [itm_battle_axe,itm_mace_sassanid,itm_sassanid_greatsword,itm_ingushetia_spatha,itm_long_lance,itm_tab_shield_small_round_c,itm_sassanid_plated_mail_1,itm_sassanid_heavy_mail_1,itm_sassanid_heavy_mail_2,itm_sassanid_heavy_mail_3,itm_sassanid_cataphract_helmet_1,itm_sassanid_cataphract_helmet_2,itm_sassanid_cataphract_helmet_3,itm_sassanid_cataphract_helmet_4,itm_sassanid_cataphract_helmet_5,itm_tsaritsyno_1_veiled,itm_sassanid_mask_helmet_1,itm_sassanid_mask_helmet_2,itm_sassanid_mask_helmet_3,
     itm_mail_boots,itm_heavy_greaves,itm_mail_mittens,itm_leather_gloves,itm_niya_bow_2,itm_khergit_arrows]+mail_persian_coat_2+mail_persian_4+horses_persian_4+horses_persian_5,
-   def_attrib_lvl_32|level(32),wp_one_handed (240) | wp_two_handed (250) | wp_polearm (250) | wp_archery (150) | wp_crossbow (75) | wp_throwing (120),knows_lvl_30|knows_horse_archery_5,persian_face_1, persian_face_2],
+   def_attrib_lvl_32|level(32),wp_one_handed (240) | wp_two_handed (250) | wp_polearm (250) | wp_archery (150) | wp_crossbow (75) | wp_throwing (120),override_skills(knows_lvl_30, knows_horse_archery_5, knows_power_draw_3),persian_face_1, persian_face_2],
 
  ["sassanid_officer","Persian Officer (Dezhban)","Persian Officers (Dezhban)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_culture_6,
    [itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_crossband_helmet_1,itm_sassanid_helmet_mail_5,itm_leather_gloves,itm_ingushetia_spatha,itm_sassanid_sword,itm_tab_shield_small_round_c]+mail_persian_3+mail_persian_coat_2,
@@ -1482,12 +1506,12 @@ troops = [
    def_attrib_lvl_28|level(28),wp_one_handed (205) | wp_two_handed (200) | wp_polearm (205) | wp_archery (75) | wp_crossbow (75) | wp_throwing (160),knows_lvl_28,persian_face_1, persian_face_2],
 
 #auxiliary
- ["sassanid_roman_deserter","Greco-Roman Cavalry (Jansepar)","Greco-Roman Cavalry (Janseparan)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_shield,0,0,fac_culture_6,
+ ["sassanid_roman_deserter","Greco-Roman Cavalry (Jansepar)","Greco-Roman Cavalry (Janseparan)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_culture_6,
    [itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_coat_of_plates_red,itm_arabian_armor_b,itm_tarasovsky_1784_helmet_mail_2,itm_sassanid_helmet_mail_1,itm_sassanid_helmet_mail_2,itm_sassanid_helmet_mail_3,itm_sarranid_horseman_helmet,itm_mace_roman_1,itm_heavy_lance]+greaves_roman+horses_roman_4,
-   def_attrib_lvl_23|level(23),wp_one_handed(175)|wp_two_handed(160)|wp_polearm(180)|wp_archery(140),knows_lvl_23|knows_horse_archery_4,roman_face_1, roman_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(175)|wp_two_handed(160)|wp_polearm(180)|wp_archery(140),override_skills(knows_lvl_23, knows_horse_archery_4),roman_face_1, roman_face_2],
 
  #daylamites
- ["daylamite_hillman","Daylamite Hillman","Daylamite Hillmen",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_6,
+ ["daylamite_hillman","Daylamite Hillman","Daylamite Hillmen",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_6,
    [itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3,itm_skirmisher_tunic_1,itm_skirmisher_tunic_2,itm_skirmisher_tunic_3,itm_skirmisher_tunic_4,itm_woolen_cap_b,itm_woolen_cap_c,itm_woolen_cap_1,itm_woolen_cap_5,itm_sassanid_axe_1,itm_javelin,itm_javelin]+shields_simple+shields_small,
    def_attrib_lvl_18|level(18),wp_one_handed (150) | wp_two_handed (150) | wp_polearm (130) | wp_archery (75) | wp_crossbow (75) | wp_throwing (155),knows_lvl_18,persian_face_1, persian_face_2],
 
@@ -1497,11 +1521,11 @@ troops = [
 #kurds
  ["kurdish_javelinman","Kurdish Javelinman","Kurdish Javelinmen",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_6,
    [itm_throwing_spears,itm_throwing_spears,itm_throwing_spears,itm_sassanid_axe_1,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3,itm_skirmisher_tunic_2,itm_skirmisher_tunic_3,itm_skirmisher_tunic_4,itm_woolen_cap_b,itm_woolen_cap_1,itm_woolen_cap_4,itm_woolen_cap_6,itm_bandana2,itm_bandana1]+tunics_persian_peasants,
-   def_attrib_lvl_18|level(17),wp_one_handed (140) | wp_two_handed (130) | wp_polearm (130) | wp_archery (110) | wp_crossbow (100) | wp_throwing (155),knows_lvl_18|knows_power_throw_6,persian_face_1, persian_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed (140) | wp_two_handed (130) | wp_polearm (130) | wp_archery (110) | wp_crossbow (100) | wp_throwing (155),override_skills(knows_lvl_18, knows_power_throw_6),persian_face_1, persian_face_2],
 
  ["kurdish_slinger","Kurdish Slinger","Kurdish Slingers",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_6,
    [itm_sassanid_axe_1,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3,itm_woolen_cap_b,itm_woolen_cap_1,itm_woolen_cap_4,itm_woolen_cap_6,itm_bandana2,itm_bandana1,itm_flintlock_pistol,itm_sling_bullet,itm_sling_bullet]+tunics_persian_peasants,
-   def_attrib_lvl_18|level(17),wp_one_handed (130) | wp_two_handed (130) | wp_polearm (130) | wp_archery (110) | wp_crossbow (100) | wp_throwing (100) | wp_firearm(160),knows_lvl_18|knows_athletics_7,persian_face_1, persian_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed (130) | wp_two_handed (130) | wp_polearm (130) | wp_archery (110) | wp_crossbow (100) | wp_throwing (100) | wp_firearm(160),override_skills(knows_lvl_18, knows_athletics_7),persian_face_1, persian_face_2],
 
 #others
  #sword armed - glass cannon like infantry recruited from castle_10
@@ -1534,17 +1558,17 @@ troops = [
    [itm_wrapping_boots,itm_nomad_boots,itm_roman_peasant_tunic_13,itm_persian_tunic_4,itm_be_hunnic_cap_2,itm_hunnic_phrygian_3,itm_hunnic_phrygian_6,itm_hunnic_phrygian_leather,itm_leather_gloves,itm_wicker_shields_rectangular_1,itm_tab_shield_pavise_c,itm_battle_axe_2,itm_polehammer,itm_throwing_spear_1],
    def_attrib_lvl_18|level(17),wp_one_handed(135)|wp_two_handed(130)|wp_polearm(135)|wp_archery(75)|wp_crossbow(75)|wp_throwing(140),knows_lvl_18,caucaus_face_1, caucaus_face_2],
 
- ["aghwan_archer","Aghwan Archer","Aghwan Archers",tf_guarantee_ranged|tf_guarantee_polearm|tf_guarantee_armor,0,0,fac_culture_8,
+ ["aghwan_archer","Aghwan Archer","Aghwan Archers",tf_guarantee_ranged|tf_guarantee_armor,0,0,fac_culture_8,
    [itm_wrapping_boots,itm_nomad_boots,itm_roman_peasant_tunic_13,itm_persian_tunic_4,itm_skirmisher_tunic_1,itm_skirmisher_tunic_3,itm_be_hunnic_cap_2,itm_woolen_cap,itm_woolen_cap_6,itm_strong_bow,itm_yrzi_bow_1,itm_battle_axe_2,itm_roman_arrows_2,itm_roman_arrows_2],
    def_attrib_lvl_18|level(18),wp_one_handed(135)|wp_two_handed(120)|wp_polearm(120)|wp_archery(145)|wp_crossbow(100)|wp_throwing(100),knows_archer,caucaus_face_1, caucaus_face_2],
 
  ["aghwan_nobleman","Aghwan Nobleman","Aghwan Noblemen",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_8,
    [itm_wrapping_boots,itm_nomad_boots,itm_persian_tunic_4,itm_persian_tunic_8,itm_sassanid_mail_4,itm_leather_gloves,itm_be_hunnic_cap_2,itm_hunnic_phrygian_3,itm_hunnic_phrygian_6,itm_hunnic_phrygian_leather,itm_rozhdestvensky_helmet_mail,itm_rozhdestvensky_helmet_leather,itm_hunnic_spatha,itm_light_lance,itm_roman_arrows_2,itm_strong_bow]+horses_persian_1+horses_persian_2,
-   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(160)|wp_polearm(170)|wp_archery(140),knows_lvl_23|knows_horse_archery_5,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(160)|wp_polearm(170)|wp_archery(140),override_skills(knows_lvl_23, knows_horse_archery_5, knows_power_draw_3),caucaus_face_1, caucaus_face_2],
 
  ["albanian_cavalry","Arran Cavalry","Arran Cavalry",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_8,
    [itm_long_lance,itm_khergit_bow,itm_khergit_arrows,itm_ingushetia_spatha,itm_sassanid_cavalry_boots_2,itm_leather_gloves,itm_caucasian_cataphract_1,itm_caucasian_cataphract_2,itm_caucasian_cataphract_3,itm_tsaritsyno_1,itm_tarasovsky_1784_helmet_mail_1,itm_tarasovsky_1784_helmet_mail_2]+horses_persian_3,
-   def_attrib_lvl_28|level(28),wp_one_handed (225) | wp_two_handed (200) | wp_polearm (225) | wp_archery (140) | wp_crossbow (100) | wp_throwing (100),knows_lvl_28|knows_horse_archery_4,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed (225) | wp_two_handed (200) | wp_polearm (225) | wp_archery (140) | wp_crossbow (100) | wp_throwing (100),override_skills(knows_lvl_28, knows_horse_archery_5, knows_power_draw_3),caucaus_face_1, caucaus_face_2],
 
  ["meseni_spearman","Meseni Spearman","Meseni Spearmen",tf_guarantee_armor|tf_guarantee_shield,0,0,fac_culture_8, #red identifier
    [itm_wrapping_boots,itm_sarranid_boots_a,itm_roman_peasant_tunic_2,itm_persian_tunic_17,itm_arabian_peasant_tunic_1,itm_roman_subarmalis_1,itm_woolen_cap_2,itm_woolen_cap_4,itm_medium_spear_3,itm_polehammer,itm_throwing_spears,itm_arab_shield_1,itm_arab_shield_6],
@@ -1563,7 +1587,7 @@ troops = [
    [itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_toaoe_sassanid_helmet_1,itm_toaoe_sassanid_helmet_2,itm_tsaritsyno_1,itm_crossband_helmet_1,itm_sassanid_helmet_mail_4,itm_sassanid_helmet_mail_5,itm_sassanid_greatsword]+mail_persian_3+mail_persian_4+mail_persian_coat_2,
    def_attrib_lvl_30|level(30),wp_one_handed(220)|wp_two_handed(230)|wp_polearm(220)|wp_archery(140)|wp_throwing(220),knows_lvl_30,persian_face_1, persian_face_2],
 
- ["sassanid_messenger","Sassanid Messenger","Sassanid Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_6,
+ ["sassanid_messenger","Sassanid Messenger","Sassanid Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_6,
    [itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_medium_spear_1,itm_medium_spear_2]+tunics_persian+helmets_sassanid_1+horses_persian_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,persian_face_1, persian_face_2],
  ["sassanid_deserter","Persian Deserter","Persian Deserters",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_6,
@@ -1587,7 +1611,7 @@ troops = [
    itm_war_spear,itm_boar_spear,itm_sword_medieval_a,itm_long_seax_3,itm_battle_axe_4]+shoes_generic+shields_western_germanic_2+cloaks_western_germanic_1+cloaks_western_germanic_2+mail_western_germanic_1+angons,
    def_attrib_lvl_23|level(23),wp_one_handed(185)|wp_two_handed(170)|wp_polearm(185)|wp_throwing(175)|wp_archery(100),knows_lvl_23,germanic_face_1, germanic_face_2],
 
-  ["western_germanic_companion","W. Germanic Companion (Gasintho)","W. Germanic Companions (Gasinthos)",tf_mounted|tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_7, #replaced by strong infantry/compaions
+  ["western_germanic_companion","W. Germanic Companion (Gasintho)","W. Germanic Companions (Gasinthos)",tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_7, #replaced by strong infantry/compaions
    [itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_6,itm_obenaltendorf_shoes_2,
    itm_tarasovsky_782,itm_fernpass_helmet_1,itm_pilna_helmet_mail,itm_tarasovsky_782_mail,
    itm_war_spear,itm_poleaxe,itm_sword_viking_3_small]+shields_western_germanic_2+mail_western_germanic_1+mail_western_germanic_2+angons,
@@ -1597,7 +1621,7 @@ troops = [
    [itm_tab_shield_small_round_c,itm_tab_shield_small_round_b,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_6,itm_obenaltendorf_shoes_2,
    itm_tarasovsky_782,itm_fernpass_helmet_1,itm_pilna_helmet_mail,itm_tarasovsky_782_mail,
    itm_war_spear,itm_poleaxe,itm_sword_viking_3_small]+horses_germanic_3+horses_germanic_4+shields_western_germanic_cavalry_1+mail_western_germanic_1+mail_western_germanic_2+angons,
-   def_attrib_lvl_25|level(25),wp_one_handed(180)|wp_two_handed(160)|wp_polearm(180)|wp_archery(100)|wp_throwing(100),knows_lvl_25,roman_face_1, roman_face_2],
+   def_attrib_lvl_25|level(25),wp_one_handed(185)|wp_two_handed(160)|wp_polearm(185)|wp_archery(100)|wp_throwing(175),knows_lvl_25,roman_face_1, roman_face_2],
 
   ["western_germanic_skirmisher","W. Germanic Skirmisher (Jugunthi)","W. Germanic Skirmishers (Jugunthi)",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_7,
    [itm_javelin,itm_javelin,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_6,itm_obenaltendorf_shoes_2,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_brown_hood1,itm_new_hood_b,itm_new_hood_c,itm_new_hood_d,itm_leather_cap,itm_club,itm_winged_mace]+tunics_western_germanic_1+shields_simple+hats_german+shoes_generic,
@@ -1605,9 +1629,9 @@ troops = [
 
   ["western_germanic_bowman","W. Germanic Bowman (Bogomanna)","W. Germanic Bowmen (Bogomanni)",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_7,
    [itm_short_bow,itm_hunting_bow,itm_long_bow,itm_germanic_arrows,itm_germanic_arrows,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_6,itm_obenaltendorf_shoes_2,itm_brown_hood1,itm_new_hood_b,itm_new_hood_c,itm_new_hood_d,itm_leather_cap,itm_battle_axe_1]+tunics_western_germanic_1+hats_german+shoes_generic,
-   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(115)|wp_polearm(120)|wp_archery(125)|wp_throwing(110),knows_archer,germanic_face_1, germanic_face_2],
+   override_attributes(def_attrib_lvl_18|level(18), agi_18),wp_one_handed(130)|wp_two_handed(115)|wp_polearm(120)|wp_archery(125)|wp_throwing(110),knows_archer,germanic_face_1, germanic_face_2],
 
-  ["western_germanic_messenger","W. Germanic Messenger","W. Germanic Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_7,
+  ["western_germanic_messenger","W. Germanic Messenger","W. Germanic Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse,0,0,fac_culture_7,
    [itm_tab_shield_round_c,itm_sword_medieval_a,itm_spear,itm_wrapping_boots,itm_intercisa_helmet_1]+tunics_western_germanic_1+horses_germanic_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,germanic_face_1, germanic_face_2],
   ["western_germanic_deserter","W. Germanic Deserter","W. Germanic Deserters",tf_guarantee_basic,0,0,fac_culture_7,
@@ -1625,7 +1649,7 @@ troops = [
 
 #AOR TROOPS - western germanic
 #suebi
-  ["burii_retainer","Burii Retainer (Sagi)","Burii Retainers (Sagjos)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,no_scene,reserved,fac_culture_7,
+  ["burii_retainer","Burii Retainer (Sagi)","Burii Retainers (Sagjos)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,no_scene,reserved,fac_culture_7,
    [itm_ankle_boots,itm_wrapping_boots,itm_nomad_boots,itm_tunic_3,itm_tunic_5,itm_tunic_9,itm_eastern_germanic_shield_1,itm_eastern_germanic_shield_2,itm_eastern_germanic_shield_3,itm_eastern_germanic_shield_4,itm_eastern_germanic_shield_5,itm_eastern_germanic_shield_6,itm_tab_shield_round_c,(itm_intercisa_helmet_1,imod_battered),(itm_intercisa_helmet_2,imod_battered),(itm_augst_helmet_1,imod_battered),itm_poleaxe,itm_poleaxe,itm_seax_1,itm_long_seax_3,itm_battle_axe_3] + throwing_spears_1,
    def_attrib_lvl_21|level(21),wp_one_handed(160)|wp_two_handed(150)|wp_polearm(155)|wp_throwing(160),knows_lvl_21,germanic_face_1, germanic_face_2],
   ["quadi_spearman","Quadi Spearman (Gairmanna)","Quadi Spearmen (Gairmanni)",tf_guarantee_basic,0,0,fac_culture_7,
@@ -1654,12 +1678,12 @@ troops = [
    def_attrib_lvl_23|level(23),wp_one_handed(185)|wp_two_handed(170)|wp_polearm(170)|wp_throwing(190)|wp_archery(80)|wp_firearm(80),knows_lvl_23,germanic_face_1, germanic_face_2],
   ["bructeri_skirmisher","Bructeri Skirmisher (Jugunthi)","Bructeri Skirmishers (Jugunthi)",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_7,
    [itm_jarid,itm_jarid,itm_tunic_4,itm_tunic_2,itm_tunic_1,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_brown_hood1,itm_leather_cap,itm_battle_axe,itm_seax_1]+shields_small+hats_german+shoes_generic,
-   def_attrib_lvl_18|level(16),wp_one_handed(135)|wp_two_handed(90)|wp_polearm(130)|wp_archery(130)|wp_throwing(145),knows_skirmisher|knows_ironflesh_5|knows_power_strike_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(16),wp_one_handed(135)|wp_two_handed(90)|wp_polearm(130)|wp_archery(130)|wp_throwing(145),override_skills(knows_skirmisher, knows_ironflesh_5, knows_power_strike_5),germanic_face_1, germanic_face_2],
   ["chauci_archer","Chauci Bowman (Bogomanna)","Chauci Bowmen (Bogomanni)",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_7,
    [itm_tunic_3,itm_tunic_5,itm_tunic_6,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_woolen_cap_2,itm_woolen_cap_b,itm_brown_hood1,itm_leather_cap,itm_battle_axe_3,itm_seax_1,itm_long_bow,itm_strong_bow,itm_germanic_arrows,itm_germanic_arrows]+hats_german+shoes_generic,
    def_attrib_lvl_18|level(16),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(120)|wp_archery(135)|wp_throwing(120),knows_archer,germanic_face_1, germanic_face_2],
 
-  ["antrustion","Antrustio","Antrustiones",tf_mounted|tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_culture_7,
+  ["antrustion","Antrustio","Antrustiones",tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_culture_7,
    [itm_khergit_leather_boots,itm_wrapping_boots,itm_deurne_campagi_2,itm_deurne_campagi_5,itm_common_mail_long_5_cloak,itm_rich_mail_8_cloak,itm_rich_mail_10_cloak,itm_457_scale_hauberk_2,itm_intercisa_helmet_gilded_1,itm_intercisa_helmet_rich_3,itm_iatrus_2,itm_fernpass_helmet_1,itm_augsburg_2_helmet,itm_augsburg_1_helmet,itm_christies_helmet_1,itm_tab_shield_round_e,itm_sword_khergit_4,itm_heavy_throwing_axes,itm_heavy_throwing_axes],
    def_attrib_lvl_30|level(32),wp_one_handed(230)|wp_two_handed(210)|wp_polearm(220)|wp_throwing(220)|wp_archery(100),knows_lvl_30,germanic_face_1, germanic_face_2],
 
@@ -1687,20 +1711,20 @@ troops = [
 
   ["caucasian_archer","Caucasian Archer","Caucasian Archers",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_8,
    [itm_simple_shoes,itm_nomad_boots,itm_wrapping_boots,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_woolen_cap_1,itm_woolen_cap,itm_woolen_cap_2,itm_hunnic_phrygian_3,itm_hunnic_phrygian_4,itm_bandana1,itm_bandana2,itm_sarranid_two_handed_mace_1,itm_strong_bow,itm_bodkin_arrows,itm_bodkin_arrows,itm_georgian_rectangular_shield_leather_1,itm_georgian_rectangular_shield_leather_2,itm_georgian_rectangular_shield_leather_3]+tunics_caucasian,
-   def_attrib_lvl_18|level(17),wp_one_handed(135)|wp_two_handed(100)|wp_polearm(130)|wp_throwing(130)|wp_archery(145),knows_archer,caucaus_face_1, caucaus_face_2],
+   override_attributes(def_attrib_lvl_18|level(17), agi_18),wp_one_handed(135)|wp_two_handed(100)|wp_polearm(130)|wp_throwing(130)|wp_archery(145),knows_archer,caucaus_face_1, caucaus_face_2],
 
   ["caucasian_nobleman","Caucasian Nobleman","Caucasian Noblemen",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_horse|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_culture_8,
    [itm_wrapping_boots,itm_nomad_boots,itm_caucasian_scale_1,itm_caucasian_scale_2,itm_caucasian_scale_3,itm_caucasian_scale_4,itm_batumi_helmet_aventail,itm_staritsa_helmet_mail,itm_crossband_helmet_1,
    itm_lance,itm_hunnic_spatha,itm_strong_bow,itm_barbed_arrows,itm_tab_shield_small_round_b]+horses_persian_2,
-   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(150)|wp_polearm(190)|wp_throwing(190)|wp_archery(160),knows_lvl_23|knows_horse_archery_4,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(150)|wp_polearm(190)|wp_throwing(190)|wp_archery(160),override_skills(knows_lvl_23, knows_horse_archery_4, knows_power_draw_3),caucaus_face_1, caucaus_face_2],
 
   ["caucasian_cataphract","Caucasian Cataphract","Caucasian Cataphracts",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_horse|tf_guarantee_helmet,0,0,fac_culture_8,
    [itm_sassanid_cavalry_boots_2,itm_heavy_greaves,itm_caucasian_cataphract_1,itm_caucasian_cataphract_2,itm_caucasian_cataphract_3,itm_batumi_helmet_aventail,itm_staritsa_helmet_mail,itm_veiled_helmet_4,itm_crossband_helmet_1,itm_leather_gloves,itm_rgani_mace,itm_heavy_lance,itm_khergit_bow,itm_bodkin_arrows,itm_tab_shield_small_round_c]+horses_cataphract_common,
-   def_attrib_lvl_30|level(30),wp_one_handed(230)|wp_two_handed(210)|wp_polearm(220)|wp_throwing(200)|wp_archery(150)|wp_firearm(80),knows_lvl_30|knows_horse_archery_5,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_30|level(30),wp_one_handed(230)|wp_two_handed(210)|wp_polearm(220)|wp_throwing(200)|wp_archery(160)|wp_firearm(80),override_skills(knows_lvl_30, knows_horse_archery_5, knows_power_draw_3),caucaus_face_1, caucaus_face_2],
 
   ["caucasian_messenger","Caucasian Messenger","Caucasian Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_horse|tf_guarantee_helmet,0,0,fac_culture_8,
    [itm_ankle_boots,itm_wrapping_boots,itm_batumi_helmet_leather,itm_tarasovsky_1784_helmet_leather,itm_light_lance,itm_javelin,itm_javelin,itm_fighting_axe]+tunics_caucasian+horses_persian_1,
-   def_attrib_lvl_18|level(18),wp(130),knows_common|knows_athletics_3|knows_riding_7|knows_ironflesh_4|knows_power_strike_3|knows_power_throw_3,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_18|level(18),wp(130),override_skills(knows_common, knows_athletics_3, knows_riding_7, knows_ironflesh_4, knows_power_strike_3, knows_power_throw_3),caucaus_face_1, caucaus_face_2],
   ["caucasian_deserter","Caucasian Deserter","Caucasian Deserters",tf_guarantee_basic,0,0,fac_culture_8,
    [itm_ankle_boots,itm_nomad_boots,itm_tarasovsky_1784_helmet_cloth,itm_tarasovsky_1784_helmet_leather,itm_medium_spear_2,itm_fighting_axe,itm_javelin,itm_oval_shield_leather_1,itm_oval_shield_blue_2]+tunics_caucasian,
    def_attrib_lvl_18|level(18),wp_one_handed(135)|wp_two_handed(130)|wp_polearm(135)|wp_throwing(135)|wp_archery(80)|wp_firearm(80),knows_lvl_18,caucaus_face_1, caucaus_face_2],
@@ -1710,7 +1734,7 @@ troops = [
   ["caucasian_castle_guard","Castle Guard","Castle Guard",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_horse|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_culture_8,
    [itm_wrapping_boots,itm_nomad_boots,itm_caucasian_scale_1,itm_caucasian_scale_2,itm_caucasian_scale_3,itm_caucasian_scale_4,itm_batumi_helmet_aventail,itm_tsaritsyno_1,itm_tsaritsyno_1,itm_tarasovsky_1784_helmet_mail_1,itm_tarasovsky_1784_helmet_mail_2,
    itm_lance,itm_battle_axe_4,itm_strong_bow,itm_barbed_arrows,itm_tab_shield_small_round_b]+horses_persian_2,
-   def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_25|level(25),wp(180),override_skills(knows_lvl_25, knows_power_draw_3),caucaus_face_1, caucaus_face_2],
 
 #AOR/MERCS
   ["suanian_archer","Suani Archer","Suani Archers",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_8,
@@ -1723,7 +1747,7 @@ troops = [
 
   ["sarir_horseman","Sarir Horseman","Sarir Horsemen",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_horse|tf_guarantee_helmet,0,0,fac_culture_8,
    [itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_kaftan_alan_red,itm_kaftan_alan_white,itm_kaftan_alan_3,itm_persian_riding_coat_3a,itm_persian_riding_coat_3b,itm_tarasovsky_1784_helmet_mail_2,itm_kalhkni_helmet_1,itm_heavy_lance,itm_yrzi_bow_1,itm_roman_arrows_2,itm_warhorse]+horses_hunnic_2,
-   def_attrib_lvl_23|level(23),wp_one_handed(175)|wp_two_handed(160)|wp_polearm(185)|wp_throwing(170)|wp_archery(140),knows_lvl_23|knows_horse_archery_4,persian_face_1, persian_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(175)|wp_two_handed(160)|wp_polearm(185)|wp_throwing(170)|wp_archery(140),override_skills(knows_lvl_23, knows_horse_archery_4),persian_face_1, persian_face_2],
 
   ["caucasian_standard_bearer","Caucasian Standard Bearer","Caucasian Standard Bearers",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_8,
    [itm_nomad_boots,itm_wrapping_boots,itm_tarasovsky_1784_helmet_leather,itm_flag_pole_1]+tunics_caucasian,
@@ -1733,7 +1757,7 @@ troops = [
    [itm_khergit_bow,itm_khergit_arrows,itm_hunnic_spatha,itm_heavy_lance,itm_sassanid_cavalry_boots_2,itm_nomad_boots,itm_kaftan_alan_red,itm_kaftan_alan_green,itm_kaftan_alan_blue,itm_khudashevsky_helmet_1,itm_old_spangenhelm_2,itm_khudashevsky_helmet_2,itm_kalhkni_helmet_1]+horses_alan_1,
    def_attrib_lvl_21|level(21),wp_one_handed(150)|wp_two_handed(155)|wp_polearm(165)|wp_throwing(120)|wp_archery(160),knows_riding_7|knows_horse_archery_6|knows_power_draw_6|knows_ironflesh_4|knows_power_strike_5|knows_athletics_4|knows_power_throw_3|knows_inventory_management_3,sarmatian_face_1, sarmatian_face_2],
 
-  ["adyghe_warrior","Adyghe Warrior","Adyghe Warriors",tf_guarantee_basic|tf_guarantee_ranged,0,0,fac_culture_8,
+  ["adyghe_warrior","Adyghe Warrior","Adyghe Warriors",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_ranged,0,0,fac_culture_8,
    [itm_leather_gloves,itm_ankle_boots,itm_wrapping_boots,itm_nomad_boots,itm_woolen_cap,itm_woolen_cap_1,itm_woolen_cap_6,itm_skirmisher_tunic_1,itm_skirmisher_tunic_2,itm_pelt_coat,itm_thick_coat_6,itm_thick_coat_2,itm_thick_coat_3,itm_jarid,itm_jarid,itm_battle_axe,itm_bearded_axe_1,itm_battle_axe_4,
    itm_georgian_rectangular_shield_wood_1,itm_georgian_rectangular_shield_wood_2,itm_georgian_rectangular_shield_wood_3,itm_georgian_rectangular_shield_leather_1,itm_georgian_rectangular_shield_leather_2,itm_georgian_rectangular_shield_leather_3],
    def_attrib_lvl_21|level(19),wp_one_handed(165)|wp_two_handed(160)|wp_polearm(155)|wp_throwing(165)|wp_archery(80)|wp_firearm(80),knows_lvl_23,caucaus_face_1, caucaus_face_2],
@@ -1754,11 +1778,11 @@ troops = [
 
   ["zikhes_horseman","Zikhes Horseman","Zikhes Horsemen",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_horse|tf_guarantee_helmet,0,0,fac_culture_8,
    [itm_sassanid_cavalry_boots_1,itm_hunter_boots,itm_kaftan_alan_blue,itm_kaftan_alan_green,itm_common_mail_short_9_cloak,itm_khudashevsky_helmet_1,itm_khudashevsky_helmet_2,itm_djurso_spatha,itm_light_lance,itm_spear_sword,itm_strong_bow,itm_roman_arrows_2]+horses_alan_1,
-   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(150)|wp_polearm(200)|wp_throwing(180)|wp_archery(160),knows_lvl_23|knows_horse_archery_5,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(150)|wp_polearm(200)|wp_throwing(180)|wp_archery(160),override_skills(knows_lvl_23, knows_horse_archery_5, knows_power_draw_3),caucaus_face_1, caucaus_face_2],
 
   ["lekh_warrior","Lekh Warrior","Lekh Warriors",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged|tf_guarantee_shield,0,0,fac_culture_8,
    [itm_khergit_leather_boots,itm_wrapping_boots,itm_hunter_boots,itm_skirmisher_tunic_1,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_14,itm_fur_hat,itm_hunnic_phrygian_leather,itm_hunnic_phrygian_3,itm_hunnic_phrygian_5,itm_woolen_cap_c,itm_woolen_cap_2,itm_hand_axe,itm_throwing_spears,itm_throwing_spears,itm_simple_shield_1,itm_simple_shield_2,itm_wicker_round_shield,itm_oval_shield_leather_2],
-   def_attrib_skirmisher|level(15),wp_one_handed(130)|wp_two_handed(60)|wp_polearm(130)|wp_throwing(130)|wp_archery(120)|wp_firearm(120),knows_skirmisher|knows_power_strike_5,caucaus_face_1, caucaus_face_2],
+   def_attrib_skirmisher|level(15),wp_one_handed(130)|wp_two_handed(60)|wp_polearm(130)|wp_throwing(130)|wp_archery(120)|wp_firearm(120),override_skills(knows_skirmisher, knows_power_strike_5),caucaus_face_1, caucaus_face_2],
 
   ["lekh_retainer","Lekh Retainer","Lekh Retainers",tf_guarantee_basic,0,0,fac_culture_8,
    [itm_hunter_boots,itm_sassanid_cavalry_boots_1,itm_kaftan_alan_white,itm_kaftan_alan_red,itm_kaftan_alan_7,itm_battered_mail_3,itm_fur_hat,itm_hunnic_phrygian_leather,itm_hunnic_phrygian_3,itm_hunnic_phrygian_5,itm_woolen_cap_c,itm_woolen_cap_2,itm_kalhkni_helmet_1,itm_war_spear,itm_ringsword_1,itm_throwing_spear_2,itm_battle_axe_2,itm_oval_shield_yellow_2,itm_oval_shield_leather_1],
@@ -1771,13 +1795,13 @@ troops = [
 #MAURI
 #ROMANO-MAURI - MIX OF TRIBAL/SEMI-ROMANIZED TROOPS, FULLY ROMANIZED BERBERS
   #tribal skirmishers
-  ["ferentarius_indiginae_africani","Ferentarius Indiginae Africani","Ferentarii Indiginae Africani",tf_mounted|tf_guarantee_armor|tf_guarantee_ranged|tf_guarantee_shield,0,0,fac_culture_11,
+  ["ferentarius_indiginae_africani","Ferentarius Indiginae Africani","Ferentarii Indiginae Africani",tf_guarantee_armor|tf_guarantee_ranged|tf_guarantee_shield,0,0,fac_culture_11,
    [itm_throwing_spears,itm_throwing_spears,itm_a_exomis_1,itm_a_exomis_2,itm_a_exomis_3,itm_roman_spear_2]+shields_simple,
    def_attrib_skirmisher|level(13),wp_one_handed(100)|wp_polearm(110)|wp_throwing(130),knows_skirmisher,mauri_face_1, mauri_face_2],
   #tribal horse-skrimishers
   ["eques_indiginae_africani","Eques Indiginae Africani","Equites Indiginae Africani",tf_mounted|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_ranged|tf_guarantee_shield,0,0,fac_culture_11,
    [itm_a_exomis_1,itm_a_exomis_2,itm_a_exomis_3,itm_roman_spear_3,itm_cavalry_javelins,itm_cavalry_javelins,itm_bareback_horse_1]+shields_simple+horses_mauri_1,
-   def_attrib_lvl_18|level(17),wp_one_handed(140)|wp_polearm(140)|wp_throwing(155),knows_lvl_18|knows_horse_archery_5|knows_power_strike_4,mauri_face_1, mauri_face_2],
+   override_attributes(def_attrib_lvl_18|level(17), agi_18),wp_one_handed(140)|wp_polearm(140)|wp_throwing(155),override_skills(knows_lvl_18, knows_horse_archery_5, knows_power_strike_4, knows_power_throw_5),mauri_face_1, mauri_face_2],
   #armed citizens militia
   ["civis_armatura_mauri","Civis Armatura Romano-Mauri","Civites Armaturae Romano-Mauri",tf_guarantee_basic,0,0,fac_culture_11,
    [itm_roman_spear_3,(itm_sword_khergit_3,imod_rusty),itm_javelin,(itm_intercisa_helmet_1,imod_battered),(itm_intercisa_helmet_2,imod_battered),itm_burgh_helmet_light,itm_burgh_helmet_mail,itm_oval_shield_leather_3,itm_oval_shield_leather_4,itm_oval_shield_berber_1,itm_oval_shield_white_1]+tunics_mauri_1+tunics_mauri_2+cloaks_mauri_1+shoes_roman+pannonian_hats,
@@ -1789,18 +1813,18 @@ troops = [
   #given bow, sword, lance, shield, as there seemed to be a lot of horse-archers stationed in Northern Africa
   ["eques_romano_mauri","Eques Romano-Mauri","Equites Romano-Mauri",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_11,
    [itm_light_lance,itm_sword_khergit_3,itm_strong_bow,itm_roman_arrows_1,itm_concave_shield_red_small_1,itm_concave_shield_green_small_1,itm_battered_mail_1,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_burgh_helmet_1,itm_iatrus_1]+shoes_roman+mail_roman_1+horses_mauri_1+horses_mauri_2,
-   def_attrib_lvl_21|level(21),wp_one_handed(155)|wp_two_handed(150)|wp_polearm(160)|wp_archery(140)|wp_throwing(100),knows_lvl_21|knows_horse_archery_5,mauri_face_1, mauri_face_2],
+   def_attrib_lvl_21|level(21),wp_one_handed(155)|wp_two_handed(150)|wp_polearm(160)|wp_archery(140)|wp_throwing(100),override_skills(knows_lvl_21, knows_horse_archery_5, knows_power_draw_3),mauri_face_1, mauri_face_2],
   #heavy cataphract cavalry
   ["eques_cataphractarii_mauri","Eques Cataphractarus Romano-Mauri","Equites Cataphractarii Romano-Mauri",tf_mounted|tf_guarantee_horse|tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_11,
    [itm_heavy_lance,itm_samson_spatha_2_rich,itm_concave_shield_red_small_1,itm_concave_shield_green_small_1,itm_457_scale_hauberk_2,itm_burgh_helmet_1,itm_burgh_helmet_2,itm_iatrus_1,itm_iatrus_2,itm_koblenz_helmet_1,itm_jarak_helmet_1]+greaves_roman+shoes_roman+mail_roman_2+horses_mauri_3,
-   def_attrib_lvl_28|level(28),wp_one_handed(210)|wp_polearm(220)|wp_throwing(200),knows_lvl_28|knows_horse_archery_5,mauri_face_1, mauri_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(210)|wp_polearm(220)|wp_throwing(200),override_skills(knows_lvl_28, knows_horse_archery_5),mauri_face_1, mauri_face_2],
 
   #SPECIAL LEGIONS
-  ["pedes_fortenses","Pedes Fortenses","Pedites Fortenses",tf_mounted|tf_guarantee_basic,0,0,fac_culture_11,
+  ["pedes_fortenses","Pedes Fortenses","Pedites Fortenses",tf_guarantee_basic,0,0,fac_culture_11,
    [itm_deurne_campagi_2,itm_common_mail_short_1,itm_common_mail_short_4,itm_common_mail_short_5,itm_augst_helmet_2,itm_intercisa_helmet_rich_3,itm_haditha_1,itm_burgh_helmet_1,itm_burgh_helmet_2,itm_oval_shield_berber_4,itm_jarid,itm_polehammer,itm_ballana_spatha],
    def_attrib_lvl_21|level(21),wp_one_handed(165)|wp_two_handed(150)|wp_polearm(150)|wp_archery(120)|wp_throwing(160),knows_lvl_21,mauri_face_1, mauri_face_2],
 
-  ["pedes_tertio_augustani","Pedes Tertio Augustani","Pedites Tertio Augustani",tf_mounted|tf_guarantee_basic,0,0,fac_culture_11,
+  ["pedes_tertio_augustani","Pedes Tertio Augustani","Pedites Tertio Augustani",tf_guarantee_basic,0,0,fac_culture_11,
    [itm_deurne_campagi_1,itm_common_mail_short_5,itm_burgh_helmet_1,itm_iatrus_1,itm_narona_helmet_mail,itm_oval_shield_berber_3,itm_late_roman_spear_2,itm_sword_viking_a_long],
    def_attrib_lvl_21|level(21),wp_one_handed(155)|wp_two_handed(150)|wp_polearm(175)|wp_archery(120)|wp_throwing(155),knows_lvl_21,mauri_face_1, mauri_face_2],
 
@@ -1808,36 +1832,36 @@ troops = [
    [itm_oval_shield_berber_2,itm_samson_spatha_2_rich,itm_late_roman_spear_2,itm_throwing_spears,itm_burgh_helmet_2,itm_augst_helmet_3,itm_intercisa_helmet_rich_3,itm_augsburg_2_helmet]+greaves_roman+mail_roman_2,
    def_attrib_lvl_25|level(25),wp_one_handed(185)|wp_two_handed(150)|wp_polearm(190)|wp_archery(120)|wp_throwing(190),knows_lvl_25,mauri_face_1, mauri_face_2],
 
-  ["mauri_deserter","Transfuga Romano-Mauri","Transfugae Romano-Mauri",tf_mounted|tf_guarantee_polearm|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_culture_11,
+  ["mauri_deserter","Transfuga Romano-Mauri","Transfugae Romano-Mauri",tf_guarantee_polearm|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_culture_11,
    [itm_roman_spear_3,(itm_sword_khergit_3,imod_rusty),itm_javelin,(itm_intercisa_helmet_1,imod_battered),(itm_intercisa_helmet_2,imod_battered),itm_burgh_helmet_light,itm_burgh_helmet_mail,itm_oval_shield_leather_3,itm_oval_shield_leather_4,itm_oval_shield_berber_1,itm_oval_shield_white_1]+tunics_mauri_1+tunics_mauri_2+cloaks_mauri_1+shoes_roman+pannonian_hats,
    def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(130)|wp_throwing(130)|wp_archery(100),knows_lvl_18,mauri_face_1, mauri_face_2],
-  ["mauri_messenger","Mauri Messenger","Mauri Messenger",tf_mounted|tf_guarantee_basic,0,0,fac_culture_11,
+  ["mauri_messenger","Mauri Messenger","Mauri Messenger",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm,0,0,fac_culture_11,
    [itm_wrapping_boots,itm_cavalry_javelins,itm_roman_spear_3,itm_securis]+shoes_roman+tunics_mauri_2+subarmalis_mauri+horses_mauri_2,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,mauri_face_1, mauri_face_2],
-  ["mauri_prison_guard","Prison Guard","Prison Guards",tf_mounted|tf_guarantee_basic,0,0,fac_culture_11,
+  ["mauri_prison_guard","Prison Guard","Prison Guards",tf_guarantee_basic,0,0,fac_culture_11,
    [itm_wrapping_boots,itm_late_roman_spear_2,itm_sword_khergit_4,itm_tab_shield_round_e,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_augst_helmet_1,itm_iatrus_1,itm_koblenz_helmet_1,itm_burgh_helmet_1,itm_iatrus_helmet_mail]+shoes_roman+mail_mauri_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,mauri_face_1, mauri_face_2],
-  ["mauri_castle_guard","Castle Guard","Castle Guards",tf_mounted|tf_guarantee_basic,0,0,fac_culture_11,
+  ["mauri_castle_guard","Castle Guard","Castle Guards",tf_guarantee_basic,0,0,fac_culture_11,
    [itm_wrapping_boots,itm_late_roman_spear_2,itm_sword_khergit_4,itm_tab_shield_round_e,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_augst_helmet_1,itm_iatrus_1,itm_koblenz_helmet_1,itm_burgh_helmet_1,itm_iatrus_helmet_mail]+shoes_roman+mail_mauri_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,mauri_face_1, mauri_face_2],
 
 #AOR
-  ["gaetuli_warrior","Gaetuli Warrior","Gaetuli Warriors",tf_mounted|tf_guarantee_ranged|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_culture_11,
+  ["gaetuli_warrior","Gaetuli Warrior","Gaetuli Warriors",tf_guarantee_ranged|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_culture_11,
    [itm_imperial_common_shirt,itm_a_exomis_1,itm_a_exomis_2,itm_mace_1,itm_roman_spear_2,itm_jarid,itm_jarid]+shields_simple,
-   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_polearm(140)|wp_throwing(155),knows_skirmisher|knows_power_strike_6|knows_shield_2,mauri_face_1, mauri_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_polearm(140)|wp_throwing(155),override_skills(knows_skirmisher, knows_power_strike_6, knows_shield_2),mauri_face_1, mauri_face_2],
 
   ["gaetuli_horseman","Gaetuli Horseman","Gaetuli Horsemen",tf_mounted|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_ranged|tf_guarantee_shield,0,0,fac_culture_11,
    [itm_imperial_common_shirt,itm_a_exomis_1,itm_a_exomis_2,itm_roman_spear_3,itm_cavalry_javelins,itm_cavalry_javelins,itm_bareback_horse_1]+shields_simple+horses_mauri_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_polearm(140)|wp_throwing(155),knows_lvl_18|knows_horse_archery_5|knows_power_strike_4|knows_shield_2,mauri_face_1, mauri_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_polearm(140)|wp_throwing(155),override_skills(knows_lvl_18, knows_horse_archery_5, knows_power_strike_4, knows_shield_2),mauri_face_1, mauri_face_2],
 
 #HUNS
   ["hunnic_skirmisher","Hunnic Skirmisher","Hun Skirmishers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_12,
    [itm_hatchet,itm_cavalry_javelins,itm_cavalry_javelins,itm_cavalry_javelins,itm_nomad_boots,itm_simple_shoes,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_green,itm_kaftan_hunnic_white,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_chionite_hat_4,itm_chionite_hat_5,itm_leather_steppe_cap_a,itm_be_hunnic_cap_1,itm_be_hunnic_cap_2,itm_be_hunnic_cap_3,itm_be_hunnic_cap_4,itm_nomad_cap_b]+hats_huns+shields_simple+horses_hunnic_1,
-   def_attrib_lvl_13|level(13),wp_one_handed(105)|wp_two_handed(80)|wp_polearm(100)|wp_throwing(140)|wp_archery(100),knows_common|knows_riding_4|knows_power_throw_3|knows_horse_archery_3|knows_power_strike_2|knows_ironflesh_1,hunnic_face_1, hunnic_face_2],
+   def_attrib_lvl_13|level(13),wp_one_handed(105)|wp_two_handed(80)|wp_polearm(100)|wp_throwing(140)|wp_archery(100),override_skills(knows_common, knows_riding_4, knows_power_throw_3, knows_horse_archery_3, knows_power_strike_2, knows_ironflesh_1),hunnic_face_1, hunnic_face_2],
 
   ["hunnic_horse_archer","Hunnic Horse Archer","Hun Horse Archers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_12,
    [itm_nomad_boots,itm_simple_shoes,itm_sarranid_boots_b,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_hunnic_phrygian_leather,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_white,itm_kaftan_hunnic_green,itm_be_hunnic_cap_1,itm_be_hunnic_cap_2,itm_be_hunnic_cap_3,itm_be_hunnic_cap_4,itm_khergit_bow,itm_hunnic_narrow_seax,itm_roman_arrows_1,itm_roman_arrows_1]+hats_huns+horses_hunnic_1,
-   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(130)|wp_throwing(130)|wp_archery(170),knows_riding_6|knows_horse_archery_6|knows_athletics_4|knows_power_strike_4|knows_power_draw_6|knows_power_throw_4|knows_ironflesh_3|knows_inventory_management_3,hunnic_face_1, hunnic_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(130)|wp_throwing(130)|wp_archery(170),override_skills(knows_riding_6|knows_horse_archery_6|knows_athletics_4|knows_power_strike_4|knows_power_draw_6|knows_power_throw_4|knows_ironflesh_3|knows_inventory_management_3, knows_trade_2, knows_leadership_1, knows_prisoner_management_1),hunnic_face_1, hunnic_face_2],
 
   ["hunnic_retainer","Hunnic Retainer","Hun Retainers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_polearm|tf_guarantee_ranged,0,0,fac_culture_12,
    [itm_sarranid_boots_b,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_kaftan_hunnic_1,itm_kaftan_hunnic_5,itm_kaftan_hunnic_6,itm_kaftan_lamellar_1,itm_kaftan_lamellar_5,itm_kaftan_lamellar_6,
@@ -1849,16 +1873,16 @@ troops = [
    [itm_heavy_greaves,itm_sarranid_boots_b,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_kaftan_lamellar_1,itm_kaftan_lamellar_5,itm_kaftan_lamellar_6,itm_leather_gloves,itm_kalhkni_helmet_1,itm_kishpek_helmet_mail,itm_concesti_helmet,itm_turaevo_helmet,itm_pannonhalma_spatha,itm_djurso_spatha,itm_hunnic_spatha_b,itm_heavy_lance,itm_khergit_arrows,itm_niya_bow_2]+horses_hunnic_3+horses_alan_2,
    def_attrib_lvl_28|level(28),wp_one_handed(205)|wp_two_handed(205)|wp_polearm(205)|wp_throwing(230)|wp_archery(170),knows_riding_8|knows_horse_archery_6|knows_power_strike_7|knows_power_draw_8|knows_ironflesh_7|knows_inventory_management_3|knows_athletics_5|knows_shield_2,hunnic_face_1, hunnic_face_2],
 
-  ["hunnic_prison_guard","Prison Guard","Prison Guards",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_shield,0,0,fac_culture_12,
+  ["hunnic_prison_guard","Prison Guard","Prison Guards",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_culture_12,
    [itm_heavy_greaves,itm_sarranid_boots_b,itm_leather_gloves,itm_kaftan_lamellar_1,itm_kaftan_lamellar_5,itm_kaftan_lamellar_6,itm_kalhkni_helmet_1,itm_kerch_lamellenhelm,itm_burgh_helmet_1,itm_battle_axe_4,itm_hunnic_spatha_b,itm_concave_shield_leather_small_1,itm_concave_shield_leather_small_2,itm_concave_shield_leather_small_3,itm_tab_shield_small_round_b],
    def_attrib_lvl_28|level(28),wp_one_handed(250)|wp_two_handed(220)|wp_polearm(250)|wp_throwing(230)|wp_archery(180),knows_riding_8|knows_power_throw_5|knows_horse_archery_8|knows_power_strike_7|knows_power_draw_5|knows_ironflesh_6,hunnic_face_1, hunnic_face_2],
-  ["hunnic_castle_guard","Castle Guard","Castle Guards",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_shield,0,0,fac_culture_12,
+  ["hunnic_castle_guard","Castle Guard","Castle Guards",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_culture_12,
    [itm_heavy_greaves,itm_sarranid_boots_b,itm_leather_gloves,itm_kaftan_lamellar_1,itm_kaftan_lamellar_5,itm_kaftan_lamellar_6,itm_kalhkni_helmet_1,itm_kerch_lamellenhelm,itm_burgh_helmet_1,itm_battle_axe_4,itm_concave_shield_leather_small_1,itm_concave_shield_leather_small_2,itm_concave_shield_leather_small_3,itm_tab_shield_small_round_b],
    def_attrib_lvl_28|level(28),wp_one_handed(250)|wp_two_handed(220)|wp_polearm(250)|wp_throwing(230)|wp_archery(180),knows_riding_8|knows_power_throw_5|knows_horse_archery_8|knows_power_strike_7|knows_power_draw_5|knows_ironflesh_6,hunnic_face_1, hunnic_face_2],
 
   ["hunnic_messenger","Hunnic Messenger","Hun Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_12,
    [itm_nomad_boots,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_green,itm_kaftan_hunnic_white,itm_roman_spear_3,itm_battle_axe_2,itm_khergit_bow,itm_barbed_arrows]+horses_hunnic_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(170)|wp_two_handed(150)|wp_polearm(170)|wp_throwing(170)|wp_archery(150),knows_common|knows_riding_5|knows_power_throw_3|knows_horse_archery_4|knows_power_strike_4|knows_power_draw_3|knows_ironflesh_2,hunnic_face_1, hunnic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(170)|wp_two_handed(150)|wp_polearm(170)|wp_throwing(170)|wp_archery(150),override_skills(knows_common, knows_riding_5, knows_power_throw_3, knows_horse_archery_4, knows_power_strike_4, knows_power_draw_3, knows_ironflesh_2),hunnic_face_1, hunnic_face_2],
   ["hunnic_deserter","Hunnic Deserter","Hun Deserters",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_12,
    [itm_nomad_boots,itm_simple_shoes,itm_sarranid_boots_b,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_hunnic_phrygian_leather,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_white,itm_khergit_bow,itm_long_seax_4,itm_sword_khergit_1,itm_khergit_arrows,itm_khergit_arrows]+hats_huns+horses_hunnic_1,
    def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(130)|wp_throwing(130)|wp_archery(170),knows_riding_6|knows_horse_archery_6|knows_athletics_4|knows_power_strike_4|knows_power_draw_6|knows_power_throw_4|knows_ironflesh_3|knows_inventory_management_3,hunnic_face_1, hunnic_face_2],
@@ -1874,32 +1898,32 @@ troops = [
 
   ["meotian_horseman","Maeotian Horseman","Maeotian Horsemen",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_12,
    [itm_nomad_boots,itm_simple_shoes,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_kaftan_alan_red,itm_kaftan_alan_blue,itm_kaftan_alan_green,itm_rozhdestvensky_helmet_leather,itm_rozhdestvensky_helmet_mail,itm_tarasovsky_1784_helmet_leather,itm_tarasovsky_1784_helmet_mail_2,itm_old_spangenhelm_3,itm_woolen_cap,itm_woolen_cap_c,itm_woolen_cap_2,itm_hunnic_phrygian_4,itm_hunnic_phrygian_5,itm_hunnic_phrygian_6,itm_hunnic_narrow_seax,itm_hunnic_spatha,itm_polehammer,itm_ad_small_shield_2,itm_kerch_shield_6,itm_cavalry_javelins]+horses_alan_1,
-   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(145)|wp_throwing(160)|wp_archery(130),knows_common|knows_riding_6|knows_power_throw_6|knows_horse_archery_5|knows_power_strike_4|knows_power_draw_3|knows_ironflesh_2,sarmatian_face_1, sarmatian_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(145)|wp_throwing(160)|wp_archery(130),override_skills(knows_common, knows_riding_5, knows_power_throw_6, knows_horse_archery_5, knows_power_strike_4, knows_power_draw_3, knows_ironflesh_2),sarmatian_face_1, sarmatian_face_2],
 
 
 #NUBIANS
 #very poor, quality equipment is imported/looted from the romans - eventually will get remade/revamped leather scale armor?
-  ["nubian_tribesman","Nile Spearman","Nile Spearmen",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_15,
+  ["nubian_tribesman","Nubian Spearman","Nubian Spearmen",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_15,
    [itm_nubian_sandals,itm_roman_spear_2,itm_throwing_spear_2,itm_throwing_spear_2,itm_wicker_round_shield,itm_nubian_shield_1,itm_nubian_shield_2,itm_round_shield_roman_small_28]+tunics_nubians,
    def_attrib_lvl_18|level(17),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(145)|wp_throwing(140)|wp_archery(100)|wp_firearm(100),knows_lvl_18,nubian_face_1, nubian_face_2],
 
-  ["nubian_warrior","Brebri (Warrior)","Brebri Warriors",tf_guarantee_armor|tf_guarantee_polearm,0,0,fac_culture_15,
+  ["nubian_warrior","Nubian Warrior (Brebri)","Nubian Warriors (Brebri)",tf_guarantee_armor|tf_guarantee_polearm,0,0,fac_culture_15,
    [itm_nubian_sandals,itm_nubian_spear_1,itm_nubian_spear_2,itm_nubian_spear_3,itm_nubian_spear_4,itm_ballana_spatha,itm_mace_nubian,itm_nubian_shield_1,itm_nubian_shield_2,itm_coptic_tunic_2,itm_coptic_tunic_7,itm_coptic_tunic_8,itm_roman_subarmalis_3,itm_hide_helmet,itm_nubian_leather_helmet], #equipped with coptic tunics to reflect roman influence
-   def_attrib_lvl_23|level(23),wp_one_handed(170)|wp_two_handed(190)|wp_polearm(190)|wp_throwing(190)|wp_archery(100)|wp_firearm(100),knows_lvl_23|knows_power_strike_8,nubian_face_1, nubian_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(170)|wp_two_handed(190)|wp_polearm(190)|wp_throwing(190)|wp_archery(100)|wp_firearm(100),override_skills(knows_lvl_23, knows_power_strike_8),nubian_face_1, nubian_face_2],
 
-  ["nubian_bowman","Nile Bowman","Nile Bowmen",tf_guarantee_armor|tf_guarantee_ranged|tf_guarantee_polearm,0,0,fac_culture_15,
+  ["nubian_bowman","Nubian Bowman","Nubian Bowmen",tf_guarantee_armor|tf_guarantee_ranged|tf_guarantee_polearm,0,0,fac_culture_15,
    [itm_nubian_sandals,itm_bamboo_spear,itm_hunting_bow,itm_short_bow,itm_arrows,itm_arrows]+tunics_nubians,
    def_attrib_lvl_18|level(16),wp_one_handed(130)|wp_two_handed(80)|wp_polearm(135)|wp_archery(155)|wp_firearm(100),knows_athletics_5|knows_ironflesh_4|knows_power_strike_4|knows_power_draw_7|knows_power_throw_4|knows_riding_3|knows_weapon_master_4|knows_inventory_management_3,nubian_face_1, nubian_face_2],
 
-  ["nubian_archer","Nile Retainer Archer","Nile Retainer Archers",tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_15,
+  ["nubian_archer","Nubian Retainer Archer","Nubian Retainer Archers",tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_15,
    [itm_nubian_sandals,itm_coptic_tunic_2,itm_coptic_tunic_7,itm_coptic_tunic_8,itm_war_bow,itm_long_bow,itm_bodkin_arrows,itm_bodkin_arrows,itm_nubian_spear_3,itm_hide_helmet,itm_nubian_leather_helmet]+tunics_nubians,
    def_attrib_lvl_21|level(21),wp_one_handed(160)|wp_two_handed(80)|wp_polearm(180)|wp_archery(185)|wp_firearm(100),knows_athletics_6|knows_ironflesh_6|knows_power_strike_7|knows_power_draw_9|knows_power_throw_2|knows_riding_3|knows_weapon_master_5|knows_inventory_management_3,nubian_face_1, nubian_face_2],
 
-  ["nubian_horseman","Nile Horseman","Nile Horsemen",tf_mounted|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield|tf_guarantee_polearm|tf_guarantee_horse,0,0,fac_culture_15,
+  ["nubian_horseman","Nubian Horseman","Nubian Horsemen",tf_mounted|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield|tf_guarantee_polearm|tf_guarantee_horse,0,0,fac_culture_15,
    [itm_nubian_sandals,itm_coptic_tunic_2,itm_coptic_tunic_7,itm_coptic_tunic_8,itm_battered_mail_1,itm_common_mail_short_2,itm_roman_subarmalis_3,itm_hide_helmet,itm_nubian_leather_helmet,itm_haditha_1,itm_burgh_helmet_1,itm_burgh_helmet_mail,itm_burgh_helmet_light,itm_round_shield_roman_small_28,itm_tab_shield_small_round_c,itm_concave_shield_leather_small_1,itm_concave_shield_leather_small_2,itm_concave_shield_leather_small_3,itm_nubian_shield_1,itm_nubian_shield_2,itm_cavalry_javelins,itm_late_roman_spear_1,itm_mace_nubian]+horses_nubian_1+horses_nubian_2,
-   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(140)|wp_polearm(220)|wp_throwing(220)|wp_archery(150)|wp_firearm(100),knows_lvl_28|knows_shield_2|knows_power_strike_8|knows_horse_archery_5,nubian_face_1, nubian_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(140)|wp_polearm(220)|wp_throwing(220)|wp_archery(150)|wp_firearm(100),override_skills(knows_lvl_28, knows_shield_2, knows_power_strike_8, knows_horse_archery_5),nubian_face_1, nubian_face_2],
 
-  ["nubian_deserter","Nile Deserter","Nile Deserters",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_15,
+  ["nubian_deserter","Nubian Deserter","Nubian Deserters",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_15,
    [itm_nubian_sandals,itm_roman_spear_2,itm_wicker_round_shield,itm_nubian_shield_1,itm_nubian_shield_2]+tunics_nubians,
    def_attrib_lvl_18|level(17),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(145)|wp_throwing(140)|wp_archery(100)|wp_firearm(100),knows_lvl_18,nubian_face_1, nubian_face_2],
   ["nubian_prison_guard","Prison Guard","Prison Guards",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_15,
@@ -1908,14 +1932,14 @@ troops = [
   ["nubian_castle_guard","Castle Guard","Castle Guards",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_15,
    [itm_nubian_sandals,itm_burgh_helmet_mail,itm_hide_helmet,itm_nubian_leather_helmet,itm_battered_mail_1,itm_nubian_spear_1],
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,nubian_face_1, nubian_face_2],
-  ["nubian_messenger","Nile Messenger","Nile Messengers",tf_mounted|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm|tf_guarantee_ranged|tf_guarantee_horse,0,0,fac_culture_15,
+  ["nubian_messenger","Nubian Messenger","Nubian Messengers",tf_mounted|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm|tf_guarantee_ranged|tf_guarantee_horse,0,0,fac_culture_15,
    [itm_nubian_sandals,itm_cavalry_javelins,itm_coptic_tunic_2,itm_coptic_tunic_7,itm_coptic_tunic_8,itm_sword_khergit_4,itm_late_roman_spear_1,itm_roman_spear_3,itm_concave_shield_leather_small_1,itm_concave_shield_leather_small_2,itm_concave_shield_leather_small_3,itm_tab_shield_small_round_c]+tunics_nubians+horses_nubian_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,nubian_face_1, nubian_face_2],
 
 #CAUCASIAN ALANS
   ["caucasian_alan_footman","Alan Footman","Alan Footmen",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_shield,0,0,fac_culture_16,
    [itm_simple_shoes,itm_wrapping_boots,itm_nomad_boots,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_12,itm_roman_peasant_tunic_13,itm_roman_peasant_tunic_14,itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_wicker_shields_rectangular_1,itm_wicker_shields_rectangular_2,itm_wicker_shields_rectangular_3,itm_spiked_club,itm_spiked_mace,itm_winged_mace,itm_fighting_axe,itm_bearded_axe_1,itm_glaive,itm_medium_spear_3,itm_medium_spear_4,itm_javelin],
-   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(135)|wp_archery(90)|wp_throwing(135)|wp_crossbow(30)|wp_firearm(80),knows_lvl_18,sarmatian_face_1, sarmatian_face_2],
+   override_attributes(def_attrib_lvl_18|level(17), agi_18),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(135)|wp_archery(90)|wp_throwing(135)|wp_crossbow(30)|wp_firearm(80),override_skills(knows_lvl_18, knows_power_throw_5),sarmatian_face_1, sarmatian_face_2],
 
   ["caucasian_alan_skirmisher","Alan Skirmisher","Alan Skirmishers",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_16,
    [itm_simple_shoes,itm_wrapping_boots,itm_nomad_boots,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_12,itm_roman_peasant_tunic_13,itm_roman_peasant_tunic_14,itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_winged_mace,itm_club,itm_hand_axe,itm_fighting_axe,itm_throwing_spears,itm_throwing_spears]+shields_simple,
@@ -1923,12 +1947,12 @@ troops = [
 
   ["caucasian_alan_tribesman","Alan Tribesman","Alan Tribesmen",tf_mounted|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_16,
    [itm_simple_shoes,itm_wrapping_boots,itm_nomad_boots,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_12,itm_roman_peasant_tunic_13,itm_roman_peasant_tunic_14,itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_kaftan_alan_red,itm_kaftan_alan_blue,itm_kaftan_alan_green,itm_kaftan_alan_white,itm_medium_spear_4,itm_strong_bow,itm_roman_arrows_2,itm_roman_arrows_2]+horses_hunnic_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(140)|wp_polearm(150)|wp_archery(160)|wp_throwing(130)|wp_crossbow(50)|wp_firearm(80),knows_lvl_18|knows_horse_archery_4,sarmatian_face_1, sarmatian_face_2],
+   override_attributes(def_attrib_lvl_18|level(18), agi_18),wp_one_handed(140)|wp_two_handed(140)|wp_polearm(150)|wp_archery(160)|wp_throwing(130)|wp_crossbow(50)|wp_firearm(80),override_skills(knows_lvl_18, knows_horse_archery_4, knows_power_draw_5),sarmatian_face_1, sarmatian_face_2],
 
   ["caucasian_alan_retainer","Alan Retainer","Alan Retainers",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_culture_16, #will replace with proper sword when finished!
    [itm_simple_shoes,itm_wrapping_boots,itm_nomad_boots,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_kaftan_alan_red,itm_kaftan_alan_blue,itm_kaftan_alan_green,itm_kaftan_alan_white,itm_kaftan_alan_1,itm_kaftan_alan_2,itm_kaftan_alan_3,itm_kaftan_alan_4,itm_kaftan_alan_7,itm_kaftan_lamellar_1,itm_kaftan_lamellar_2,itm_kaftan_lamellar_3,itm_kaftan_lamellar_4,itm_kaftan_lamellar_9,itm_kaftan_lamellar_10,itm_kaftan_lamellar_11,
    itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_rozhdestvensky_helmet_leather,itm_kishpek_helmet_mail,itm_khudashevsky_helmet_1,itm_khudashevsky_helmet_2,itm_rozhdestvensky_helmet_mail,itm_kishpek_helmet_mail,itm_kalhkni_helmet_1,itm_crossband_helmet_1,itm_heavy_lance,itm_spear_sword,itm_klin_yar_spatha,itm_hunnic_spatha,itm_battle_axe_2]+horses_alan_1,
-   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(190)|wp_polearm(190)|wp_archery(160)|wp_throwing(110)|wp_crossbow(30)|wp_firearm(80),knows_lvl_23|knows_horse_archery_5,sarmatian_face_1, sarmatian_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(190)|wp_polearm(190)|wp_archery(160)|wp_throwing(110)|wp_crossbow(30)|wp_firearm(80),override_skills(knows_lvl_23, knows_horse_archery_5),sarmatian_face_1, sarmatian_face_2],
 
   ["caucasian_alan_companion","Alan Companion","Alan Companions",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_culture_16,
    [itm_heavy_greaves,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_sarranid_boots_b,itm_kaftan_lamellar_1,itm_kaftan_lamellar_2,itm_kaftan_lamellar_3,itm_kaftan_lamellar_4,itm_kaftan_lamellar_11,itm_alan_cataphract_1,itm_leather_gloves,
@@ -1940,11 +1964,11 @@ troops = [
    def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(135)|wp_archery(90)|wp_throwing(135)|wp_crossbow(30)|wp_firearm(80),knows_lvl_18,sarmatian_face_1, sarmatian_face_2],
   ["caucasian_alan_messenger","Alan Messenger","Alan Messengers",tf_mounted|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_16,
    [itm_simple_shoes,itm_wrapping_boots,itm_nomad_boots,itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_kaftan_alan_red,itm_kaftan_alan_blue,itm_kaftan_alan_green,itm_kaftan_alan_white,itm_kaftan_alan_1,itm_medium_spear_4,itm_fighting_axe,itm_strong_bow,itm_roman_arrows_2,itm_roman_arrows_2]+horses_alan_1,
-   def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,sarmatian_face_1, sarmatian_face_2],
-  ["caucasian_alan_prison_guard","Prison Guard","Prison Guards",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_culture_16,
+   def_attrib_lvl_25|level(25),wp(180),override_skills(knows_lvl_25, knows_power_draw_3),sarmatian_face_1, sarmatian_face_2],
+  ["caucasian_alan_prison_guard","Prison Guard","Prison Guards",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_helmet,0,0,fac_culture_16,
    [itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_sarranid_boots_b,itm_kaftan_lamellar_1,itm_kaftan_lamellar_2,itm_kaftan_lamellar_3,itm_kaftan_lamellar_4,itm_kaftan_lamellar_11,itm_kalhkni_helmet_1,itm_kishpek_helmet_mail,itm_rozhdestvensky_helmet_mail,itm_khudashevsky_helmet_2,itm_spear_sword,itm_klin_yar_spatha,itm_tab_shield_small_round_c],
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,sarmatian_face_1, sarmatian_face_2],
-  ["caucasian_alan_castle_guard","Castle Guard","Castle Guards",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_culture_16,
+  ["caucasian_alan_castle_guard","Castle Guard","Castle Guards",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_helmet,0,0,fac_culture_16,
    [itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_sarranid_boots_b,itm_kaftan_lamellar_1,itm_kaftan_lamellar_2,itm_kaftan_lamellar_3,itm_kaftan_lamellar_4,itm_kaftan_lamellar_11,itm_kalhkni_helmet_1,itm_kishpek_helmet_mail,itm_rozhdestvensky_helmet_mail,itm_khudashevsky_helmet_2,itm_spear_sword,itm_klin_yar_spatha,itm_tab_shield_small_round_c],
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,sarmatian_face_1, sarmatian_face_2],
 
@@ -1966,7 +1990,7 @@ troops = [
 
  ["armenian_bowman","Armenian Bowman","Armenian Bowmen",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_17,
    [itm_barbed_arrows,itm_barbed_arrows,itm_strong_bow,itm_nomad_boots,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_12,itm_persian_tunic_1,itm_persian_tunic_3,itm_great_sword,itm_bandana1,itm_bandana2],
-   def_attrib_lvl_18|level(18),wp_one_handed (100) | wp_two_handed (80) | wp_polearm (100) | wp_archery (170) | wp_crossbow (100) | wp_throwing (100),knows_athletics_5|knows_ironflesh_5|knows_power_draw_6|knows_power_strike_4|knows_power_throw_3|knows_riding_3|knows_weapon_master_5|knows_inventory_management_3,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed (100) | wp_two_handed (80) | wp_polearm (100) | wp_archery (170) | wp_crossbow (100) | wp_throwing (100),knows_athletics_5|knows_ironflesh_5|knows_power_draw_6|knows_power_strike_4|knows_power_throw_3|knows_riding_3|knows_weapon_master_5|knows_inventory_management_4,caucaus_face_1, caucaus_face_2],
 #infantry
  ["armenian_levy","Armenian Levy","Armenian Levies",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_17,
  [itm_boar_spear,itm_medium_spear_4,itm_pitch_fork_1,itm_pitch_fork_2,itm_pitch_fork,itm_great_sword,itm_wrapping_boots,itm_nomad_boots,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_12,itm_persian_tunic_1,itm_persian_tunic_3,itm_tarasovsky_1784_helmet_cloth,itm_batumi_helmet_leather,itm_oval_shield_red_2,itm_oval_shield_red_1,itm_oval_shield_leather_1],
@@ -1978,23 +2002,23 @@ troops = [
 #cavalry
  ["armenian_brigand","Armenian Brigand","Armenian Brigands",tf_mounted|tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse,0,0,fac_culture_17,
    [itm_nomad_boots,itm_skirmisher_tunic_2,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_12,itm_persian_tunic_1,itm_bandana1,itm_bandana2,itm_sarranid_two_handed_mace_1,itm_light_lance,itm_strong_bow,itm_barbed_arrows,itm_barbed_arrows,itm_concave_shield_leather_small_1,itm_concave_shield_leather_small_2,itm_concave_shield_leather_small_3,itm_concave_shield_leather_small_1]+horses_persian_1,
-   def_attrib_lvl_18|level(18),wp_one_handed (130) | wp_two_handed (100) | wp_polearm (140) | wp_archery (150) | wp_crossbow (100) | wp_throwing (100) | wp_firearm(140),knows_lvl_18|knows_power_draw_6|knows_horse_archery_5,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed (130) | wp_two_handed (100) | wp_polearm (140) | wp_archery (150) | wp_crossbow (100) | wp_throwing (100) | wp_firearm(140),override_skills(knows_lvl_18, knows_power_draw_6, knows_horse_archery_5),caucaus_face_1, caucaus_face_2],
 
 #armenian rebel is used the the riot quest
  ["armenian_rebel","Armenian Rebel","Armenian Rebels",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_17,
    [itm_nomad_boots,itm_skirmisher_tunic_2,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_12,itm_persian_tunic_1,itm_bandana1,itm_bandana2,itm_sarranid_two_handed_mace_1,itm_light_lance,itm_strong_bow,itm_barbed_arrows,itm_barbed_arrows,itm_concave_shield_leather_small_1,itm_concave_shield_leather_small_2,itm_concave_shield_leather_small_3,itm_concave_shield_leather_small_1],
-   def_attrib_lvl_13|level(13),wp_one_handed (100) | wp_two_handed (100) | wp_polearm (100) | wp_archery (100) | wp_crossbow (100) | wp_throwing (100) | wp_firearm(100),knows_lvl_18|knows_power_draw_3,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_13|level(13),wp_one_handed (100) | wp_two_handed (100) | wp_polearm (100) | wp_archery (100) | wp_crossbow (100) | wp_throwing (100) | wp_firearm(100),override_skills(knows_lvl_18, knows_power_draw_3),caucaus_face_1, caucaus_face_2],
 
  ["armenian_horseman","Armenian Horseman (Ayrudzi)","Armenian Horsemen (Ayrudzi)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_helmet|tf_guarantee_polearm|tf_guarantee_ranged,0,0,fac_culture_17,
  [itm_wrapping_boots,itm_nomad_boots,itm_persian_riding_coat_2a,itm_persian_riding_coat_2b,itm_persian_tunic_1,itm_persian_tunic_3,itm_sassanid_mail_1,itm_sassanid_mail_3,itm_tarasovsky_1784_helmet_cloth,itm_batumi_helmet_leather,itm_jarid,itm_poleaxe,itm_samad_sword]+horses_persian_1,
    def_attrib_lvl_21|level(21),wp_one_handed(150)|wp_two_handed(140)|wp_polearm(150)|wp_throwing(160)|wp_archery(100),knows_lvl_21,caucaus_face_1, caucaus_face_2],
 
- ["armenian_cavalry","Armenian Cavalry (Azat)","Armenian Cavalry (Azat)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_helmet|tf_guarantee_polearm|tf_guarantee_ranged,0,0,fac_culture_17,[itm_sassanid_cavalry_boots_2,itm_sassanid_mail_1,itm_sassanid_mail_3,itm_persian_riding_coat_mail_2,itm_caucasian_scale_5,itm_tarasovsky_1784_helmet_mail_1,itm_batumi_helmet_aventail,itm_samad_sword,itm_tab_shield_small_round_c,itm_yrzi_bow_1,itm_barbed_arrows]+horses_persian_2,
-   def_attrib_lvl_23|level(23),wp_one_handed(170)|wp_two_handed(180)|wp_polearm(180)|wp_archery(150),knows_lvl_23|knows_horse_archery_4,caucaus_face_1, caucaus_face_2],
+ ["armenian_cavalry","Armenian Cavalry (Azat)","Armenian Cavalry (Azat)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_helmet|tf_guarantee_ranged,0,0,fac_culture_17,[itm_sassanid_cavalry_boots_2,itm_sassanid_mail_1,itm_sassanid_mail_3,itm_persian_riding_coat_mail_2,itm_caucasian_scale_5,itm_tarasovsky_1784_helmet_mail_1,itm_batumi_helmet_aventail,itm_samad_sword,itm_tab_shield_small_round_c,itm_yrzi_bow_1,itm_barbed_arrows]+horses_persian_2,
+   def_attrib_lvl_23|level(23),wp_one_handed(170)|wp_two_handed(180)|wp_polearm(180)|wp_archery(150),override_skills(knows_lvl_23, knows_horse_archery_4),caucaus_face_1, caucaus_face_2],
 
  ["armenian_cataphract","Armenian Noble (Naxarar)","Armenian Nobles (Naxarars)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_17,
    [itm_heavy_lance,itm_strong_bow,itm_barbed_arrows,itm_ingushetia_spatha,itm_tab_shield_small_round_c,itm_heavy_greaves,itm_sassanid_cavalry_boots_2,itm_leather_gloves,itm_coat_of_plates_red,itm_long_cataphract_mail,itm_caucasian_scale_2,itm_caucasian_cataphract_1,itm_tsaritsyno_1_veiled,itm_tsaritsyno_1,itm_sarranid_horseman_helmet]+horses_cataphract_common,
-   def_attrib_lvl_30|level(30),wp_one_handed (225) | wp_two_handed (190) | wp_polearm (230) | wp_archery (140) | wp_crossbow (100) | wp_throwing (100),knows_lvl_30|knows_horse_archery_5,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_30|level(30),wp_one_handed (225) | wp_two_handed (190) | wp_polearm (230) | wp_archery(150) | wp_crossbow (100) | wp_throwing (100),override_skills(knows_lvl_30, knows_horse_archery_5, knows_power_draw_3),caucaus_face_1, caucaus_face_2],
 
 #Jewish culture
   ["jewish_levy","Jewish Levy","Jewish Levies",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_18,[itm_pitch_fork_1,itm_pitch_fork_2,itm_pitch_fork,itm_spear,itm_hand_axe,itm_flintlock_pistol,itm_cartridges,itm_wrapping_boots,itm_ankle_boots,itm_deurne_campagi_1,itm_deurne_campagi_3,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_3,itm_roman_peasant_tunic_4,itm_roman_peasant_tunic_5,itm_roman_peasant_tunic_6,itm_roman_peasant_tunic_10,itm_arabian_peasant_tunic_2,itm_turban],
@@ -2002,7 +2026,7 @@ troops = [
 
   ["jewish_slinger","Jewish Slinger","Jewish Slingers",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_18,
      [itm_mace_1,itm_flintlock_pistol,itm_cartridges,itm_cartridges,itm_wrapping_boots,itm_ankle_boots,itm_deurne_campagi_1,itm_deurne_campagi_3,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_3,itm_roman_peasant_tunic_4,itm_roman_peasant_tunic_5,itm_roman_peasant_tunic_6,itm_roman_peasant_tunic_10,itm_arabian_peasant_tunic_2,itm_turban],
-     def_attrib_lvl_18|level(18),wp_one_handed (100) | wp_two_handed (80) | wp_polearm (100) | wp_archery (170) | wp_crossbow (100) | wp_throwing (100)|wp_firearm(150),knows_athletics_5|knows_ironflesh_5|knows_power_draw_6|knows_power_strike_4|knows_power_throw_3|knows_weapon_master_5|knows_inventory_management_3,caucaus_face_1, caucaus_face_2],
+     def_attrib_lvl_18|level(18),wp_one_handed (100) | wp_two_handed (80) | wp_polearm (100) | wp_archery (170) | wp_crossbow (100) | wp_throwing (100)|wp_firearm(150),knows_athletics_5|knows_ironflesh_5|knows_power_draw_6|knows_power_strike_4|knows_power_throw_3|knows_weapon_master_5|knows_inventory_management_4,caucaus_face_1, caucaus_face_2],
 
   ["jewish_footman","Jewish Footman","Jewish Footmen",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_18,[itm_deurne_campagi_1,itm_deurne_campagi_3,itm_battered_mail_1,itm_haditha_1,itm_late_roman_spear_2,itm_ballana_spatha,itm_oval_shield_leather_2],
      def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(150)|wp_throwing(130)|wp_archery(100),knows_lvl_18,caucaus_face_1, caucaus_face_2],
@@ -2013,7 +2037,7 @@ troops = [
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,roman_face_1, roman_face_2],
   ["roman_deserter","Transfuga","Transfugae",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_empire,
    [itm_roman_spear_2,itm_roman_spear_4,itm_late_roman_spear_2,itm_sword_khergit_3,itm_narona_helmet_leather,itm_intercisa_helmet_1,itm_augst_helmet_1,itm_haditha_1,itm_darts]+tunics_roman_military+subarmalis_roman+shoes_roman+oval_shields_limitanei_2+round_shields_limitanei_2,
-   def_attrib_lvl_18|level(18),wp_one_handed(160)|wp_two_handed(160)|wp_polearm(160)|wp_archery(110)|wp_throwing(160),knows_lvl_18|knows_shield_5|knows_power_strike_3,roman_face_1, roman_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(160)|wp_two_handed(160)|wp_polearm(160)|wp_archery(110)|wp_throwing(160),override_skills(knows_lvl_18, knows_shield_5, knows_power_strike_3),roman_face_1, roman_face_2],
   ["roman_prison_guard","Prison Guard","Prison Guards",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_culture_empire,
    [itm_roman_spear_2_c1,itm_sword_khergit_3,itm_intercisa_helmet_gilded_1,itm_heteny_helmet_1,itm_iatrus_2,itm_burgh_helmet_2,itm_tab_shield_heater_a]+greaves_roman+mail_roman_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,roman_face_1, roman_face_2],
@@ -2037,23 +2061,23 @@ troops = [
   #spatha/bow
   ["sagittarius","Sagittarius","Sagittarii",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_culture_empire,
    [itm_sword_medieval_b,itm_strong_bow,itm_roman_arrows_2,itm_roman_arrows_2,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_haditha_1,itm_augst_helmet_1,itm_narona_helmet_leather]+tunics_roman_military+shoes_roman+pannonian_hats+hoods_roman_2+hoods_roman_3,
-   def_attrib_lvl_18|level(18),wp_one_handed(120)|wp_polearm(120)|wp_archery(140)|wp_crossbow(100)|wp_throwing(130),knows_archer,roman_face_1, roman_face_2],
+   override_attributes(def_attrib_lvl_18|level(18), agi_18),wp_one_handed(120)|wp_polearm(120)|wp_archery(140)|wp_crossbow(100)|wp_throwing(130),knows_archer,roman_face_1, roman_face_2],
   #javelin/spear
   ["eques_mauri","Eques Mauri","Equites Mauri",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_empire,
    [itm_roman_spear_2,itm_cavalry_javelins,itm_cavalry_javelins,itm_concave_shield_red_small_2]+tunics_roman_military+shoes_roman+pannonian_hats+horses_roman_1,
-   def_attrib_lvl_13|level(13),wp_one_handed(100)|wp_two_handed(100)|wp_polearm(100)|wp_archery(100)|wp_throwing(130),knows_lvl_13|knows_horse_archery_3,roman_face_1, roman_face_2],
+   def_attrib_lvl_13|level(13),wp_one_handed(100)|wp_two_handed(100)|wp_polearm(100)|wp_archery(100)|wp_throwing(130),override_skills(knows_lvl_13, knows_horse_archery_3),roman_face_1, roman_face_2],
   #javelin/spear/spatha
   ["eques_dalmatae","Eques Dalmata","Equites Dalmatae",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_empire,
    [itm_roman_spear_3,itm_sword_khergit_3,itm_javelin,itm_haditha_1,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_augst_helmet_1,itm_narona_helmet_leather]+tunics_roman_military+cloaks_roman+subarmalis_roman+shoes_roman+pannonian_hats+shields_dalmate+horses_roman_1+horses_roman_2,
-   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(135)|wp_archery(100)|wp_throwing(145),knows_lvl_18|knows_horse_archery_3,roman_face_1, roman_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(135)|wp_archery(100)|wp_throwing(145),override_skills(knows_lvl_18, knows_horse_archery_3),roman_face_1, roman_face_2],
   #bow/spatha
   ["eques_sagittarii","Eques Sagittarius","Equites Sagittarii",tf_mounted|tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_culture_empire,
    [itm_roman_arrows_1,itm_roman_arrows_1,itm_sword_khergit_3,itm_strong_bow,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_augst_helmet_1,itm_haditha_1,itm_narona_helmet_leather]+tunics_roman_military+subarmalis_roman+shoes_roman+pannonian_hats+horses_roman_1+horses_roman_2,
-   def_attrib_lvl_18|level(18),wp_one_handed(120)|wp_two_handed(120)|wp_polearm(120)|wp_archery(140)|wp_throwing(130),knows_horse_archer,roman_face_1, roman_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(120)|wp_two_handed(120)|wp_polearm(120)|wp_archery(140)|wp_throwing(130),override_skills(knows_horse_archer, knows_inventory_management_4, knows_athletics_4, knows_power_strike_2, knows_ironflesh_5),roman_face_1, roman_face_2],
   #lance/spatha
   ["eques_ala","Eques Ala","Equites Alae",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_empire,
    [itm_light_lance,itm_sword_medieval_b,itm_haditha_1,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_augst_helmet_1,itm_narona_helmet_leather]+tunics_roman_military+cloaks_roman+subarmalis_roman+shoes_roman+horses_roman_1+horses_roman_2,
-   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(145)|wp_archery(100)|wp_throwing(145),knows_lvl_18|knows_horse_archery_3,roman_face_1, roman_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(145)|wp_archery(100)|wp_throwing(145),override_skills(knows_lvl_18, knows_horse_archery_3),roman_face_1, roman_face_2],
   #lance/spatha
   ["eques_promoti","Eques Promotus","Equites Promoti",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm|tf_guarantee_shield,0,0,fac_culture_empire,
    [itm_heavy_lance,itm_sword_medieval_b,itm_haditha_1,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_augst_helmet_1,itm_augst_helmet_2,itm_iatrus_1,itm_narona_helmet_leather,itm_narona_helmet_mail]+shields_promoti+shoes_roman+subarmalis_roman+mail_roman_1+horses_roman_2+horses_roman_3,
@@ -2089,7 +2113,7 @@ troops = [
    itm_late_roman_spear_1,itm_sword_medieval_b,itm_concave_shield_red_small_2]+shoes_roman+horses_roman_1+horses_roman_2,
    def_attrib_lvl_21|level(21),wp_one_handed(155)|wp_two_handed(140)|wp_polearm(155)|wp_archery(110)|wp_throwing(155),knows_lvl_21,roman_face_1, roman_face_2],
   #axe, angon
-  ["miles_foederatus_germani","Miles Foederatus Germani","Milites Foederati Germani",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_empire,
+  ["miles_foederatus_germani","Miles Foederatus Germani","Milites Foederati Germani",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_empire,
    [itm_wrapping_boots,itm_khergit_leather_boots,itm_tunic_4,itm_tunic_4_cloak,itm_tunic_5,itm_tunic_5_cloak,itm_common_mail_short_4,itm_common_mail_short_1,itm_intercisa_helmet_1,itm_augst_helmet_1,itm_iatrus_1,itm_fernpass_helmet_1,itm_triveres_leather,itm_triveres_mail,itm_tarasovsky_782,
    itm_angon_1,itm_angon_1,itm_battle_axe,itm_round_shield_roman_1,itm_round_shield_germanic_2,itm_round_shield_germanic_3,itm_round_shield_germanic_22]+shoes_roman,
    def_attrib_lvl_21|level(20),wp_one_handed(165)|wp_two_handed(150)|wp_polearm(150)|wp_archery(110)|wp_throwing(165),knows_athletics_5|knows_riding_4|knows_ironflesh_6|knows_power_throw_5|knows_power_draw_2|knows_weapon_master_5|knows_inventory_management_4|knows_horse_archery_2|knows_power_strike_5|knows_shield_1,germanic_face_1, germanic_face_2],
@@ -2171,7 +2195,7 @@ troops = [
 #Equites Honoriani Taifali iuniores - vexillationes comitatenses - Gallia - elite skirmish cavalry
   ["eques_honoriani_taifali_iuniores","Eques Honoriani Taifali Iuniores","Equites Honoriani Taifali Iuniores",tf_mounted|tf_guarantee_horse|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_kingdom_1,
    [itm_deurne_campagi_greaves_1,itm_deurne_campagi_greaves_2,itm_roman_scale_6,(itm_roman_scale_6,imod_reinforced),itm_augst_helmet_1,itm_augst_helmet_3,itm_iatrus_1,itm_iatrus_2,itm_arabian_sword_b,itm_heavy_lance,itm_jarid,itm_round_shield_roman_12]+horses_roman_3+mail_roman_1,
-   def_attrib_lvl_21|level(21),wp_one_handed(170)|wp_two_handed(160)|wp_polearm(180)|wp_throwing(180)|wp_crossbow(130)|wp_archery(130),knows_lvl_21|knows_horse_archery_5,roman_face_1, roman_face_2],
+   def_attrib_lvl_21|level(21),wp_one_handed(170)|wp_two_handed(160)|wp_polearm(180)|wp_throwing(180)|wp_crossbow(130)|wp_archery(130),override_skills(knows_lvl_21, knows_horse_archery_5),roman_face_1, roman_face_2],
 #Equites Batavi seniores - vexillationes palatinae - Gallia - sword/shield/spear
   ["eques_batavi_seniores","Eques Batavi Seniores","Equites Batavi Seniores",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_kingdom_1,
    [itm_deurne_campagi_greaves_1,itm_deurne_campagi_greaves_6,itm_augst_helmet_1,itm_augst_helmet_3,itm_koblenz_helmet_1,itm_koblenz_helmet_2,itm_augsburg_2_helmet,itm_christies_helmet_1,itm_christies_helmet_2,itm_concave_shield_roman_17,itm_late_roman_spear_1,itm_samson_spatha_2_rich]+mail_roman_1+mail_roman_2+horses_roman_3,
@@ -2179,7 +2203,7 @@ troops = [
 #Comites - Italia - elite horse archers
   ["comites_alani","Comes Alani","Comites Alani",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_shield|tf_guarantee_ranged,0,0,fac_kingdom_1,
    [itm_deurne_campagi_greaves_3,itm_deurne_campagi_greaves_5,itm_roman_scale_5,(itm_roman_scale_5,imod_reinforced),itm_burgh_helmet_2,itm_iatrus_2,itm_koblenz_helmet_3,itm_augsburg_1_helmet,itm_intercisa_helmet_rich_3,itm_arabian_sword_b,itm_niya_bow_2,itm_roman_arrows_2,itm_roman_greaves_5,itm_roman_greaves_6,itm_concave_shield_roman_13]+horses_roman_4b,
-   def_attrib_lvl_30|level(28),wp_one_handed(220)|wp_two_handed(150)|wp_polearm(200)|wp_throwing(150)|wp_crossbow(150)|wp_archery(170),knows_lvl_28|knows_horse_archery_5,sarmatian_face_1, sarmatian_face_2],
+   def_attrib_lvl_30|level(28),wp_one_handed(220)|wp_two_handed(150)|wp_polearm(200)|wp_throwing(150)|wp_crossbow(150)|wp_archery(170),override_skills(knows_lvl_28, knows_horse_archery_5, knows_power_draw_3),sarmatian_face_1, sarmatian_face_2],
 
 #ERE
 #Limitanei
@@ -2215,7 +2239,7 @@ troops = [
    [itm_deurne_campagi_1,itm_roman_lorum_fasciari_5,itm_457_scale_hauberk_1,itm_iatrus_1,itm_iatrus_2,itm_haditha_1,itm_intercisa_helmet_1,itm_intercisa_helmet_gilded_1,itm_christies_helmet_1,itm_indesheim_spatha_rich,itm_concave_shield_roman_26]+mail_roman_1,
    def_attrib_lvl_21|level(21),wp_one_handed(170)|wp_two_handed(150)|wp_polearm(150)|wp_archery(100)|wp_throwing(170),knows_lvl_21,roman_face_1, roman_face_2],
   #per thracias
-  ["pedes_augustenses","Pedes Augustenses","Pedites Augustenses",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_kingdom_2,
+  ["pedes_augustenses","Pedes Augustenses","Pedites Augustenses",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_kingdom_2,
    [itm_deurne_campagi_5,itm_roman_lorum_fasciari_5,itm_roman_greaves_5,itm_intercisa_helmet_1,itm_haditha_1,itm_iatrus_1,itm_iatrus_2,itm_narona_helmet,itm_narona_helmet_mail,itm_narona_helmet_leather,itm_arabian_sword_b,itm_spiculum,itm_oval_shield_augustenses]+mail_roman_1,
    def_attrib_lvl_21|level(21),wp_one_handed(155)|wp_two_handed(150)|wp_polearm(160)|wp_archery(100)|wp_throwing(165),knows_lvl_21,roman_face_1, roman_face_2],
   #per illyricum
@@ -2263,19 +2287,19 @@ troops = [
    [itm_aquincum_spatha_2,itm_roman_javelin,itm_late_roman_spear_1,itm_long_decorated_spear1,itm_long_decorated_spear2,itm_long_decorated_spear3,itm_deurne_campagi_greaves_4,itm_deurne_campagi_greaves_5,itm_457_scale_hauberk_5,itm_457_scale_hauberk_6,itm_koblenz_crested_2,itm_koblenz_crested_3,itm_iatrus_plume_2,itm_christies_helmet_crest_1,itm_concesti_helmet,itm_roman_greaves_5,itm_concave_shield_roman_14],
    def_attrib_lvl_28|level(28),wp_one_handed(200)|wp_two_handed(200)|wp_polearm(230)|wp_archery(100)|wp_throwing(220),knows_lvl_28,roman_face_1, roman_face_2],
   #high throwing skill
-  ["pedes_matiarii_iuniores","Pedes Matiarii Iuniores","Pedites Matiarii Iuniores",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_polearm,0,0,fac_kingdom_2,
+  ["pedes_matiarii_iuniores","Pedes Matiarii Iuniores","Pedites Matiarii Iuniores",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_kingdom_2,
    [itm_indesheim_spatha_rich,itm_war_darts,itm_war_darts,itm_deurne_campagi_greaves_2,itm_deurne_campagi_greaves_4,itm_deurne_campagi_greaves_5,itm_457_scale_hauberk_1,itm_457_scale_hauberk_2,itm_common_mail_short_5,itm_common_mail_short_5_cloak,itm_common_mail_long_5,itm_common_mail_long_5_cloak,itm_intercisa_helmet_gilded_1,itm_iatrus_2,itm_concesti_helmet,itm_christies_helmet_1,itm_augsburg_1_helmet,itm_oval_shield_matiarii_iuniores],
    def_attrib_lvl_28|level(28),wp_one_handed(215)|wp_two_handed(200)|wp_polearm(200)|wp_archery(100)|wp_throwing(230),knows_lvl_28,roman_face_1, roman_face_2],
 
 #Comites - only 1 unit!
   ["comites_sagittarius_armeni","Comes Sagittarius Armeni","Comites Sagittarii Armeni",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_kingdom_2,
    [itm_deurne_campagi_greaves_2,itm_deurne_campagi_greaves_5,itm_roman_scale_7,(itm_roman_scale_7,imod_reinforced),itm_intercisa_helmet_gilded_plume_1,itm_intercisa_helmet_rich_plume_3,itm_koblenz_crested_3,itm_iatrus_plume_2,itm_sword_khergit_4,itm_strong_bow,itm_roman_arrows_2,itm_roman_arrows_2]+horses_roman_2,
-   def_attrib_lvl_30|level(30),wp_one_handed(230)|wp_two_handed(150)|wp_polearm(210)|wp_throwing(150)|wp_crossbow(150)|wp_archery(190),knows_lvl_30|knows_shield_4|knows_power_strike_3|knows_horse_archery_6,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_30|level(30),wp_one_handed(230)|wp_two_handed(150)|wp_polearm(210)|wp_throwing(150)|wp_crossbow(150)|wp_archery(190),override_skills(knows_lvl_30, knows_shield_4, knows_power_strike_3, knows_horse_archery_6, knows_power_draw_3),caucaus_face_1, caucaus_face_2],
 #others
   #Equites sexto Dalmatae - http://lukeuedasarson.com/NDequitesSextoDalmatae.html - given ballana spatha to reflect equipment found in egypt
   ["eques_sexto_dalmatae","Eques Sexto Dalmata","Equites Sexto Dalmatae",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_kingdom_2,
    [itm_war_spear_2,itm_ballana_spatha,itm_cavalry_javelins,itm_round_shield_roman_small_27,itm_deurne_campagi_1,itm_deurne_campagi_5,itm_haditha_1,itm_iatrus_1,itm_narona_helmet,itm_narona_helmet_leather]+subarmalis_roman+horses_roman_1+horses_roman_2,
-   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(100)|wp_polearm(150)|wp_throwing(160),knows_lvl_18|knows_horse_archery_5,roman_face_1, roman_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(100)|wp_polearm(150)|wp_throwing(160),override_skills(knows_lvl_18, knows_horse_archery_5),roman_face_1, roman_face_2],
   #Equites tertii stablesiani - http://lukeuedasarson.com/NDequitesTertiiStablesiani.html
   ["eques_tertii_stablesiani","Eques Tertii Stablesiani","Equites Tertii Stablesiani",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_kingdom_2,
    [itm_round_shield_roman_small_4,itm_arabian_sword_b,itm_deurne_campagi_greaves_5,itm_deurne_campagi_greaves_6,itm_koblenz_helmet_2,itm_iatrus_1,itm_iatrus_2,itm_koblenz_helmet_3,itm_christies_helmet_1,itm_augsburg_2_helmet,itm_intercisa_helmet_gilded_1,itm_intercisa_helmet_rich_3]+mail_roman_1+scale_roman_1+horses_roman_3,
@@ -2293,19 +2317,19 @@ troops = [
 #Scholae Palatinum / Scholae Palatinae
   #Domestici wear green tunics
   #Candidati / Scholae wear white tunics
-  ["eques_domestici","Eques Domestici","Equites Domestici",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_gloves,0,0,fac_culture_empire,
+  ["eques_domestici","Eques Domestici","Equites Domestici",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_culture_empire,
    [itm_concave_shield_domestici,itm_arabian_sword_b,itm_roman_spear_2_c1,itm_domesticus_mail_short,itm_domesticus_mail_short_m,itm_domesticus_mail_short_cloak,itm_domesticus_mail_long,itm_deurne_helmet,itm_koblenz_crested_3,itm_gultlingen_helmet,itm_augsburg_1_helmet,itm_augsburg_2_helmet,itm_concesti_helmet,itm_heteny_helmet_1,itm_jarak_helmet_1,itm_augst_helmet_crested_rich_2,itm_intercisa_helmet_rich_plume_3,itm_intercisa_helmet_rich_plume_4]+greaves_roman+horses_roman_4b,
    def_attrib_lvl_30|level(30),wp_one_handed(220)|wp_two_handed(220)|wp_polearm(230)|wp_archery(140)|wp_throwing(220),knows_lvl_30,roman_face_1, roman_face_2],
 
-  ["pedes_domestici","Pedes Domestici","Pedites Domestici",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_empire,
+  ["pedes_domestici","Pedes Domestici","Pedites Domestici",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_empire,
    [itm_oval_shield_domestici_1,itm_oval_shield_domestici_2,itm_indesheim_spatha_rich,itm_spiculum,itm_domesticus_mail_short,itm_domesticus_mail_short_m,itm_domesticus_mail_short_cloak,itm_domesticus_mail_long,itm_deurne_helmet,itm_koblenz_crested_3,itm_gultlingen_helmet,itm_augsburg_1_helmet,itm_augsburg_2_helmet,itm_concesti_helmet,itm_heteny_helmet_1,itm_jarak_helmet_1,itm_augst_helmet_crested_rich_2,itm_intercisa_helmet_rich_plume_3,itm_intercisa_helmet_rich_plume_4]+greaves_roman,
    def_attrib_lvl_30|level(30),wp_one_handed(230)|wp_two_handed(220)|wp_polearm(220)|wp_archery(140)|wp_throwing(230),knows_lvl_30,roman_face_1, roman_face_2],
 #Excubitors
-  ["excubitor","Excubitor","Excubitores",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm|tf_guarantee_helmet,0,0,fac_kingdom_2,
+  ["excubitor","Excubitor","Excubitores",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm|tf_guarantee_helmet,0,0,fac_kingdom_2,
    [itm_excubitor_boots,itm_roman_lorum_fasciari_6,itm_roman_greaves_6,itm_rich_mail_3,itm_rich_mail_3_m,itm_rich_mail_3_cloak,itm_deurne_helmet,itm_jarak_helmet_1,itm_berkasovo_2_helmet,itm_augsburg_2_helmet,itm_gultlingen_helmet_plume,itm_excubitor_shield_1,itm_excubitor_spear,itm_mace_roman_2,itm_indesheim_spatha_rich,itm_roman_javelin],
    def_attrib_lvl_35|level(35),wp_one_handed(260)|wp_two_handed(240)|wp_polearm(250)|wp_archery(170)|wp_throwing(250),knows_ironflesh_10|knows_power_strike_8|knows_power_throw_8|knows_athletics_6|knows_shield_6|knows_riding_6|knows_power_draw_5|knows_inventory_management_3,roman_face_1, roman_face_2],
 #Candidati - now only used for castle scenes (or if the player wants to recruit them as emperor)
-  ["candidatus","Candidatus","Candidati",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_empire, #white tunics
+  ["candidatus","Candidatus","Candidati",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_empire, #white tunics
    [itm_rich_mail_2_m,(itm_rich_mail_2_m,imod_reinforced),itm_augsburg_1_helmet,itm_jarak_helmet_1,itm_augsburg_2_helmet,itm_gultlingen_helmet_plume,itm_deurne_helmet,itm_concesti_helmet,itm_heteny_helmet_1,itm_berkasovo_2_helmet,itm_indesheim_spatha_rich,itm_tab_shield_heater_a]+greaves_roman,
    def_attrib_lvl_32|level(32),wp_one_handed(240)|wp_two_handed(240)|wp_polearm(240)|wp_archery(160)|wp_throwing(200)|wp_crossbow(150)|wp_firearm(150),knows_ironflesh_9|knows_riding_6|knows_shield_6|knows_athletics_6|knows_power_strike_6|knows_power_draw_5|knows_inventory_management_3,roman_face_1, roman_face_2],
   #Schola scutariorum secunda - dropping secunda, renaming as Occidentalis - Western Roman Empire
@@ -2328,11 +2352,11 @@ troops = [
    def_attrib_lvl_32|level(32),wp_one_handed(240)|wp_two_handed(240)|wp_polearm(240)|wp_archery(160)|wp_throwing(200)|wp_crossbow(150)|wp_firearm(150),knows_ironflesh_9|knows_riding_6|knows_shield_6|knows_athletics_6|knows_power_strike_6|knows_power_draw_5|knows_inventory_management_3,man_face_1, man_face_2],
 
 #OTHER TROOPS
-  ["eques_indiginae","Eques Indiginae Saraceni","Equites Indiginae Saraceni",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_horse|tf_guarantee_polearm|tf_guarantee_ranged,0,0,fac_culture_empire,
+  ["eques_indiginae","Eques Indiginae Saraceni","Equites Indiginae Saraceni",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_polearm|tf_guarantee_ranged,0,0,fac_culture_empire,
    [itm_cavalry_javelins,itm_roman_spear_3,itm_sword_khergit_3,itm_intercisa_helmet_1,itm_augst_helmet_1,itm_haditha_1,itm_iatrus_helmet_mail,itm_tarasovsky_1784_helmet_cloth,itm_tarasovsky_1784_helmet_leather,itm_tarasovsky_1784_helmet_arab]+tunics_roman_military+shoes_roman+hats_arabs+horses_arab_1,
    def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(140)|wp_throwing(150),knows_ironflesh_4|knows_power_strike_6|knows_power_throw_6|knows_riding_5|knows_horse_archery_5|knows_athletics_4,arab_face_1, arab_face_2],
 
-  ["dromodarius","Dromodarius","Dromodarii",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_empire,
+  ["dromodarius","Dromodarius","Dromodarii",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_empire,
    [itm_camel,itm_heavy_lance,itm_sword_khergit_3,itm_intercisa_helmet_1,itm_augst_helmet_1,itm_iatrus_helmet_mail,itm_tarasovsky_1784_helmet_cloth,itm_tarasovsky_1784_helmet_leather,itm_tarasovsky_1784_helmet_arab,itm_haditha_1]+tunics_roman_military+shoes_roman+hats_arabs,
    def_attrib_lvl_18|level(18),wp_one_handed(135)|wp_two_handed(130)|wp_polearm(160)|wp_throwing(130),knows_ironflesh_6|knows_power_strike_6|knows_riding_4|knows_shield_2|knows_athletics_4,arab_face_1, arab_face_2],
 
@@ -2351,7 +2375,7 @@ troops = [
 
   ["roman_marine","Marinus","Marini",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,no_scene,reserved,fac_culture_empire, #dressed in blue, has round shield, javelins, spatha and potential falx
    [itm_roman_subarmalis_3,itm_roman_subarmalis_4,itm_common_mail_short_2,itm_narona_helmet_mail,itm_narona_helmet,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_augst_helmet_1,itm_iatrus_1,itm_concave_shield_blue_1,itm_concave_shield_blue_2,itm_concave_shield_blue_3,itm_ballana_spatha,itm_throwing_spears]+shoes_roman+pannonian_hats,
-   def_attrib_lvl_21|level(21),wp_one_handed(165)|wp_two_handed(165)|wp_polearm(150)|wp_archery(100)|wp_crossbow(100)|wp_throwing(160)|wp_firearm(160),knows_lvl_21|knows_athletics_7,roman_face_1, roman_face_2],
+   def_attrib_lvl_21|level(21),wp_one_handed(165)|wp_two_handed(165)|wp_polearm(150)|wp_archery(100)|wp_crossbow(100)|wp_throwing(160)|wp_firearm(160),override_skills(knows_lvl_21, knows_athletics_7),roman_face_1, roman_face_2],
 
   ["bucellarius","Bucellarius","Bucellarii",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_empire, #primarily melee guard cavalry, well equipped -> role of HA will come later with Belisarius
    [itm_heteny_helmet_1,itm_iatrus_2,itm_burgh_helmet_2,itm_intercisa_helmet_gilded_1,itm_intercisa_helmet_rich_3,itm_concesti_helmet,itm_augsburg_1_helmet,itm_augsburg_2_helmet,itm_christies_helmet_1,itm_koblenz_helmet_1,itm_jarak_helmet_1,itm_sword_khergit_4,itm_late_roman_spear_1,itm_tab_shield_small_round_c]+greaves_roman+horses_roman_4+scale_roman_2+mail_roman_1+mail_roman_2,
@@ -2387,7 +2411,7 @@ troops = [
   #armed with a bow, arrows, seax - huns
   ["hunnic_civilian","Hunnic Tribesman","Hun Tribesmen",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_commoners,
    [itm_nomad_boots,itm_simple_shoes,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_green,itm_kaftan_hunnic_white,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_khergit_bow,itm_roman_arrows_1,itm_roman_arrows_1,itm_long_seax_2]+hats_huns,
-   def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,hunnic_face_1, hunnic_face_2],
+   def_attrib_lvl_13|level(13),wp(100),override_skills(knows_lvl_13, knows_power_draw_3),hunnic_face_1, hunnic_face_2],
   #armed with an axe, shield - picts
   ["pictish_civilian","Pictish Peasant","Pictish Peasants",tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
    [itm_simple_shoes,itm_woolen_hose,itm_wrapping_boots,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,(itm_pict_axe_b,imod_chipped)]+tunics_pictish_1,
@@ -2397,7 +2421,7 @@ troops = [
    [itm_wrapping_boots,itm_simple_shoes,itm_nomad_boots,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_woolen_cap_1,itm_woolen_cap,itm_woolen_cap_2,itm_simple_shield_1,itm_simple_shield_2,(itm_bearded_axe_1,imod_chipped)]+tunics_caucasian,
    def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,caucaus_face_1, caucaus_face_2],
   #armed with a spear, shield - nubians
-  ["nubian_civilian","Nile Villager","Nile Villagers",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_commoners,
+  ["nubian_civilian","Nubian Villager","Nubian Villagers",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_commoners,
    [itm_simple_shield_1,itm_simple_shield_2,itm_nubian_shield_1,itm_bamboo_spear]+tunics_nubians,
    def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,nubian_face_1, nubian_face_2],
   #armed with pitchforks
@@ -2430,7 +2454,7 @@ troops = [
   ["eques_cantabri","Eques Cantabri","Equites Cantabri",tf_mounted|tf_guarantee_basic|tf_guarantee_ranged|tf_guarantee_horse,0,0,fac_culture_minor_1,
    [itm_wrapping_boots,itm_simple_shoes,itm_ankle_boots,itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_5,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_5,itm_roman_peasant_tunic_10,itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_leather_cap,(itm_intercisa_helmet_1,imod_battered),itm_iatrus_helmet_light,
    itm_iberian_axe_1,itm_roman_spear_3,itm_cavalry_javelins,itm_cavalry_javelins]+shields_cantabrian_small+horses_roman_1+horses_roman_2+horses_roman_3,
-   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(130)|wp_polearm(140)|wp_throwing(180)|wp_archery(100),knows_lvl_18|knows_power_strike_5|knows_horse_archery_6,briton_face_1, briton_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(130)|wp_polearm(140)|wp_throwing(180)|wp_archery(100),override_skills(knows_lvl_18, knows_power_strike_5, knows_horse_archery_6),briton_face_1, briton_face_2],
 
 ##SPOROI
   ["slav_archer","Sporoi Hunter","Sporoi Hunters",tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_20,
@@ -2449,11 +2473,11 @@ troops = [
 
   ["slav_footman","Slavic Footman","Slavic Footmen",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_20,
    [itm_simple_shoes,itm_nomad_boots,itm_wrapping_boots,itm_fur_hat,itm_leather_cap,itm_pilna_helmet_leather,itm_javelin,itm_wicker_shields_rectangular_1,itm_wicker_shields_rectangular_2,itm_wicker_shields_rectangular_3,itm_battle_axe_4,itm_battle_axe_3,itm_medium_spear_1,itm_medium_spear_3,itm_war_spear]+tunics_slavic_1+cloaks_slavic_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(150)|wp_polearm(155)|wp_throwing(160),knows_lvl_18|knows_power_strike_4, germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(150)|wp_polearm(155)|wp_throwing(160),override_skills(knows_lvl_18, knows_power_strike_4), germanic_face_1, germanic_face_2],
 
   ["slav_horseman","Slavic Horseman","Slavic Horsemen",tf_mounted|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_20,
    [itm_simple_shoes,itm_nomad_boots,itm_wrapping_boots,itm_fur_hat,itm_leather_cap,itm_pilna_helmet_leather,itm_pilna_helmet_mail,itm_tarasovsky_782,itm_tarasovsky_782_mail,itm_khergit_bow,itm_strong_bow,itm_khergit_arrows,itm_war_spear]+tunics_slavic_1+cloaks_slavic_1+mail_slavic_1+horses_sporoi_1+horses_slavic_1+horses_slavic_2,
-   def_attrib_lvl_25|level(25),wp_one_handed(190)|wp_two_handed(180)|wp_polearm(195)|wp_throwing(180)|wp_archery(160),knows_lvl_25|knows_power_strike_6|knows_horse_archery_5, germanic_face_1, germanic_face_2],
+   def_attrib_lvl_25|level(25),wp_one_handed(190)|wp_two_handed(180)|wp_polearm(195)|wp_throwing(180)|wp_archery(160),override_skills(knows_lvl_25, knows_power_strike_6, knows_horse_archery_5, knows_power_draw_3), germanic_face_1, germanic_face_2],
 
   #VENEDI / BALTO-SLAVS
   ["venedi_skirmisher","Venedi Skirmisher","Venedi Skirmishers",tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_20,
@@ -2462,18 +2486,18 @@ troops = [
 
   ["venedi_warrior","Venedi Warrior","Venedi Warriors",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_20,
    [itm_simple_shoes,itm_wrapping_boots,itm_tunic_1,itm_tunic_2,itm_tunic_9,itm_tunic_14,itm_tunic_16,itm_fur_hat,itm_be_hunnic_cap_2,itm_be_hunnic_cap_4,itm_winged_mace,itm_battle_scythe_1,itm_throwing_spear_3,itm_medium_spear_3,itm_wicker_shields_rectangular_3,itm_balt_shield_wood_1,itm_balt_shield_1_blue,itm_balt_shield_1_green]+pants_slav,
-   def_attrib_lvl_20|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(160)|wp_throwing(150),knows_lvl_18|knows_power_strike_5, germanic_face_1, germanic_face_2],
+   def_attrib_lvl_20|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(160)|wp_throwing(150),override_skills(knows_lvl_18, knows_power_strike_5), germanic_face_1, germanic_face_2],
 
   ["venedi_nobleman","Venedi Nobleman","Venedi Noblemen",tf_mounted|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged|tf_guarantee_shield,0,0,fac_culture_20,
    [itm_simple_shoes,itm_wrapping_boots,itm_tunic_1_cloak,itm_tunic_2_cloak,itm_tunic_14_cloak,itm_tunic_16_cloak,itm_tunic_12_cloak,itm_battered_mail_2_cloak,itm_common_mail_short_5_cloak,itm_fur_hat,itm_be_hunnic_cap_2,itm_be_hunnic_cap_4,itm_pilna_helmet_leather,itm_pilna_helmet_mail,itm_battle_axe,itm_cavalry_javelins,itm_cavalry_javelins,itm_concave_shield_leather_small_3,itm_concave_shield_blue_small_1,itm_concave_shield_green_small_1]+horses_slavic_1+horses_slavic_2,
-   def_attrib_lvl_25|level(25),wp_one_handed(205)|wp_two_handed(180)|wp_polearm(200)|wp_throwing(200),knows_lvl_25|knows_power_strike_7, germanic_face_1, germanic_face_2],
+   def_attrib_lvl_25|level(25),wp_one_handed(205)|wp_two_handed(180)|wp_polearm(200)|wp_throwing(200),override_skills(knows_lvl_25, knows_power_strike_7), germanic_face_1, germanic_face_2],
 
-  ["slavic_messenger","Slavic Messenger","Slavic Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_20,
+  ["slavic_messenger","Slavic Messenger","Slavic Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_20,
    [itm_battle_axe_3,itm_cavalry_javelins]+cloaks_slavic_1+horses_eastern_germanic_1+shoes_generic,
-   def_attrib_lvl_23|level(23),wp(170),knows_common|knows_riding_7|knows_horse_archery_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_23|level(23),wp(170),override_skills(knows_common, knows_riding_7, knows_horse_archery_5, knows_power_throw_2),germanic_face_1, germanic_face_2],
   ["slavic_deserter","Slavic Deserter","Slavic Deserters",tf_guarantee_basic,0,0,fac_culture_20,
    [itm_simple_shoes,itm_nomad_boots,itm_wrapping_boots,itm_fur_hat,itm_leather_cap,itm_pilna_helmet_leather,itm_javelin,itm_wicker_shields_rectangular_1,itm_wicker_shields_rectangular_2,itm_wicker_shields_rectangular_3,itm_battle_axe_4,itm_battle_axe_3,itm_medium_spear_1,itm_medium_spear_3,itm_war_spear]+tunics_slavic_1+cloaks_slavic_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(150)|wp_polearm(155)|wp_throwing(160),knows_lvl_18|knows_power_strike_4, germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(150)|wp_polearm(155)|wp_throwing(160),override_skills(knows_lvl_18, knows_power_strike_4), germanic_face_1, germanic_face_2],
   ["slavic_prison_guard","Prison Guard","Prison Guards",tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_culture_20,
    [itm_tab_shield_round_d,itm_leather_gloves,itm_pilna_helmet_mail,itm_sword_viking_3]+shoes_generic+mail_slavic_1,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,germanic_face_1, germanic_face_2],
@@ -2487,12 +2511,12 @@ troops = [
    itm_tunic_1,itm_tunic_3,itm_tunic_5,itm_tunic_9,itm_tunic_3_cloak,itm_tunic_9_cloak,
    itm_concave_shield_blue_1,itm_concave_shield_red_1,itm_concave_shield_green_2,itm_concave_shield_orange_1,itm_round_shield_germanic_22,itm_round_shield_wood_1,
    itm_javelin,itm_war_spear_2,itm_long_seax_1,itm_woolen_cap_1,itm_woolen_cap_2,itm_woolen_cap_5,itm_woolen_cap_8,itm_triveres_leather,itm_pilna_helmet_leather,(itm_intercisa_helmet_1,imod_battered)]+throwing_spears_1+throwing_spears_2,
-   def_attrib_lvl_18|level(17),wp_one_handed(145)|wp_two_handed(140)|wp_polearm(155)|wp_throwing(145)|wp_archery(100),knows_lvl_18|knows_power_strike_4,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(145)|wp_two_handed(140)|wp_polearm(155)|wp_throwing(145)|wp_archery(100),override_skills(knows_lvl_18, knows_power_strike_4),germanic_face_1, germanic_face_2],
 
   ["frisian_companion","Frisesk Companion","Frisesk Companions",tf_mounted|tf_guarantee_horse|tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_minor_4,
    [itm_friesian_1,itm_friesian_2,itm_deurne_campagi_2,itm_deurne_campagi_5,itm_obenaltendorf_shoes_1,itm_obenaltendorf_shoes_2,itm_common_mail_long_1,itm_common_mail_long_3_cloak,itm_rich_mail_10_cloak,itm_triveres_mail,itm_augst_helmet_3,itm_tarasovsky_782,
    itm_tab_shield_small_round_c,itm_concave_shield_germanic_small_1,itm_round_shield_germanic_small_22,itm_war_spear_3,itm_arabian_sword_b]+horses_germanic_4,
-   def_attrib_lvl_28|level(27),wp_one_handed(210)|wp_two_handed(210)|wp_polearm(215)|wp_throwing(205)|wp_archery(100),knows_lvl_28|knows_power_strike_6,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_28|level(27),wp_one_handed(210)|wp_two_handed(210)|wp_polearm(215)|wp_throwing(205)|wp_archery(100),override_skills(knows_lvl_28, knows_power_strike_6),germanic_face_1, germanic_face_2],
 
 #AESTII
   ["aestii_skirmisher","Aestii Skirmisher (Karaitis)","Aestii Skirmishers (Karaitis)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_minor_5,
@@ -2503,19 +2527,19 @@ troops = [
   ["aestii_tribesman","Aestii Tribesman (Kargys)","Aestii Tribesmen (Kargys)",tf_guarantee_basic,0,0,fac_culture_minor_5,
    [itm_wrapping_boots,itm_simple_shoes,itm_tunic_1,itm_tunic_3,itm_tunic_9,itm_tunic_14,itm_tunic_3_cloak,itm_tunic_14_cloak,itm_tunic_12_cloak,itm_new_hood_b,itm_new_hood_d,itm_brown_hood1,itm_fur_hat,itm_javelin,itm_medium_spear_3,itm_boar_spear,itm_great_lance,itm_fighting_axe,itm_battle_knife_1,itm_battle_knife_2,itm_socketed_axe,itm_throwing_spear_3,itm_throwing_spear_3,
    itm_eastern_germanic_shield_1,itm_eastern_germanic_shield_2,itm_eastern_germanic_shield_3,itm_eastern_germanic_shield_4,itm_eastern_germanic_shield_5,itm_eastern_germanic_shield_6,itm_kerch_shield_wood,itm_kerch_shield_2,itm_kerch_shield_4,itm_kerch_shield_15,itm_balt_shield_1_red,itm_balt_shield_2_red,itm_balt_shield_wood_1,itm_balt_shield_wood_2,itm_balt_shield_1_white,itm_balt_shield_2_white]+germanic_caps,
-   def_attrib_lvl_18|level(17),wp_one_handed(150)|wp_two_handed(130)|wp_polearm(130)|wp_archery(100)|wp_throwing(140),knows_lvl_18|knows_power_strike_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(150)|wp_two_handed(130)|wp_polearm(130)|wp_archery(100)|wp_throwing(140),override_skills(knows_lvl_18, knows_power_strike_5),germanic_face_1, germanic_face_2],
 
   ["aestii_companion","Aestii Companion (Kargisirgis)","Aestii Companions (Kargisirgis)",tf_mounted|tf_guarantee_basic|tf_guarantee_horse,0,0,fac_culture_minor_5,
    [itm_wrapping_boots,itm_simple_shoes,itm_tunic_3_cloak,itm_tunic_12_cloak,itm_tunic_14_cloak,itm_common_mail_short_5_cloak,itm_common_mail_short_7_cloak,itm_battered_mail_3,itm_pilna_helmet_leather,itm_pilna_helmet_mail,itm_tarasovsky_1784_helmet_mail_2,itm_baltic_sword_1,itm_war_spear,itm_warhorse,itm_hunter,itm_tab_shield_small_round_c,itm_eastern_germanic_shield_2,itm_eastern_germanic_shield_4,itm_eastern_germanic_shield_6,itm_kerch_shield_2,itm_kerch_shield_4,itm_kerch_shield_15]+horses_germanic_3+horses_germanic_4,
-   def_attrib_lvl_25|level(25),wp_one_handed(200)|wp_two_handed(180)|wp_polearm(190)|wp_archery(100)|wp_throwing(180),knows_lvl_25|knows_power_strike_7,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_25|level(25),wp_one_handed(200)|wp_two_handed(180)|wp_polearm(190)|wp_archery(100)|wp_throwing(180),override_skills(knows_lvl_25, knows_power_strike_7),germanic_face_1, germanic_face_2],
 
   ["sitones_retainer","Sitones Retainer","Sitones Retainers",tf_guarantee_basic,0,0,fac_culture_minor_5, #Shvarnas
    [itm_wrapping_boots,itm_simple_shoes,itm_obenaltendorf_shoes_1,itm_obenaltendorf_shoes_2,itm_tunic_3_cloak,itm_tunic_7_cloak,itm_leather_armor_c,itm_kovas_hat_1,itm_kovas_hat_2,itm_kovas_hat_3,itm_kovas_hat_4,itm_pilna_helmet_mail,itm_tarasovsky_782_mail,itm_sword_viking_c_long,itm_war_spear,itm_throwing_spear_2,itm_round_shield_germanic_18,itm_round_shield_germanic_20],
-   def_attrib_lvl_23|level(23),wp_one_handed(185)|wp_two_handed(170)|wp_polearm(180)|wp_archery(100)|wp_throwing(175),knows_lvl_23|knows_power_strike_6,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(185)|wp_two_handed(170)|wp_polearm(180)|wp_archery(100)|wp_throwing(175),override_skills(knows_lvl_23, knows_power_strike_6),germanic_face_1, germanic_face_2],
 
   ["suiones_guard","Suiones Guard","Suiones Guards",tf_mounted|tf_guarantee_basic|tf_guarantee_horse,0,0,fac_culture_minor_5, #Aiwarikiar Scylfingr
    [itm_wrapping_boots,itm_simple_shoes,itm_obenaltendorf_shoes_1,itm_obenaltendorf_shoes_2,itm_tunic_10_cloak,itm_tunic_rich_3_cloak,itm_common_mail_short_6_cloak,itm_common_mail_short_2_cloak,itm_tarasovsky_782,itm_sword_viking_3,itm_polehammer,itm_concave_shield_germanic_small_17,itm_concave_shield_germanic_small_20]+horses_germanic_4,
-   def_attrib_lvl_25|level(25),wp_one_handed(180)|wp_two_handed(180)|wp_polearm(185)|wp_archery(100)|wp_throwing(180),knows_lvl_23|knows_power_strike_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_25|level(25),wp_one_handed(180)|wp_two_handed(180)|wp_polearm(185)|wp_archery(100)|wp_throwing(180),override_skills(knows_lvl_23, knows_power_strike_5),germanic_face_1, germanic_face_2],
 
 #IAZYGS
   #Iazyg Fat Aexsdzhytae
@@ -2539,36 +2563,36 @@ troops = [
   ["mordvin_footman","Morden Footman","Morden Footmen",tf_guarantee_basic,0,0,fac_culture_minor_6,
    [itm_wrapping_boots,itm_simple_shoes,itm_nomad_boots,itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_tunic_8,itm_thick_coat_1,itm_thick_coat_3,itm_thick_coat_4,itm_kaftan_alan_red,itm_fur_hat,itm_staritsa_helmet_leather,
    itm_long_seax_4,itm_long_seax_5,itm_medium_spear_3,itm_medium_spear_4,itm_javelin,itm_eastern_germanic_shield_1,itm_tarasovo_axe_1,itm_eastern_germanic_shield_2,itm_eastern_germanic_shield_3,itm_eastern_germanic_shield_4],
-   def_attrib_lvl_20|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(160)|wp_throwing(150)|wp_archery(100),knows_lvl_18|knows_power_strike_4,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_20|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(160)|wp_throwing(150)|wp_archery(100),override_skills(knows_lvl_18, knows_power_strike_4),germanic_face_1, germanic_face_2],
 
   ["mordvin_mounted_skirmisher","Morden Mounted Skirmisher","Morden Mounted Skirmishers",tf_mounted|tf_guarantee_horse|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_minor_6,
    [itm_wrapping_boots,itm_simple_shoes,itm_nomad_boots,itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_tunic_8,itm_kaftan_alan_red,itm_cavalry_javelins,itm_cavalry_javelins,itm_sword_khergit_1]+horses_sporoi_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(140)|wp_throwing(170)|wp_archery(100),knows_lvl_18|knows_horse_archery_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(140)|wp_throwing(170)|wp_archery(100),override_skills(knows_lvl_18, knows_horse_archery_5),germanic_face_1, germanic_face_2],
 
-  ["mordvin_companion","Morden Companion","Morden Companions",tf_mounted|tf_guarantee_boots|tf_guarantee_shield|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_minor_6,
+  ["mordvin_companion","Morden Companion","Morden Companions",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_minor_6,
    [itm_wrapping_boots,itm_simple_shoes,itm_nomad_boots,itm_common_mail_short_9_cloak,itm_common_mail_short_6_cloak,itm_battered_mail_2_cloak,itm_suvorovsky_helmet_mail,itm_staritsa_helmet_mail,itm_hunnic_spatha,itm_lance,itm_heavy_lance]+horses_sporoi_2,
-   def_attrib_lvl_28|level(28),wp_one_handed(210)|wp_two_handed(200)|wp_polearm(220)|wp_throwing(210)|wp_archery(130),knows_lvl_28|knows_power_strike_7,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(210)|wp_two_handed(200)|wp_polearm(220)|wp_throwing(210)|wp_archery(130),override_skills(knows_lvl_28, knows_power_strike_7),germanic_face_1, germanic_face_2],
 
   ["komi_warrior","Roga Warrior","Roga Warriors",tf_guarantee_boots|tf_guarantee_shield|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_culture_minor_6,
    [itm_wrapping_boots,itm_simple_shoes,itm_khergit_leather_boots,itm_nomad_boots,itm_battered_mail_3,itm_rich_mail_7,itm_kaftan_hunnic_4,itm_kaftan_hunnic_red,itm_kaftan_hunnic_white,itm_tarasovo_helmet_1,itm_suvorovsky_helmet_mail,itm_tarasovo_poleaxe_1,itm_spear_sword,itm_klin_yar_spatha,itm_tab_shield_small_round_b,itm_concave_shield_leather_3], #temp klin yar spatha
-   def_attrib_lvl_28|level(28),wp_one_handed(210)|wp_two_handed(235)|wp_polearm(200)|wp_throwing(180)|wp_archery(130),knows_lvl_28|knows_power_strike_6,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(210)|wp_two_handed(235)|wp_polearm(200)|wp_throwing(180)|wp_archery(130),override_skills(knows_lvl_28, knows_power_strike_6),germanic_face_1, germanic_face_2],
 
 #SCANDANAVIANS
   ["scandinavian_freeman","Scandzae Freeman (Karilar)","Scandzae Freemen (Karilar)",tf_guarantee_basic,0,0,fac_culture_minor_7,
    [itm_wrapping_boots,itm_ankle_boots,itm_deurne_campagi_3,itm_deurne_campagi_5,itm_tunic_3,itm_tunic_6,itm_tunic_7,itm_tunic_rich_1,itm_tunic_rich_7,itm_tunic_rich_1_cloak,itm_tunic_rich_7_cloak,itm_tunic_7_cloak,itm_mace_1,itm_seax_1,itm_fighting_axe,itm_throwing_spear_3,itm_boar_spear,itm_medium_spear_3,itm_round_shield_white_1,itm_round_shield_yellow_1,itm_round_shield_blue_2,itm_drengsted_helmet_leather,itm_pilna_helmet_leather]+shields_generic+germanic_caps+throwing_spears_1+throwing_spears_2,
-   def_attrib_lvl_18|level(17),wp_one_handed(150)|wp_two_handed(140)|wp_polearm(130)|wp_throwing(130)|wp_archery(90),knows_lvl_18|knows_power_strike_4,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(150)|wp_two_handed(140)|wp_polearm(130)|wp_throwing(130)|wp_archery(90),override_skills(knows_lvl_18, knows_power_strike_4),germanic_face_1, germanic_face_2],
 
   ["scandinavian_retainer","Scandzae Retainer (Heimathegar)","Scandzae Retainers (Heimathegar)",tf_guarantee_basic,0,0,fac_culture_minor_7,
    [itm_tab_shield_round_d,itm_wrapping_boots,itm_ankle_boots,itm_deurne_campagi_3,itm_deurne_campagi_5,itm_tunic_rich_1_cloak,itm_tunic_rich_7_cloak,itm_tunic_7_cloak,itm_battered_mail_3_cloak,itm_common_mail_short_2,itm_common_mail_short_3,itm_drengsted_helmet_mail,itm_pilna_helmet_mail,itm_tarasovsky_782_mail,itm_intercisa_helmet_1,itm_seax_10,itm_long_seax_3,itm_boar_spear,itm_war_spear,itm_sword_medieval_c_long,itm_sword_viking_1,itm_round_shield_germanic_9,itm_round_shield_germanic_20]+germanic_caps+angons,
-   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(180)|wp_polearm(170)|wp_throwing(170)|wp_archery(90),knows_lvl_23|knows_power_strike_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(180)|wp_polearm(170)|wp_throwing(170)|wp_archery(90),override_skills(knows_lvl_23, knows_power_strike_5),germanic_face_1, germanic_face_2],
 
   ["scandinavian_comes","Scandzae Bodyguard (Thegnar)","Scandzae Bodyguards (Thegnar)",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_minor_7,
    [itm_wrapping_boots,itm_ankle_boots,itm_common_mail_short_2_cloak,itm_common_mail_short_3_cloak,itm_rich_mail_5_cloak,itm_tarasovsky_782,itm_drengsted_helmet_mail,itm_pilna_helmet_mail,itm_intercisa_helmet_rich_3,itm_war_spear,itm_sword_viking_2,itm_sword_viking_c_long,itm_tab_shield_round_e,itm_tab_shield_small_round_c]+angons,
-   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(210)|wp_polearm(200)|wp_throwing(190)|wp_archery(90),knows_lvl_28|knows_power_strike_7,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(210)|wp_polearm(200)|wp_throwing(190)|wp_archery(90),override_skills(knows_lvl_28, knows_power_strike_7),germanic_face_1, germanic_face_2],
 
-  ["dane_vanguard","Danir Vanguard (Ordfruman)","Danir Vanguards (Ordfruman)",tf_guarantee_basic,0,0,fac_culture_minor_7,
+  ["dane_vanguard","Danir Vanguard (Ordfruman)","Danir Vanguards (Ordfruman)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_culture_minor_7,
    [itm_obenaltendorf_shoes_1,itm_obenaltendorf_shoes_2,itm_wrapping_boots,itm_simple_shoes,itm_tunic_9_cloak,itm_tunic_rich_3_cloak,itm_common_mail_long_5_cloak,itm_drengsted_helmet_mail,itm_tarasovsky_782_mail,itm_woolen_cap_2,itm_woolen_cap_3,itm_battle_axe,itm_angon_1,itm_round_shield_germanic_19],
-   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(170)|wp_polearm(160)|wp_throwing(170)|wp_archery(90),knows_lvl_23|knows_power_strike_7,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(170)|wp_polearm(160)|wp_throwing(170)|wp_archery(90),override_skills(knows_lvl_23, knows_power_strike_7),germanic_face_1, germanic_face_2],
 
   ["saami_hunter","Scerefennae Hunter","Scerefennae Hunters",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_minor_7,
    [itm_wrapping_boots,itm_simple_shoes,itm_tunic_1,itm_tunic_3,itm_tunic_8,itm_kovas_hat_1,itm_kovas_hat_2,itm_kovas_hat_3,itm_kovas_hat_4,itm_polehammer,itm_short_bow,itm_germanic_arrows,itm_germanic_arrows],
@@ -2581,23 +2605,23 @@ troops = [
 
   ["crimean_gothic_mounted_skirmisher","Tetraxitae Scout (Spaikulatur)","Tetraxitae Scouts (Spaikulatureis)",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_minor_8,
    [itm_wrapping_boots,itm_khergit_leather_boots,itm_hunter_boots,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_hunnic_phrygian_2,itm_hunnic_phrygian_3,itm_woolen_cap_4,itm_woolen_cap_2,itm_woolen_cap_1,itm_cavalry_javelins,itm_cavalry_javelins,itm_roman_spear_3,itm_fighting_axe]+horses_hunnic_1+tunics_crimean_goth_1+cloaks_crimean_goth_1,
-   def_attrib_lvl_18|level(17),wp_one_handed(135)|wp_two_handed(100)|wp_polearm(140)|wp_throwing(150)|wp_archery(100),knows_lvl_18|knows_horse_archery_5,germanic_face_1, germanic_face_2],
+   override_attributes(def_attrib_lvl_18|level(17), agi_18),wp_one_handed(135)|wp_two_handed(100)|wp_polearm(140)|wp_throwing(150)|wp_archery(100),override_skills(knows_lvl_18, knows_horse_archery_5, knows_power_throw_5),germanic_face_1, germanic_face_2],
 
   ["crimean_gothic_freeman","Tetraxitae Freeman (Frijis)","Tetraxitae Freemen (Frijai)",tf_guarantee_basic,0,0,fac_culture_minor_8,
    [itm_wrapping_boots,itm_khergit_leather_boots,itm_hunter_boots,itm_woolen_cap_4,itm_woolen_cap_2,itm_woolen_cap_1,itm_hunnic_phrygian_2,itm_hunnic_phrygian_3,itm_hunnic_phrygian_leather,itm_tarasovsky_1784_helmet_cloth,itm_tarasovsky_1784_helmet_leather,itm_seax_1,itm_fighting_axe,itm_boar_spear,itm_gothic_semispatha_b]+tunics_crimean_goth_1+cloaks_crimean_goth_1+shields_crimean_goth_1+shields_crimean_goth_3+throwing_spears_1+throwing_spears_2,
-   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(150)|wp_throwing(130),knows_lvl_18|knows_power_strike_4,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(150)|wp_throwing(130),override_skills(knows_lvl_18, knows_power_strike_4),germanic_face_1, germanic_face_2],
 
   ["crimean_gothic_warrior","Tetraxitae Warrior (Gadrauhts)","Tetraxitae Warriors (Gadrauhteis)",tf_guarantee_basic,0,0,fac_culture_minor_8,
    [itm_wrapping_boots,itm_khergit_leather_boots,itm_hunter_boots,itm_tarasovsky_1784_helmet_mail_1,itm_tarasovsky_1784_helmet_mail_2,itm_kalhkni_helmet_1,itm_tarasovsky_782,itm_spear_sword,itm_long_seax_4,itm_tetraxitae_spatha]+cloaks_crimean_goth_1+mail_crimean_goth_1+shields_crimean_goth_2+shields_crimean_goth_4+shields_crimean_goth_5+angons,
-   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(170)|wp_polearm(180)|wp_throwing(170),knows_lvl_23|knows_power_strike_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(170)|wp_polearm(180)|wp_throwing(170),override_skills(knows_lvl_23, knows_power_strike_5),germanic_face_1, germanic_face_2],
 
   ["crimean_gothic_horseman","Tetraxitae Horseman (Aihvja)","Tetraxitae Horsemen (Aihvjans)",tf_mounted|tf_guarantee_basic|tf_guarantee_horse,0,0,fac_culture_minor_8,
    [itm_wrapping_boots,itm_khergit_leather_boots,itm_hunter_boots,itm_tarasovsky_1784_helmet_leather,itm_tsaritsyno_2_helmet,itm_iatrus_helmet_mail,itm_woolen_cap_4,itm_woolen_cap_2,itm_woolen_cap_1,itm_hunnic_phrygian_leather,itm_roman_spear_3,itm_hunnic_spatha,itm_tab_shield_small_round_c]+tunics_crimean_goth_1+cloaks_crimean_goth_1+shields_crimean_goth_small_1+shields_crimean_goth_3+horses_eastern_germanic_1+horses_eastern_germanic_2,
-   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(170)|wp_polearm(190)|wp_throwing(170),knows_lvl_23|knows_power_strike_6,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(170)|wp_polearm(190)|wp_throwing(170),override_skills(knows_lvl_23, knows_power_strike_6),germanic_face_1, germanic_face_2],
 
   ["crimean_gothic_companion","Tetraxitae Companion (Gasinthja)","Tetraxitae Companions (Gasinthjans)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_horse|tf_guarantee_helmet,0,0,fac_culture_minor_8,
    [itm_wrapping_boots,itm_khergit_leather_boots,itm_hunter_boots,itm_leather_gloves,itm_tarasovsky_1784_helmet_mail_2,itm_concesti_helmet,itm_kalhkni_helmet_1,itm_kishpek_helmet_mail,itm_kerch_lamellenhelm_gilded,itm_turaevo_helmet,itm_tarasovsky_782,itm_tetraxitae_spatha,itm_spear_sword,itm_heavy_lance,itm_tab_shield_small_round_c]+mail_crimean_goth_1+mail_crimean_goth_2+shields_crimean_goth_small_1+shields_crimean_goth_5+horses_eastern_germanic_3,
-   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(200)|wp_polearm(225)|wp_throwing(200),knows_lvl_28|knows_power_strike_7,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(200)|wp_polearm(225)|wp_throwing(200),override_skills(knows_lvl_28, knows_power_strike_7),germanic_face_1, germanic_face_2],
 
 #WESTERN ALANS
   ["pedes_alani","Pedes Alani","Pedites Alani",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm|tf_guarantee_shield,0,0,fac_culture_minor_9,
@@ -2606,11 +2630,11 @@ troops = [
 
   ["eques_alani_leves","Eques Alani Leves","Equites Alani Leves",tf_mounted|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged|tf_guarantee_shield,0,0,fac_culture_minor_9,
    [itm_simple_shoes,itm_wrapping_boots,itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_wicker_round_shield,itm_cavalry_javelins,itm_cavalry_javelins,itm_glaive]+tunics_alans_1+horses_alan_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(150)|wp_archery(130)|wp_throwing(150)|wp_crossbow(50)|wp_firearm(80),knows_lvl_18|knows_horse_archery_4,sarmatian_face_1, sarmatian_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(150)|wp_archery(130)|wp_throwing(150)|wp_crossbow(50)|wp_firearm(80),override_skills(knows_lvl_18, knows_horse_archery_4),sarmatian_face_1, sarmatian_face_2],
 
   ["eques_sagittarii_alani","Eques Sagittarii Alani","Equites Sagittarii Alani",tf_mounted|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_culture_minor_9,
    [itm_simple_shoes,itm_wrapping_boots,itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_medium_spear_4,itm_strong_bow,itm_roman_arrows_2,itm_roman_arrows_2]+tunics_alans_1+horses_alan_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(140)|wp_polearm(150)|wp_archery(160)|wp_throwing(130)|wp_crossbow(50)|wp_firearm(80),knows_lvl_18|knows_horse_archery_4,sarmatian_face_1, sarmatian_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(140)|wp_polearm(150)|wp_archery(160)|wp_throwing(130)|wp_crossbow(50)|wp_firearm(80),override_skills(knows_lvl_18, knows_horse_archery_4, knows_power_draw_3),sarmatian_face_1, sarmatian_face_2],
 
   ["eques_alani_nobiles","Eques Alani Nobiles","Equites Alani Nobiles",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_helmet|tf_guarantee_polearm|tf_guarantee_horse,0,0,fac_culture_minor_9,
    [itm_wrapping_boots,itm_heavy_greaves,itm_common_mail_long_1,itm_common_mail_long_6,itm_koblenz_helmet_1,itm_christies_helmet_1,itm_burgh_helmet_1,itm_iatrus_1,itm_burgh_helmet_2,itm_iatrus_2,itm_koblenz_helmet_2,itm_kishpek_helmet_mail,itm_breda_helmet_1,itm_breda_helmet_plume_1,itm_heavy_lance,itm_beja_spatha,itm_strong_bow,itm_khergit_bow,itm_roman_arrows_2]+horses_alan_2,
@@ -2620,16 +2644,16 @@ troops = [
   #armed with sword, spear, shield - settled in pictavis + synnada - would serve under Roman, Hunnic, Visigothic + Frankish banners
   ["eques_laeti_taifali","Eques Laeti Taifali","Equites Laeti Taifali",tf_mounted|tf_guarantee_horse|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_commoners,
    [itm_deurne_campagi_1,itm_hunter_boots,itm_khergit_leather_boots,itm_tunic_1,itm_tunic_7,itm_tunic_15,itm_tunic_rich_5,itm_roman_subarmalis_4,itm_roman_subarmalis_7,itm_augst_helmet_1,itm_iatrus_1,itm_sword_medieval_b,itm_roman_spear_3,itm_javelin,itm_round_shield_white_small_1]+horses_roman_1,
-   def_attrib_lvl_18|level(17),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(150)|wp_throwing(150)|wp_archery(140),knows_lvl_18|knows_horse_archery_3|knows_power_strike_4,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(150)|wp_throwing(150)|wp_archery(140),override_skills(knows_lvl_18, knows_horse_archery_3, knows_power_strike_4),germanic_face_1, germanic_face_2],
 
   ["eques_alae_taifali","Eques Alae Taifali","Equites Alae Taifali",tf_mounted|tf_guarantee_horse|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_commoners,
    [itm_deurne_campagi_1,itm_hunter_boots,itm_khergit_leather_boots,itm_roman_subarmalis_4,itm_roman_subarmalis_7,itm_roman_scale_1,itm_roman_scale_4,itm_common_mail_short_8,itm_augst_helmet_1,itm_iatrus_1,itm_iatrus_2,itm_augsburg_1_helmet,itm_arabian_sword_b,itm_roman_spear_4,itm_jarid,itm_concave_shield_germanic_small_7,itm_round_shield_white_small_1,itm_round_shield_roman_12,itm_iberian_warhorse_germanic_2]+horses_roman_3,
-   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(170)|wp_polearm(180)|wp_throwing(180)|wp_archery(160),knows_lvl_23|knows_horse_archery_4|knows_power_strike_6,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(170)|wp_polearm(180)|wp_throwing(180)|wp_archery(160),override_skills(knows_lvl_23, knows_horse_archery_4, knows_power_strike_6),germanic_face_1, germanic_face_2],
 
 #OTHER MINOR CULTURES
 
 #ABASGIANS
-  ["abasgian_footman","Abasgian Footman","Abasgian Footmen",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_minor_abagasians,
+  ["abasgian_footman","Abasgian Footman","Abasgian Footmen",tf_guarantee_basic,0,0,fac_minor_abagasians,
    [itm_wrapping_boots,itm_nomad_boots,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_13,itm_skirmisher_tunic_2,itm_skirmisher_tunic_3,itm_javelin,itm_medium_spear_1,itm_medium_spear_3,itm_winged_mace,itm_mace_1,itm_spiked_club]+oval_shields_basic,
    def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(120)|wp_polearm(140)|wp_throwing(150)|wp_archery(90),knows_lvl_18,caucaus_face_1, caucaus_face_2],
 
@@ -2648,20 +2672,20 @@ troops = [
 #POTATO-MEN (irish)
   ["irish_skirmisher","Irish Skirmisher (Ceithernach)","Irish Skirmishers (Ceithernach)",tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_19,
    [itm_woolen_hose,itm_wrapping_boots,itm_pictish_tunic_2,itm_pictish_tunic_3,itm_pictish_tunic_4,itm_pictish_tunic_6,itm_roman_spear_1,itm_glaive,itm_fighting_axe,itm_celt_axe_1,itm_jarid,itm_jarid,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_leather_cap]+shields_simple,
-   def_attrib_skirmisher|level(16),wp_one_handed(140)|wp_two_handed(140)|wp_polearm(140)|wp_archery(100)|wp_throwing(160),knows_skirmisher|knows_power_strike_4,celtic_face_1, celtic_face_2],
+   def_attrib_skirmisher|level(16),wp_one_handed(140)|wp_two_handed(140)|wp_polearm(140)|wp_archery(100)|wp_throwing(160),override_skills(knows_skirmisher, knows_power_strike_4),celtic_face_1, celtic_face_2],
 
 ["irish_archer","Irish Archer (Ceithernach)","Irish Archers (Ceithernach)",tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_19,
-   [itm_woolen_hose,itm_wrapping_boots,itm_pictish_tunic_2,itm_pictish_tunic_3,itm_pictish_tunic_4,itm_pictish_tunic_6,itm_club,itm_celt_axe_1,itm_hunting_bow,itm_short_bow,itm_roman_arrows_2,itm_roman_arrows_2,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_leather_cap], def_attrib_skirmisher|level(14),wp_one_handed(100)|wp_two_handed(100)|wp_polearm(100)|wp_archery(120)|wp_throwing(100),knows_archer|knows_power_strike_3,celtic_face_1, celtic_face_2],
+   [itm_woolen_hose,itm_wrapping_boots,itm_pictish_tunic_2,itm_pictish_tunic_3,itm_pictish_tunic_4,itm_pictish_tunic_6,itm_club,itm_celt_axe_1,itm_hunting_bow,itm_short_bow,itm_roman_arrows_2,itm_roman_arrows_2,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_leather_cap], def_attrib_skirmisher|level(14),wp_one_handed(100)|wp_two_handed(100)|wp_polearm(100)|wp_archery(120)|wp_throwing(100),override_skills(knows_archer, knows_power_strike_3),celtic_face_1, celtic_face_2],
 
   ["irish_warrior","Irish Warrior (Cliarthaire)","Irish Warriors (Cliarthaire)",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_19,
    [itm_woolen_hose,itm_wrapping_boots,itm_pictish_tunic_2,itm_pictish_tunic_6,itm_pictish_tunic_9,itm_roman_spear_1,itm_glaive,itm_fighting_axe,itm_pict_axe_a,itm_pict_axe_b,itm_coygan_dagger,itm_javelin,itm_javelin,itm_leather_cap,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_brown_hood1,itm_pict_shield_2,itm_pict_shield_3,itm_pict_shield_7],
-   def_attrib_lvl_18|level(16),wp_one_handed(150)|wp_two_handed(150)|wp_polearm(150)|wp_archery(100)|wp_throwing(140),knows_lvl_18|knows_power_strike_6,celtic_face_1, celtic_face_2],
+   def_attrib_lvl_18|level(16),wp_one_handed(150)|wp_two_handed(150)|wp_polearm(150)|wp_archery(100)|wp_throwing(140),override_skills(knows_lvl_18, knows_power_strike_6),celtic_face_1, celtic_face_2],
 
-  ["irish_follower","Irish Follower (Forbfer)","Irish Followers (Forbfer)",tf_guarantee_basic,0,0,fac_culture_19,
+  ["irish_follower","Irish Follower (Forbfer)","Irish Followers (Forbfer)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_culture_19,
    [itm_woolen_hose,itm_wrapping_boots,itm_pictish_tunic_9,itm_pictish_tunic_2,itm_pictish_mail_2,itm_pictish_mail_9,itm_burgh_helmet_mail,itm_burgh_helmet_light,(itm_intercisa_helmet_1,imod_battered),itm_irish_spatha_1,itm_throwing_spears,itm_throwing_spears,itm_tab_shield_small_round_c,itm_pict_shield_2,itm_pict_shield_3,itm_pict_shield_7],
-   def_attrib_lvl_28|level(28),wp_one_handed(230)|wp_two_handed(220)|wp_polearm(220)|wp_archery(100)|wp_throwing(220),knows_lvl_28|knows_power_strike_8,celtic_face_1, celtic_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(230)|wp_two_handed(220)|wp_polearm(220)|wp_archery(100)|wp_throwing(220),override_skills(knows_lvl_28, knows_power_strike_8),celtic_face_1, celtic_face_2],
 
-  ["irish_companion","Irish Companion (Celi)","Irish Companions (Celi)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_culture_19,[itm_woolen_hose,itm_wrapping_boots,itm_pictish_tunic_9,itm_pictish_tunic_2,itm_pictish_mail_2,itm_pictish_mail_9,itm_burgh_helmet_mail,itm_burgh_helmet_light,(itm_intercisa_helmet_1,imod_battered),itm_irish_spatha_1,itm_throwing_spears,itm_throwing_spears,itm_tab_shield_small_round_c,itm_pict_shield_2,itm_pict_shield_3,itm_pict_shield_7]+horses_pictish_2,
+  ["irish_companion","Irish Companion (Celi)","Irish Companions (Celi)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield|tf_guarantee_horse,0,0,fac_culture_19,[itm_woolen_hose,itm_wrapping_boots,itm_pictish_tunic_9,itm_pictish_tunic_2,itm_pictish_mail_2,itm_pictish_mail_9,itm_burgh_helmet_mail,itm_burgh_helmet_light,(itm_intercisa_helmet_1,imod_battered),itm_irish_spatha_1,itm_throwing_spears,itm_throwing_spears,itm_tab_shield_small_round_c,itm_pict_shield_2,itm_pict_shield_3,itm_pict_shield_7]+horses_pictish_2,
    def_attrib_lvl_28|level(28),wp_one_handed(215)|wp_two_handed(210)|wp_polearm(215)|wp_archery(100)|wp_crossbow(100)|wp_throwing(200),knows_lvl_28,celtic_face_1, celtic_face_2],
 
 
@@ -2672,21 +2696,21 @@ troops = [
 
   ["arab_tribesman","Arabian Tribesman","Arab Tribesmen",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_culture_arabic,
    [itm_sarranid_boots_a,itm_arabian_peasant_tunic_1,itm_arabian_peasant_tunic_2,itm_arabian_peasant_tunic_3,itm_arabian_peasant_tunic_4,itm_roman_peasant_tunic_1,itm_bandana1,itm_sassanid_axe_1,itm_mace_1,itm_wicker_round_shield,itm_wicker_round_shield,itm_arab_shield_1,itm_arab_shield_2,itm_arab_shield_3,itm_arab_shield_4,itm_roman_spear_2,itm_roman_spear_3,itm_roman_spear_4,itm_eastern_leather_cap,itm_intercisa_helmet_1,itm_tarasovsky_1784_helmet_arab]+shields_simple+hats_arabs,
-   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(90)|wp_polearm(170)|wp_throwing(160)|wp_archery(140),knows_lvl_18|knows_power_strike_5,arab_face_1, arab_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(90)|wp_polearm(170)|wp_throwing(160)|wp_archery(140),override_skills(knows_lvl_18, knows_power_strike_5),arab_face_1, arab_face_2],
 
   ["arab_light_cavalry","Arabian Light Cavalry","Arab Light Cavalry",tf_mounted|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_helmet|tf_guarantee_ranged,0,0,fac_culture_arabic,
    [itm_sarranid_boots_a,itm_sassanid_simple_boots_1,itm_arabian_peasant_tunic_1,itm_arabian_peasant_tunic_2,itm_arabian_peasant_tunic_3,itm_arabian_peasant_tunic_4,itm_roman_peasant_tunic_1,itm_roman_arabian_kaftan,itm_eastern_leather_cap,itm_tarasovsky_1784_helmet_arab,itm_intercisa_helmet_1,itm_samad_sword,itm_light_lance,itm_throwing_spears,
    itm_arab_shield_1,itm_arab_shield_2,itm_arab_shield_3,itm_arab_shield_4]+hats_arabs+horses_arab_1,
-   def_attrib_lvl_21|level(20),wp_one_handed(170)|wp_two_handed(150)|wp_polearm(170)|wp_throwing(160)|wp_archery(150),knows_lvl_21|knows_horse_archery_5,arab_face_1, arab_face_2],
+   def_attrib_lvl_21|level(20),wp_one_handed(170)|wp_two_handed(150)|wp_polearm(170)|wp_throwing(160)|wp_archery(150),override_skills(knows_lvl_21, knows_horse_archery_5),arab_face_1, arab_face_2],
    #Fawaris aka knight
   ["arab_heavy_cavalry","Arabian Heavy Cavalry","Arab Heavy Cavalry",tf_mounted|tf_guarantee_boots|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_culture_arabic,
    [itm_sassanid_cavalry_boots_2,itm_persian_riding_coat_mail_3,itm_persian_riding_coat_mail_4,itm_leather_gloves,itm_sarranid_horseman_helmet,itm_tarasovsky_1784_helmet_mail_1,itm_tarasovsky_1784_helmet_mail_2,itm_tarasovsky_1784_helmet_arab,itm_samad_sword,itm_polehammer,itm_lance,itm_tab_shield_small_round_c,itm_arab_shield_5]+horses_arab_2+horses_arab_3,
-   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(200)|wp_polearm(220)|wp_throwing(160)|wp_archery(160),knows_lvl_28|knows_power_strike_7,arab_face_1, arab_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(200)|wp_polearm(220)|wp_throwing(160)|wp_archery(160),override_skills(knows_lvl_28, knows_power_strike_7),arab_face_1, arab_face_2],
 
   #https://en.wikipedia.org/wiki/Parabalani - can be recruited by christians in alexandria, constantinople
   ["parabalanus","Parabalanus","Parabalani",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_roman_christians,
    [itm_wrapping_boots,itm_ankle_boots,itm_deurne_campagi_2,itm_club,itm_winged_mace,itm_wooden_stick,itm_flintlock_pistol,itm_cartridges,itm_cartridges,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_3,itm_roman_peasant_tunic_4,itm_roman_peasant_tunic_6,itm_roman_peasant_tunic_10]+hoods_roman_2+hoods_roman_3+pannonian_hats,
-   def_attrib_lvl_18|level(15),wp_one_handed(140)|wp_two_handed(150)|wp_throwing(150)|wp_firearm(170),knows_lvl_18|knows_power_strike_8,roman_face_1, roman_face_2],
+   def_attrib_lvl_18|level(15),wp_one_handed(140)|wp_two_handed(150)|wp_throwing(150)|wp_firearm(170),override_skills(knows_lvl_18, knows_power_strike_8),roman_face_1, roman_face_2],
 
 #Tauri
   ["tauri_axeman","Tauri Securiferus","Tauri Securiferi",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_shield,0,0,fac_minor_tauri,
@@ -2700,17 +2724,17 @@ troops = [
 #OVERHAULED TROOPS ENDS HERE!
   #old/unused - staying in the mod for shits and giggles
   #Bosphorian Troops / Akontista Bosphorou / Bosphorian Skirmisher
-  ["bosphor_recruit","Bosphoran Skirmisher (Akontista)","Bosphoran Skirmishers (Akontista)",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_minor_bosphoran,
+  ["bosphor_recruit","Bosphoran Skirmisher (Akontista)","Bosphoran Skirmishers (Akontista)",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_minor_bosphoran,
    [itm_khergit_leather_boots,itm_deurne_campagi_1,itm_roman_military_tunic_3,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_3,itm_roman_peasant_tunic_4,itm_roman_peasant_tunic_10,itm_woolen_cap_1,itm_woolen_cap_2,itm_woolen_cap_c,
    itm_fighting_axe,itm_roman_spear_1,itm_jarid,itm_jarid],
    def_attrib_skirmisher|level(13),wp_one_handed(100)|wp_polearm(110)|wp_throwing(130)|wp_archery(100)|wp_firearm(100),knows_skirmisher,roman_face_1, roman_face_2],
   #archer
-  ["bosphor_archer","Bosphoran Archer (Toxotes)","Bosphoran Archers (Toxotai)",tf_mounted|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_minor_bosphoran,
+  ["bosphor_archer","Bosphoran Archer (Toxotes)","Bosphoran Archers (Toxotai)",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_minor_bosphoran,
    [itm_khergit_leather_boots,itm_deurne_campagi_1,itm_deurne_campagi_3,itm_roman_military_tunic_3,itm_roman_peasant_tunic_4,itm_coptic_tunic_2,itm_coptic_tunic_8,itm_tunic_1,itm_tunic_7,itm_tunic_rich_5,itm_woolen_cap_1,itm_woolen_cap_2,itm_woolen_cap_c,
    itm_fighting_axe,itm_roman_spear_2,itm_khergit_bow,itm_strong_bow,itm_roman_arrows_2,itm_roman_arrows_2],
-   def_attrib_lvl_18|level(17),wp_one_handed(120)|wp_polearm(140)|wp_throwing(130)|wp_archery(170)|wp_firearm(100),knows_archer,roman_face_1, roman_face_2],
+   override_attributes(def_attrib_lvl_18|level(17), agi_18),wp_one_handed(120)|wp_polearm(140)|wp_throwing(130)|wp_archery(170)|wp_firearm(100),knows_archer,roman_face_1, roman_face_2],
   #Bosphorian Infantry / Doriphoros Bosphorou
-  ["bosphor_infantry","Bosphoran Infantry (Doriphoros)","Bosphoran Infantry (Doriphoros)",tf_mounted|tf_guarantee_basic,0,0,fac_minor_bosphoran,
+  ["bosphor_infantry","Bosphoran Infantry (Doriphoros)","Bosphoran Infantry (Doriphoros)",tf_guarantee_basic,0,0,fac_minor_bosphoran,
    [itm_khergit_leather_boots,itm_deurne_campagi_1,itm_deurne_campagi_3,itm_roman_military_tunic_3,itm_roman_peasant_tunic_4,itm_coptic_tunic_2,itm_coptic_tunic_8,itm_tunic_1_cloak,itm_tunic_7_cloak,itm_tunic_rich_5_cloak,itm_roman_subarmalis_4,itm_woolen_cap_1,itm_woolen_cap_2,itm_woolen_cap_c,itm_tarasovsky_1784_helmet_mail_2,itm_intercisa_helmet_1,
    itm_long_seax_2,itm_polehammer,itm_oval_shield_blue_1,itm_oval_shield_blue_2,itm_oval_shield_red_2,itm_oval_shield_leather_1],
    def_attrib_lvl_18|level(18),wp_one_handed(130)|wp_polearm(150)|wp_throwing(130)|wp_archery(100),knows_lvl_18,roman_face_1, roman_face_2],
@@ -2718,29 +2742,29 @@ troops = [
   ["bosphor_horseman","Bosphoran Horseman","Bosphoran Horsemen",tf_mounted|tf_guarantee_horse|tf_guarantee_polearm|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_minor_bosphoran,
    [itm_khergit_leather_boots,itm_deurne_campagi_1,itm_deurne_campagi_3,itm_sassanid_cavalry_boots_1,itm_tunic_10_cloak,itm_tunic_11_cloak,itm_tunic_rich_5_cloak,itm_roman_subarmalis_4,itm_kaftan_alan_blue,itm_kaftan_alan_red,itm_roman_scale_6,itm_common_mail_short_2,itm_rich_mail_1_cloak,itm_tarasovsky_1784_helmet_mail_2,itm_kerch_lamellenhelm,
    itm_hunnic_spatha,itm_heavy_lance,itm_kerch_shield_3,itm_kerch_shield_7,itm_nisean_roman_3,itm_hun_horse_1,itm_hun_horse_3,itm_hun_rich_horse_1],
-   def_attrib_lvl_25|level(25),wp_one_handed(180)|wp_two_handed(180)|wp_polearm(195)|wp_throwing(170)|wp_archery(160),knows_lvl_25|knows_power_strike_6,roman_face_1, roman_face_2],
+   def_attrib_lvl_25|level(25),wp_one_handed(180)|wp_two_handed(180)|wp_polearm(195)|wp_throwing(170)|wp_archery(160),override_skills(knows_lvl_25, knows_power_strike_6),roman_face_1, roman_face_2],
 
 #garamantians
-  ["garamantian_warrior","Garamantian Warrior","Garamantian Warriors",tf_mounted|tf_guarantee_polearm|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_minor_garamantians,
+  ["garamantian_warrior","Garamantian Warrior","Garamantian Warriors",tf_guarantee_polearm|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_minor_garamantians,
    [itm_roman_spear_2,itm_winged_mace,itm_javelin,itm_a_exomis_1,itm_a_exomis_2,itm_a_exomis_3,itm_garamantian_armor_1,itm_african_band_1,itm_african_band_2,itm_turban,itm_desert_turban,itm_wicker_round_shield,itm_round_shield_mauri_1,itm_round_shield_mauri_small_1],
-   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_polearm(150)|wp_throwing(150),knows_lvl_18|knows_power_strike_6,mauri_face_1, mauri_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_polearm(150)|wp_throwing(150),override_skills(knows_lvl_18, knows_power_strike_6),mauri_face_1, mauri_face_2],
 
   ["garamantian_horseman","Garamantian Horseman","Garamantian Horsemen",tf_mounted|tf_guarantee_horse|tf_guarantee_polearm|tf_guarantee_ranged|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_minor_garamantians,
    [itm_roman_spear_3,itm_throwing_spears,itm_throwing_spears,itm_a_exomis_1,itm_a_exomis_2,itm_a_exomis_3,itm_garamantian_armor_1,itm_african_band_1,itm_african_band_2,itm_turban,itm_desert_turban,itm_iatrus_helmet_light,itm_iatrus_helmet_mail,(itm_intercisa_helmet_1,imod_battered),(itm_augst_helmet_1,imod_battered),itm_wicker_round_shield,itm_round_shield_mauri_1,itm_round_shield_mauri_small_1,itm_bareback_horse_1]+horses_mauri_1,
-   def_attrib_lvl_21|level(21),wp_one_handed(170)|wp_polearm(170)|wp_throwing(170),knows_lvl_21|knows_power_strike_6|knows_power_throw_6|knows_horse_archery_4,mauri_face_1, mauri_face_2],
+   def_attrib_lvl_21|level(21),wp_one_handed(170)|wp_polearm(170)|wp_throwing(170),override_skills(knows_lvl_21, knows_power_strike_6, knows_power_throw_6, knows_horse_archery_4),mauri_face_1, mauri_face_2],
 
   ["african_mercenary","Subsaharan Mercenary","Subsaharan Mercenaries",tf_guarantee_polearm|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_minor_garamantians,
    [itm_african_kilt_1,itm_a_exomis_1,itm_african_band_1,itm_african_band_2,itm_turban,itm_desert_turban,itm_wicker_round_shield,itm_nubian_shield_2,itm_heavy_spear_1,itm_throwing_spear_2],
-   def_attrib_lvl_21|level(20),wp_one_handed(170)|wp_polearm(170)|wp_throwing(170),knows_lvl_21|knows_power_strike_6,nubian_face_1, nubian_face_2],
+   def_attrib_lvl_21|level(20),wp_one_handed(170)|wp_polearm(170)|wp_throwing(170),override_skills(knows_lvl_21, knows_power_strike_6),nubian_face_1, nubian_face_2],
 
 #sabir
   ["sabir_horse_archer","Sabir Horse Archer","Sabir Horse Archers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_minor_sabiroi,
    [itm_nomad_boots,itm_sarranid_boots_b,itm_kaftan_hunnic_green,itm_kaftan_hunnic_white,itm_kaftan_eastern_2,itm_be_hunnic_cap_2,itm_be_hunnic_cap_4,itm_hunnic_phrygian_3,itm_hunnic_phrygian_6,itm_isakovsky_helmet_cloth,itm_tyum_helmet_1,itm_khergit_bow,itm_niya_bow_2,itm_khergit_arrows,itm_khergit_arrows,itm_sword_khergit_1]+horses_hunnic_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(130)|wp_throwing(130)|wp_archery(175),knows_common|knows_riding_6|knows_horse_archery_7|knows_power_strike_2|knows_power_draw_6|knows_ironflesh_2,hunnic_face_1, hunnic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(130)|wp_throwing(130)|wp_archery(175),override_skills(knows_common, knows_riding_6, knows_horse_archery_7, knows_power_strike_2, knows_power_draw_6, knows_ironflesh_2),hunnic_face_1, hunnic_face_2],
 
   ["sabir_amazon","Sabir Amazon","Sabir Amazons",tf_female|tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_minor_sabiroi,
    [itm_nomad_boots,itm_sarranid_boots_b,itm_kaftan_hunnic_green,itm_kaftan_hunnic_white,itm_kaftan_hunnic_3,itm_kaftan_eastern_2,itm_khergit_bow,itm_khergit_arrows,itm_light_lance,itm_sword_khergit_1]+horses_hunnic_1,
-   def_attrib_lvl_21|level(21),wp_one_handed(170)|wp_two_handed(160)|wp_polearm(160)|wp_throwing(130)|wp_archery(170),knows_lvl_21|knows_power_draw_5|knows_horse_archery_6,woman_face_1, woman_face_2],
+   def_attrib_lvl_21|level(21),wp_one_handed(170)|wp_two_handed(160)|wp_polearm(160)|wp_throwing(130)|wp_archery(170),override_skills(knows_lvl_21, knows_power_draw_5, knows_horse_archery_6),woman_face_1, woman_face_2],
 
   ["sabir_cataphract","Sabir Cataphract","Sabir Cataphracts",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_polearm,0,0,fac_minor_sabiroi,
    [itm_heavy_greaves,itm_kaftan_lamellar_9,itm_kaftan_lamellar_10,itm_kaftan_lamellar_13,itm_isakovsky_helmet_1,itm_tyum_helmet_2,itm_tarasovo_helmet_1,itm_isakovsky_helmet_mail,itm_suvorovsky_helmet_mail,itm_heavy_lance,itm_battle_axe,itm_khergit_arrows,itm_niya_bow_2]+horses_hunnic_3+horses_alan_2,
@@ -2753,15 +2777,15 @@ troops = [
 
   ["coptic_watchman","Coptic Watchman (Anurshe)","Coptic Watchmen (Anurshe)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_culture_coptic, #archer
    [itm_ankle_boots,itm_wrapping_boots,itm_ballana_spatha,itm_haditha_1,itm_narona_helmet_leather,itm_roman_arming_cap_1,itm_roman_arming_cap_2,itm_strong_bow,itm_roman_arrows_2,itm_roman_arrows_2]+shoes_roman+tunics_coptic_1+tunics_coptic_2+cloaks_coptic_1,
-   def_attrib_lvl_18|level(17),wp_one_handed(140)|wp_two_handed(120)|wp_polearm(130)|wp_throwing(130)|wp_archery(145),knows_archer,coptic_face_1, coptic_face_2],
+   override_attributes(def_attrib_lvl_18|level(17), agi_18),wp_one_handed(140)|wp_two_handed(120)|wp_polearm(130)|wp_throwing(130)|wp_archery(145),knows_archer,coptic_face_1, coptic_face_2],
 
   ["coptic_footman","Coptic Footman (Matos)","Coptic Footman (Matoi)",tf_guarantee_basic,0,0,fac_culture_coptic,
    [itm_ankle_boots,itm_wrapping_boots,itm_roman_spear_3,itm_roman_spear_4,itm_ballana_spatha,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_haditha_1,itm_narona_helmet_leather,itm_roman_arming_cap_1,itm_roman_arming_cap_2]+shields_coptic+shoes_roman+tunics_coptic_2+cloaks_coptic_1+subarmalis_coptic,
-   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(120)|wp_polearm(135)|wp_throwing(130)|wp_archery(100),knows_lvl_18,coptic_face_1, coptic_face_2],
+   override_attributes(def_attrib_lvl_18|level(18), agi_18),wp_one_handed(140)|wp_two_handed(120)|wp_polearm(135)|wp_throwing(130)|wp_archery(100),knows_lvl_18,coptic_face_1, coptic_face_2],
 
   ["coptic_guard","Coptic Guard (Refteshma)","Coptic Guards (Refteshma)",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_culture_coptic,
    [itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_augst_helmet_1,itm_iatrus_1,itm_intercisa_helmet_gilded_1,itm_haditha_1,itm_narona_helmet_mail,itm_narona_helmet,itm_burgh_helmet_1,itm_koblenz_helmet_1,itm_christies_helmet_1,itm_roman_spear_2_c1,itm_roman_spear_2_c2,itm_roman_spear_2_c3,itm_sword_khergit_3,itm_round_shield_roman_25]+shields_coptic+shoes_roman+mail_coptic_1,
-   def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(160)|wp_polearm(180)|wp_throwing(170)|wp_archery(100),knows_lvl_23,coptic_face_1, coptic_face_2],
+   override_attributes(def_attrib_lvl_23|level(23), agi_18),wp_one_handed(180)|wp_two_handed(160)|wp_polearm(180)|wp_throwing(170)|wp_archery(100),knows_lvl_23,coptic_face_1, coptic_face_2],
 
 #Phinnoi
   ["phinnoi_warrior","Phinnoi Warrior (Soturi)","Phinnoi Warriors (Soturit)",tf_guarantee_basic,0,0,fac_culture_21,
@@ -2783,25 +2807,25 @@ troops = [
 #carpathian dacians
   ["carpi_skirmisher","Carpi Skirmisher (Komatai)","Carpi Skirmishers (Komatai)",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_commoners,
    [itm_tunic_8,itm_tunic_9,itm_tunic_1,itm_tunic_1_cloak,itm_woolen_cap_4,itm_woolen_cap_2,itm_woolen_cap_3,itm_wrapping_boots,itm_fighting_axe,itm_throwing_spears,itm_heavy_spear_1,itm_ad_small_shield_2,itm_simple_shield_1],
-   def_attrib_lvl_18|level(17),wp_one_handed(135)|wp_two_handed(90)|wp_polearm(130)|wp_archery(130)|wp_throwing(145),knows_skirmisher|knows_ironflesh_5|knows_power_strike_5,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(135)|wp_two_handed(90)|wp_polearm(130)|wp_archery(130)|wp_throwing(145),override_skills(knows_skirmisher, knows_ironflesh_5, knows_power_strike_5),germanic_face_1, germanic_face_2],
 
-  ["carpi_horseman","Carpi Horseman (Mezenai)","Carpi Horsemen (Mezenai)",tf_mounted|tf_guarantee_basic|tf_guarantee_horse,0,0,fac_commoners,
+  ["carpi_horseman","Carpi Horseman (Mezenai)","Carpi Horsemen (Mezenai)",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_polearm|tf_guarantee_horse,0,0,fac_commoners,
    [itm_wrapping_boots,itm_tunic_8_cloak,itm_tunic_9_cloak,itm_tunic_1_cloak,itm_woolen_cap_4,itm_woolen_cap_2,itm_woolen_cap_3,itm_pilna_helmet_leather,itm_throwing_spears,itm_throwing_spears,itm_sword_medieval_c,itm_polehammer]+horses_eastern_germanic_2,
    def_attrib_lvl_23|level(23),wp_one_handed(180)|wp_two_handed(170)|wp_polearm(190)|wp_throwing(170),knows_lvl_23,germanic_face_1, germanic_face_2],
 
 #arab bandits
   ["arab_bandit","Saraceni","Saraceni",tf_mounted|tf_guarantee_horse|tf_guarantee_armor|tf_guarantee_polearm,0,0,fac_outlaws,
    [itm_camel,itm_arabian_peasant_tunic_1,itm_arabian_peasant_tunic_2,itm_arabian_peasant_tunic_3,itm_a_exomis_1,itm_turban,itm_desert_turban,itm_turban_white_1,itm_turban_white_2,itm_turban_black_1,itm_turban_black_2,itm_beduin_armor_a,itm_beduin_armor_b,itm_light_lance,itm_sassanid_axe_1]+horses_arab_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(90)|wp_polearm(150)|wp_throwing(150)|wp_archery(130),knows_lvl_18|knows_shield_2|knows_power_strike_3,arab_face_1, arab_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(90)|wp_polearm(150)|wp_throwing(150)|wp_archery(130),override_skills(knows_lvl_18, knows_shield_2, knows_power_strike_3),arab_face_1, arab_face_2],
 
 #samaritan rebels
   ["samaritan_zealot","Samaritan Zealot","Samaritan Zealots",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_samaritan_rebels, #rebelled in 484, if I add judaism in the future, could rebel if player is ERE and has low relations with judaism
    [itm_mace_1,itm_flintlock_pistol,itm_cartridges,itm_cartridges,itm_wrapping_boots,itm_ankle_boots,itm_deurne_campagi_1,itm_deurne_campagi_3,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_3,itm_roman_peasant_tunic_4,itm_roman_peasant_tunic_5,itm_roman_peasant_tunic_6,itm_roman_peasant_tunic_10,itm_arabian_peasant_tunic_2,itm_turban],
-   def_attrib_lvl_13|level(13),wp_one_handed(110)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,coptic_face_1, coptic_face_2],
+   def_attrib_lvl_13|level(13),wp_one_handed(110)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),coptic_face_1, coptic_face_2],
 
   ["samaritan_rebel","Samaritan Rebel","Samaritan Rebels",tf_guarantee_basic|tf_guarantee_helmet,0,0,fac_samaritan_rebels, #rebelled in 484, if I add judaism in the future, could rebel if player is ERE and has low relations with judaism
    [itm_deurne_campagi_1,itm_deurne_campagi_3,itm_battered_mail_1,itm_haditha_1,itm_late_roman_spear_2,itm_ballana_spatha,itm_oval_shield_leather_2],
-   def_attrib_lvl_21|level(20),wp_one_handed(160)|wp_polearm(160),knows_lvl_21|knows_power_strike_6,coptic_face_1, coptic_face_2],
+   def_attrib_lvl_21|level(20),wp_one_handed(160)|wp_polearm(160),override_skills(knows_lvl_21, knows_power_strike_6),coptic_face_1, coptic_face_2],
 
 #latin bandit names
 #sicarius/sicarii - muderer, assassin
@@ -2820,7 +2844,7 @@ troops = [
 
   ["bandit","Latro","Latrones",tf_guarantee_basic,0,0,fac_outlaws,
    [itm_wrapping_boots,itm_simple_shoes,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_3,itm_roman_peasant_tunic_10,itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_tunic_4,itm_tunic_8,itm_roman_spear_2,itm_spiked_mace,itm_seax_9,itm_short_bow,itm_long_bow,itm_arrows,itm_brown_hood1,itm_new_hood_d,itm_leather_cap]+shields_basic,
-   def_attrib_lvl_21|level(20),wp_one_handed(140)|wp_two_handed(140)|wp_polearm(150)|wp_throwing(130)|wp_crossbow(80)|wp_archery(140)|wp_firearm(120),knows_lvl_21,roman_face_1, roman_face_2],
+   def_attrib_lvl_21|level(20),wp_one_handed(140)|wp_two_handed(140)|wp_polearm(150)|wp_throwing(130)|wp_crossbow(80)|wp_archery(140)|wp_firearm(120),override_skills(knows_lvl_21, knows_power_draw_3),roman_face_1, roman_face_2],
 
   ["brigand","Scamara","Scamarae",tf_guarantee_basic,0,0,fac_outlaws,
    [itm_wrapping_boots,itm_simple_shoes,(itm_tunic_1_cloak,imod_ragged),(itm_tunic_2_cloak,imod_ragged),(itm_tunic_3_cloak,imod_ragged),(itm_battered_mail_1_cloak,imod_ragged),(itm_battered_mail_2_cloak,imod_ragged),(itm_battered_mail_3_cloak,imod_ragged),(itm_intercisa_helmet_1,imod_battered),(itm_intercisa_helmet_2,imod_battered),(itm_augst_helmet_1,imod_battered),(itm_narona_helmet_leather,imod_battered),itm_roman_spear_3,(itm_sword_medieval_a,imod_chipped),(itm_sword_medieval_a,imod_rusty),itm_javelin]+shields_bandit,
@@ -2833,28 +2857,28 @@ troops = [
   #Changed to isaurian - blue + green colors, axemen armed with javelin
   ["mountain_bandit","Ferentarius Isaurorum","Ferentarius Isauri",tf_guarantee_ranged|tf_guarantee_shield|tf_guarantee_armor|tf_guarantee_boots,0,0,fac_mountain_bandits,
    [itm_simple_shoes,itm_wrapping_boots,itm_ankle_boots,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_3,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_4,itm_leather_cap,itm_pannonian_cap_4,itm_pannonian_cap_5,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_narona_helmet_leather,itm_javelin,itm_javelin,itm_fighting_axe,itm_simple_shield_1,itm_simple_shield_2,itm_simple_shield_3,itm_simple_shield_4],
-   def_attrib_lvl_18|level(18),wp_one_handed(160)|wp_two_handed(130)|wp_polearm(130)|wp_throwing(160)|wp_archery(130),knows_lvl_18|knows_athletics_6|knows_power_strike_5,roman_face_1, roman_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(160)|wp_two_handed(130)|wp_polearm(130)|wp_throwing(160)|wp_archery(130),override_skills(knows_lvl_18, knows_athletics_6, knows_power_strike_5),roman_face_1, roman_face_2],
 
   ["isaurian_warrior","Miles Numeri Isaurorum","Milites Numeri Isauri",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_mountain_bandits,
    [itm_simple_shoes,itm_wrapping_boots,itm_ankle_boots,itm_leather_gloves,itm_roman_military_tunic_3,itm_roman_peasant_tunic_4,itm_tunic_7,itm_tunic_7_cloak,itm_roman_subarmalis_3,itm_roman_subarmalis_5,itm_common_mail_short_2,itm_common_mail_short_2_cloak,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_haditha_1,itm_narona_helmet_mail,itm_javelin,itm_javelin,itm_bearded_axe_2,itm_concave_shield_blue_1,itm_concave_shield_blue_2,itm_concave_shield_blue_3],
-   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(170)|wp_polearm(170)|wp_throwing(190)|wp_archery(130),knows_lvl_23|knows_athletics_6|knows_power_strike_6,roman_face_1, roman_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(190)|wp_two_handed(170)|wp_polearm(170)|wp_throwing(190)|wp_archery(130),override_skills(knows_lvl_23, knows_athletics_6, knows_power_strike_6),roman_face_1, roman_face_2],
 
   ["isaurian_infantry","Optimas Numeri Isaurorum","Optimates Numeri Isauri",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_mountain_bandits,
    [itm_wrapping_boots,itm_khergit_leather_boots,itm_hunter_boots,itm_leather_gloves,itm_common_mail_short_2,itm_common_mail_short_2_cloak,itm_common_mail_long_2_cloak,itm_burgh_helmet_1,itm_christies_helmet_1,itm_intercisa_helmet_1,itm_augst_helmet_1,itm_iatrus_1,itm_haditha_1,itm_narona_helmet_mail,itm_narona_helmet,itm_jarid,itm_jarid,itm_battle_axe,itm_round_shield_roman_22]+shoes_roman,
-   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(200)|wp_polearm(200)|wp_throwing(200)|wp_archery(150),knows_lvl_28|knows_athletics_7|knows_power_strike_7,roman_face_1, roman_face_2],
+   def_attrib_lvl_28|level(28),wp_one_handed(220)|wp_two_handed(200)|wp_polearm(200)|wp_throwing(200)|wp_archery(150),override_skills(knows_lvl_28, knows_athletics_7, knows_power_strike_7),roman_face_1, roman_face_2],
 
   #bow, arrows, hatchet
   ["forest_bandit_recruit","Praedo Bagauda","Praedones Bagaudae",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_forest_bandits,
    [itm_ankle_boots,itm_wrapping_boots,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_2,itm_roman_peasant_tunic_3,itm_roman_peasant_tunic_4,itm_roman_peasant_tunic_5,itm_roman_peasant_tunic_6,itm_roman_peasant_tunic_10,itm_roman_peasant_tunic_11,itm_roman_peasant_tunic_12,itm_leather_cap,itm_hunting_bow,itm_short_bow,itm_strong_bow,itm_roman_arrows_1,itm_roman_arrows_1,itm_basic_axe,itm_club]+shoes_roman+pannonian_hats+hoods_roman_2+hoods_roman_3,
-   def_attrib_lvl_13|level(13),wp_one_handed(100)|wp_two_handed(100)|wp_polearm(110)|wp_throwing(100)|wp_archery(130),knows_lvl_13|knows_power_draw_3,roman_face_1, roman_face_2],
+   def_attrib_lvl_13|level(13),wp_one_handed(100)|wp_two_handed(100)|wp_polearm(110)|wp_throwing(100)|wp_archery(130),override_skills(knows_lvl_13, knows_power_draw_3),roman_face_1, roman_face_2],
   #bow, arrows, javelins (not guaranteed), axe, shield
   ["forest_bandit","Latro Bagauda","Latrones Bagaudae",tf_guarantee_basic,0,0,fac_forest_bandits,
    [itm_ankle_boots,itm_wrapping_boots,itm_roman_peasant_tunic_5,itm_roman_peasant_tunic_6,itm_roman_peasant_tunic_10,itm_roman_military_tunic_2,itm_tunic_1,itm_tunic_5,itm_tunic_rich_4,(itm_roman_subarmalis_2,imod_ragged),(itm_roman_subarmalis_7,imod_ragged),(itm_intercisa_helmet_1,imod_battered),(itm_intercisa_helmet_2,imod_battered),itm_iatrus_helmet_light,itm_roman_spear_3,itm_securis,itm_short_bow,itm_roman_arrows_2,itm_round_shield_roman_1,itm_round_shield_roman_19,itm_round_shield_green_2,itm_round_shield_gray_1]+shoes_roman+pannonian_hats,
-   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(135)|wp_throwing(130)|wp_archery(130),knows_lvl_18|knows_power_draw_3|knows_power_strike_3|knows_shield_3,roman_face_1, roman_face_2],
+   def_attrib_lvl_18|level(17),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(135)|wp_throwing(130)|wp_archery(130),override_skills(knows_lvl_18, knows_power_draw_3, knows_power_strike_3, knows_shield_3),roman_face_1, roman_face_2],
   #spatha, spear, oval shield
   ["bagaudae_footman","Pedes Bagauda","Pedites Bagaudae",tf_guarantee_basic,0,0,fac_forest_bandits,
    [itm_ankle_boots,itm_wrapping_boots,(itm_roman_subarmalis_1,imod_ragged),(itm_roman_subarmalis_2,imod_ragged),(itm_roman_subarmalis_7,imod_ragged),(itm_battered_mail_1,imod_ragged),(itm_battered_mail_2,imod_ragged),(itm_common_mail_short_1,imod_ragged),itm_intercisa_helmet_1,itm_intercisa_helmet_2,itm_augst_helmet_1,itm_iatrus_1,itm_refitted_ridge_helmet_1,itm_florence_helmet_1,itm_iatrus_helmet_mail,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_oval_shield_limitanei_1,itm_oval_shield_green_2,itm_oval_shield_yellow_2,(itm_sword_khergit_3,imod_chipped),itm_late_roman_spear_1,itm_spiculum]+shoes_roman,
-   def_attrib_lvl_23|level(23),wp_one_handed(170)|wp_two_handed(170)|wp_polearm(175)|wp_throwing(170)|wp_archery(130),knows_lvl_23|knows_power_strike_6|knows_shield_5,roman_face_1, roman_face_2],
+   def_attrib_lvl_23|level(23),wp_one_handed(170)|wp_two_handed(170)|wp_polearm(175)|wp_throwing(170)|wp_archery(130),override_skills(knows_lvl_23, knows_power_strike_6, knows_shield_5),roman_face_1, roman_face_2],
 
   ["sea_raider","Saxon Warrior (Duguthi)","Saxon Warriors (Duguthi)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_outlaws,
    [itm_wrapping_boots,itm_hunter_boots,itm_tunic_1_cloak,itm_tunic_5_cloak,itm_tunic_8_cloak,itm_tunic_rich_7_cloak,itm_battered_mail_1_cloak,itm_common_mail_short_1_cloak,itm_common_mail_short_6_cloak,itm_drengsted_helmet_leather,itm_drengsted_helmet_mail,itm_triveres_leather,itm_triveres_mail,itm_pilna_helmet_mail,itm_pilna_helmet_leather,itm_tarasovsky_782_mail,itm_woolen_cap_c,itm_woolen_cap_1,itm_woolen_cap_2,itm_angon_1,itm_boar_spear,itm_celt_axe_1,itm_battle_axe_1,itm_sword_medieval_a,itm_round_shield_germanic_5,itm_round_shield_germanic_11,itm_concave_shield_germanic_11,itm_round_shield_yellow_1,itm_round_shield_blue_2,itm_round_shield_red_2],
@@ -2882,15 +2906,15 @@ troops = [
 
 ["persian_bandit","Persian Bandit","Persian Bandits",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_outlaws,
    [itm_javelin,itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_samad_sword,itm_mace_sassanid,itm_yrzi_bow_1,itm_roman_arrows_2]+horses_persian_2+mail_persian_1+mail_persian_coat_1+hats_sassanids,
-   def_attrib_lvl_23|level(18),wp_one_handed(150)|wp_two_handed(150)|wp_polearm(150)|wp_archery(120),knows_lvl_23|knows_horse_archery_2,persian_face_1, persian_face_2],
+   def_attrib_lvl_23|level(18),wp_one_handed(150)|wp_two_handed(150)|wp_polearm(150)|wp_archery(120),override_skills(knows_lvl_23, knows_horse_archery_2),persian_face_1, persian_face_2],
 
 ["sabir_bandit","Sabir Bandit","Sabir Bandits",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_outlaws,
    [itm_nomad_boots,itm_sarranid_boots_b,itm_leather_vest,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_green,itm_kaftan_hunnic_white,itm_kaftan_lamellar_10,itm_hunnic_phrygian_leather,itm_hunnic_phrygian_4,itm_hunnic_phrygian_5,itm_kalhkni_helmet_1,itm_tarasovo_helmet_1,itm_suvorovsky_helmet_mail,itm_khergit_bow,itm_niya_bow_2,itm_khergit_arrows,itm_khergit_arrows,itm_battle_axe_2]+horses_hunnic_1,
-   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(130)|wp_throwing(130)|wp_archery(175),knows_common|knows_riding_6|knows_horse_archery_7|knows_power_strike_2|knows_power_draw_6|knows_ironflesh_2,hunnic_face_1, hunnic_face_2],
+   def_attrib_lvl_18|level(18),wp_one_handed(140)|wp_two_handed(130)|wp_polearm(130)|wp_throwing(130)|wp_archery(175),override_skills(knows_common, knows_riding_6, knows_horse_archery_7, knows_power_strike_2, knows_power_draw_6, knows_ironflesh_2),hunnic_face_1, hunnic_face_2],
 
   ["taiga_raider","Taiga Raider","Taiga Raiders",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_outlaws,
    [itm_nomad_boots,itm_wrapping_boots,itm_kaftan_alan_blue,itm_kaftan_alan_white,itm_kaftan_lamellar_8,itm_komi_ridge_helmet_1,itm_crossband_helmet_1,itm_khergit_bow,itm_khergit_arrows,itm_sword_khergit_1,itm_round_shield_leather_small_3]+horses_sporoi_1,
-   def_attrib_lvl_21|level(21),wp_one_handed(180)|wp_two_handed(160)|wp_polearm(160)|wp_throwing(130)|wp_archery(150),knows_lvl_21|knows_power_draw_4|knows_horse_archery_4,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_21|level(21),wp_one_handed(180)|wp_two_handed(160)|wp_polearm(160)|wp_throwing(130)|wp_archery(150),override_skills(knows_lvl_21, knows_power_draw_4, knows_horse_archery_4),germanic_face_1, germanic_face_2],
 
   ["irish_raider","Scotos","Scoti",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_outlaws,
    [itm_simple_shoes,itm_woolen_hose,itm_pictish_tunic_2,itm_pictish_tunic_3,itm_pictish_tunic_4,itm_pictish_tunic_6,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_roman_spear_3,itm_pict_axe_a,itm_pict_axe_b,itm_jarid,itm_pict_shield_2,itm_pict_shield_3,itm_pict_shield_7],
@@ -2905,42 +2929,42 @@ troops = [
    [itm_war_spear,itm_nomad_boots,itm_wrapping_boots,itm_ankle_boots,itm_sword_medieval_a,itm_war_spear,itm_javelin,itm_javelin,itm_javelin,itm_fighting_axe,(itm_battered_mail_1,imod_battered),(itm_battered_mail_2,imod_battered),(itm_battered_mail_3,imod_battered),(itm_intercisa_helmet_1,imod_battered)] + shields_bandit,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,roman_face_1, roman_face_2],
 
-  ["bandit_king","Bandit Warlord","Bandit Warlords",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_outlaws,
+  ["bandit_king","Bandit Warlord","Bandit Warlords",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_outlaws,
    [itm_war_spear,itm_sword_viking_2,itm_heavy_greaves,itm_koblenz_helmet_light_old,itm_battered_mail_1_cloak,itm_battered_mail_2_cloak,itm_battered_mail_3_cloak,itm_leather_gloves,itm_throwing_spears,itm_throwing_spears,itm_throwing_spears] + shields_bandit,
    def_attrib_lvl_28|level(28),wp(200),knows_lvl_28,roman_face_1, roman_face_2],
 
 #unique bandits
   #viminacium - roman bandit / sword, shield
-  ["unique_bandit_1","Faustinus the Deserter","Faustinus",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_outlaws,
+  ["unique_bandit_1","Faustinus the Deserter","Faustinus",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_outlaws,
    [itm_deurne_campagi_3,itm_common_mail_short_1_cloak,itm_augst_helmet_crested_1,itm_aquincum_spatha_2,itm_oval_shield_lanciarii_iuniores],
    def_attrib_lvl_28|level(28),wp(200),knows_lvl_28,0x00000007091091466a954656db6db6db00000000001db6b10000000000000000, 0x00000007091091466a954656db6db6db00000000001db6b10000000000000000],
   #asturis - hunnic bandit / 2h
-  ["unique_bandit_2","Tutizar the Pillager","Tutizar",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_outlaws,
+  ["unique_bandit_2","Tutizar the Pillager","Tutizar",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_outlaws,
    [itm_sarranid_boots_b,itm_kaftan_lamellar_5,itm_concesti_helmet,itm_ingushetia_spatha],
    def_attrib_lvl_28|level(28),wp(200),knows_lvl_28,0x00000003b410d3c9709546510b4cacdb00000000001d97180000000000000000, 0x00000003b410d3c9709546510b4cacdb00000000001d97180000000000000000],
   #whatever the next unique dungeon will be
-  ["unique_bandit_3","Unique Bandit","Unique Bandit",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_shield,0,0,fac_outlaws,
+  ["unique_bandit_3","Unique Bandit","Unique Bandit",0,0,0,fac_outlaws,
    [],
    def_attrib_lvl_28|level(28),wp(200),knows_lvl_28,roman_face_1, roman_face_2],
 
    #hunnic guards - used at the end of the quest
-  ["black_khergit_horseman","Hunnic Warrior","Hunnic Warriors",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse,0,0,fac_outlaws,
+  ["black_khergit_horseman","Hunnic Warrior","Hunnic Warriors",0,0,0,fac_outlaws,
    [],
    def_attrib_lvl_23|level(24),wpex(200,200,220,160,160,160),knows_riding_7|knows_ironflesh_6|knows_horse_archery_6|knows_power_draw_6|knows_power_strike_4,khergit_face_young_1, khergit_face_old_2],
 
-  ["manhunter","Young Warrior","Young Warriors",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_manhunters,
+  ["manhunter","Young Warrior","Young Warriors",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_manhunters,
    [itm_roman_spear_1,itm_club,itm_cudgel,itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_10,itm_round_shield_wood_1,itm_round_shield_wood_2,itm_round_shield_wood_3,itm_round_shield_leather_1]+shoes_generic,
    def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,roman_face_1, roman_face_2],
-  ["slave_driver","Veteran Warrior","Veteran Warriors",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_manhunters,
+  ["slave_driver","Veteran Warrior","Veteran Warriors",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_manhunters,
    [itm_roman_spear_2,itm_winged_mace,itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_10,itm_round_shield_leather_1,itm_round_shield_white_1]+shoes_generic,
    def_attrib_lvl_18|level(17),wp(130),knows_lvl_18,roman_face_1, roman_face_2],
-  ["slave_hunter","Slave Hunter","Slave Hunters",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_manhunters,
+  ["slave_hunter","Slave Hunter","Slave Hunters",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_manhunters,
    [itm_roman_spear_3,itm_winged_mace,itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_tunic_1_cloak,itm_tunic_2_cloak,itm_tunic_3_cloak,itm_roman_peasant_tunic_1,itm_roman_peasant_tunic_10,itm_round_shield_white_1,itm_narona_helmet_leather]+shoes_generic,
    def_attrib_lvl_21|level(21),wp(150),knows_lvl_21,roman_face_1, roman_face_2],
-  ["slave_crusher","Slave Driver","Slave Drivers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_manhunters,
+  ["slave_crusher","Slave Driver","Slave Drivers",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_manhunters,
    [itm_roman_spear_4,itm_mace_2,itm_tunic_1_cloak,itm_tunic_2_cloak,itm_tunic_3_cloak,itm_battered_mail_1,itm_battered_mail_2,itm_battered_mail_3,itm_narona_helmet_leather,itm_triveres_leather,itm_christies_helmet_light,itm_burgh_helmet_light,itm_round_shield_white_1]+shoes_generic,
    def_attrib_lvl_25|level(25),wp(180),knows_lvl_25,roman_face_1, roman_face_2],
-  ["slaver_chief","Slaver Chief","Slaver Chiefs",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_manhunters,
+  ["slaver_chief","Slaver Chief","Slaver Chiefs",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_manhunters,
    [itm_late_roman_spear_2,itm_mace_roman_1,itm_battered_mail_1_cloak,itm_battered_mail_2_cloak,itm_battered_mail_3_cloak,itm_burgh_helmet_mail,itm_triveres_mail,itm_christies_helmet_mail,itm_narona_helmet_mail,itm_tab_shield_round_d]+shoes_generic,
    def_attrib_lvl_28|level(28),wp(200),knows_lvl_28,roman_face_1, roman_face_2],
 
@@ -2950,15 +2974,15 @@ troops = [
 
   ["hunter_woman","Camp Follower","Camp Followers",tf_female|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_commoners,
    [itm_arrows,itm_arrows,itm_short_bow,itm_spiked_club,itm_spear,itm_wrapping_boots,itm_ankle_boots,itm_dress_5,itm_khergit_lady_dress_b,itm_sarranid_felt_hat,itm_felt_hat,itm_felt_hat_b,itm_turret_hat_blue],
-   def_attrib_lvl_13|level(11),wp(100),knows_lvl_13,refugee_face1,refugee_face2],
+   def_attrib_lvl_13|level(11),wp(100),override_skills(knows_lvl_13, knows_trade_2, knows_leadership_1, knows_prisoner_management_1),refugee_face1,refugee_face2],
 
   ["fighter_woman","Soldier's Wife","Soldiers' Wives",tf_female|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_commoners,
    [itm_barbed_arrows,itm_barbed_arrows,itm_long_bow,itm_mace_1,itm_medium_spear_2,itm_wrapping_boots,itm_ankle_boots,itm_dress_5,itm_khergit_lady_dress_b,itm_sarranid_felt_hat,itm_felt_hat,itm_felt_hat_b,itm_turret_hat_blue],
-   def_attrib_lvl_18|level(16),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(140)|wp_archery(140),knows_lvl_18,refugee_face1,refugee_face2],
+   def_attrib_lvl_18|level(16),wp_one_handed(130)|wp_two_handed(130)|wp_polearm(140)|wp_archery(140),override_skills(knows_lvl_18, knows_trade_2, knows_leadership_1, knows_prisoner_management_1, knows_power_draw_3),refugee_face1,refugee_face2],
 
   ["sword_sister","Camp Defender","Camp Defenders",tf_female|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged,0,0,fac_commoners,
    [itm_barbed_arrows,itm_barbed_arrows,itm_war_bow,itm_mace_1,itm_war_spear,itm_wrapping_boots,itm_ankle_boots,itm_nomad_boots,itm_dress_5,itm_khergit_lady_dress_b,itm_battle_axe_3,itm_leather_gloves],
-   def_attrib_lvl_23|level(21),wp_one_handed(170)|wp_two_handed(170)|wp_polearm(180)|wp_archery(160),knows_lvl_23|knows_power_draw_5,refugee_face1,refugee_face2],
+   def_attrib_lvl_23|level(21),wp_one_handed(170)|wp_two_handed(170)|wp_polearm(180)|wp_archery(160),override_skills(knows_lvl_23, knows_power_draw_5, knows_trade_2, knows_leadership_1, knows_prisoner_management_1),refugee_face1,refugee_face2],
 
   ["refugee","Refugee","Refugees",tf_female|tf_guarantee_armor,0,0,fac_commoners,
    [itm_pitch_fork_1,itm_pitch_fork_2,itm_club,itm_sickle,itm_wrapping_boots,itm_ankle_boots,itm_dress_5,itm_khergit_lady_dress_b,itm_sarranid_felt_hat,itm_felt_hat,itm_felt_hat_b,itm_turret_hat_blue],
@@ -2980,7 +3004,7 @@ troops = [
 
   ["kidnapped_girl","Kidnapped Girl","Kidnapped Girls",tf_hero|tf_randomize_face|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_commoners,
    [itm_dress,itm_wrapping_boots],
-   def_attrib|level(2),wp(50),knows_common|knows_riding_2,woman_face_1, woman_face_2],
+   def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),woman_face_1, woman_face_2],
 
 #This troop is the troop marked as soldiers_end and town_walkers_begin
  ["town_walker_1","Townsman","Townsmen",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,
@@ -3062,7 +3086,7 @@ troops = [
   ["guide","Quick Jimmy","Quick Jimmy",tf_hero, no_scene,0,  fac_commoners,[itm_coarse_tunic,itm_hide_boots],def_attrib|level(2),wp(20),knows_inventory_management_10, 0x00000000000c318301f24e38a36e38e3],
 # Ryan END
 
-  ["Xerina","Bessas","Bessas",tf_hero, scn_the_happy_boar|entry(5),reserved,  fac_commoners,[itm_common_mail_short_8_cloak,itm_wrapping_boots,itm_fernpass_helmet_1,itm_concave_shield_germanic_2,itm_battle_axe,itm_throwing_spear_3],def_attrib_lvl_32|level(32),wp_one_handed(320)|wp_two_handed(300)|wp_polearm(290)|wp_throwing(280)|wp_crossbow(150)|wp_archery(150)|wp_firearm(150),knows_power_strike_7|knows_ironflesh_7|knows_riding_2|knows_power_draw_2|knows_athletics_7|knows_shield_3,0x00000006d90000c758dc96b6dbcdbb1b00000000001eb6b80000000000000000], #germanic armed with axe, throwing spear, mail, helmet, shield
+  ["Xerina","Bessas","Bessas",tf_hero, scn_the_happy_boar|entry(5),reserved,  fac_commoners,[itm_common_mail_short_8_cloak,itm_wrapping_boots,itm_fernpass_helmet_1,itm_concave_shield_germanic_2,itm_battle_axe,itm_throwing_spear_3],def_attrib_lvl_32|level(32),wp_one_handed(320)|wp_two_handed(300)|wp_polearm(290)|wp_throwing(280)|wp_crossbow(150)|wp_archery(150)|wp_firearm(150),override_skills(knows_power_strike_7|knows_ironflesh_7|knows_riding_2|knows_power_draw_2|knows_athletics_7|knows_shield_3, knows_power_throw_2),0x00000006d90000c758dc96b6dbcdbb1b00000000001eb6b80000000000000000], #germanic armed with axe, throwing spear, mail, helmet, shield
   ["Dranton","Laudaricus","Laudaricus",tf_hero, scn_the_happy_boar|entry(2),reserved,  fac_commoners,[itm_kaftan_lamellar_8,itm_kalhkni_helmet_1,itm_khergit_leather_boots,itm_round_shield_roman_11,itm_khergit_arrows,itm_khergit_bow,itm_pannonhalma_spatha],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(280)|wp_throwing(200)|wp_crossbow(150)|wp_archery(200)|wp_firearm(150),knows_power_strike_6|knows_ironflesh_6|knows_riding_8|knows_power_draw_7|knows_athletics_6|knows_shield_3,0x000000087f00e3cd70db6db5cab1172a00000000001d36e80000000000000000], #hunnic armed with sword, shield, bow + arrow, lamellar, helmet
   ["Kradus","Pelagius","Pelagius",tf_hero, scn_the_happy_boar|entry(3),reserved,  fac_commoners,[itm_roman_lorum_fasciari_5,itm_cuir_bouilli,itm_christies_helmet_1,itm_arabian_sword_b,itm_late_roman_spear_2,itm_round_shield_roman_24],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(250)|wp_polearm(320)|wp_throwing(250)|wp_crossbow(150)|wp_archery(150)|wp_firearm(150),knows_power_strike_4|knows_ironflesh_8|knows_riding_5|knows_power_draw_4|knows_athletics_5|knows_shield_8,0x0000000d27009042518ab6469c912acd00000000001d36ea0000000000000000], #roman armed with spear, sword, shield, scale, helmet
 
@@ -3152,7 +3176,7 @@ troops = [
    0x00000008f71110c536dc6d351b65b69b00000000001db6db0000000000000000],
   ["npc3","Valentina","Valentina",tf_female|tf_hero|tf_unmoveable_in_party_window, 0, reserved, fac_commoners,[itm_dress_7,itm_deurne_campagi_1,itm_dagger], #dagger
    str_6|agi_9|int_11|cha_8|level(1),wp(70),
-   knows_trade_3|knows_inventory_management_3|knows_wound_treatment_1|knows_trade_2|knows_first_aid_3|knows_surgery_1|knows_athletics_3|knows_riding_3,
+   override_skills(knows_trade_3, knows_inventory_management_3, knows_wound_treatment_1, knows_trade_2, knows_first_aid_3, knows_surgery_1, knows_athletics_3, knows_riding_3),
    0x000000003f10500f3ec36db61b0db7e300000000001c36d80000000000000000],
   ["npc4","Amasten Ou Hiader","Amasten Ou Hiader",tf_hero|tf_unmoveable_in_party_window, 0, reserved,  fac_commoners,[itm_a_exomis_2,itm_roman_spear_1,itm_concave_shield_leather_small_1,itm_javelin], #javelins, spear
    str_12|agi_12|int_9|cha_10|level(10),wp_one_handed(120)|wp_two_handed(120)|wp_polearm(140)|wp_archery(80)|wp_crossbow(60)|wp_throwing(150)|wp_firearm(60),
@@ -3216,7 +3240,7 @@ troops = [
    0x000000001808024236db91b6db6dbb1200000000001d368a0000000000000000],
   ["npc19","Siestrzewit","Siestrzewit",tf_hero|tf_unmoveable_in_party_window, 0, reserved,  fac_commoners,[itm_tunic_1_cloak,itm_wrapping_boots,itm_sporoi_forest_horse_2,itm_hunnic_spatha,itm_suvorovsky_helmet_mail], #sword, horse
    str_12|agi_12|int_9|cha_9|level(9),wp_one_handed(140)|wp_two_handed(120)|wp_polearm(130)|wp_archery(130)|wp_crossbow(60)|wp_throwing(130)|wp_firearm(60),
-   knows_weapon_master_4|knows_power_strike_3|knows_riding_4|knows_shield_1|knows_inventory_management_2|knows_power_throw_3|knows_athletics_4|knows_ironflesh_3|knows_tracking_2|knows_spotting_2|knows_riding_3, #31
+   override_skills(knows_weapon_master_4, knows_power_strike_3, knows_riding_4, knows_shield_1, knows_inventory_management_2, knows_power_throw_3, knows_athletics_4, knows_ironflesh_3, knows_tracking_2, knows_spotting_2, knows_riding_3), #31
    0x00000000530003cb531c69486251b91b00000000001d36eb0000000000000000],
   #can be convinced to join player's party after
   ["npc20","Ildico","Ildico",tf_female|tf_hero|tf_unmoveable_in_party_window, 0, reserved,  fac_commoners,[itm_germanic_dress_low_10,itm_germanic_f_cloak_4,itm_wrapping_boots], #warrior-like npc, fitting of her character in germanic legends
@@ -3264,7 +3288,7 @@ troops = [
 
 ["npc30","Barzabod","Barzabod",tf_hero|tf_unmoveable_in_party_window, no_scene, reserved, fac_commoners,[itm_sassanid_mail_1,itm_sassanid_helmet_cloth_1,itm_sarranid_boots_b,itm_hunnic_spatha,itm_heavy_lance,itm_khergit_bow,itm_khergit_arrows,itm_niseansas_2], 
    str_12|agi_9|int_9|cha_9|level(17), wp_one_handed(140)|wp_two_handed(120)|wp_polearm(130)|wp_archery(60)|wp_crossbow(60)|wp_throwing(120)|wp_firearm(60),
-   knows_weapon_master_3|knows_ironflesh_4|knows_power_strike_3|knows_power_throw_4|knows_power_draw_4|knows_athletics_3|knows_riding_3|knows_horse_archery_4|knows_shield_3|knows_inventory_management_2|knows_trainer_5|knows_tactics_5|knows_leadership_3, 
+   knows_weapon_master_3|knows_ironflesh_4|knows_power_strike_3|knows_power_throw_4|knows_power_draw_4|knows_athletics_3|knows_riding_4|knows_horse_archery_4|knows_shield_3|knows_inventory_management_2|knows_trainer_5|knows_tactics_5|knows_leadership_3, 
    0x0000000032007102651291a92170c81e00000000000cbb2a0000000000000000],
 
 # == KINGDOM KINGS ==
@@ -3290,7 +3314,7 @@ troops = [
   ["kingdom_14_lord",  "Reiks Flaccitheus",  "Flaccitheus",  tf_hero, 0,reserved,  fac_kingdom_14,[itm_east_germ_warhorse_3, itm_tunic_rich_2, itm_ankle_boots, itm_rich_mail_6, itm_tab_shield_small_round_c, itm_sword_viking_3_small, itm_heteny_helmet_1], knight_attrib_5,wp_one_handed(300)|wp_two_handed(250)|wp_polearm(300)|wp_archery(100)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_4|knows_trainer_5, 0x0000000a9b00210b1adb69cacb6db8da00000000001e36e50000000000000000],
   ["kingdom_15_lord",  "Vandalirice Gaiseric",  "Gaiseric",  tf_hero, 0,reserved,  fac_kingdom_15,[itm_nisean_cataphract_2, itm_coptic_tunic_9, itm_simple_shoes, itm_deurne_campagi_greaves_1, itm_mamluke_mail, itm_beja_spatha, itm_tab_shield_small_round_c, itm_berk_helmet],knight_attrib_5,wp_one_handed(310)|wp_two_handed(280)|wp_polearm(270)|wp_archery(100)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_6|knows_trainer_5,0x0000000b0500a28548db6d48d375b8da00000000001db6e20000000000000000],
   #changed 10/27/20 - very young, age probably around 19?
-  ["kingdom_16_lord",  "Mepe Vakhtang",  "Vakhtang",  tf_hero, 0,reserved,  fac_kingdom_16,[itm_niseansas_cata_4,itm_persian_tunic_5,itm_sassanid_cavalry_boots_2,itm_heavy_greaves,itm_caucasian_cataphract_2,itm_sassanid_cataphract_helmet_1,itm_ingushetia_spatha,itm_strong_bow,itm_barbed_arrows,itm_tab_shield_small_round_c], knight_attrib_5,wp_one_handed(300)|wp_two_handed(300)|wp_polearm(260)|wp_archery(190)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_6|knows_trainer_6, 0x000000001e00710244da91b8e36db4db00000000001db6db0000000000000000],
+  ["kingdom_16_lord",  "Mepe Vakhtang",  "Vakhtang",  tf_hero, 0,reserved,  fac_kingdom_16,[itm_niseansas_cata_4,itm_persian_tunic_5,itm_sassanid_cavalry_boots_2,itm_heavy_greaves,itm_caucasian_cataphract_2,itm_sassanid_cataphract_helmet_1,itm_ingushetia_spatha,itm_strong_bow,itm_barbed_arrows,itm_tab_shield_small_round_c], knight_attrib_5,wp_one_handed(300)|wp_two_handed(300)|wp_polearm(260)|wp_archery(190)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),override_skills(knight_skills_6|knows_trainer_6, knows_power_draw_3), 0x000000001e00710244da91b8e36db4db00000000001db6db0000000000000000],
   ["kingdom_17_lord",  "Rex Ildeoc Leting",  "Ildeoc Leting",  tf_hero, 0,reserved,  fac_kingdom_17,[itm_east_germ_warhorse_1, itm_tunic_14_cloak, itm_simple_shoes, (itm_common_mail_short_7,imod_lordly), itm_arabian_sword_a, itm_tab_shield_round_e, itm_kalhkni_helmet_1],knight_attrib_5,wp_one_handed(300)|wp_two_handed(280)|wp_polearm(300)|wp_archery(150)|wp_crossbow(100)|wp_throwing(300)|wp_firearm(100),knight_skills_6|knows_trainer_5,0x0000000c400005085adb6db8e391badb00000000001db6e40000000000000000],
   ["kingdom_18_lord",  "Rex Bisnius",  "Bisnius",  tf_hero, 0,reserved,  fac_kingdom_18,[itm_east_germ_warhorse_2, itm_tunic_16, itm_simple_shoes, (itm_common_mail_short_9,imod_lordly),  itm_sword_viking_c_long, itm_tab_shield_round_e, itm_concesti_helmet],knight_attrib_5,wp_one_handed(290)|wp_two_handed(290)|wp_polearm(300)|wp_archery(180)|wp_crossbow(100)|wp_throwing(300)|wp_firearm(100),knight_skills_6|knows_trainer_5,0x000000048400348b44db6db8e391b4da00000000001db6e40000000000000000],
   ["kingdom_19_lord",  "Rex Horsa",  "Horsa",  tf_hero, 0,reserved,  fac_kingdom_19,[itm_westger_warhorse_1, itm_tunic_rich_1_cloak, itm_simple_shoes, itm_rich_mail_5,  itm_sword_viking_3_small, itm_tab_shield_round_e, itm_burgh_helmet_2],knight_attrib_5,wp_one_handed(310)|wp_two_handed(310)|wp_polearm(310)|wp_archery(100)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_6|knows_trainer_5,0x00000006450044c934db4d48eb71b8db00000000001db6ea0000000000000000],
@@ -3309,7 +3333,7 @@ troops = [
   ["irish_king","Dallan Dail Fiatach","Dallan Dail Fiatach",tf_hero, no_scene, reserved, fac_kingdom_32,[itm_marcos_4,itm_pictish_tunic_1,itm_wrapping_boots,itm_pictish_mail_1,itm_burgh_helmet_2,itm_pictish_sword,itm_vae_pictish_rectangle_16],knight_attrib_5,wp_one_handed(290)|wp_two_handed(290)|wp_polearm(290)|wp_archery(100)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_4|knows_trainer_5,0x0000000da50060465051a0975b512b2300000000001db6980000000000000000],
   ["kingdom_33_lord","Gostislav","Gostislav",tf_hero, no_scene, reserved, fac_kingdom_33,[itm_simple_shoes,itm_kaftan_hunnic_5,itm_rich_mail_2_cloak,itm_suvorovsky_helmet_mail,itm_kruglitsa_spatha,itm_sporoi_hun_horse_3],knight_attrib_5,wp_one_handed(300)|wp_two_handed(250)|wp_polearm(300)|wp_archery(100)|wp_crossbow(100)|wp_throwing(280)|wp_firearm(100),knight_skills_6|knows_trainer_5,0x00000008000033cc525596491a4db49a00000000001ea4ea0000000000000000],
   ["kingdom_34_lord","Voldimer","Voldimer",tf_hero, no_scene, reserved, fac_kingdom_34,[itm_simple_shoes,itm_tunic_13_cloak,itm_kaftan_lamellar_10,itm_suvorovsky_helmet_mail,itm_kruglitsa_spatha,itm_sporoi_hun_horse_3],knight_attrib_5,wp_one_handed(300)|wp_two_handed(250)|wp_polearm(300)|wp_archery(100)|wp_crossbow(100)|wp_throwing(280)|wp_firearm(100),knight_skills_6|knows_trainer_5,0x0000000c2200450b1b5569484b2d26db00000000001db4900000000000000000],
-  ["kingdom_35_lord","Terekh","Terekh",tf_hero, no_scene, reserved, fac_kingdom_35,[itm_sporoi_hun_horse_3,itm_simple_shoes,itm_common_mail_long_6_cloak,itm_tsaritsyno_1_veiled,itm_borok_spatha,itm_niya_bow_2,itm_khergit_arrows],knight_attrib_5,wp_one_handed(300)|wp_two_handed(250)|wp_polearm(300)|wp_archery(100)|wp_crossbow(100)|wp_throwing(280)|wp_firearm(100),knight_skills_6|knows_trainer_5,0x00000009210043cb32548dd91a4db4c900000000001db4e40000000000000000],
+  ["kingdom_35_lord","Terekh","Terekh",tf_hero, no_scene, reserved, fac_kingdom_35,[itm_sporoi_hun_horse_3,itm_simple_shoes,itm_common_mail_long_6_cloak,itm_tsaritsyno_1_veiled,itm_borok_spatha,itm_niya_bow_2,itm_khergit_arrows],knight_attrib_5,wp_one_handed(300)|wp_two_handed(250)|wp_polearm(300)|wp_archery(100)|wp_crossbow(100)|wp_throwing(280)|wp_firearm(100),override_skills(knight_skills_6|knows_trainer_5, knows_power_draw_3),0x00000009210043cb32548dd91a4db4c900000000001db4e40000000000000000],
   ["kingdom_36_lord",  "Akhshunwar Faghanish",  "Faghanish",  tf_hero, 0,reserved,  fac_kingdom_36,[itm_hun_rich_horse_3,itm_kaftan_hunnic_2, itm_leather_boots,itm_heavy_greaves,itm_kaftan_lamellar_2,itm_pannonhalma_spatha,itm_mace_sassanid,itm_tab_shield_small_round_c,itm_kishpek_helmet_mail], knight_attrib_5,wp_one_handed(300)|wp_two_handed(300)|wp_polearm(280)|wp_archery(200)|wp_crossbow(100)|wp_throwing(200)|wp_firearm(100),knight_skills_5|knows_trainer_6, 0x0000000c9808e44754bd50c8a18edb5400000000001e3e890000000000000000],
   ["kingdom_37_lord", "Malik Al-Mundhir I ibn al-Nu'man", "Al-Mundhir I ibn al-Nu'man", tf_hero, 0, reserved,  fac_kingdom_37, [itm_niseansas_cata_3, itm_sassanid_mail_10, itm_omani_broad_spatha, itm_heavy_greaves, itm_mace_3, itm_tab_shield_small_round_c, itm_sassanid_lamellenhelm_5, itm_sarranid_decorated_boots, itm_persian_tunic_10],    knight_attrib_5,wp(300),knight_skills_5, 0x00000008a200f4c7489269c91b6d22d300000000001db49a0000000000000000],
   ["kingdom_38_lord", "Qore Itiqya", "Itiqya",  tf_hero, 0,reserved,  fac_kingdom_38,[itm_dongola_bard_1,itm_coptic_tunic_8,itm_wrapping_boots,itm_heavy_greaves,itm_roman_scale_2,itm_koblenz_helmet_3,itm_arabian_sword_a,itm_tab_shield_small_round_c], knight_attrib_5,wp_one_handed(290)|wp_two_handed(280)|wp_polearm(290)|wp_archery(190)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_5|knows_trainer_5, 0x0000000b3f01608236cb8a3a2b6db6db00000000001db6e20000000000000000], # fictional gameplay noble
@@ -3425,11 +3449,11 @@ troops = [
   ["knight_6_14", "Hasht-walg Kirdir-Warahran", "Kirdir-Warahran", tf_hero, 0, reserved, fac_kingdom_6, [itm_niseansas_cata_2, itm_sassanid_mail_9, itm_ingushetia_spatha, itm_heavy_greaves, itm_tab_shield_small_round_c, itm_sassanid_lamellenhelm_4, itm_sarranid_decorated_boots, itm_persian_tunic_9], str_29|agi_22|int_21|cha_23|level(38), wp(280), knight_skills_4|knows_trainer_2, 0x0000000ca20094c448946db8db6d22d300000000001db49a0000000000000000],
 
 #Franks
-  ["knight_7_1", "Comes Paulus", "Paulus", tf_hero, 0, reserved,  fac_kingdom_7, [itm_coptic_tunic_6, itm_roman_scale_1, itm_deurne_campagi_5, itm_deurne_campagi_greaves_1, itm_deurne_helmet, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_nisean_cataphract_1], knight_attrib_5,wp(310),knight_skills_1|knows_trainer_4, 0x00000007d3003006469276569b6db4db00000000001db6db0000000000000000], #of roman descent
-  ["knight_7_2", "Comes Lothar", "Lothar", tf_hero, 0, reserved,  fac_kingdom_7, [itm_westger_warhorse_1,itm_tunic_rich_4, itm_common_mail_long_1_cloak, itm_wrapping_boots,itm_augsburg_1_helmet, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(300),knight_skills_2|knows_trainer_3, 0x0000000dc500118646927656a36db4db00000000001db6db0000000000000000],
-  ["knight_7_3", "Comes Reginald", "Reginald", tf_hero, 0, reserved,  fac_kingdom_7, [itm_westger_warhorse_1,itm_tunic_rich_3, itm_rich_mail_10, itm_ankle_boots,itm_christies_helmet_2, itm_leather_gloves,itm_sword_viking_3, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(290),knight_skills_3, 0x00000008c800024446927656a36db4db00000000001db6db0000000000000000],
-  ["knight_7_4", "Comes Blutmund", "Blutmund", tf_hero, 0, reserved,  fac_kingdom_7, [itm_westger_warhorse_1,itm_tunic_3, itm_common_mail_short_3, itm_ankle_boots,itm_burgh_helmet_1, itm_leather_gloves, itm_sword_medieval_a, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(310),knight_skills_4, 0x000000000500824536927656a36db4db00000000001db6db0000000000000000],
-  ["knight_7_5", "Comes Walaric", "Walaric", tf_hero, 0, reserved,  fac_kingdom_7, [itm_westger_warhorse_1,itm_tunic_4, itm_common_mail_short_4, itm_ankle_boots,itm_koblenz_helmet_1, itm_sword_medieval_a, itm_tab_shield_round_d, itm_throwing_axes], knight_attrib_5,wp(300),knight_skills_5,0x000000000500124136927656a36db4db00000000001db6db0000000000000000],
+  ["knight_7_1", "Comes Paulus", "Paulus", tf_hero, 0, reserved,  fac_kingdom_7, [itm_coptic_tunic_6, itm_roman_scale_1, itm_deurne_campagi_5, itm_deurne_campagi_greaves_1, itm_deurne_helmet, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_nisean_cataphract_1], knight_attrib_5,wp(310),override_skills(knight_skills_1|knows_trainer_4, knows_riding_4), 0x00000007d3003006469276569b6db4db00000000001db6db0000000000000000], #of roman descent
+  ["knight_7_2", "Comes Lothar", "Lothar", tf_hero, 0, reserved,  fac_kingdom_7, [itm_westger_warhorse_1,itm_tunic_rich_4, itm_common_mail_long_1_cloak, itm_wrapping_boots,itm_augsburg_1_helmet, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(300),override_skills(knight_skills_2|knows_trainer_3, knows_power_throw_2), 0x0000000dc500118646927656a36db4db00000000001db6db0000000000000000],
+  ["knight_7_3", "Comes Reginald", "Reginald", tf_hero, 0, reserved,  fac_kingdom_7, [itm_westger_warhorse_1,itm_tunic_rich_3, itm_rich_mail_10, itm_ankle_boots,itm_christies_helmet_2, itm_leather_gloves,itm_sword_viking_3, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(290),override_skills(knight_skills_3, knows_power_throw_2), 0x00000008c800024446927656a36db4db00000000001db6db0000000000000000],
+  ["knight_7_4", "Comes Blutmund", "Blutmund", tf_hero, 0, reserved,  fac_kingdom_7, [itm_westger_warhorse_1,itm_tunic_3, itm_common_mail_short_3, itm_ankle_boots,itm_burgh_helmet_1, itm_leather_gloves, itm_sword_medieval_a, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(310),override_skills(knight_skills_4, knows_power_throw_2), 0x000000000500824536927656a36db4db00000000001db6db0000000000000000],
+  ["knight_7_5", "Comes Walaric", "Walaric", tf_hero, 0, reserved,  fac_kingdom_7, [itm_westger_warhorse_1,itm_tunic_4, itm_common_mail_short_4, itm_ankle_boots,itm_koblenz_helmet_1, itm_sword_medieval_a, itm_tab_shield_round_d, itm_throwing_axes], knight_attrib_5,wp(300),override_skills(knight_skills_5, knows_power_throw_2),0x000000000500124136927656a36db4db00000000001db6db0000000000000000],
   
 # Aioulfi
   ["kingdom_8_lord",  "Harjatogo Maldras",  "Maldras",  tf_hero, 0,reserved,  fac_kingdom_8,[itm_iberian_warhorse_germanic_1, itm_tunic_rich_2, itm_simple_shoes, itm_rich_mail_9_cloak,  itm_arabian_sword_a, itm_tab_shield_round_e, itm_augsburg_1_helmet],knight_attrib_5,wp_one_handed(300)|wp_two_handed(250)|wp_polearm(300)|wp_archery(100)|wp_crossbow(100)|wp_throwing(280)|wp_firearm(100),knight_skills_6|knows_trainer_5,0x00000008400043c3329b6936db6da8d200000000001e36e20000000000000000],
@@ -3445,9 +3469,9 @@ troops = [
 #Burgundians
   ["knight_9_1", "Harjatogo Gundobad", "Gundobad", tf_hero, 0, reserved,  fac_kingdom_9, [itm_tunic_rich_5, itm_rich_mail_8, itm_ankle_boots, itm_augsburg_2_helmet, itm_leather_gloves, itm_sword_viking_2, itm_tab_shield_small_round_c, itm_iberian_warhorse_germanic_1], knight_attrib_5,wp(310),knight_skills_2, 0x0000000bd40023c936938db6636db6db00000000001db6eb0000000000000000],
   ["knight_9_2", "Harjatogo Chilperic I", "Chilperic I", tf_hero, 0, reserved,  fac_kingdom_9, [itm_iberian_warhorse_germanic_1,itm_coptic_tunic_7, itm_roman_scale_2, itm_ankle_boots, itm_burgh_helmet_2, itm_leather_gloves, itm_sword_viking_3, itm_tab_shield_round_d],  knight_attrib_5,wp(300),knight_skills_2|knows_trainer_3, 0x000000091000040736938db6636db6db00000000001db6eb0000000000000000],
-  ["knight_9_3", "Harjatogo Godegisel", "Godegisel", tf_hero, 0, reserved,  fac_kingdom_9, [itm_iberian_warhorse_germanic_1,itm_coptic_tunic_1, itm_rich_mail_3, itm_ankle_boots, itm_koblenz_helmet_2, itm_leather_gloves,itm_sword_viking_2, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(290),knight_skills_3, 0x000000062d00118326938db6636db6db00000000001db6eb0000000000000000],
-  ["knight_9_4", "Harjatogo Godomar", "Godomar", tf_hero, 0, reserved,  fac_kingdom_9, [itm_iberian_warhorse_germanic_1,itm_tunic_13, itm_common_mail_short_3, itm_ankle_boots, itm_koblenz_helmet_1, itm_leather_gloves, itm_arabian_sword_a, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(290),knight_skills_4, 0x00000002910001c226938db6636db6db00000000001db6db0000000000000000],
-  ["knight_9_5", "Harjatogo Chilperic II", "Chilperic II", tf_hero, 0, reserved,  fac_kingdom_9, [itm_iberian_warhorse_germanic_1,itm_tunic_3, itm_battered_mail_3_cloak, itm_ankle_boots, itm_intercisa_helmet_gilded_1, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1], knight_attrib_5,wp(260),knight_skills_5,0x0000000008001201249369a6636db6db00000000001db4d30000000000000000],
+  ["knight_9_3", "Harjatogo Godegisel", "Godegisel", tf_hero, 0, reserved,  fac_kingdom_9, [itm_iberian_warhorse_germanic_1,itm_coptic_tunic_1, itm_rich_mail_3, itm_ankle_boots, itm_koblenz_helmet_2, itm_leather_gloves,itm_sword_viking_2, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(290),override_skills(knight_skills_3, knows_power_throw_2), 0x000000062d00118326938db6636db6db00000000001db6eb0000000000000000],
+  ["knight_9_4", "Harjatogo Godomar", "Godomar", tf_hero, 0, reserved,  fac_kingdom_9, [itm_iberian_warhorse_germanic_1,itm_tunic_13, itm_common_mail_short_3, itm_ankle_boots, itm_koblenz_helmet_1, itm_leather_gloves, itm_arabian_sword_a, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(290),override_skills(knight_skills_4, knows_power_throw_2), 0x00000002910001c226938db6636db6db00000000001db6db0000000000000000],
+  ["knight_9_5", "Harjatogo Chilperic II", "Chilperic II", tf_hero, 0, reserved,  fac_kingdom_9, [itm_iberian_warhorse_germanic_1,itm_tunic_3, itm_battered_mail_3_cloak, itm_ankle_boots, itm_intercisa_helmet_gilded_1, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1], knight_attrib_5,wp(260),override_skills(knight_skills_5, knows_power_throw_3),0x0000000008001201249369a6636db6db00000000001db4d30000000000000000],
 
 #Alemanni also used as generic germanic noble template
   ["knight_10_1", "Harjatogo Gundolf", "Gundolf", tf_hero, 0, reserved,  fac_kingdom_10, [itm_tunic_rich_3, itm_rich_mail_10, itm_wrapping_boots, itm_augsburg_2_helmet, itm_sword_viking_3_small, itm_tab_shield_small_round_c, itm_westger_warhorse_1], knight_attrib_5,wp(310),knight_skills_2, 0x0000000e4800120224936d16636db8db00000000001db4d30000000000000000],
@@ -3465,10 +3489,10 @@ troops = [
   ["knight_11_6", "Harjatuga Cannabaudes", "Cannabaudes", tf_hero, 0, reserved,  fac_kingdom_11, [itm_hun_horse_4,itm_tunic_16,itm_common_mail_short_9_cloak,itm_simple_shoes,itm_intercisa_helmet_1,itm_sword_medieval_c,itm_tab_shield_round_d],      knight_attrib_4,wp(290),knight_skills_4|knows_trainer_5, 0x000000000400724336d44db4e371b51b00000000001db6e20000000000000000],
 
 #Saxons
-  ["knight_12_1", "Thegn Saebehrt", "Saebehrt", tf_hero, 0, reserved,  fac_kingdom_12, [itm_westger_warhorse_1,itm_tunic_rich_8, itm_rich_mail_11, itm_ankle_boots, itm_deurne_helmet, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1], knight_attrib_5,wp(300),knight_skills_4, 0x00000009cf00030524934db69b7126db00000000001db6eb0000000000000000],
-  ["knight_12_2", "Thegn Adovacrius", "Adovacrius", tf_hero, 0, reserved,  fac_kingdom_12, [itm_westger_warhorse_1,itm_tunic_rich_3, itm_rich_mail_7, itm_ankle_boots, itm_burgh_helmet_1, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1],  knight_attrib_5,wp(300),knight_skills_4|knows_trainer_3, 0x0000000a8600128824934db69b75a8db00000000001db6e30000000000000000],
-  ["knight_12_3", "Thegn Morcar", "Morcar", tf_hero, 0, reserved,  fac_kingdom_12, [itm_westger_warhorse_1,itm_tunic_13, itm_common_mail_short_3, itm_ankle_boots, itm_burgh_helmet_mail, itm_leather_gloves, itm_samson_spatha_2_rich, itm_tab_shield_round_d, itm_angon_1],  knight_attrib_5,wp(280),knight_skills_3, 0x000000054000018924944d369b75a8db00000000001db6db0000000000000000],
-  ["knight_12_4", "Thegn Wlencing", "Wlencing", tf_hero, 0, reserved,  fac_kingdom_12, [itm_westger_warhorse_1,itm_tunic_9, itm_common_mail_short_3, itm_ankle_boots, itm_drengsted_helmet_mail, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1],  knight_attrib_5,wp(260),knight_skills_4, 0x000000020600418236944d369b75a8db00000000001db6db0000000000000000],
+  ["knight_12_1", "Thegn Saebehrt", "Saebehrt", tf_hero, 0, reserved,  fac_kingdom_12, [itm_westger_warhorse_1,itm_tunic_rich_8, itm_rich_mail_11, itm_ankle_boots, itm_deurne_helmet, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1], knight_attrib_5,wp(300),override_skills(knight_skills_4, knows_power_throw_3), 0x00000009cf00030524934db69b7126db00000000001db6eb0000000000000000],
+  ["knight_12_2", "Thegn Adovacrius", "Adovacrius", tf_hero, 0, reserved,  fac_kingdom_12, [itm_westger_warhorse_1,itm_tunic_rich_3, itm_rich_mail_7, itm_ankle_boots, itm_burgh_helmet_1, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1],  knight_attrib_5,wp(300),override_skills(knight_skills_4|knows_trainer_3, knows_power_throw_3), 0x0000000a8600128824934db69b75a8db00000000001db6e30000000000000000],
+  ["knight_12_3", "Thegn Morcar", "Morcar", tf_hero, 0, reserved,  fac_kingdom_12, [itm_westger_warhorse_1,itm_tunic_13, itm_common_mail_short_3, itm_ankle_boots, itm_burgh_helmet_mail, itm_leather_gloves, itm_samson_spatha_2_rich, itm_tab_shield_round_d, itm_angon_1],  knight_attrib_5,wp(280),override_skills(knight_skills_3, knows_power_throw_3), 0x000000054000018924944d369b75a8db00000000001db6db0000000000000000],
+  ["knight_12_4", "Thegn Wlencing", "Wlencing", tf_hero, 0, reserved,  fac_kingdom_12, [itm_westger_warhorse_1,itm_tunic_9, itm_common_mail_short_3, itm_ankle_boots, itm_drengsted_helmet_mail, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1],  knight_attrib_5,wp(260),override_skills(knight_skills_4, knows_power_throw_3), 0x000000020600418236944d369b75a8db00000000001db6db0000000000000000],
   ["knight_12_5", "Thegn Cissa", "Cissa", tf_hero, 0, reserved,  fac_kingdom_12, [itm_tunic_1, itm_common_mail_short_1, itm_ankle_boots, itm_drengsted_helmet_mail, itm_sword_viking_a_long, itm_tab_shield_round_d, itm_westger_warhorse_2], knight_attrib_5,wp(290),knight_skills_5, 0x000000020300114326944d369b75a8db00000000001db6d50000000000000000], #the only one of these lords to get a horse - primarily infantry faction
 
 #Romano-Britons
@@ -3524,15 +3548,15 @@ troops = [
   ["knight_18_5", "Harjatogo Malaredus", "Malaredus", tf_hero, 0, reserved,  fac_kingdom_18, [itm_tunic_1, itm_battered_mail_1, itm_simple_shoes, itm_fernpass_helmet_1,itm_sword_medieval_a, itm_tab_shield_round_d, itm_east_germ_heavy_forest_horse_2], knight_attrib_5,wp(270),knight_skills_3,0x0000000184000303630bb9c723ce379200000000000a34690000000000000000],
 
 #jutes
-  ["knight_19_1", "Thegn Ohthere", "Ohthere", tf_hero, 0, reserved,  fac_kingdom_19, [itm_tunic_rich_1, itm_rich_mail_5, itm_obenaltendorf_shoes_2, itm_burgh_helmet_2, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1], knight_attrib_5,wp(300),knight_skills_4, 0x00000007ed0041c536d9adb75c2d249d00000000001aa5910000000000000000],
-  ["knight_19_2", "Thegn Tatuini", "Tatuini", tf_hero, 0, reserved,  fac_kingdom_19, [itm_tunic_rich_2, itm_rich_mail_6, itm_obenaltendorf_shoes_1, itm_tarasovsky_782, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1],  knight_attrib_5,wp(300),knight_skills_4|knows_trainer_3, 0x0000000b060044864d0b57592b3abb6c00000000001e35690000000000000000],
+  ["knight_19_1", "Thegn Ohthere", "Ohthere", tf_hero, 0, reserved,  fac_kingdom_19, [itm_tunic_rich_1, itm_rich_mail_5, itm_obenaltendorf_shoes_2, itm_burgh_helmet_2, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1], knight_attrib_5,wp(300),override_skills(knight_skills_4, knows_power_throw_3), 0x00000007ed0041c536d9adb75c2d249d00000000001aa5910000000000000000],
+  ["knight_19_2", "Thegn Tatuini", "Tatuini", tf_hero, 0, reserved,  fac_kingdom_19, [itm_tunic_rich_2, itm_rich_mail_6, itm_obenaltendorf_shoes_1, itm_tarasovsky_782, itm_leather_gloves, itm_sword_viking_3_small, itm_tab_shield_round_d, itm_angon_1],  knight_attrib_5,wp(300),override_skills(knight_skills_4|knows_trainer_3, knows_power_throw_3), 0x0000000b060044864d0b57592b3abb6c00000000001e35690000000000000000],
   ["knight_19_5", "Thegn Oisc", "Oisc", tf_hero, 0, reserved,  fac_kingdom_19, [itm_tunic_3, itm_common_mail_short_2_cloak, itm_obenaltendorf_shoes_1, itm_tarasovsky_782, itm_sword_viking_a_long, itm_tab_shield_round_d, itm_friesian_1], knight_attrib_5,wp(290),knight_skills_5, 0x000000014e0010094ce5713a9db254a100000000001db6eb0000000000000000], #the only one of these lords to get a horse - primarily infantry faction
 
 # ripuarian franks
   ["knight_20_1", "Comes Faroinus", "Faroinus", tf_hero, 0, reserved,  fac_kingdom_20, [itm_tunic_rich_8, itm_rich_mail_11, itm_ankle_boots, itm_burgh_helmet_2, itm_sword_viking_2, itm_tab_shield_round_d, itm_westger_warhorse_2], knight_attrib_5,wp(300),knight_skills_1, 0x0000000c84000202369c4db4e36db4db00000000001db6d30000000000000000],
   ["knight_20_2", "Comes Lantbertus", "Lantbertus", tf_hero, 0, reserved,  fac_kingdom_20, [itm_tunic_13,  itm_common_mail_short_3, itm_wrapping_boots, (itm_fernpass_helmet_1,imod_lordly), itm_sword_viking_3_small, itm_tab_shield_round_d, itm_westger_warhorse_1],  knight_attrib_5,wp(300),knight_skills_2|knows_trainer_3, 0x0000000958002243369c51b6db6db4db00000000001db6d30000000000000000],
-  ["knight_20_3", "Comes Chararic", "Chararic", tf_hero, 0, reserved,  fac_kingdom_20, [itm_tunic_9, itm_common_mail_short_3, itm_ankle_boots,  itm_intercisa_helmet_gilded_1, itm_leather_gloves,itm_sword_viking_3, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(290),knight_skills_3, 0x00000002cb003304369c51b6db6db4db00000000001db6d30000000000000000],
-  ["knight_20_4", "Comes Gedalbertus", "Gedalbertus", tf_hero, 0, reserved,  fac_kingdom_20, [itm_tunic_2, itm_battered_mail_3, itm_ankle_boots, itm_intercisa_helmet_1, itm_leather_gloves, itm_sword_medieval_a, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(310),knight_skills_4, 0x00000001130022c6369c51b6db6db4db00000000001db6d20000000000000000],
+  ["knight_20_3", "Comes Chararic", "Chararic", tf_hero, 0, reserved,  fac_kingdom_20, [itm_tunic_9, itm_common_mail_short_3, itm_ankle_boots,  itm_intercisa_helmet_gilded_1, itm_leather_gloves,itm_sword_viking_3, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(290),override_skills(knight_skills_3, knows_power_throw_2), 0x00000002cb003304369c51b6db6db4db00000000001db6d30000000000000000],
+  ["knight_20_4", "Comes Gedalbertus", "Gedalbertus", tf_hero, 0, reserved,  fac_kingdom_20, [itm_tunic_2, itm_battered_mail_3, itm_ankle_boots, itm_intercisa_helmet_1, itm_leather_gloves, itm_sword_medieval_a, itm_tab_shield_round_d, itm_throwing_axes],  knight_attrib_5,wp(310),override_skills(knight_skills_4, knows_power_throw_2), 0x00000001130022c6369c51b6db6db4db00000000001db6d20000000000000000],
 #Replaced with scirii, 2 lords + 1 king, very small faction, mainly to slow down potential ostrogothic snowball
   ["knight_21_1", "Harjatuga Odoacer", "Odoacer", tf_hero, 0, reserved,  fac_kingdom_21, [itm_tunic_16, itm_common_mail_short_9_cloak, itm_wrapping_boots, itm_koblenz_helmet_3, itm_sword_viking_2, itm_tab_shield_round_d, itm_east_germ_warhorse_2, itm_bearded_axe_2], knight_attrib_5,wp(380),knight_skills_1, 0x0000000027000042249a6e36db6db6db00000000001db6d20000000000000000],
   ["knight_21_2", "Harjatuga Onoulphus", "Onoulphus", tf_hero, 0, reserved,  fac_kingdom_21, [itm_tunic_11, itm_common_mail_short_4, itm_wrapping_boots, (itm_fernpass_helmet_1,imod_lordly), itm_sword_viking_2, itm_tab_shield_round_d, itm_east_germ_warhorse_3, itm_bearded_axe_2], knight_attrib_5,wp(380),knight_skills_1, 0x000000002700118426da6e36db6db6db00000000001db6d20000000000000000],
@@ -3541,8 +3565,8 @@ troops = [
   ["knight_22_1", "Comes Castinus", "Castinus", tf_hero, 0, reserved,  fac_kingdom_22,[itm_nisean_cataphract_4, itm_coptic_tunic_11, itm_deurne_campagi_3, itm_deurne_campagi_greaves_3, itm_457_scale_hauberk_3, itm_tab_shield_small_round_c, itm_sword_viking_3, itm_heteny_helmet_1],knight_attrib_5,wp(270),knight_skills_5|knows_trainer_4,0x00000007de0d90c83daa8c987489496400000000001d93390000000000000000],
   ["knight_22_2", "Comes Maurianus", "Maurianus", tf_hero, 0, reserved,  fac_kingdom_22, [itm_barb_cham_1, itm_coptic_tunic_9, itm_deurne_campagi_2, itm_deurne_campagi_greaves_2, (itm_roman_scale_1,imod_lordly), itm_tab_shield_small_round_c, itm_sword_viking_3, itm_koblenz_helmet_3],       knight_attrib_5,wp(280),knight_skills_5, 0x00000007de0d814b3daa8c987489496400000000001d93390000000000000000],
   ["knight_22_3", "Comes Mettius", "Mettius", tf_hero, 0, reserved,  fac_kingdom_22, [itm_barb_cham_2, itm_coptic_tunic_13, itm_deurne_campagi_1, itm_deurne_campagi_greaves_1, (itm_roman_scale_4,imod_reinforced), itm_tab_shield_small_round_c, itm_sword_viking_c_long, itm_burgh_helmet_2],  knight_attrib_5,wp(300),knight_skills_5|knows_trainer_3, 0x0000000d1e0d81c23daa8c987489496400000000001d93390000000000000000],
-  ["knight_22_4", "Comes Julianus", "Julianus", tf_hero, 0, reserved,  fac_kingdom_22, [itm_barb_cham_3, itm_coptic_tunic_7, itm_deurne_campagi_5,  itm_roman_scale_5,itm_tab_shield_small_round_c, itm_arabian_sword_a, itm_iatrus_2,itm_javelin], knight_attrib_5,wp(260),knight_skills_4|knows_trainer_6, 0x0000000d1e0d74043daa8c987489496400000000001d93390000000000000000],
-  ["knight_22_5", "Comes Manius", "Manius", tf_hero, 0, reserved,  fac_kingdom_22, [itm_barb_2, itm_coptic_tunic_3, itm_deurne_campagi_1, itm_common_mail_long_5, itm_tab_shield_small_round_c, itm_sword_viking_3, itm_burgh_helmet_1,itm_javelin], knight_attrib_5,wp(280),knight_skills_4|knows_trainer_4, 0x00000001de0d74863daa8c987489496400000000001d93390000000000000000],
+  ["knight_22_4", "Comes Julianus", "Julianus", tf_hero, 0, reserved,  fac_kingdom_22, [itm_barb_cham_3, itm_coptic_tunic_7, itm_deurne_campagi_5,  itm_roman_scale_5,itm_tab_shield_small_round_c, itm_arabian_sword_a, itm_iatrus_2,itm_javelin], knight_attrib_5,wp(260),override_skills(knight_skills_4|knows_trainer_6, knows_power_throw_1), 0x0000000d1e0d74043daa8c987489496400000000001d93390000000000000000],
+  ["knight_22_5", "Comes Manius", "Manius", tf_hero, 0, reserved,  fac_kingdom_22, [itm_barb_2, itm_coptic_tunic_3, itm_deurne_campagi_1, itm_common_mail_long_5, itm_tab_shield_small_round_c, itm_sword_viking_3, itm_burgh_helmet_1,itm_javelin], knight_attrib_5,wp(280),override_skills(knight_skills_4|knows_trainer_4, knows_power_throw_1), 0x00000001de0d74863daa8c987489496400000000001d93390000000000000000],
 
 #huns
   ["knight_23_1", "Chief Skottas", "Skottas", tf_hero, 0, reserved,  fac_kingdom_23, [itm_hun_rich_horse_1, itm_kaftan_hunnic_4,  itm_kaftan_lamellar_5,itm_nomad_boots,  itm_heavy_greaves, itm_kalhkni_helmet_1,  itm_leather_gloves,  itm_arabian_sword_a, itm_tab_shield_small_round_c, itm_niya_bow_2, itm_khergit_arrows],  knight_attrib_1,wp(270),knight_skills_1|knows_trainer_3|knows_power_draw_4, 0x0000000d0000c28a47146d34f44db6db00000000001db6990000000000000000],
@@ -3601,7 +3625,7 @@ troops = [
 # armenians
   ["tiridates",  "Tiridates IV Artaxiad",  "Tiridates IV Artaxiad",  tf_hero, 0,reserved,  fac_kingdom_31,[itm_niseansas_cata_4,itm_simple_shoes, itm_persian_tunic_10, itm_heavy_lance, itm_ingushetia_spatha, itm_tab_shield_small_round_c, itm_heavy_greaves, itm_leather_gloves, itm_caucasian_cataphract_2 ,itm_crossband_helmet_1], knight_attrib_5,wp_one_handed(290)|wp_two_handed(270)|wp_polearm(290)|wp_archery(150)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_5|knows_trainer_5,0x00000004bc0c84c55b5a6ada9b6db6db00000000001dba920000000000000000],
   ["armenag_artsruni",  "Sparapet Armenag Artsruni",  "Armenag Artsruni",  tf_hero, 0,reserved,  fac_kingdom_31,[itm_niseansas_cata_4,itm_simple_shoes,itm_persian_tunic_6, itm_heavy_lance, itm_rgani_mace, itm_tab_shield_small_round_c, itm_heavy_greaves, itm_leather_gloves, itm_caucasian_cataphract_3, itm_sassanid_helmet_mail_3], knight_attrib_5,wp_one_handed(290)|wp_two_handed(270)|wp_polearm(290)|wp_archery(150)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_5|knows_trainer_3,0x00000006aa0d11006adb72492b6d24db00000000001dba920000000000000000],
-  ["armenian_lord_1",  "Sparapet Hravart Mamikonian",  "Hravart Mamikonian",  tf_hero, 0,reserved,  fac_kingdom_31,[itm_niseansas_cata_4,itm_simple_shoes,itm_persian_tunic_8, itm_khergit_bow, itm_khergit_arrows, itm_rgani_mace, itm_tab_shield_small_round_c, itm_heavy_greaves, itm_leather_gloves, itm_caucasian_scale_4, itm_sassanid_cataphract_helmet_5], knight_attrib_3,wp_one_handed(290)|wp_two_handed(270)|wp_polearm(290)|wp_archery(150)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_3|knows_trainer_1,0x00000009730ca1476adb6ac929b1b4e200000000001dba920000000000000000],
+  ["armenian_lord_1",  "Sparapet Hravart Mamikonian",  "Hravart Mamikonian",  tf_hero, 0,reserved,  fac_kingdom_31,[itm_niseansas_cata_4,itm_simple_shoes,itm_persian_tunic_8, itm_khergit_bow, itm_khergit_arrows, itm_rgani_mace, itm_tab_shield_small_round_c, itm_heavy_greaves, itm_leather_gloves, itm_caucasian_scale_4, itm_sassanid_cataphract_helmet_5], knight_attrib_3,wp_one_handed(290)|wp_two_handed(270)|wp_polearm(290)|wp_archery(150)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),override_skills(knight_skills_3|knows_trainer_1, knows_power_draw_3),0x00000009730ca1476adb6ac929b1b4e200000000001dba920000000000000000],
   ["armenian_lord_2",  "Sparapet Karen Saharuni",  "Karen Saharuni",  tf_hero, 0,reserved,  fac_kingdom_31,[itm_niseansas_cata_4,itm_simple_shoes,itm_persian_tunic_11,itm_ingushetia_spatha, itm_tab_shield_small_round_c, itm_heavy_greaves, itm_leather_gloves, itm_caucasian_scale_5,itm_staritsa_helmet_mail], knight_attrib_3,wp_one_handed(290)|wp_two_handed(270)|wp_polearm(290)|wp_archery(150)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_3|knows_trainer_1,0x00000005af0c708e6adb6ab459b1b51c00000000001dbae30000000000000000],
 
 # Scoti
@@ -3653,7 +3677,7 @@ troops = [
   ["rebel_knight_3_3", "Silvanus", "Silvanus", tf_hero, 0, reserved,  fac_rebel_kingdom_3, [itm_iberian_warhorse_roman_2, itm_coptic_tunic_15, itm_deurne_campagi_2, itm_deurne_campagi_greaves_2, itm_common_mail_long_5_cloak, itm_tab_shield_small_round_c, itm_aquincum_spatha_2, itm_iatrus_2],    knight_attrib_5,wp_one_handed(290)|wp_two_handed(290)|wp_polearm(270)|wp_archery(190)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_3|knows_trainer_6, 0x00000006680c904248a3c91b3495e45c00000000001f38d40000000000000000],
 
 #madsci use a dead troop to create family relations
-  ["attila","Attila","Attila", tf_hero,0,0,fac_outlaws,[itm_kaftan_lamellar_1,itm_heavy_greaves],knight_attrib_5|level(30),wpex(250,200,260,200,200,200),knows_riding_8|knows_athletics_4|knows_shield_3|knows_weapon_master_4|knows_power_strike_5|knows_ironflesh_7|knows_power_draw_6|knows_horse_archery_8,0x000000019600c3cb5295aa431d6924d200000000001d36b80000000000000000],
+  ["attila","Attila","Attila", tf_hero,0,0,fac_outlaws,[itm_kaftan_lamellar_1,itm_heavy_greaves],override_attributes(knight_attrib_5, level(30)),wpex(250,200,260,200,200,200),knows_riding_8|knows_athletics_4|knows_shield_3|knows_weapon_master_4|knows_power_strike_5|knows_ironflesh_7|knows_power_draw_6|knows_horse_archery_8,0x000000019600c3cb5295aa431d6924d200000000001d36b80000000000000000],
   ["vandalarius",  "Vandalarius",  "Vandalarius",  tf_hero, 0,reserved,  fac_outlaws,[itm_deurne_campagi_greaves_3, itm_roman_scale_6],knight_attrib_5,wp_one_handed(310)|wp_two_handed(310)|wp_polearm(280)|wp_archery(100)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_6|knows_trainer_5,0x00000009650c34c75b918a38536d16db00000000001e96a90000000000000000],
 #angles family characters - both have passed away
   ["angles_offa","Offa","Offa",tf_hero,0,0,fac_outlaws,[itm_obenaltendorf_shoes_1,itm_tunic_11],knight_attrib_5,wp(300),knows_berserker,0x0000000fc010450864d17628a36d26db00000000001d36ea0000000000000000],
@@ -3681,267 +3705,267 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
 #Royal family members
 
-  ["knight_1_1_wife","Error - knight_1_1_wife should not appear in game","knight_1_1_wife",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_commoners, [itm_lady_dress_ruby ,   itm_turret_hat_ruby,    itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000055910200107632d675a92b92d00000000001e45620000000000000000],
+  ["knight_1_1_wife","Error - knight_1_1_wife should not appear in game","knight_1_1_wife",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_commoners, [itm_lady_dress_ruby ,   itm_turret_hat_ruby,    itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000055910200107632d675a92b92d00000000001e45620000000000000000],
 
-  ["kingdom_1_lady_1","Comitessa Valeriana","Valeriana",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_germanic_dress_high_2,       itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
-  ["kingdom_1_lady_2","Comitessa Marcellina","Marcellina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_germanic_dress_high_1,       itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_1_lady_1","Comitessa Valeriana","Valeriana",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_germanic_dress_high_2,       itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
+  ["kingdom_1_lady_2","Comitessa Marcellina","Marcellina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_germanic_dress_high_1,       itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
   #was licinia eudoxia
-  ["kingdom_1_lady_3","Comitessa Julia","Julia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [itm_roman_noble_dress_3,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000daf00200c36d9699d7449a69a00000000001d42e30000000000000000],
-  ["kingdom_1_lady_4","Comitessa Eudocia","Eudocia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1,  [    itm_roman_noble_dress_4 ,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000aaa00400c36d1b2b8e251b69a00000000001d42e30000000000000000],
-  ["kingdom_1_lady_5","Comitessa Placidia","Placidia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_roman_noble_dress_1,       itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000002b400000336d1b2d8e2b2a69100000000001d42e30000000000000000],
-  ["kingdom_1_lady_6","Comitessa Lysandra","Lysandra",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_roman_noble_dress_2,       itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000a5001006165195d8eaca471a00000000001ca1130000000000000000],
-  ["kingdom_1_lady_7","Comitessa Blandina","Blandina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1,  [    itm_roman_noble_dress_sleeveless_1,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000bef001009145196156b92471a00000000001ca1530000000000000000],
-  ["kingdom_1_lady_8","Comitessa Prisca","Prisca",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1,  [    itm_roman_noble_dress_sleeveless_2,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000022f00300312597658ab8e471a00000000001cc1630000000000000000],
-  ["kingdom_1_lady_9","Comitessa Agape","Agape",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_roman_noble_dress_sleeveless_3,       itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000370050122499762524a634d300000000001cb1930000000000000000], #added in to support 1 more lord
-  ["kingdom_1_lady_11","Comitessa Anapsychia","Anapsychia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1,  [    itm_roman_noble_dress_sleeveless_4 ,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002900000a571a75b2a3b234d300000000001cb18b0000000000000000],
-  ["kingdom_1_lady_14","Comitessa Anastasia","Anastasia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_roman_noble_dress_sleeveless_2,       itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000012300400d371a76451b8e38d300000000001d319b0000000000000000],
+  ["kingdom_1_lady_3","Comitessa Julia","Julia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [itm_roman_noble_dress_3,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000daf00200c36d9699d7449a69a00000000001d42e30000000000000000],
+  ["kingdom_1_lady_4","Comitessa Eudocia","Eudocia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1,  [    itm_roman_noble_dress_4 ,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000aaa00400c36d1b2b8e251b69a00000000001d42e30000000000000000],
+  ["kingdom_1_lady_5","Comitessa Placidia","Placidia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_roman_noble_dress_1,       itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000002b400000336d1b2d8e2b2a69100000000001d42e30000000000000000],
+  ["kingdom_1_lady_6","Comitessa Lysandra","Lysandra",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_roman_noble_dress_2,       itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000a5001006165195d8eaca471a00000000001ca1130000000000000000],
+  ["kingdom_1_lady_7","Comitessa Blandina","Blandina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1,  [    itm_roman_noble_dress_sleeveless_1,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000bef001009145196156b92471a00000000001ca1530000000000000000],
+  ["kingdom_1_lady_8","Comitessa Prisca","Prisca",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1,  [    itm_roman_noble_dress_sleeveless_2,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000022f00300312597658ab8e471a00000000001cc1630000000000000000],
+  ["kingdom_1_lady_9","Comitessa Agape","Agape",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_roman_noble_dress_sleeveless_3,       itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000370050122499762524a634d300000000001cb1930000000000000000], #added in to support 1 more lord
+  ["kingdom_1_lady_11","Comitessa Anapsychia","Anapsychia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1,  [    itm_roman_noble_dress_sleeveless_4 ,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002900000a571a75b2a3b234d300000000001cb18b0000000000000000],
+  ["kingdom_1_lady_14","Comitessa Anastasia","Anastasia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_1, [      itm_roman_noble_dress_sleeveless_2,       itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000012300400d371a76451b8e38d300000000001d319b0000000000000000],
 
-  ["kingdom_2_lady_1","Comitessa Verina","Verina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [      itm_germanic_dress_high_3,       itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000af40010103aa17646e391d8d300000000001d51530000000000000000],
-  ["kingdom_2_lady_2","Comitessa Ariadne","Ariadne",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [      itm_germanic_dress_high_2,       itm_excubitor_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000035004003241975975989469b00000000001cf38b0000000000000000],
+  ["kingdom_2_lady_1","Comitessa Verina","Verina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [      itm_germanic_dress_high_3,       itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000af40010103aa17646e391d8d300000000001d51530000000000000000],
+  ["kingdom_2_lady_2","Comitessa Ariadne","Ariadne",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [      itm_germanic_dress_high_2,       itm_excubitor_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000035004003241975975989469b00000000001cf38b0000000000000000],
   #Wife of Basiliscus
-  ["kingdom_2_lady_3","Comitessa Aelia Zenonis","Aelia Zenonis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [itm_roman_noble_dress_2 ,itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000032c00500b585a7519238a469a00000000001cd18b0000000000000000],
+  ["kingdom_2_lady_3","Comitessa Aelia Zenonis","Aelia Zenonis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [itm_roman_noble_dress_2 ,itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000032c00500b585a7519238a469a00000000001cd18b0000000000000000],
   #No longer daughters of leo, was born later
   #Wife of Anthemius
-  ["kingdom_2_lady_4","Comitessa Marcia Euphemia","Marcia Euphemia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_3 ,     itm_excubitor_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000092000100d585a762db3d24a9a00000000001cd18b0000000000000000],
+  ["kingdom_2_lady_4","Comitessa Marcia Euphemia","Marcia Euphemia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_3 ,     itm_excubitor_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000092000100d585a762db3d24a9a00000000001cd18b0000000000000000],
   #gotta change this up, she wasn't even born yet when the mod starts
-  ["kingdom_2_lady_5","Comitessa Leontia","Leontia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [      itm_roman_noble_dress_1,       itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000220000008585a762db291b49a00000000001cc14b0000000000000000],
+  ["kingdom_2_lady_5","Comitessa Leontia","Leontia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [      itm_roman_noble_dress_1,       itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000220000008585a762db291b49a00000000001cc14b0000000000000000],
   #end
-  ["kingdom_2_lady_6","Comitessa Sigilda","Sigilda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [      itm_roman_noble_dress_2,       itm_woolen_hose],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000800002009465a7619b251b49a00000000001cc16b0000000000000000], #theoderic strabo's wife
-  ["kingdom_2_lady_7","Comitessa Arcadia","Arcadia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_4,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000277000004375a6c45598dc69b00000000001db6db0000000000000000],
-  ["kingdom_2_lady_8","Comitessa Pomponia","Pomponia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_sleeveless_2 ,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000004b100300436dcd1a111a9d2e400000000001db32b0000000000000000],
-  ["kingdom_2_lady_9","Comitessa Faustina","Faustina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_sleeveless_4 ,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000e0050043b142c956da946da00000000001d235b0000000000000000],
-  ["kingdom_2_lady_10","Comitessa Honoria","Honoria",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_sleeveless_3 ,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000032001003469ab21b6b8d2b6a00000000001d24d20000000000000000],
-  ["kingdom_2_lady_11","Comitessa Sophia","Marcia Sophia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_sleeveless_1 ,     itm_woolen_hose], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000046000000b3911762db3d24a9a00000000001d33810000000000000000], #married to Iohannes
+  ["kingdom_2_lady_6","Comitessa Sigilda","Sigilda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2, [      itm_roman_noble_dress_2,       itm_woolen_hose],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000800002009465a7619b251b49a00000000001cc16b0000000000000000], #theoderic strabo's wife
+  ["kingdom_2_lady_7","Comitessa Arcadia","Arcadia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_4,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000277000004375a6c45598dc69b00000000001db6db0000000000000000],
+  ["kingdom_2_lady_8","Comitessa Pomponia","Pomponia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_sleeveless_2 ,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000004b100300436dcd1a111a9d2e400000000001db32b0000000000000000],
+  ["kingdom_2_lady_9","Comitessa Faustina","Faustina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_sleeveless_4 ,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000e0050043b142c956da946da00000000001d235b0000000000000000],
+  ["kingdom_2_lady_10","Comitessa Honoria","Honoria",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_sleeveless_3 ,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000032001003469ab21b6b8d2b6a00000000001d24d20000000000000000],
+  ["kingdom_2_lady_11","Comitessa Sophia","Marcia Sophia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_2,  [    itm_roman_noble_dress_sleeveless_1 ,     itm_woolen_hose], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000046000000b3911762db3d24a9a00000000001d33810000000000000000], #married to Iohannes
 
 
-  ["kingdom_3_lady_1","Ragnahild","Ragnahild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [itm_germanic_dress_high_1, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007c910000107632d675a92b92d00000000001e45620000000000000000],
-  ["kingdom_3_lady_2","Nelda","Nelda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [ itm_germanic_dress_high_2, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000a4f08100232636aa92c6e395c00000000001e43130000000000000000],
-  ["kingdom_3_lady_3","Bela","Bela",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3,  [  itm_germanic_dress_high_3, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000194041006175371d565ad36d200000000001e256b0000000000000000],
-  ["kingdom_3_lady_4","Elina","Elina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3,  [ itm_germanic_dress_middle_1, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000575101005686c55a4e98ab51400000000001d332b0000000000000000],
-  ["kingdom_3_lady_5","Constanis","Constanis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [  itm_germanic_dress_middle_2,     itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000018208000d392164c3564dcb1c00000000001d46e10000000000000000],
-  ["kingdom_3_lady_6","Vera","Vera",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [ itm_germanic_dress_middle_3,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x000000002a10500b34dbc5b71d39cb9d00000000000d46940000000000000000],
-  ["kingdom_3_lady_7","Auberina","Auberina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [  itm_germanic_dress_middle_4,     itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000c0c401028426e456d9148e400000000001f472a0000000000000000],
-  ["kingdom_3_lady_8","Tibal","Tibal",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [   itm_germanic_dress_middle_5, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000006080009574c4145514ed8db00000000001c52a60000000000000000],
+  ["kingdom_3_lady_1","Ragnahild","Ragnahild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [itm_germanic_dress_high_1, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007c910000107632d675a92b92d00000000001e45620000000000000000],
+  ["kingdom_3_lady_2","Nelda","Nelda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [ itm_germanic_dress_high_2, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000a4f08100232636aa92c6e395c00000000001e43130000000000000000],
+  ["kingdom_3_lady_3","Bela","Bela",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3,  [  itm_germanic_dress_high_3, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000194041006175371d565ad36d200000000001e256b0000000000000000],
+  ["kingdom_3_lady_4","Elina","Elina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3,  [ itm_germanic_dress_middle_1, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000575101005686c55a4e98ab51400000000001d332b0000000000000000],
+  ["kingdom_3_lady_5","Constanis","Constanis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [  itm_germanic_dress_middle_2,     itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000018208000d392164c3564dcb1c00000000001d46e10000000000000000],
+  ["kingdom_3_lady_6","Vera","Vera",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [ itm_germanic_dress_middle_3,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x000000002a10500b34dbc5b71d39cb9d00000000000d46940000000000000000],
+  ["kingdom_3_lady_7","Auberina","Auberina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [  itm_germanic_dress_middle_4,     itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000c0c401028426e456d9148e400000000001f472a0000000000000000],
+  ["kingdom_3_lady_8","Tibal","Tibal",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_3, [   itm_germanic_dress_middle_5, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000006080009574c4145514ed8db00000000001c52a60000000000000000],
 
-  ["kingdom_4_lady_1","Ereleuva","Ereleuva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [itm_germanic_dress_high_1, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000074910101046db84a5a551b2db00000000001db2ae0000000000000000],
-  ["kingdom_4_lady_2","Geleswintha","Geleswintha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [itm_germanic_dress_high_3, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000088f08100232636aa90d6e194b00000000001e43130000000000000000],
-  ["kingdom_4_lady_3","Euthymia","Euthymia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4,  [ itm_germanic_dress_middle_5, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000d04300624927133228da6dc00000000001d13530000000000000000],
-  ["kingdom_4_lady_4","Gailavira","Gailavira",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4,  [ itm_germanic_dress_middle_3, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000f9604200729b131e94d6a8ae400000000001e24dd0000000000000000],
-  ["kingdom_4_lady_5","Avagisa","Avagisa",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [ itm_germanic_dress_low_7, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000074b00200618956a34a44db4a200000000001c92890000000000000000],
-  ["kingdom_4_lady_6","Brunihild","Brunihild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [ itm_germanic_dress_low_8,  itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x00000000130840012b1b52372a89c4db00000000001eb56d0000000000000000],
-  ["kingdom_4_lady_7","Seda","Seda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [ itm_germanic_dress_low_9, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000000000124924d55a18d376b00000000001dc94a0000000000000000],
-  ["kingdom_4_lady_8","Amalda","Amalda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [ itm_germanic_dress_low_10, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000035f00000b151c70c2d5adb6db00000000001ea77a0000000000000000],
+  ["kingdom_4_lady_1","Ereleuva","Ereleuva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [itm_germanic_dress_high_1, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000074910101046db84a5a551b2db00000000001db2ae0000000000000000],
+  ["kingdom_4_lady_2","Geleswintha","Geleswintha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [itm_germanic_dress_high_3, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000088f08100232636aa90d6e194b00000000001e43130000000000000000],
+  ["kingdom_4_lady_3","Euthymia","Euthymia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4,  [ itm_germanic_dress_middle_5, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000d04300624927133228da6dc00000000001d13530000000000000000],
+  ["kingdom_4_lady_4","Gailavira","Gailavira",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4,  [ itm_germanic_dress_middle_3, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000f9604200729b131e94d6a8ae400000000001e24dd0000000000000000],
+  ["kingdom_4_lady_5","Avagisa","Avagisa",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [ itm_germanic_dress_low_7, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000074b00200618956a34a44db4a200000000001c92890000000000000000],
+  ["kingdom_4_lady_6","Brunihild","Brunihild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [ itm_germanic_dress_low_8,  itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x00000000130840012b1b52372a89c4db00000000001eb56d0000000000000000],
+  ["kingdom_4_lady_7","Seda","Seda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [ itm_germanic_dress_low_9, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000000000124924d55a18d376b00000000001dc94a0000000000000000],
+  ["kingdom_4_lady_8","Amalda","Amalda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_4, [ itm_germanic_dress_low_10, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000035f00000b151c70c2d5adb6db00000000001ea77a0000000000000000],
 
-  ["kingdom_5_lady_1","Brina","Brina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_5, [      itm_germanic_dress_low_8,     itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fca00200416ed96e88b8d595a00000000001cb8ac0000000000000000],
-  ["kingdom_5_lady_2","Aliena","Aliena",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_5, [      itm_germanic_dress_low_9,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000070208100222d432cf6d4a2ae300000000001d36c90000000000000000],
-  ["kingdom_5_lady_3","Aneth","Aneth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_5,  [ itm_germanic_dress_low_10 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000019c0030021b5b71b6db6db6db00000000001d231b0000000000000000],
-  ["kingdom_5_lady_5","Saraten","Saraten",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_5, [      itm_germanic_dress_low_7,    itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000091040052a9b74a30badb6e500000000001d53640000000000000000],
+  ["kingdom_5_lady_1","Brina","Brina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_5, [      itm_germanic_dress_low_8,     itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fca00200416ed96e88b8d595a00000000001cb8ac0000000000000000],
+  ["kingdom_5_lady_2","Aliena","Aliena",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_5, [      itm_germanic_dress_low_9,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000070208100222d432cf6d4a2ae300000000001d36c90000000000000000],
+  ["kingdom_5_lady_3","Aneth","Aneth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_5,  [ itm_germanic_dress_low_10 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000019c0030021b5b71b6db6db6db00000000001d231b0000000000000000],
+  ["kingdom_5_lady_5","Saraten","Saraten",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_5, [      itm_germanic_dress_low_7,    itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000091040052a9b74a30badb6e500000000001d53640000000000000000],
 
-  ["kingdom_6_lady_1","Rayma","Rayma",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress,  itm_sarranid_head_cloth,        itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fd800600116db6db6db6db6db00000000001dd6db0000000000000000],
-  ["kingdom_6_lady_2","Thanaikha","Thanaikha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000b3f007004292c6db6e16d36db00000000001d56f80000000000000000],
-  ["kingdom_6_lady_3","Sagdukht","Sagdukht",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6,  [itm_sarranid_lady_dress,       itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000abf006005292b6f5aabadb6db00000000001d32cc0000000000000000],
-  ["kingdom_6_lady_4","Shatha","Shatha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6,  [itm_sarranid_lady_dress,       itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007b6002004252d524cd925c89b00000000001d569d0000000000000000],
-  ["kingdom_6_lady_5","Bawthan","Bawthan",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007fd001008168a694b15a9a91b00000000001cc4d40000000000000000],
-  ["kingdom_6_lady_6","Mahayl","Mahayl",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000],
-  ["kingdom_6_lady_7","Isna","Isna",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000033f000002185b4d5aebcd2b2a00000000001d52e30000000000000000],
-  ["kingdom_6_lady_8","Siyafan","Siyafan",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress_b,        itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000001be006008155b8a4d2a8dc4db00000000001cd2c30000000000000000],
-  ["kingdom_6_lady_9","Ifar","Ifar",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000007f005005395a6ca52b8da4da00000000001d405b0000000000000000],
-  ["kingdom_6_lady_10","Yasmin","Yasmin",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x00000003780070024a9471392bae36d300000000001ea56d0000000000000000],
+  ["kingdom_6_lady_1","Rayma","Rayma",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress,  itm_sarranid_head_cloth,        itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fd800600116db6db6db6db6db00000000001dd6db0000000000000000],
+  ["kingdom_6_lady_2","Thanaikha","Thanaikha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000b3f007004292c6db6e16d36db00000000001d56f80000000000000000],
+  ["kingdom_6_lady_3","Sagdukht","Sagdukht",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6,  [itm_sarranid_lady_dress,       itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000abf006005292b6f5aabadb6db00000000001d32cc0000000000000000],
+  ["kingdom_6_lady_4","Shatha","Shatha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6,  [itm_sarranid_lady_dress,       itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007b6002004252d524cd925c89b00000000001d569d0000000000000000],
+  ["kingdom_6_lady_5","Bawthan","Bawthan",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007fd001008168a694b15a9a91b00000000001cc4d40000000000000000],
+  ["kingdom_6_lady_6","Mahayl","Mahayl",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000],
+  ["kingdom_6_lady_7","Isna","Isna",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000033f000002185b4d5aebcd2b2a00000000001d52e30000000000000000],
+  ["kingdom_6_lady_8","Siyafan","Siyafan",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress_b,        itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000001be006008155b8a4d2a8dc4db00000000001cd2c30000000000000000],
+  ["kingdom_6_lady_9","Ifar","Ifar",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000007f005005395a6ca52b8da4da00000000001d405b0000000000000000],
+  ["kingdom_6_lady_10","Yasmin","Yasmin",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x00000003780070024a9471392bae36d300000000001ea56d0000000000000000],
   #["kingdom_6_lady_11","Dula","Dula",tf_hero|tf_randomize_face|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_6, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000320120040f64adb0a120004800000000001c70000000000000000000],
 
-  ["kingdom_7_lady_1","Basina II","Basina II",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7, [      itm_germanic_dress_high_2, itm_germanic_f_cloak_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000070b100003274d65d35239eb1300000000001d350b0000000000000000],
-  ["kingdom_7_lady_2","Wivecin","Wivecin",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7, [      itm_germanic_dress_high_1, itm_germanic_f_cloak_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000003c610100664d3693664f0c54b00000000001d332d0000000000000000],
-  ["kingdom_7_lady_3","Rotlenda","Rotlenda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7,  [    itm_germanic_dress_middle_3, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fe00c20062a928db55589aae300000000001ea5540000000000000000],
-  ["kingdom_7_lady_4","Hildegund","Hildegund",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7,  [    itm_germanic_dress_middle_4,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fd80c500856928db4ed71aae300000000001ec4e40000000000000000],
-  ["kingdom_7_lady_5","Genofeva","Genofeva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000012f103005195271c922a9d72300000000001e35540000000000000000],
-  ["kingdom_7_lady_6","Andovera","Andovera",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7, [      itm_germanic_dress_middle_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000610100d285970a52525b8ec00000000001d45520000000000000000],
+  ["kingdom_7_lady_1","Basina II","Basina II",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7, [      itm_germanic_dress_high_2, itm_germanic_f_cloak_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000070b100003274d65d35239eb1300000000001d350b0000000000000000],
+  ["kingdom_7_lady_2","Wivecin","Wivecin",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7, [      itm_germanic_dress_high_1, itm_germanic_f_cloak_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000003c610100664d3693664f0c54b00000000001d332d0000000000000000],
+  ["kingdom_7_lady_3","Rotlenda","Rotlenda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7,  [    itm_germanic_dress_middle_3, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fe00c20062a928db55589aae300000000001ea5540000000000000000],
+  ["kingdom_7_lady_4","Hildegund","Hildegund",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7,  [    itm_germanic_dress_middle_4,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fd80c500856928db4ed71aae300000000001ec4e40000000000000000],
+  ["kingdom_7_lady_5","Genofeva","Genofeva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000012f103005195271c922a9d72300000000001e35540000000000000000],
+  ["kingdom_7_lady_6","Andovera","Andovera",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_7, [      itm_germanic_dress_middle_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000610100d285970a52525b8ec00000000001d45520000000000000000],
 
 #suebians
-  ["suebi_ermelinda","Ermelinda","Ermelinda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8, [      itm_germanic_dress_high_3, itm_germanic_f_cloak_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fcb0020091751aeaa9549d91a00000000001ea4950000000000000000],
-  ["suebi_ingedrudis","Ingedrudis","Ingedrudis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8, [      itm_germanic_dress_high_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000005f00010040f512ed8da92c91b00000000001cb6940000000000000000],
-  ["suebi_irmindrud","Irmindrud","Irmindrud",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8,  [    itm_germanic_dress_middle_2, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fc0003006345c89572baa25a500000000001ca4840000000000000000], #roman
-  ["suebi_adalheidis","Adalheidis","Adalheidis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8,  [    itm_germanic_dress_middle_5,  itm_ankle_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000001db00200646da53172cc926db00000000001e46a50000000000000000],
-  ["suebi_liutfrit","Liutfrit","Liutfrit",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8, [      itm_roman_noble_dress_sleeveless_2,   itm_ankle_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003200000c1b63894729b5bb2300000000001eb4a30000000000000000],
-  ["suebi_froihilt","Froihilt","Froihilt",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8, [      itm_germanic_dress_middle_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000005d400400946cd35c59a2e26e4000000000015c6ab0000000000000000],
+  ["suebi_ermelinda","Ermelinda","Ermelinda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8, [      itm_germanic_dress_high_3, itm_germanic_f_cloak_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fcb0020091751aeaa9549d91a00000000001ea4950000000000000000],
+  ["suebi_ingedrudis","Ingedrudis","Ingedrudis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8, [      itm_germanic_dress_high_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000005f00010040f512ed8da92c91b00000000001cb6940000000000000000],
+  ["suebi_irmindrud","Irmindrud","Irmindrud",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8,  [    itm_germanic_dress_middle_2, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fc0003006345c89572baa25a500000000001ca4840000000000000000], #roman
+  ["suebi_adalheidis","Adalheidis","Adalheidis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8,  [    itm_germanic_dress_middle_5,  itm_ankle_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000001db00200646da53172cc926db00000000001e46a50000000000000000],
+  ["suebi_liutfrit","Liutfrit","Liutfrit",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8, [      itm_roman_noble_dress_sleeveless_2,   itm_ankle_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003200000c1b63894729b5bb2300000000001eb4a30000000000000000],
+  ["suebi_froihilt","Froihilt","Froihilt",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_8, [      itm_germanic_dress_middle_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000005d400400946cd35c59a2e26e4000000000015c6ab0000000000000000],
 
 #framtas suebians notice faction
-  ["suebi_balthild","Balthild","Balthild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_germanic_dress_high_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000005c108001065a551176c49c19d0000000000123adb0000000000000000], #germanic
-  ["suebi_cunigund","Cunigund","Cunigund",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_germanic_dress_high_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fc0003006345c89572baa25a500000000001ca4840000000000000000], #germanic
-  ["suebi_gunda","Gunda","Gunda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30,  [    itm_roman_noble_dress_2, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000005f00010040f512ed8da92c91b00000000001cb6940000000000000000], #roman
-  ["suebi_fortuna","Fortuna","Fortuna",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30,  [    itm_roman_noble_dress_3,  itm_ankle_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000001db00200646da53172cc926db00000000001e46a50000000000000000], #roman
-  ["suebi_lucia","Lucia","Lucia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_roman_noble_dress_sleeveless_4,   itm_ankle_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003200000c1b63894729b5bb2300000000001eb4a30000000000000000], #roman
-  ["suebi_cecilia","Cecilia","Cecilia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_dress_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000000040072b5276252d6a36e500000000001d24a40000000000000000], #germanic
-  ["suebi_fausta","Fausta","Fausta",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_germanic_dress_middle_4 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000005fc0c400624a329485668928400000000000b445c0000000000000000],
+  ["suebi_balthild","Balthild","Balthild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_germanic_dress_high_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000005c108001065a551176c49c19d0000000000123adb0000000000000000], #germanic
+  ["suebi_cunigund","Cunigund","Cunigund",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_germanic_dress_high_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fc0003006345c89572baa25a500000000001ca4840000000000000000], #germanic
+  ["suebi_gunda","Gunda","Gunda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30,  [    itm_roman_noble_dress_2, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000005f00010040f512ed8da92c91b00000000001cb6940000000000000000], #roman
+  ["suebi_fortuna","Fortuna","Fortuna",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30,  [    itm_roman_noble_dress_3,  itm_ankle_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000001db00200646da53172cc926db00000000001e46a50000000000000000], #roman
+  ["suebi_lucia","Lucia","Lucia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_roman_noble_dress_sleeveless_4,   itm_ankle_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003200000c1b63894729b5bb2300000000001eb4a30000000000000000], #roman
+  ["suebi_cecilia","Cecilia","Cecilia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_dress_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000000040072b5276252d6a36e500000000001d24a40000000000000000], #germanic
+  ["suebi_fausta","Fausta","Fausta",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_30, [      itm_germanic_dress_middle_4 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000005fc0c400624a329485668928400000000000b445c0000000000000000],
 
-  ["kingdom_9_lady_1","Helene","Helene",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9, [      itm_germanic_dress_low_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000095510100456517124a9b5b91b00000000001d56c30000000000000000],
-  ["kingdom_9_lady_2","Gunda","Gunda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9, [      itm_germanic_dress_high_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000c001030075b218d9a8d6594d400000000001dc74d0000000000000000],
-  ["kingdom_9_lady_3","Arda","Arda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9,  [    itm_germanic_dress_high_1, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000005d00c2009382295c756b1349c00000000001cd6620000000000000000],
-  ["kingdom_9_lady_4","Rosamunde","Rosamunde",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9,  [    itm_germanic_dress_middle_3,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000000000033724b5971aaa271400000000001ca52a0000000000000000],
-  ["kingdom_9_lady_5","Menia","Menia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9, [      itm_germanic_dress_low_8 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000012308000d3965a64d1b49d9a400000000001d96d40000000000000000],
+  ["kingdom_9_lady_1","Helene","Helene",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9, [      itm_germanic_dress_low_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000095510100456517124a9b5b91b00000000001d56c30000000000000000],
+  ["kingdom_9_lady_2","Gunda","Gunda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9, [      itm_germanic_dress_high_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000c001030075b218d9a8d6594d400000000001dc74d0000000000000000],
+  ["kingdom_9_lady_3","Arda","Arda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9,  [    itm_germanic_dress_high_1, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000005d00c2009382295c756b1349c00000000001cd6620000000000000000],
+  ["kingdom_9_lady_4","Rosamunde","Rosamunde",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9,  [    itm_germanic_dress_middle_3,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000000000033724b5971aaa271400000000001ca52a0000000000000000],
+  ["kingdom_9_lady_5","Menia","Menia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_9, [      itm_germanic_dress_low_8 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000012308000d3965a64d1b49d9a400000000001d96d40000000000000000],
 
-  ["kingdom_10_lady_1","Edeltraud","Edeltraud",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000dc3082006090a4a44b411cd5a00000000001e2aa50000000000000000],
-  ["kingdom_10_lady_2","Frederika","Frederika",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fd70450092ca69236b489b71b00000000001eb6e30000000000000000],
-  ["kingdom_10_lady_3","Elva","Elva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10,  [    itm_germanic_dress_high_1, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000001010300c389a6eeae457c48a00000000001e151a0000000000000000],
-  ["kingdom_10_lady_4","Helmgard","Helmgard",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10,  [    itm_germanic_dress_high_2,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000003c110100242e57ac3796eeac300000000001d44ed0000000000000000],
-  ["kingdom_10_lady_5","Engla","Engla",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10, [      itm_germanic_dress_middle_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000070c200c24e0c6c702c9b16300000000001dc55c0000000000000000],
+  ["kingdom_10_lady_1","Edeltraud","Edeltraud",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000dc3082006090a4a44b411cd5a00000000001e2aa50000000000000000],
+  ["kingdom_10_lady_2","Frederika","Frederika",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fd70450092ca69236b489b71b00000000001eb6e30000000000000000],
+  ["kingdom_10_lady_3","Elva","Elva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10,  [    itm_germanic_dress_high_1, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000001010300c389a6eeae457c48a00000000001e151a0000000000000000],
+  ["kingdom_10_lady_4","Helmgard","Helmgard",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10,  [    itm_germanic_dress_high_2,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000003c110100242e57ac3796eeac300000000001d44ed0000000000000000],
+  ["kingdom_10_lady_5","Engla","Engla",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_10, [      itm_germanic_dress_middle_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000070c200c24e0c6c702c9b16300000000001dc55c0000000000000000],
 
-  ["kingdom_11_lady_1","Rautgundis","Rautgundis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11, [      itm_germanic_dress_middle_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000c0504200a4c948ecb23294a6300000000001db5240000000000000000],
-  ["kingdom_11_lady_2","Gosvintha","Gosvintha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fb700400558e54fc95c91ea9d00000000000e67260000000000000000],
-  ["kingdom_11_lady_3","Matasvintha","Matasvintha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11,  [    itm_germanic_dress_middle_4, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002b04200e32ddd1d726725ae300000000000d48950000000000000000],
-  ["kingdom_11_lady_4","Hermesind","Hermesind",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11,  [    itm_germanic_dress_low_7,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000404500a2af46cb56151a75d00000000001e42bd0000000000000000],
-  ["kingdom_11_lady_5","Amalasontha","Amalasontha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11, [      itm_germanic_dress_low_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000014708201238622998cc6d48d200000000001e42650000000000000000],
+  ["kingdom_11_lady_1","Rautgundis","Rautgundis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11, [      itm_germanic_dress_middle_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000c0504200a4c948ecb23294a6300000000001db5240000000000000000],
+  ["kingdom_11_lady_2","Gosvintha","Gosvintha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fb700400558e54fc95c91ea9d00000000000e67260000000000000000],
+  ["kingdom_11_lady_3","Matasvintha","Matasvintha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11,  [    itm_germanic_dress_middle_4, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002b04200e32ddd1d726725ae300000000000d48950000000000000000],
+  ["kingdom_11_lady_4","Hermesind","Hermesind",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11,  [    itm_germanic_dress_low_7,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000404500a2af46cb56151a75d00000000001e42bd0000000000000000],
+  ["kingdom_11_lady_5","Amalasontha","Amalasontha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_11, [      itm_germanic_dress_low_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000014708201238622998cc6d48d200000000001e42650000000000000000],
 
-  ["kingdom_12_lady_1","Aethelthryth","Aethelthryth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12, [      itm_germanic_dress_middle_5,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fee045009452532bb645736dc000000000005b2db0000000000000000],
-  ["kingdom_12_lady_2","Wassa","Wassa",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12, [      itm_germanic_dress_low_9,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fc50c000459223232b373330c000000000012479b0000000000000000],
-  ["kingdom_12_lady_3","Aelfthryth","Aelfthryth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12, [itm_germanic_dress_middle_4 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003a0850041b26abeb6570b252000000000019c92d0000000000000000],
-  ["kingdom_12_lady_4","Aethelflaed","Aethelflaed",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12,  [    itm_germanic_dress_middle_3 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000001110100154e432252a66c79900000000001f23a30000000000000000],
-  ["kingdom_12_lady_5","Godiva","Godiva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12, [      itm_germanic_dress_low_5,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000210410043b5d6d38a256391c0000000000113ae20000000000000000],
+  ["kingdom_12_lady_1","Aethelthryth","Aethelthryth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12, [      itm_germanic_dress_middle_5,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fee045009452532bb645736dc000000000005b2db0000000000000000],
+  ["kingdom_12_lady_2","Wassa","Wassa",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12, [      itm_germanic_dress_low_9,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fc50c000459223232b373330c000000000012479b0000000000000000],
+  ["kingdom_12_lady_3","Aelfthryth","Aelfthryth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12, [itm_germanic_dress_middle_4 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003a0850041b26abeb6570b252000000000019c92d0000000000000000],
+  ["kingdom_12_lady_4","Aethelflaed","Aethelflaed",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12,  [    itm_germanic_dress_middle_3 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000001110100154e432252a66c79900000000001f23a30000000000000000],
+  ["kingdom_12_lady_5","Godiva","Godiva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_12, [      itm_germanic_dress_low_5,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000210410043b5d6d38a256391c0000000000113ae20000000000000000],
 
   #wife of Cunedda
-  ["kingdom_13_lady_1","Gwawl","Gwawl",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13, [      itm_roman_noble_dress_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fe10000015aabb236dbb1b6db00000000001ed8dc0000000000000000],
+  ["kingdom_13_lady_1","Gwawl","Gwawl",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13, [      itm_roman_noble_dress_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fe10000015aabb236dbb1b6db00000000001ed8dc0000000000000000],
   #daughters of Cunedda, older 1, younger one
-  ["kingdom_13_lady_2","Gwen","Gwen",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13, [      itm_lady_dress_ruby ,   itm_ankle_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000038a001003291b4a3b6b6db6db00000000001d46da0000000000000000],
-  ["kingdom_13_lady_3","Tegeingl","Tegeingl",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13,  [    itm_dress_4, itm_ankle_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000000002009465291155485b6ec00000000001d655b0000000000000000],
+  ["kingdom_13_lady_2","Gwen","Gwen",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13, [      itm_lady_dress_ruby ,   itm_ankle_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000038a001003291b4a3b6b6db6db00000000001d46da0000000000000000],
+  ["kingdom_13_lady_3","Tegeingl","Tegeingl",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13,  [    itm_dress_4, itm_ankle_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000000002009465291155485b6ec00000000001d655b0000000000000000],
   #daughters of Pepianus, one older, one younger
-  ["kingdom_13_lady_4","Efrddyl","Efrddyl",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13,  [    itm_roman_noble_dress_sleeveless_3,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000021f0450074723444f4c22379c00000000001e96f40000000000000000],
-  ["kingdom_13_lady_5","Cadwy","Cadwy",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13, [      itm_roman_noble_dress_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000001c00300a189491a15ca228e400000000001d55430000000000000000],
+  ["kingdom_13_lady_4","Efrddyl","Efrddyl",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13,  [    itm_roman_noble_dress_sleeveless_3,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000021f0450074723444f4c22379c00000000001e96f40000000000000000],
+  ["kingdom_13_lady_5","Cadwy","Cadwy",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_13, [      itm_roman_noble_dress_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000001c00300a189491a15ca228e400000000001d55430000000000000000],
 
-  ["kingdom_14_lady_1","Gisa","Gisa",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_14, [      itm_germanic_dress_middle_2, itm_germanic_f_cloak_4 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000008910c00024a545aa93371450c00000000001cc6e20000000000000000],
-  ["kingdom_14_lady_2","Blandia","Blandia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_14, [      itm_germanic_dress_low_8 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fe30c50011925725ad44c471e00000000000cd8cd0000000000000000],
-  ["kingdom_14_lady_3","Clovia","Clovia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_14,  [    itm_germanic_dress_high_2, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000000044004551d35971471ba8c00000000001e59360000000000000000],
+  ["kingdom_14_lady_1","Gisa","Gisa",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_14, [      itm_germanic_dress_middle_2, itm_germanic_f_cloak_4 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000008910c00024a545aa93371450c00000000001cc6e20000000000000000],
+  ["kingdom_14_lady_2","Blandia","Blandia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_14, [      itm_germanic_dress_low_8 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fe30c50011925725ad44c471e00000000000cd8cd0000000000000000],
+  ["kingdom_14_lady_3","Clovia","Clovia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_14,  [    itm_germanic_dress_high_2, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000000044004551d35971471ba8c00000000001e59360000000000000000],
 
-  ["kingdom_15_lady_1","Eudocia","Eudocia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [ itm_roman_noble_dress_2, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002e10200107632d675a92b8ad00000000001e45620000000000000000],
-  ["kingdom_15_lady_2","Bruttia","Bruttia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [itm_germanic_dress_high_1, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000054f08100232636aa90d6e194b00000000001e43130000000000000000],
-  ["kingdom_15_lady_3","Matonia","Matonia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15,  [itm_germanic_dress_high_2, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fff0010037735722af555c8e300000000001fc82c0000000000000000],
-  ["kingdom_15_lady_4","Lorelei","Lorelei",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15,  [itm_germanic_dress_high_3, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000204200629b131c58d6a8ae400000000001e28dd0000000000000000],
-  ["kingdom_15_lady_5","Feenja","Feenja",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [itm_germanic_dress_middle_4,  itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000002002001264941344249349300000000000c82ca0000000000000000],
-  ["kingdom_15_lady_6","Talida","Talida",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [itm_germanic_dress_middle_2, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x000000000d0820011693b142ca6a271a00000000001db6920000000000000000],
-  ["kingdom_15_lady_7","Gailesvintha","Gailesvintha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [ itm_germanic_dress_middle_3,  itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000019f002007269a6d14da49a6d400000000001d435b0000000000000000],
-  ["kingdom_15_lady_8","Algonda","Algonda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [ itm_germanic_dress_middle_5, itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002610400a495b5636e4693414000000000015b8da0000000000000000],
+  ["kingdom_15_lady_1","Eudocia","Eudocia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [ itm_roman_noble_dress_2, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002e10200107632d675a92b8ad00000000001e45620000000000000000],
+  ["kingdom_15_lady_2","Bruttia","Bruttia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [itm_germanic_dress_high_1, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000054f08100232636aa90d6e194b00000000001e43130000000000000000],
+  ["kingdom_15_lady_3","Matonia","Matonia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15,  [itm_germanic_dress_high_2, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fff0010037735722af555c8e300000000001fc82c0000000000000000],
+  ["kingdom_15_lady_4","Lorelei","Lorelei",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15,  [itm_germanic_dress_high_3, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000204200629b131c58d6a8ae400000000001e28dd0000000000000000],
+  ["kingdom_15_lady_5","Feenja","Feenja",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [itm_germanic_dress_middle_4,  itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000002002001264941344249349300000000000c82ca0000000000000000],
+  ["kingdom_15_lady_6","Talida","Talida",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [itm_germanic_dress_middle_2, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x000000000d0820011693b142ca6a271a00000000001db6920000000000000000],
+  ["kingdom_15_lady_7","Gailesvintha","Gailesvintha",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [ itm_germanic_dress_middle_3,  itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000019f002007269a6d14da49a6d400000000001d435b0000000000000000],
+  ["kingdom_15_lady_8","Algonda","Algonda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_15, [ itm_germanic_dress_middle_5, itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002610400a495b5636e4693414000000000015b8da0000000000000000],
 
-  ["kingdom_16_lady_1","Salome","Salome",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [      itm_germanic_dress_middle_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000ff600700d3a6256850a2e68db00000000001ca5220000000000000000],
-  ["kingdom_16_lady_2","Tsiuri","Tsiuri",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [      itm_germanic_dress_high_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000009bf0c3005671a30b0ab4e270c00000000001e189c0000000000000000],
-  ["kingdom_16_lady_3","Abeshura","Abeshura",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [itm_germanic_dress_high_2 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000330010111526cc31216c1ae400000000001f36b90000000000000000],
-  ["kingdom_16_lady_4","Balendukht","Balendukht",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16,  [    itm_germanic_dress_low_6 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000001b007004485b6d9b2bcd371a00000000001d54d20000000000000000],
-  ["kingdom_16_lady_5","Shushanik","Shushanik",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [      itm_germanic_dress_middle_4,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003800100336db4db6db8d36db00000000001d36ca0000000000000000],
-  ["kingdom_16_lady_6","Ketevan","Ketevan",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [      itm_germanic_dress_middle_5,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003f082003650dadc49692396300000000001e57a40000000000000000],
+  ["kingdom_16_lady_1","Salome","Salome",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [      itm_germanic_dress_middle_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000ff600700d3a6256850a2e68db00000000001ca5220000000000000000],
+  ["kingdom_16_lady_2","Tsiuri","Tsiuri",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [      itm_germanic_dress_high_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000009bf0c3005671a30b0ab4e270c00000000001e189c0000000000000000],
+  ["kingdom_16_lady_3","Abeshura","Abeshura",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [itm_germanic_dress_high_2 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000330010111526cc31216c1ae400000000001f36b90000000000000000],
+  ["kingdom_16_lady_4","Balendukht","Balendukht",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16,  [    itm_germanic_dress_low_6 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000001b007004485b6d9b2bcd371a00000000001d54d20000000000000000],
+  ["kingdom_16_lady_5","Shushanik","Shushanik",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [      itm_germanic_dress_middle_4,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003800100336db4db6db8d36db00000000001d36ca0000000000000000],
+  ["kingdom_16_lady_6","Ketevan","Ketevan",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_16, [      itm_germanic_dress_middle_5,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003f082003650dadc49692396300000000001e57a40000000000000000],
 
-  ["kingdom_17_lady_1","Gogilli","Gogilli",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000c8808000a2ad9d5aa8c70b91a0000000000113adb0000000000000000],
-  ["kingdom_17_lady_2","Rotilda","Rotilda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17, [      itm_germanic_dress_high_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000070000300c36a38e252b88b8a200000000001ea9990000000000000000],
-  ["kingdom_17_lady_3","Adelinda","Adelinda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17,  [    itm_germanic_dress_middle_1, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000c8008200b14b43ed53411c92a00000000001d49140000000000000000],
-  ["kingdom_17_lady_4","Ansobrida","Ansobrida",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17,  [    itm_germanic_dress_middle_2,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000008400d1b5cb5e3289516db00000000001d471a0000000000000000],
-  ["kingdom_17_lady_5","Tederona","Tederona",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17, [      itm_germanic_dress_low_7 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000110000456da53071b8536a400000000001dc6990000000000000000],
+  ["kingdom_17_lady_1","Gogilli","Gogilli",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000c8808000a2ad9d5aa8c70b91a0000000000113adb0000000000000000],
+  ["kingdom_17_lady_2","Rotilda","Rotilda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17, [      itm_germanic_dress_high_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000070000300c36a38e252b88b8a200000000001ea9990000000000000000],
+  ["kingdom_17_lady_3","Adelinda","Adelinda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17,  [    itm_germanic_dress_middle_1, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000c8008200b14b43ed53411c92a00000000001d49140000000000000000],
+  ["kingdom_17_lady_4","Ansobrida","Ansobrida",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17,  [    itm_germanic_dress_middle_2,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000008400d1b5cb5e3289516db00000000001d471a0000000000000000],
+  ["kingdom_17_lady_5","Tederona","Tederona",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_17, [      itm_germanic_dress_low_7 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000110000456da53071b8536a400000000001dc6990000000000000000],
 
-  ["kingdom_18_lady_1","Mansuara","Mansuara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000009dc085001444355c91aa7b4d4000000000014c4a60000000000000000],
-  ["kingdom_18_lady_2","Fremosilli","Fremosilli",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fef04400156d49355142a9ccb00000000001ec8ad0000000000000000],
-  ["kingdom_18_lady_3","Senderiga","Senderiga",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18,  [    itm_germanic_dress_low_8, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000051c04500768a96ae88bca531c00000000001d9b940000000000000000],
-  ["kingdom_18_lady_4","Saruilli","Saruilli",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18,  [    itm_germanic_dress_low_1,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002c0840022b5d91b32b511acd00000000001f294d0000000000000000],
-  ["kingdom_18_lady_5","Alobrida","Alobrida",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18, [      itm_germanic_dress_low_4 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000210c300d257b75dadd8db92b00000000001db90e0000000000000000],
+  ["kingdom_18_lady_1","Mansuara","Mansuara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000009dc085001444355c91aa7b4d4000000000014c4a60000000000000000],
+  ["kingdom_18_lady_2","Fremosilli","Fremosilli",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fef04400156d49355142a9ccb00000000001ec8ad0000000000000000],
+  ["kingdom_18_lady_3","Senderiga","Senderiga",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18,  [    itm_germanic_dress_low_8, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000051c04500768a96ae88bca531c00000000001d9b940000000000000000],
+  ["kingdom_18_lady_4","Saruilli","Saruilli",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18,  [    itm_germanic_dress_low_1,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002c0840022b5d91b32b511acd00000000001f294d0000000000000000],
+  ["kingdom_18_lady_5","Alobrida","Alobrida",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_18, [      itm_germanic_dress_low_4 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000210c300d257b75dadd8db92b00000000001db90e0000000000000000],
 
-  ["kingdom_19_lady_1","Waerhild","Waerhild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000d050040031973d8a92e34caed00000000001cb51b0000000000000000],
-  ["kingdom_19_lady_2","Hounilda","Hounilda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fc800100842ea91b99b85c08b00000000001e16dd0000000000000000],
-  ["kingdom_19_lady_3","Eaba","Eaba",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19,  [    itm_germanic_dress_middle_3, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000003d50c400d250990d21c4ac65e00000000001e53210000000000000000],
-  ["kingdom_19_lady_4","Erkengota","Erkengota",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19,  [    itm_germanic_dress_high_3,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002b100004375d09c6636e585300000000000957540000000000000000],
-  ["kingdom_19_lady_5","Osgyth","Osgyth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000001050020043a6e4dc5936b2cea00000000001cc9240000000000000000],
+  ["kingdom_19_lady_1","Waerhild","Waerhild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000d050040031973d8a92e34caed00000000001cb51b0000000000000000],
+  ["kingdom_19_lady_2","Hounilda","Hounilda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fc800100842ea91b99b85c08b00000000001e16dd0000000000000000],
+  ["kingdom_19_lady_3","Eaba","Eaba",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19,  [    itm_germanic_dress_middle_3, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000003d50c400d250990d21c4ac65e00000000001e53210000000000000000],
+  ["kingdom_19_lady_4","Erkengota","Erkengota",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19,  [    itm_germanic_dress_high_3,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002b100004375d09c6636e585300000000000957540000000000000000],
+  ["kingdom_19_lady_5","Osgyth","Osgyth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000001050020043a6e4dc5936b2cea00000000001cc9240000000000000000],
 
-  ["kingdom_20_lady_1","Theodelinde","Theodelinde",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20, [itm_germanic_dress_middle_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000121040062a89cecad27726eb00000000001dc92a0000000000000000],
-  ["kingdom_20_lady_2","Adela","Adela",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000d91002001290ada352265c59c00000000001ed4a20000000000000000],
-  ["kingdom_20_lady_3","Wavin","Wavin",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20,  [    itm_germanic_dress_middle_3, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000068408200c48e3b0d5e376acd300000000001cc55d0000000000000000],
-  ["kingdom_20_lady_4","Ideswif","Ideswif",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20,  [    itm_germanic_dress_middle_4,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000026108500a68936ed72c8755630000000000011c9c0000000000000000],
-  ["kingdom_20_lady_5","Olburgis","Olburgis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20,  [    itm_germanic_dress_middle_5,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000f10400c17246e28cc9394a100000000001e36b30000000000000000],
+  ["kingdom_20_lady_1","Theodelinde","Theodelinde",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20, [itm_germanic_dress_middle_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000121040062a89cecad27726eb00000000001dc92a0000000000000000],
+  ["kingdom_20_lady_2","Adela","Adela",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20, [      itm_germanic_dress_middle_2 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000d91002001290ada352265c59c00000000001ed4a20000000000000000],
+  ["kingdom_20_lady_3","Wavin","Wavin",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20,  [    itm_germanic_dress_middle_3, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000068408200c48e3b0d5e376acd300000000001cc55d0000000000000000],
+  ["kingdom_20_lady_4","Ideswif","Ideswif",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20,  [    itm_germanic_dress_middle_4,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000026108500a68936ed72c8755630000000000011c9c0000000000000000],
+  ["kingdom_20_lady_5","Olburgis","Olburgis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_20,  [    itm_germanic_dress_middle_5,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000f10400c17246e28cc9394a100000000001e36b30000000000000000],
 
-  ["kingdom_21_lady_1","Sunigilda","Sunigilda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_21, [itm_germanic_dress_high_3 , itm_germanic_f_cloak_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000420c300a552c6a22a58db4e300000000001d364c0000000000000000],
+  ["kingdom_21_lady_1","Sunigilda","Sunigilda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_21, [itm_germanic_dress_high_3 , itm_germanic_f_cloak_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000420c300a552c6a22a58db4e300000000001d364c0000000000000000],
 
-  ["kingdom_22_lady_1","Comitessa Leocadia","Leocadia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22, [      itm_roman_noble_dress_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000df20070013ae92db7746db6db00000000001db56b0000000000000000],
-  ["kingdom_22_lady_2","Comitessa Talmudia","Talmudia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000083f00700238d36db6db6db6db00000000001db6db0000000000000000],
-  ["kingdom_22_lady_3","Comitessa Nepia","Nepia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22, [itm_roman_noble_dress_3 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000004f4000006254b474d18694cdc00000000001d485b0000000000000000],
-  ["kingdom_22_lady_4","Comitessa Carvilia","Carvilia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22,  [    itm_roman_noble_dress_4 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000340c50063a4a534494d648f400000000001fc7710000000000000000],
-  ["kingdom_22_lady_5","Comitessa Papiria","Papiria",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22, [      itm_roman_noble_dress_sleeveless_3,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002708700b569a49a50c70a66300000000001e545c0000000000000000],
+  ["kingdom_22_lady_1","Comitessa Leocadia","Leocadia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22, [      itm_roman_noble_dress_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000df20070013ae92db7746db6db00000000001db56b0000000000000000],
+  ["kingdom_22_lady_2","Comitessa Talmudia","Talmudia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000083f00700238d36db6db6db6db00000000001db6db0000000000000000],
+  ["kingdom_22_lady_3","Comitessa Nepia","Nepia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22, [itm_roman_noble_dress_3 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000004f4000006254b474d18694cdc00000000001d485b0000000000000000],
+  ["kingdom_22_lady_4","Comitessa Carvilia","Carvilia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22,  [    itm_roman_noble_dress_4 ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000340c50063a4a534494d648f400000000001fc7710000000000000000],
+  ["kingdom_22_lady_5","Comitessa Papiria","Papiria",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_22, [      itm_roman_noble_dress_sleeveless_3,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002708700b569a49a50c70a66300000000001e545c0000000000000000],
 
-  ["kingdom_23_lady_1","Nikara","Nikara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000097f00600113dd6e27fc49369200000000001ca34a0000000000000000],
-  ["kingdom_23_lady_2","Ell","Ell",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000e330870073da58a46b38e632e00000000001d52990000000000000000],
-  ["kingdom_23_lady_3","Sifka","Sifka",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fff00700b13d54d27fc49369200000000001eb2e20000000000000000],
-  ["kingdom_23_lady_4","Rika","Rika",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23,  [    itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000002ff0c60033bdc967ffc46391c00000000001eb4cb0000000000000000],
-  ["kingdom_23_lady_5","Kreka","Kreka",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000006ba0c700a65dc967ffc46391c00000000001eb4db0000000000000000],
-  ["kingdom_23_lady_6","Carkota","Carkota",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000017a0c70073b5c9127fc0e272300000000001eb56b0000000000000000],
-  ["kingdom_23_lady_7","Emese","Emese",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23,  [    itm_brown_dress,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002e0c70076adab1a69fa156da00000000001e57850000000000000000],
-  ["kingdom_23_lady_8","Amalindis","Amalindis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23,  [    itm_brown_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002a101002194265b8e3b0c4ec00000000001dc5130000000000000000],
+  ["kingdom_23_lady_1","Nikara","Nikara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000097f00600113dd6e27fc49369200000000001ca34a0000000000000000],
+  ["kingdom_23_lady_2","Ell","Ell",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000e330870073da58a46b38e632e00000000001d52990000000000000000],
+  ["kingdom_23_lady_3","Sifka","Sifka",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fff00700b13d54d27fc49369200000000001eb2e20000000000000000],
+  ["kingdom_23_lady_4","Rika","Rika",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23,  [    itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000002ff0c60033bdc967ffc46391c00000000001eb4cb0000000000000000],
+  ["kingdom_23_lady_5","Kreka","Kreka",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000006ba0c700a65dc967ffc46391c00000000001eb4db0000000000000000],
+  ["kingdom_23_lady_6","Carkota","Carkota",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000017a0c70073b5c9127fc0e272300000000001eb56b0000000000000000],
+  ["kingdom_23_lady_7","Emese","Emese",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23,  [    itm_brown_dress,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002e0c70076adab1a69fa156da00000000001e57850000000000000000],
+  ["kingdom_23_lady_8","Amalindis","Amalindis",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_23,  [    itm_brown_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002a101002194265b8e3b0c4ec00000000001dc5130000000000000000],
 
-  ["kingdom_24_lady_1","Tamar","Tamar",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000ffc08000d56cc55a87471a35b00000000001eb7220000000000000000],
-  ["kingdom_24_lady_2","Elene","Elene",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000cbf00200c3b1f5226a395c96300000000001d32d40000000000000000],
-  ["kingdom_24_lady_3","Makvala","Makvala",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24, [itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000003be08100e56958662f39158e100000000001ebb340000000000000000],
-  ["kingdom_24_lady_4","Gulisa","Gulisa",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24,  [    itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003f00500d5adc462893c934a500000000001d39a40000000000000000],
-  ["kingdom_24_lady_5","Rusudani","Rusudani",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003f08001042da6d271899a66b00000000001d435c0000000000000000],
+  ["kingdom_24_lady_1","Tamar","Tamar",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000ffc08000d56cc55a87471a35b00000000001eb7220000000000000000],
+  ["kingdom_24_lady_2","Elene","Elene",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000cbf00200c3b1f5226a395c96300000000001d32d40000000000000000],
+  ["kingdom_24_lady_3","Makvala","Makvala",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24, [itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000003be08100e56958662f39158e100000000001ebb340000000000000000],
+  ["kingdom_24_lady_4","Gulisa","Gulisa",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24,  [    itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003f00500d5adc462893c934a500000000001d39a40000000000000000],
+  ["kingdom_24_lady_5","Rusudani","Rusudani",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_24, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003f08001042da6d271899a66b00000000001d435c0000000000000000],
 
-  ["kingdom_25_lady_1","Aseneth","Aseneth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000cff0080021692765c9151a6db00000000001d25530000000000000000],
-  ["kingdom_25_lady_2","Mari","Mari",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000008bf0080031692aa5c915196db00000000001d25530000000000000000],
-  ["kingdom_25_lady_3","Iesousanya","Iesousanya",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [itm_red_dress ,     itm_nomad_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003f0080043459715d11b1992300000000001cb5930000000000000000],
+  ["kingdom_25_lady_1","Aseneth","Aseneth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000cff0080021692765c9151a6db00000000001d25530000000000000000],
+  ["kingdom_25_lady_2","Mari","Mari",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000008bf0080031692aa5c915196db00000000001d25530000000000000000],
+  ["kingdom_25_lady_3","Iesousanya","Iesousanya",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [itm_red_dress ,     itm_nomad_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003f0080043459715d11b1992300000000001cb5930000000000000000],
 
-  ["kingdom_26_lady_1","Haddey","Haddey",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_26, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000037f0080031692765c915196db00000000001d25530000000000000000],
+  ["kingdom_26_lady_1","Haddey","Haddey",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_26, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000037f0080031692765c915196db00000000001d25530000000000000000],
 
-  ["kingdom_27_lady_1","Maiosara","Maiosara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fd3103008372d95c65169ac63000000000012c3180000000000000000],
-  ["kingdom_27_lady_2","Alda","Alda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000ca70c500b051a4aea6379b85900000000000cc6e30000000000000000],
-  ["kingdom_27_lady_3","Amage","Amage",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27, [itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000045c08300e192a52a5245ec66400000000001cd56e0000000000000000],
-  ["kingdom_27_lady_4","Storena","Storena",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27,  [    itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000200c500b1ab74d389672459200000000001ea34e0000000000000000],
-  ["kingdom_27_lady_5","Borena","Borena",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000006080003276495b3256d3ce200000000001cb11b0000000000000000],
+  ["kingdom_27_lady_1","Maiosara","Maiosara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fd3103008372d95c65169ac63000000000012c3180000000000000000],
+  ["kingdom_27_lady_2","Alda","Alda",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000ca70c500b051a4aea6379b85900000000000cc6e30000000000000000],
+  ["kingdom_27_lady_3","Amage","Amage",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27, [itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000045c08300e192a52a5245ec66400000000001cd56e0000000000000000],
+  ["kingdom_27_lady_4","Storena","Storena",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27,  [    itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000200c500b1ab74d389672459200000000001ea34e0000000000000000],
+  ["kingdom_27_lady_5","Borena","Borena",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_27, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000006080003276495b3256d3ce200000000001cb11b0000000000000000],
 
-  ["kingdom_29_lady_1","Eadwyn","Eadwyn",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_high_1, itm_germanic_f_cloak_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000000400954915297aaadd90c00000000001c22480000000000000000],
-  ["kingdom_29_lady_2","Leofgifu","Leofgifu",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_1, itm_germanic_f_cloak_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000000000500a54915117da85590c00000000001c52480000000000000000],
-  ["kingdom_29_lady_3","Sigrith","Sigrith",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19,  [    itm_germanic_dress_middle_2, itm_germanic_f_cloak_3, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000048400200f25097217da91590c00000000001d724a0000000000000000],
-  ["kingdom_29_lady_4","Frethild","Frethild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19,  [    itm_germanic_dress_middle_3,  itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000005cb00300225097117da91590c00000000001d724a0000000000000000],
-  ["kingdom_29_lady_5","Modthryth","Modthryth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_4 , itm_germanic_f_cloak_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fcb0000042d097117da91590c00000000001e724a0000000000000000],
-  ["kingdom_29_lady_6","Aelfwyn","Aelfwyn",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000090b0010042d097117da91590c00000000001e724a0000000000000000],
-  ["kingdom_29_lady_7","Guthrun","Guthrun",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_low_4 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000090b0040062d097117da91590c00000000001e724a0000000000000000],
+  ["kingdom_29_lady_1","Eadwyn","Eadwyn",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_high_1, itm_germanic_f_cloak_3 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000000400954915297aaadd90c00000000001c22480000000000000000],
+  ["kingdom_29_lady_2","Leofgifu","Leofgifu",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_1, itm_germanic_f_cloak_1 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000000000500a54915117da85590c00000000001c52480000000000000000],
+  ["kingdom_29_lady_3","Sigrith","Sigrith",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19,  [    itm_germanic_dress_middle_2, itm_germanic_f_cloak_3, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000048400200f25097217da91590c00000000001d724a0000000000000000],
+  ["kingdom_29_lady_4","Frethild","Frethild",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19,  [    itm_germanic_dress_middle_3,  itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000005cb00300225097117da91590c00000000001d724a0000000000000000],
+  ["kingdom_29_lady_5","Modthryth","Modthryth",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_4 , itm_germanic_f_cloak_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fcb0000042d097117da91590c00000000001e724a0000000000000000],
+  ["kingdom_29_lady_6","Aelfwyn","Aelfwyn",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_middle_5 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000090b0010042d097117da91590c00000000001e724a0000000000000000],
+  ["kingdom_29_lady_7","Guthrun","Guthrun",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_19, [      itm_germanic_dress_low_4 ,   itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000090b0040062d097117da91590c00000000001e724a0000000000000000],
 
-  ["kingdom_32_lady_1","Cairenn","Cairenn",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_32, [      itm_germanic_dress_low_5,     itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000a2708100d3733a5c55b6ec89400000000001252220000000000000000],
-  ["kingdom_32_lady_2","Edana","Edana",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_32, [      itm_germanic_dress_low_6,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000a2a0810111b5b6cb5a92a46e600000000000e58630000000000000000],
-  ["kingdom_32_lady_3","Cinnia","Cinnia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_32, [      itm_germanic_dress_low_7,     itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003b103004391c949ba312e895000000000009d6d40000000000000000],
-  ["kingdom_32_lady_4","Eithne","Eithne",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_32, [      itm_germanic_dress_low_8,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000002b084005149b8e227b733ca300000000000a56920000000000000000],
+  ["kingdom_32_lady_1","Cairenn","Cairenn",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_32, [      itm_germanic_dress_low_5,     itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000a2708100d3733a5c55b6ec89400000000001252220000000000000000],
+  ["kingdom_32_lady_2","Edana","Edana",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_32, [      itm_germanic_dress_low_6,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000a2a0810111b5b6cb5a92a46e600000000000e58630000000000000000],
+  ["kingdom_32_lady_3","Cinnia","Cinnia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_32, [      itm_germanic_dress_low_7,     itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003b103004391c949ba312e895000000000009d6d40000000000000000],
+  ["kingdom_32_lady_4","Eithne","Eithne",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_32, [      itm_germanic_dress_low_8,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000002b084005149b8e227b733ca300000000000a56920000000000000000],
 
-  ["kingdom_36_lady_1","Dukht-anosh","Dukht-anosh",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_36, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000097f00600113dd6e27fc49369200000000001ca34a0000000000000000],
+  ["kingdom_36_lady_1","Dukht-anosh","Dukht-anosh",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_36, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000097f00600113dd6e27fc49369200000000001ca34a0000000000000000],
 
-  ["kingdom_36_lady_2","Ralik","Ralik",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_36, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000097f00600113dd6e27fc49369200000000001ca34a0000000000000000],
-  ["kingdom_36_lady_3","Wiraz-finz","Wiraz-finz",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_36, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000e330870073da58a46b38e632e00000000001d52990000000000000000],
+  ["kingdom_36_lady_2","Ralik","Ralik",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_36, [      itm_brown_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000097f00600113dd6e27fc49369200000000001ca34a0000000000000000],
+  ["kingdom_36_lady_3","Wiraz-finz","Wiraz-finz",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_36, [      itm_green_dress,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000e330870073da58a46b38e632e00000000001d52990000000000000000],
 
 
 #madsci rebel kingdom ladies will be disabled at start
-  ["rebel_kingdom_1_lady_1","Sabina","Sabina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_1, [      itm_roman_noble_dress_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
-  ["rebel_kingdom_1_lady_2","Camilla","Camilla",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_1, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
-  ["rebel_kingdom_2_lady_1","Aurelia","Aurelia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_2, [      itm_roman_noble_dress_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
-  ["rebel_kingdom_2_lady_2","Balbina","Balbina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_2, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
-  ["rebel_kingdom_3_lady_1","Decima","Decima",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_3, [      itm_roman_noble_dress_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
-  ["rebel_kingdom_3_lady_2","Antonia","Antonia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_3, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["rebel_kingdom_1_lady_1","Sabina","Sabina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_1, [      itm_roman_noble_dress_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
+  ["rebel_kingdom_1_lady_2","Camilla","Camilla",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_1, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["rebel_kingdom_2_lady_1","Aurelia","Aurelia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_2, [      itm_roman_noble_dress_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
+  ["rebel_kingdom_2_lady_2","Balbina","Balbina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_2, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["rebel_kingdom_3_lady_1","Decima","Decima",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_3, [      itm_roman_noble_dress_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
+  ["rebel_kingdom_3_lady_2","Antonia","Antonia",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_rebel_kingdom_3, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
 
-  ["kingdom_31_lady_1","Arpineh","Arpineh",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_31, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
-  ["kingdom_31_lady_2","Zarmantoukht","Zarmantoukht",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_31, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
-  ["kingdom_31_lady_3","Mariyam","Mariyam",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_31, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
-  ["kingdom_31_lady_4","Zepour","Zepour",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_31, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_31_lady_1","Arpineh","Arpineh",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_31, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
+  ["kingdom_31_lady_2","Zarmantoukht","Zarmantoukht",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_31, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_31_lady_3","Mariyam","Mariyam",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_31, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000fb7000002371b711bec91b8db00000000001dc7140000000000000000],
+  ["kingdom_31_lady_4","Zepour","Zepour",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_31, [      itm_roman_noble_dress_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
 
-  ["kingdom_33_lady_1","Alina","Alina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_33, [      itm_germanic_dress_middle_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
-  ["kingdom_33_lady_2","Zora","Zora",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_33, [      itm_germanic_dress_low_4,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
-  ["kingdom_34_lady_1","Ziva","Ziva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_34, [      itm_germanic_dress_low_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
-  ["kingdom_34_lady_2","Sonja","Sonja",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_34, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_33_lady_1","Alina","Alina",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_33, [      itm_germanic_dress_middle_1,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_33_lady_2","Zora","Zora",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_33, [      itm_germanic_dress_low_4,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_34_lady_1","Ziva","Ziva",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_34, [      itm_germanic_dress_low_2,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_34_lady_2","Sonja","Sonja",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_34, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
 
-  ["kingdom_35_lady_1","Kara","Kara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_35, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
-  ["kingdom_35_lady_2","Yaga","Yaga",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_35, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
-  ["kingdom_35_lady_3","Kizor","Kizor",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_35, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
-  ["kingdom_35_lady_4","Ichak","Ichak",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_35, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_35_lady_1","Kara","Kara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_35, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_35_lady_2","Yaga","Yaga",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_35, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_35_lady_3","Kizor","Kizor",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_35, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
+  ["kingdom_35_lady_4","Ichak","Ichak",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_35, [      itm_germanic_dress_low_6,       itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007ef0010043adb923d7491b8db00000000001dc6d40000000000000000],
   # Fictional adult daughter; normal courtship and marriage.
-  ["kingdom_37_lady_1", "Hind", "Hind",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_37, [itm_red_dress ,     itm_nomad_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003f0080043459715d11b1992300000000001cb5930000000000000000],
+  ["kingdom_37_lady_1", "Hind", "Hind",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_37, [itm_red_dress ,     itm_nomad_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003f0080043459715d11b1992300000000001cb5930000000000000000],
   # Fictional adult daughter; normal courtship and marriage.
-  ["kingdom_37_lady_2", "Layla", "Layla",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_37,  [    itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000000200c500b1ab74d389672459200000000001ea34e0000000000000000],
+  ["kingdom_37_lady_2", "Layla", "Layla",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_37,  [    itm_red_dress ,     itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000000200c500b1ab74d389672459200000000001ea34e0000000000000000],
 
   # Fictional adult Nubian daughters, added solely for gameplay. No new male lords.
-  ["kingdom_25_lady_4","Mnipilde","Mnipilde",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [itm_green_dress, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000008bf0080031692aa4c915196db00000000001d25530000000000000000],
-  ["kingdom_25_lady_5","Asta","Asta",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [itm_red_dress, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000003f0080043459714d11b1992300000000001cb5930000000000000000],
-  ["kingdom_26_lady_2","Mara","Mara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_26, [itm_brown_dress, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x000000037f0080031692765d915196db00000000001d25530000000000000000],
-  ["kingdom_26_lady_3","Idan","Idan",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_26, [itm_green_dress, itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x0000000cff0080021692765d9151a6db00000000001d25530000000000000000],
+  ["kingdom_25_lady_4","Mnipilde","Mnipilde",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [itm_green_dress, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000008bf0080031692aa4c915196db00000000001d25530000000000000000],
+  ["kingdom_25_lady_5","Asta","Asta",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_25, [itm_red_dress, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000003f0080043459714d11b1992300000000001cb5930000000000000000],
+  ["kingdom_26_lady_2","Mara","Mara",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_26, [itm_brown_dress, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x000000037f0080031692765d915196db00000000001d25530000000000000000],
+  ["kingdom_26_lady_3","Idan","Idan",tf_hero|tf_female|tf_unmoveable_in_party_window,0,reserved,fac_kingdom_26, [itm_green_dress, itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x0000000cff0080021692765d9151a6db00000000001d25530000000000000000],
 #KING COMPANIONS START HERE
 
   ["king_companion_1","Alpin", "Alpin", tf_hero, 0, reserved,  fac_kingdom_5, [itm_marcos_1, itm_sword_viking_2_small, itm_augsburg_1_helmet, itm_pictish_mail_8, itm_pictish_tunic_8, itm_ankle_boots, itm_tab_shield_small_round_c],     knight_attrib_1,wp(150),knight_skills_1, 0x00000001b90972c45a9d6928948638e300000000001153580000000000000000],
   ["king_companion_2","Hormidac", "Hormidac", tf_hero, 0, reserved,  fac_kingdom_23, [itm_hun_rich_horse_1, itm_kaftan_hunnic_4,  itm_kaftan_lamellar_5,itm_nomad_boots,  itm_heavy_greaves, itm_kalhkni_helmet_1,  itm_leather_gloves,  itm_djurso_spatha, itm_tab_shield_small_round_c, itm_niya_bow_2, itm_khergit_arrows],     knight_attrib_1,wp(150),knight_skills_1|knows_power_draw_4, 0x0000000bb108a106556d6ad54c8a4c5c00000000001e36c50000000000000000],
   ["king_companion_3","Duptun", "Duptun", tf_hero, 0, reserved,  fac_kingdom_23, [itm_hun_rich_horse_1, itm_kaftan_hunnic_4,  itm_kaftan_lamellar_5,itm_nomad_boots,  itm_heavy_greaves, itm_kalhkni_helmet_1,  itm_leather_gloves,  itm_djurso_spatha, itm_tab_shield_small_round_c, itm_niya_bow_2, itm_khergit_arrows],     knight_attrib_1,wp(150),knight_skills_1|knows_power_draw_4, 0x000000003704c3c636d48a96e349c6ca00000000001cb9240000000000000000],
-  ["king_companion_4","Pharsman-Pharuki", "Pharsman-Pharuki", tf_hero, 0, reserved,  fac_kingdom_16, [itm_niseansas_3, itm_sassanid_mail_15,itm_samad_sword, itm_heavy_greaves, itm_mace_3, itm_tab_shield_small_round_c, itm_sassanid_helmet_mail_2, itm_sarranid_decorated_boots, itm_persian_tunic_15],     knight_attrib_1,wp(150),knight_skills_1, 0x0000000a310c83ca44dd69b923cd34f100000000000ed4b40000000000000000],
+  ["king_companion_4","Pharsman-Pharuki", "Pharsman-Pharuki", tf_hero, 0, reserved,  fac_kingdom_16, [itm_niseansas_3, itm_sassanid_mail_15,itm_samad_sword, itm_heavy_greaves, itm_mace_3, itm_tab_shield_small_round_c, itm_sassanid_helmet_mail_2, itm_sarranid_decorated_boots, itm_persian_tunic_15],     knight_attrib_1,wp(150),override_skills(knight_skills_1, knows_riding_4), 0x0000000a310c83ca44dd69b923cd34f100000000000ed4b40000000000000000],
 
   ["king_companion_5", "Tribunus Domesticorum Glycerius", "Glycerius", tf_hero, 0, reserved, fac_kingdom_1, [itm_iberian_warhorse_roman_1, itm_coptic_tunic_10, itm_deurne_campagi_2, itm_common_mail_long_5_cloak, itm_iatrus_2, itm_sword_viking_3_small, itm_tab_shield_small_round_c], knight_attrib_1, wp(190), knight_skills_2, 0x000000063400308246db6da8db6db6db00000000001db6d60000000000000000],
   ["king_companion_6", "Tribunus Flavius Illus", "Flavius Illus", tf_hero, 0, reserved, fac_kingdom_2, [itm_iberian_warhorse_roman_1, itm_coptic_tunic_10, itm_deurne_campagi_2, itm_common_mail_long_5_cloak, itm_iatrus_2, itm_sword_viking_3_small, itm_tab_shield_small_round_c], knight_attrib_1, wp(190), knight_skills_2, 0x00000006b500208246db6da8cb6db6da00000000001db6e50000000000000000],
@@ -5020,11 +5044,11 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    def_attrib|level(4),wp(60),knows_common,vaegir_face1, vaegir_face2],
   ["fugitive","Nervous Man","Nervous Men",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,
    [itm_sword_medieval_a]+tunics_generic_1+shoes_generic,
-   def_attrib|str_24|agi_25|level(20),wp(180),knows_common|knows_power_throw_6|knows_power_strike_6|knows_ironflesh_9,man_face_1, man_face_old_2],
+   override_attributes(def_attrib, str_24, agi_25, level(20)),wp(180),knows_common|knows_power_throw_6|knows_power_strike_6|knows_ironflesh_9,man_face_1, man_face_old_2],
 
   ["belligerent_drunk","Belligerent Drunk","Belligerent Drunks",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,
    [itm_wrapping_boots,itm_ankle_boots,itm_khergit_leather_boots,itm_hunter_boots,itm_fur_hat,itm_leather_cap,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_long_seax_1]+tunics_generic_1+tunics_generic_2, #seax
-   def_attrib_lvl_13|str_20|agi_8|level(15),wp_one_handed(180),knows_common|knows_power_strike_4|knows_ironflesh_9,  bandit_face1, bandit_face2],
+   override_attributes(def_attrib_lvl_13, str_20, agi_8, level(15)),wp_one_handed(180),knows_common|knows_power_strike_4|knows_ironflesh_9,  bandit_face1, bandit_face2],
 
   ["hired_assassin","Hired Assassin","Hired Assassin",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners, #they look like belligerent drunks, but have swords
    [itm_wrapping_boots,itm_ankle_boots,itm_khergit_leather_boots,itm_hunter_boots,itm_fur_hat,itm_leather_cap,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_sword_medieval_a]+tunics_generic_1+tunics_generic_2,
@@ -5032,15 +5056,15 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
   ["fight_promoter","Rough-Looking Character","Rough-Looking Character",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,
    [itm_wrapping_boots,itm_leather_cap,itm_sword_medieval_a]+tunics_generic_1+tunics_generic_2,
-   def_attrib|str_20|agi_16|level(20),wp(180),knows_common|knows_power_strike_5|knows_ironflesh_3,    bandit_face1, bandit_face2],
+   override_attributes(def_attrib, str_20, agi_16, level(20)),wp(180),knows_common|knows_power_strike_5|knows_ironflesh_3,    bandit_face1, bandit_face2],
 
   ["spy","Ordinary Townsman","Ordinary Townsmen", tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse,0,0,fac_neutral,
    [itm_sword_medieval_a,itm_wrapping_boots,itm_leather_gloves]+tunics_generic_1+tunics_generic_2+horses_roman_1,
-   def_attrib|agi_11|level(20),wp(130),knows_common,man_face_1, man_face_2],
+   override_attributes(def_attrib, agi_11, level(20)),wp(130),knows_common,man_face_1, man_face_2],
 
   ["spy_partner","Unremarkable Townsman","Unremarkable Townsmen", tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse,0,0,fac_neutral,
    [itm_sword_medieval_a,itm_wrapping_boots,itm_leather_gloves]+tunics_generic_1+tunics_generic_2+horses_roman_1,
-   def_attrib|agi_11|level(10),wp(130),knows_common,vaegir_face1, vaegir_face2],
+   override_attributes(def_attrib, agi_11, level(10)),wp(130),knows_common,vaegir_face1, vaegir_face2],
 
    ["nurse_for_lady","Nurse","Nurse",tf_female|tf_guarantee_armor,0,reserved,fac_commoners,
    [itm_robe,itm_wrapping_boots],
@@ -5060,13 +5084,13 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    def_attrib|level(19),wp_melee(105),knows_common|knows_ironflesh_5|knows_shield_4|knows_power_strike_5|knows_athletics_4,swadian_face_middle_1, swadian_face_old_2],
   ["swadian_man_at_arms_multiplayer_ai","Swadian Man at Arms","Swadian Men at Arms",tf_mounted|tf_guarantee_all_wo_ranged,0,0,fac_kingdom_1,
    [],
-   def_attrib|level(19),wp_melee(100),knows_common|knows_riding_4|knows_ironflesh_4|knows_shield_4|knows_power_strike_4|knows_athletics_1,germanic_face_1, germanic_face_2],
+   def_attrib|level(19),wp_melee(100),override_skills(knows_common, knows_riding_4, knows_ironflesh_4, knows_shield_4, knows_power_strike_4, knows_athletics_1),germanic_face_1, germanic_face_2],
   ["vaegir_archer_multiplayer_ai","Vaegir Archer","Vaegir Archers",tf_guarantee_all,0,0,fac_kingdom_2,
    [],
-   def_attrib|str_12|level(19),wp_melee(70)|wp_archery(110),knows_ironflesh_4|knows_power_draw_5|knows_athletics_6|knows_shield_2,germanic_face_1, germanic_face_2],
+   override_attributes(def_attrib, str_12, level(19)),wp_melee(70)|wp_archery(110),knows_ironflesh_4|knows_power_draw_5|knows_athletics_6|knows_shield_2,germanic_face_1, germanic_face_2],
   ["vaegir_spearman_multiplayer_ai","Vaegir Spearman","Vaegir Spearmen",tf_guarantee_all_wo_ranged,0,0,fac_kingdom_2,
    [],
-   def_attrib|str_12|level(19),wp_melee(90),knows_ironflesh_4|knows_athletics_6|knows_power_throw_3|knows_power_strike_3|knows_shield_2,germanic_face_1, germanic_face_2],
+   override_attributes(def_attrib, str_12, level(19)),wp_melee(90),knows_ironflesh_4|knows_athletics_6|knows_power_throw_3|knows_power_strike_3|knows_shield_2,germanic_face_1, germanic_face_2],
   ["vaegir_horseman_multiplayer_ai","Vaegir Horseman","Vaegir Horsemen",tf_mounted|tf_guarantee_all_wo_ranged,0,0,fac_kingdom_2,
    [],
    def_attrib|level(19),wp(100),knows_riding_4|knows_ironflesh_4|knows_power_strike_4|knows_shield_3,germanic_face_1, germanic_face_2],
@@ -5075,7 +5099,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    def_attrib|level(19),wp(100),knows_riding_4|knows_power_strike_1|knows_power_draw_4|knows_power_throw_2|knows_ironflesh_1|knows_horse_archery_1,khergit_face_middle_1, khergit_face_older_2],
   ["khergit_veteran_horse_archer_multiplayer_ai","Khergit Horse Archer","Khergit Horse Archers",tf_mounted|tf_guarantee_all,0,0,fac_kingdom_3,
    [],
-   def_attrib|level(19),wp(90)|wp_archery(100),knows_riding_6|knows_power_draw_5|knows_shield_2|knows_horse_archery_5,khergit_face_middle_1, khergit_face_older_2],
+   def_attrib|level(19),override_proficiencies(wp(90), wp_archery(100)),knows_riding_6|knows_power_draw_5|knows_shield_2|knows_horse_archery_5,khergit_face_middle_1, khergit_face_older_2],
   ["khergit_lancer_multiplayer_ai","Khergit Lancer","Khergit Lancers",tf_guarantee_all_wo_ranged,0,0,fac_kingdom_3,
    [],
    def_attrib|level(19),wp(100),knows_riding_7|knows_power_strike_2|knows_power_draw_4|knows_power_throw_2|knows_ironflesh_1|knows_horse_archery_1,khergit_face_middle_1, khergit_face_older_2],
@@ -5087,7 +5111,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    def_attrib|level(19),wp(100),knows_riding_5|knows_ironflesh_2|knows_power_strike_2|knows_shield_1|knows_horse_archery_2|knows_power_throw_3,nord_face_young_1, nord_face_older_2],
   ["nord_archer_multiplayer_ai","Nord Archer","Nord Archers",tf_guarantee_all,0,0,fac_kingdom_4,
    [],
-   def_attrib|str_11|level(19),wp_melee(80)|wp_archery(110),knows_ironflesh_4|knows_power_strike_2|knows_shield_1|knows_power_draw_5|knows_athletics_6,germanic_face_1, germanic_face_2],
+   override_attributes(def_attrib, str_11, level(19)),wp_melee(80)|wp_archery(110),knows_ironflesh_4|knows_power_strike_2|knows_shield_1|knows_power_draw_5|knows_athletics_6,germanic_face_1, germanic_face_2],
   ["rhodok_veteran_crossbowman_multiplayer_ai","Rhodok Crossbowman","Rhodok Crossbowmen",tf_guarantee_all,0,0,fac_kingdom_5,
    [],
    def_attrib|level(19),wp_melee(100)|wp_crossbow(120),knows_common|knows_ironflesh_4|knows_shield_5|knows_power_strike_3|knows_athletics_6,rhodok_face_middle_1, rhodok_face_older_2],
@@ -5100,13 +5124,13 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    def_attrib|level(19),wp(100),knows_riding_5|knows_ironflesh_2|knows_power_strike_2|knows_shield_1|knows_horse_archery_2|knows_power_throw_3,rhodok_face_young_1, rhodok_face_older_2],
   ["sarranid_infantry_multiplayer_ai","Sarranid Infantry","Sarranid Infantries",tf_guarantee_shield|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet,0,0,fac_kingdom_6,
    [],
-   def_attrib|level(20),wp_melee(105),knows_common|knows_riding_3|knows_ironflesh_2|knows_shield_3,swadian_face_middle_1, swadian_face_old_2],
+   def_attrib|level(20),wp_melee(105),override_skills(knows_common, knows_riding_3, knows_ironflesh_2, knows_shield_3),swadian_face_middle_1, swadian_face_old_2],
   ["sarranid_archer_multiplayer_ai","Sarranid Archer","Sarranid Archers",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_kingdom_6,
    [],
-   def_attrib|level(19),wp_melee(90)|wp_archery(100),knows_common|knows_riding_2|knows_ironflesh_1,germanic_face_1, germanic_face_2],
+   def_attrib|level(19),wp_melee(90)|wp_archery(100),override_skills(knows_common, knows_riding_2, knows_ironflesh_1),germanic_face_1, germanic_face_2],
   ["sarranid_horseman_multiplayer_ai","Sarranid Horseman","Sarranid Horsemen",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_shield,0,0,fac_kingdom_6,
    [],
-   def_attrib|level(20),wp_melee(100),knows_common|knows_riding_4|knows_ironflesh_2|knows_shield_2|knows_power_strike_3,germanic_face_1, germanic_face_2],
+   def_attrib|level(20),wp_melee(100),override_skills(knows_common, knows_riding_4, knows_ironflesh_2, knows_shield_2, knows_power_strike_3),germanic_face_1, germanic_face_2],
 
 
 
@@ -5126,10 +5150,10 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 #   def_attrib_multiplayer|level(20),wp_melee(100)|wp_crossbow(120),knows_common_multiplayer|knows_riding_4|knows_shield_3|knows_ironflesh_3|knows_horse_archery_2|knows_power_strike_3|knows_athletics_2|knows_shield_2,germanic_face_1, germanic_face_2],
   ["vaegir_archer_multiplayer","Vaegir Archer","Vaegir Archers",tf_guarantee_all,0,0,fac_kingdom_2,
    [],
-   str_14 | agi_14 |def_attrib_multiplayer|str_12|level(19),wpe(80,150,60,80),knows_common_multiplayer|knows_ironflesh_2|knows_power_draw_7|knows_athletics_3|knows_shield_2|knows_riding_1,germanic_face_1, germanic_face_2],
+   override_attributes(str_14, agi_14, def_attrib_multiplayer, str_12, level(19)),wpe(80,150,60,80),knows_common_multiplayer|knows_ironflesh_2|knows_power_draw_7|knows_athletics_3|knows_shield_2|knows_riding_1,germanic_face_1, germanic_face_2],
   ["vaegir_spearman_multiplayer","Vaegir Spearman","Vaegir spearman",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_ranged|tf_guarantee_shield,0,0,fac_kingdom_2,
    [],
-   str_15 | agi_15 |def_attrib_multiplayer|str_12|level(19),wpex(110,100,130,30,50,120),knows_common_multiplayer|knows_ironflesh_4|knows_shield_2|knows_power_throw_3|knows_power_strike_4|knows_athletics_6|knows_riding_1,germanic_face_1, germanic_face_2],
+   override_attributes(str_15, agi_15, def_attrib_multiplayer, str_12, level(19)),wpex(110,100,130,30,50,120),knows_common_multiplayer|knows_ironflesh_4|knows_shield_2|knows_power_throw_3|knows_power_strike_4|knows_athletics_6|knows_riding_1,germanic_face_1, germanic_face_2],
   ["vaegir_horseman_multiplayer","Vaegir Horseman","Vaegir Horsemen",tf_mounted|tf_guarantee_all,0,0,fac_kingdom_2,
    [],
    str_16 | agi_15 |def_attrib_multiplayer|level(19),wpe(110,90,60,110),knows_common_multiplayer|knows_riding_5|knows_ironflesh_4|knows_power_strike_3|knows_shield_3|knows_power_throw_4|knows_horse_archery_1,germanic_face_1, germanic_face_2],
@@ -5144,7 +5168,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    str_15 | agi_14 |def_attrib_multiplayer|level(21),wp(115),knows_common_multiplayer|knows_riding_6|knows_ironflesh_3|knows_power_throw_3|knows_shield_4|knows_power_strike_3|knows_athletics_4,khergit_face_middle_1, khergit_face_older_2],
   ["nord_archer_multiplayer","Nord Archer","Nord Archers",tf_guarantee_all,0,0,fac_kingdom_4,
    [],
-   str_15 | agi_14 |def_attrib_multiplayer|str_11|level(15),wpe(90,150,60,80),knows_common_multiplayer|knows_ironflesh_2|knows_power_strike_2|knows_shield_3|knows_power_draw_5|knows_athletics_3|knows_riding_1,germanic_face_1, germanic_face_2],
+   override_attributes(str_15, agi_14, def_attrib_multiplayer, str_11, level(15)),wpe(90,150,60,80),knows_common_multiplayer|knows_ironflesh_2|knows_power_strike_2|knows_shield_3|knows_power_draw_5|knows_athletics_3|knows_riding_1,germanic_face_1, germanic_face_2],
   ["nord_veteran_multiplayer","Nord Huscarl","Nord Huscarls",tf_guarantee_all,0,0,fac_kingdom_4,
    [],
    str_17 | agi_15 |def_attrib_multiplayer|level(24),wpex(110,135,100,40,60,140),knows_common_multiplayer|knows_ironflesh_4|knows_power_strike_5|knows_power_throw_4|knows_athletics_6|knows_shield_3|knows_riding_1,nord_face_young_1, nord_face_older_2],
@@ -5162,10 +5186,10 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    str_15 | agi_15 |def_attrib_multiplayer|level(20),wp(100),knows_common_multiplayer|knows_riding_4|knows_ironflesh_3|knows_shield_3|knows_power_strike_3|knows_power_throw_1|knows_athletics_3,rhodok_face_middle_1, rhodok_face_older_2],
   ["sarranid_archer_multiplayer","Sarranid Archer","Sarranid Archers",tf_guarantee_all,0,0,fac_kingdom_6,
    [],
-   str_15 | agi_16 |def_attrib_multiplayer|str_12|level(19),wpe(80,150,60,80),knows_common_multiplayer|knows_ironflesh_4|knows_power_draw_5|knows_athletics_3|knows_shield_2|knows_riding_1|knows_weapon_master_1,germanic_face_1, germanic_face_2],
+   override_attributes(str_15, agi_16, def_attrib_multiplayer, str_12, level(19)),wpe(80,150,60,80),knows_common_multiplayer|knows_ironflesh_4|knows_power_draw_5|knows_athletics_3|knows_shield_2|knows_riding_1|knows_weapon_master_1,germanic_face_1, germanic_face_2],
   ["sarranid_footman_multiplayer","Sarranid Footman","Sarranid footman",tf_guarantee_all,0,0,fac_kingdom_6,
    [],
-   str_14 | agi_15 |def_attrib_multiplayer|str_12|level(19),wpex(110,100,130,30,50,120),knows_common_multiplayer|knows_ironflesh_4|knows_shield_2|knows_power_throw_3|knows_power_strike_4|knows_athletics_6|knows_riding_1,germanic_face_1, germanic_face_2],
+   override_attributes(str_14, agi_15, def_attrib_multiplayer, str_12, level(19)),wpex(110,100,130,30,50,120),knows_common_multiplayer|knows_ironflesh_4|knows_shield_2|knows_power_throw_3|knows_power_strike_4|knows_athletics_6|knows_riding_1,germanic_face_1, germanic_face_2],
   ["sarranid_mamluke_multiplayer","Sarranid Mamluke","Sarranid Mamluke",tf_mounted|tf_guarantee_all,0,0,fac_kingdom_6,
    [],
    str_15 | agi_14 |def_attrib_multiplayer|level(19),wpe(110,90,60,110),knows_common_multiplayer|knows_riding_5|knows_ironflesh_3|knows_power_strike_2|knows_shield_3|knows_power_throw_2|knows_weapon_master_1,germanic_face_1, germanic_face_2],
@@ -5185,37 +5209,37 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
   ["quick_battle_troop_1","Majorianus","Majorianus", tf_hero,0,0,fac_kingdom_1,
    [itm_nisean_cataphract_1, (itm_roman_squamata_emperor,imod_lordly), itm_roman_greaves_6, itm_tab_shield_small_round_c, itm_arabian_sword_d, itm_berk_helmet],
-   knight_attrib_5|level(30),wpex(280,260,250,100,100,100),knows_riding_5|knows_athletics_6|knows_shield_6|knows_weapon_master_6|knows_power_strike_5|knows_ironflesh_8,0x000000060e002045345250369369b4db00000000001d36e20000000000000000],
+   override_attributes(knight_attrib_5, level(30)),wpex(280,260,250,100,100,100),knows_riding_5|knows_athletics_6|knows_shield_6|knows_weapon_master_6|knows_power_strike_5|knows_ironflesh_8,0x000000060e002045345250369369b4db00000000001d36e20000000000000000],
   ["quick_battle_troop_2","Ardaric","Ardaric", tf_hero,0,0,fac_kingdom_1,
    [itm_east_germ_warhorse_4, itm_simple_shoes, itm_rich_mail_3, itm_pannonhalma_spatha, itm_tab_shield_round_e, itm_kalhkni_helmet_1],
-   knight_attrib_5|level(30),wpex(300,260,270,100,100,100),knows_riding_4|knows_athletics_6|knows_shield_6|knows_weapon_master_6|knows_power_strike_8|knows_ironflesh_7,0x0000000b960063c9329c6ab4db69a6db00000000001db6e10000000000000000],
+   override_attributes(knight_attrib_5, level(30)),wpex(300,260,270,100,100,100),knows_riding_4|knows_athletics_6|knows_shield_6|knows_weapon_master_6|knows_power_strike_8|knows_ironflesh_7,0x0000000b960063c9329c6ab4db69a6db00000000001db6e10000000000000000],
   ["quick_battle_troop_3","Attila","Attila", tf_hero,0,0,fac_kingdom_1,
    [itm_heavy_lance,itm_khergit_bow,itm_khergit_arrows,itm_sword_khergit_1,itm_turaevo_helmet,itm_kaftan_lamellar_1,itm_heavy_greaves,itm_hun_rich_horse_3],
-   knight_attrib_5|level(30),wpex(250,200,260,200,200,200),knows_riding_8|knows_athletics_4|knows_shield_3|knows_weapon_master_4|knows_power_strike_5|knows_ironflesh_7|knows_power_draw_6|knows_horse_archery_8,0x000000019600c3cb5295aa431d6924d200000000001d36b80000000000000000],
+   override_attributes(knight_attrib_5, level(30)),wpex(250,200,260,200,200,200),knows_riding_8|knows_athletics_4|knows_shield_3|knows_weapon_master_4|knows_power_strike_5|knows_ironflesh_7|knows_power_draw_6|knows_horse_archery_8,0x000000019600c3cb5295aa431d6924d200000000001d36b80000000000000000],
   ["quick_battle_troop_4","Flavius Stilicho","Flavius Stilicho", tf_hero,0,0,fac_kingdom_1,
    [itm_nisean_cataphract_2,itm_deurne_campagi_greaves_3,(itm_roman_scale_6,imod_lordly),itm_berk_helmet,itm_arabian_sword_b,itm_heavy_lance,itm_tab_shield_round_e],
-   knight_attrib_5|level(28),wpex(280,250,280,100,100,100),knows_riding_6|knows_athletics_5|knows_shield_4|knows_weapon_master_5|knows_power_strike_7|knows_ironflesh_8,0x000000088000308256dab258a38db6db00000000001db6e30000000000000000],
+   override_attributes(knight_attrib_5, level(28)),wpex(280,250,280,100,100,100),knows_riding_6|knows_athletics_5|knows_shield_4|knows_weapon_master_5|knows_power_strike_7|knows_ironflesh_8,0x000000088000308256dab258a38db6db00000000001db6e30000000000000000],
   ["quick_battle_troop_5","Flavius Aetius","Flavius Aetius", tf_hero,0,0,fac_kingdom_1,
    [itm_deurne_campagi_greaves_1,(itm_roman_scale_5,imod_lordly),itm_augsburg_1_helmet,itm_sword_khergit_4,itm_late_roman_spear_2,itm_war_darts,itm_round_shield_roman_5],
-   knight_attrib_5|level(28),wpex(290,250,230,200,200,200),knows_athletics_7|knows_shield_8|knows_weapon_master_5|knows_power_throw_5|knows_power_strike_6|knows_ironflesh_10,0x0000000aff009002445a91b89b6db6e300000000001db68a0000000000000000],
+   override_attributes(knight_attrib_5, level(28)),wpex(290,250,230,200,200,200),knows_athletics_7|knows_shield_8|knows_weapon_master_5|knows_power_throw_5|knows_power_strike_6|knows_ironflesh_10,0x0000000aff009002445a91b89b6db6e300000000001db68a0000000000000000],
   ["quick_battle_troop_6","Radagaisus","Radagaisus", tf_hero,0,0,fac_kingdom_1,
    [itm_east_germ_warhorse_4,itm_ankle_boots,itm_rich_mail_9,itm_intercisa_helmet_gilded_1,itm_light_lance,itm_sword_viking_3,itm_tab_shield_small_round_c],
-   knight_attrib_4|level(26),wpex(300,200,300,100,100,100),knows_riding_6|knows_athletics_5|knows_weapon_master_4|knows_power_strike_7|knows_ironflesh_6,0x0000000a800060452b1a95aae49134db00000000001db6ea0000000000000000],
+   override_attributes(knight_attrib_4, level(26)),wpex(300,200,300,100,100,100),knows_riding_6|knows_athletics_5|knows_weapon_master_4|knows_power_strike_7|knows_ironflesh_6,0x0000000a800060452b1a95aae49134db00000000001db6ea0000000000000000],
   ["quick_battle_troop_7","Hunimund","Hunimund", tf_hero,0,0,fac_kingdom_1,
    [itm_simple_shoes,itm_rich_mail_6,itm_fernpass_helmet_1,itm_leather_gloves,itm_tab_shield_round_d,itm_angon_1,itm_hunimund_axe],
-   knight_attrib_4|level(25),wpex(250,300,200,100,100,100),knows_athletics_6|knows_shield_3|knows_weapon_master_5|knows_power_throw_7|knows_power_strike_9|knows_ironflesh_5,0x0000000905004084549c652a9b4dbadb00000000001d36ea0000000000000000],
+   override_attributes(knight_attrib_4, level(25)),wpex(250,300,200,100,100,100),knows_athletics_6|knows_shield_3|knows_weapon_master_5|knows_power_throw_7|knows_power_strike_9|knows_ironflesh_5,0x0000000905004084549c652a9b4dbadb00000000001d36ea0000000000000000],
   ["quick_battle_troop_8","Arbogast","Arbogast", tf_hero,0,0,fac_kingdom_1,
    [itm_westger_warhorse_1,itm_deurne_campagi_greaves_3,itm_common_mail_short_1_cloak,itm_leather_gloves,itm_sword_viking_3,itm_tab_shield_small_round_c,itm_gultlingen_helmet_plume,itm_war_spear,itm_angon_2],
-   knight_attrib_4|level(23),wpex(220,150,210,85,100,130),knows_riding_2|knows_athletics_5|knows_shield_2|knows_weapon_master_4|knows_power_draw_2|knows_power_throw_4|knows_power_strike_2|knows_ironflesh_2,0x0000000006040188355b6d951b6db6db00000000001db6db0000000000000000],
+   override_attributes(knight_attrib_4, level(23)),wpex(220,150,210,85,100,130),knows_riding_3|knows_athletics_5|knows_shield_2|knows_weapon_master_4|knows_power_draw_2|knows_power_throw_4|knows_power_strike_2|knows_ironflesh_2,0x0000000006040188355b6d951b6db6db00000000001db6db0000000000000000],
   ["quick_battle_troop_9","Beowulf ","Beowulf ", tf_hero,0,0,fac_kingdom_1,
    [itm_wrapping_boots,itm_rich_mail_11,itm_burgh_helmet_2,itm_sword_viking_c_long,itm_war_spear,itm_angon_1,itm_round_shield_germanic_5],
    def_attrib_lvl_25|level(26),wpex(300,300,270,100,80,115),knows_athletics_7|knows_shield_2|knows_weapon_master_5|knows_power_throw_6|knows_power_strike_6|knows_ironflesh_5,0x000000000000450946da6daaac9132db00000000001db6dc0000000000000000],
   ["quick_battle_troop_10","Vakhtang","Vakhtang", tf_hero,0,0,fac_kingdom_1,
    [itm_niseansas_cata_4,itm_heavy_greaves,itm_caucasian_cataphract_2,itm_sassanid_cataphract_helmet_1,itm_ingushetia_spatha,itm_strong_bow,itm_barbed_arrows,itm_tab_shield_small_round_c],
-   knight_attrib_4|level(24),wpex(220,150,230,140,100,100),knows_riding_8|knows_weapon_master_4|knows_power_strike_5|knows_ironflesh_6|knows_shield_3,0x000000001e00710244da91b8e36db4db00000000001db6db0000000000000000],
+   override_attributes(knight_attrib_4, level(24)),wpex(220,150,230,140,100,100),override_skills(knows_riding_8|knows_weapon_master_4|knows_power_strike_5|knows_ironflesh_6|knows_shield_3, knows_power_draw_3),0x000000001e00710244da91b8e36db4db00000000001db6db0000000000000000],
   ["quick_battle_troop_11","Peroz I","Peroz I", tf_hero,0,0,fac_kingdom_1,
    [itm_nisean_royal_3,itm_emperor_armor_c,itm_heavy_greaves,itm_sassanid_helmet_shah,itm_ingushetia_spatha,itm_tab_shield_small_round_c],
-   knight_attrib_5|level(28),wpex(240,160,300,100,100,100),knows_riding_7|knows_shield_5|knows_weapon_master_4|knows_power_strike_6|knows_ironflesh_7,0x000000002300b0c348db71b8eb95c6db00000000001db6e20000000000000000],
+   override_attributes(knight_attrib_5, level(28)),wpex(240,160,300,100,100,100),knows_riding_7|knows_shield_5|knows_weapon_master_4|knows_power_strike_6|knows_ironflesh_7,0x000000002300b0c348db71b8eb95c6db00000000001db6e20000000000000000],
   ["quick_battle_troops_end","{!}quick_battle_troops_end","{!}quick_battle_troops_end", 0, 0, 0, fac_kingdom_5, [], 0, 0, 0, 0, 0],
 
   ["tutorial_fighter_1","Novice Fighter","Fighters",tf_hero,0,0,fac_kingdom_2,
@@ -5232,19 +5256,19 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    def_attrib|level(16),wp_melee(110),knows_athletics_1|knows_ironflesh_3|knows_power_strike_2|knows_shield_2,0x000000089910324a495175324949671800000000001cd8ab0000000000000000, vaegir_face_older_2],
   ["tutorial_archer_1","Archer","Archers",tf_guarantee_ranged|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_kingdom_2,
    [itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_wrapping_boots,itm_old_spangenhelm_3],
-   def_attrib|str_12|level(19),wp_melee(70)|wp_archery(110),knows_ironflesh_1|knows_power_draw_2|knows_athletics_2|knows_power_throw_1,germanic_face_1, germanic_face_2],
+   override_attributes(def_attrib, str_12, level(19)),wp_melee(70)|wp_archery(110),knows_ironflesh_1|knows_power_draw_2|knows_athletics_2|knows_power_throw_1,germanic_face_1, germanic_face_2],
   ["tutorial_master_archer","Archery Trainer","Archery Trainer",tf_hero,0,0,fac_kingdom_2,
    [itm_tunic_5,itm_nomad_boots],
-   def_attrib|str_12|level(19),wp_melee(70)|wp_archery(110),knows_ironflesh_1|knows_power_draw_2|knows_athletics_2|knows_power_throw_1,0x0000000ea508540642f34d461d2d54a300000000001d5d9a0000000000000000, vaegir_face_older_2],
+   override_attributes(def_attrib, str_12, level(19)),wp_melee(70)|wp_archery(110),knows_ironflesh_1|knows_power_draw_2|knows_athletics_2|knows_power_throw_1,0x0000000ea508540642f34d461d2d54a300000000001d5d9a0000000000000000, vaegir_face_older_2],
   ["tutorial_rider_1","Rider","{!}Vaegir Knights",tf_mounted|tf_guarantee_boots|tf_guarantee_gloves|tf_guarantee_armor|tf_guarantee_helmet|tf_guarantee_horse|tf_guarantee_shield,0,0,fac_kingdom_2,
    [itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_wrapping_boots,itm_leather_gloves]+horses_roman_1,
    def_attrib|level(24),wp(130),knows_riding_4|knows_shield_2|knows_ironflesh_3|knows_power_strike_2,vaegir_face_middle_1, vaegir_face_older_2],
   ["tutorial_rider_2","Horse archer","{!}Khergit Horse Archers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_ranged|tf_guarantee_horse,0,0,fac_kingdom_3,
    [itm_tunic_1,itm_tunic_2,itm_tunic_3,itm_wrapping_boots,itm_rozhdestvensky_helmet_leather]+horses_hunnic_1,
-   def_attrib|level(14),wp(80)|wp_archery(110),knows_riding_5|knows_power_draw_3|knows_ironflesh_1|knows_horse_archery_4|knows_power_throw_1,khergit_face_young_1, khergit_face_older_2],
+   def_attrib|level(14),override_proficiencies(wp(80), wp_archery(110)),knows_riding_5|knows_power_draw_3|knows_ironflesh_1|knows_horse_archery_4|knows_power_throw_1,khergit_face_young_1, khergit_face_older_2],
   ["tutorial_master_horseman","Riding Trainer","Riding Trainer",tf_hero,0,0,fac_kingdom_2,
    [itm_kaftan_alan_3,itm_nomad_boots],
-   def_attrib|str_12|level(19),wp_melee(70)|wp_archery(110),knows_ironflesh_1|knows_power_draw_2|knows_athletics_2|knows_power_throw_1,0x0000000ea0084140478a692894ba185500000000001d4af30000000000000000, vaegir_face_older_2],
+   override_attributes(def_attrib, str_12, level(19)),wp_melee(70)|wp_archery(110),knows_ironflesh_1|knows_power_draw_2|knows_athletics_2|knows_power_throw_1,0x0000000ea0084140478a692894ba185500000000001d4af30000000000000000, vaegir_face_older_2],
 
   ["swadian_merchant", "Merchant of Dhirim", "{!}Prominent", tf_hero|tf_randomize_face, 0, reserved, fac_kingdom_1, [], def_attrib|level(2),wp(20),knows_common, man_face_1, man_face_2],
   ["vaegir_merchant", "Merchant of Khundan", "{!}Prominent", tf_hero|tf_randomize_face, 0, reserved, fac_kingdom_2, [], def_attrib|level(2),wp(20),knows_common, man_face_1, man_face_2],
@@ -5275,17 +5299,17 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   ["garamantian_king","Tikfarin","Tikfarin",tf_hero, no_scene, reserved, fac_minor_garamantians,[itm_sword_khergit_4,itm_war_spear,itm_wrapping_boots,itm_garamantian_king_scale,itm_african_band_1],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(160)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5,0x0000000c7f0130885a9b4ac96bb1272500000000001e371b0000000000000000],
   ["dani_king","Gramr Skjoldungr","Gramr Skjoldungr",tf_hero, no_scene, reserved, fac_minor_dani,[itm_khergit_leather_boots,itm_danish_king_mail,itm_danish_king_mace,itm_gultlingen_helmet_plume,itm_round_shield_germanic_5],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(160)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5,0x00000001bf0000823adb6db6db6db6db00000000001db6dd0000000000000000],
   ["bosphoran_king","Basileus Amospados II","Amospados II",tf_hero, no_scene, reserved, fac_minor_bosphoran,[itm_deurne_campagi_2,itm_457_scale_hauberk_7,itm_kishpek_helmet_mail,itm_pannonhalma_spatha,itm_niya_bow_2,itm_khergit_arrows],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(180)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5|knows_power_draw_5,0x000000097c00608f54956ed6e355b6db00000000001db6910000000000000000],
-  ["abagasian_king","Xobas","Xobas",tf_hero, no_scene, reserved, fac_minor_abagasians,[itm_sassanid_cavalry_boots_2,itm_kaftan_lamellar_9,itm_kishpek_helmet_mail,itm_djurso_spatha,itm_niya_bow_2,itm_khergit_arrows],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(180)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5,0x00000001b20032885b956ac8696db6db00000000001db72d0000000000000000],
+  ["abagasian_king","Xobas","Xobas",tf_hero, no_scene, reserved, fac_minor_abagasians,[itm_sassanid_cavalry_boots_2,itm_kaftan_lamellar_9,itm_kishpek_helmet_mail,itm_djurso_spatha,itm_niya_bow_2,itm_khergit_arrows],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(180)|wp_crossbow(130)|wp_firearm(130),override_skills(knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5, knows_power_draw_3),0x00000001b20032885b956ac8696db6db00000000001db72d0000000000000000],
   ["tauri_king","Dandaxarthos","Dandaxarthos",tf_hero, no_scene, reserved, fac_minor_tauri,[itm_hunter_boots,itm_common_mail_long_2_cloak,itm_iatrus_2,itm_tetraxitae_spatha,itm_concave_shield_blue_1],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(180)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5,0x000000065100810b5a558ec84ab6d51a00000000001ec6f90000000000000000],
   ["augundzi_king","Svipdagr","Svipdagr",tf_hero, no_scene, reserved, fac_minor_augundzi,[itm_obenaltendorf_shoes_1,itm_rich_mail_4_cloak,itm_gultlingen_helmet_plume,itm_evebo_spatha,itm_concave_shield_germanic_20],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(160)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5,0x000000094000450b5d536a2a698d22dc00000000001d36aa0000000000000000],
   ["vidivarii_king","Gaisalaiks","Gaisalaiks",tf_hero, no_scene, reserved, fac_minor_vidivarii,[itm_obenaltendorf_shoes_2,itm_common_mail_long_8_cloak,itm_intercisa_helmet_rich_3,itm_hunnic_spatha,itm_concave_shield_germanic_13,itm_niya_bow_2,itm_roman_arrows_2],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(160)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5|knows_power_draw_5,0x00000005e40063c75a5256bb636dbb2b00000000001f36d20000000000000000],
   ["frisian_king","Finn Folcwalding","Finn Folcwalding",tf_hero, no_scene, reserved, fac_minor_frisians,[itm_obenaltendorf_shoes_1,itm_rich_mail_10_cloak,itm_intercisa_helmet_rich_plume_3,itm_sword_khergit_3,itm_concave_shield_germanic_21,itm_war_spear_2],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(160)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5,0x000000062900648354948a38aa51badb00000000001db72d0000000000000000],
-  ["vascones_king","Elerius","Elerius",tf_hero, no_scene, reserved, fac_minor_vascones,[itm_deurne_campagi_2,itm_rich_mail_8_cloak,itm_refitted_ridge_helmet_2,itm_samson_spatha_2_rich,itm_concave_shield_roman_2,itm_throwing_spears],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(160)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5,0x0000000bae0030855b5b6e58b34daada00000000001e36e90000000000000000],
+  ["vascones_king","Elerius","Elerius",tf_hero, no_scene, reserved, fac_minor_vascones,[itm_deurne_campagi_2,itm_rich_mail_8_cloak,itm_refitted_ridge_helmet_2,itm_samson_spatha_2_rich,itm_concave_shield_roman_2,itm_throwing_spears],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(160)|wp_crossbow(130)|wp_firearm(130),override_skills(knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5, knows_power_throw_2),0x0000000bae0030855b5b6e58b34daada00000000001e36e90000000000000000],
   ["gallaeci_king","Gabinus","Gabinus",tf_hero, no_scene, reserved, fac_minor_gallaeci,[itm_deurne_campagi_6,itm_rich_mail_9_cloak,itm_augsburg_1_helmet,itm_indesheim_spatha_rich,itm_concave_shield_roman_6],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(160)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5,0x00000009ed00500754da6dca635a331400000000001db6d50000000000000000],
   ["onoguroi_king",  "Atalgar",  "Atalgar",  tf_hero, 0,reserved,  fac_minor_onoguroi,[itm_hun_rich_horse_3,itm_kaftan_hunnic_6,itm_leather_boots,itm_heavy_greaves,itm_kaftan_lamellar_6,itm_pannonhalma_spatha,itm_heavy_lance,itm_kalhkni_helmet_1], knight_attrib_5,wp_one_handed(300)|wp_two_handed(300)|wp_polearm(280)|wp_archery(200)|wp_crossbow(100)|wp_throwing(200)|wp_firearm(100),knight_skills_5|knows_trainer_6, 0x000000002e10a14936ed95491b4dca1b00000000000d73640000000000000000],
   ["saraguroi_king",  "Ilterish",  "Ilterish",  tf_hero, 0,reserved,  fac_minor_saraguroi,[itm_hun_rich_horse_3,itm_kaftan_hunnic_3,itm_leather_boots,itm_heavy_greaves,itm_kaftan_lamellar_3,itm_heavy_lance,itm_klin_yar_spatha,itm_kishpek_helmet_mail], knight_attrib_5,wp_one_handed(300)|wp_two_handed(300)|wp_polearm(280)|wp_archery(200)|wp_crossbow(100)|wp_throwing(200)|wp_firearm(100),knight_skills_5|knows_trainer_6, 0x00000008de0cb28c73154a450a563b1a00000000001cc6e90000000000000000],
-  ["kutriguroi_king",  "Bulyak",  "Bulyak",  tf_hero, 0,reserved,  fac_minor_kutriguroi,[itm_hun_rich_horse_3,itm_kaftan_hunnic_4, itm_leather_boots,itm_heavy_greaves,itm_kaftan_lamellar_4,itm_ingushetia_spatha,itm_niya_bow_2,itm_khergit_arrows,itm_khergit_arrows,itm_rozhdestvensky_helmet_mail], knight_attrib_5,wp_one_handed(300)|wp_two_handed(300)|wp_polearm(280)|wp_archery(200)|wp_crossbow(100)|wp_throwing(200)|wp_firearm(100),knight_skills_5|knows_trainer_6, 0x000000002d00a284472a69d4cd52e93300000000001144d30000000000000000],
-  ["sabiroi_king",  "Gostun",  "Gostun",  tf_hero, 0,reserved,  fac_minor_sabiroi,[itm_hun_rich_horse_3,itm_kaftan_eastern_2,itm_leather_boots,itm_heavy_greaves,itm_kaftan_lamellar_13,itm_battle_axe,itm_niya_bow_2,itm_khergit_arrows,itm_khergit_arrows,itm_tarasovo_helmet_1], knight_attrib_5,wp_one_handed(300)|wp_two_handed(300)|wp_polearm(280)|wp_archery(200)|wp_crossbow(100)|wp_throwing(200)|wp_firearm(100),knight_skills_5|knows_trainer_6, 0x00000000320cd10f160c6ed6d36cc75c00000000000e3a640000000000000000],
+  ["kutriguroi_king",  "Bulyak",  "Bulyak",  tf_hero, 0,reserved,  fac_minor_kutriguroi,[itm_hun_rich_horse_3,itm_kaftan_hunnic_4, itm_leather_boots,itm_heavy_greaves,itm_kaftan_lamellar_4,itm_ingushetia_spatha,itm_niya_bow_2,itm_khergit_arrows,itm_khergit_arrows,itm_rozhdestvensky_helmet_mail], knight_attrib_5,wp_one_handed(300)|wp_two_handed(300)|wp_polearm(280)|wp_archery(200)|wp_crossbow(100)|wp_throwing(200)|wp_firearm(100),override_skills(knight_skills_5|knows_trainer_6, knows_power_draw_3), 0x000000002d00a284472a69d4cd52e93300000000001144d30000000000000000],
+  ["sabiroi_king",  "Gostun",  "Gostun",  tf_hero, 0,reserved,  fac_minor_sabiroi,[itm_hun_rich_horse_3,itm_kaftan_eastern_2,itm_leather_boots,itm_heavy_greaves,itm_kaftan_lamellar_13,itm_battle_axe,itm_niya_bow_2,itm_khergit_arrows,itm_khergit_arrows,itm_tarasovo_helmet_1], knight_attrib_5,wp_one_handed(300)|wp_two_handed(300)|wp_polearm(280)|wp_archery(200)|wp_crossbow(100)|wp_throwing(200)|wp_firearm(100),override_skills(knight_skills_5|knows_trainer_6, knows_power_draw_3), 0x00000000320cd10f160c6ed6d36cc75c00000000000e3a640000000000000000],
   
   #gallic alan kings
   ["valentia_king","Sambida","Sambida",tf_hero, no_scene, reserved, fac_minor_valentia,[itm_deurne_campagi_greaves_1,itm_common_mail_long_5,itm_kishpek_helmet_mail,itm_klin_yar_spatha],def_attrib_lvl_32|level(32),wp_one_handed(300)|wp_two_handed(300)|wp_polearm(300)|wp_throwing(280)|wp_archery(180)|wp_crossbow(130)|wp_firearm(130),knows_ironflesh_10|knows_power_strike_8|knows_shield_6|knows_athletics_6|knows_riding_5,0x00000008130c53cb424c89b66a6d2b1300000000001e36f50000000000000000],
@@ -5495,7 +5519,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
   ["onogur_leader","Hunnic Chief","Hunnic Chief",tf_hero, no_scene, reserved, fac_commoners,[itm_nomad_boots,itm_kaftan_lamellar_7,itm_sword_viking_c_long,itm_heavy_lance,itm_khergit_bow,itm_khergit_arrows,itm_hun_rich_horse_1],def_attrib_lvl_20|level(21),wp_one_handed(210)|wp_two_handed(180)|wp_polearm(200)|wp_throwing(180)|wp_archery(150),knows_ironflesh_4|knows_power_strike_5|knows_athletics_5|knows_riding_8|knows_power_draw_6|knows_horse_archery_5,0x0000000d9f0083cb555b6ec5124db6db00000000001d36ea0000000000000000],
 
-  ["wayland","Wayland the Smith","Wayland the Smith",tf_hero|tf_is_merchant, scn_waylands_smithy|entry(1), reserved, fac_commoners,[itm_leather_apron,itm_wrapping_boots],def_attrib_lvl_23|level(23),wp(200),knows_common|knows_inventory_management_10,0x00000008c400414b36db6db6db6db6db00000000001db6e20000000000000000],
+  ["wayland","Wayland the Smith","Wayland the Smith",tf_hero|tf_is_merchant, scn_waylands_smithy|entry(1), reserved, fac_commoners,[itm_leather_apron,itm_wrapping_boots],def_attrib_lvl_23|level(23),wp(200),override_skills(knows_common, knows_inventory_management_10),0x00000008c400414b36db6db6db6db6db00000000001db6e20000000000000000],
 
   ["donar_berserker","Berserker","Berserkers",tf_guarantee_helmet|tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged, no_scene, reserved, fac_commoners,[itm_jarid,itm_jarid,itm_jarid,itm_donars_club,itm_battered_mail_3,itm_wrapping_boots,itm_fernpass_helmet_1],def_attrib_lvl_30|level(30),wp(400),knows_ironflesh_10|knows_power_strike_10|knows_shield_5|knows_athletics_10|knows_power_throw_10,germanic_face_1,germanic_face_2],
 
@@ -5518,7 +5542,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
   ["mithraist_leader","Pater","Pater",tf_hero,scn_mithraeum|entry(2),reserved, fac_commoners,[itm_roman_peasant_tunic_5,itm_ankle_boots,itm_woolen_cap_2],def_attrib_lvl_20|level(19),wp(180),knows_ironflesh_6|knows_power_strike_3|knows_athletics_5,roman_face_1, roman_face_2],
 
-  ["mithras_cultist","Syndexioi","Syndexioi",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_roman_pagans,[itm_dagger] + tunics_roman_civilian + tunics_roman_peasant + tunics_roman_rich + tunics_roman_military + shoes_roman, def_attrib_lvl_18|level(17),wp(160),knows_lvl_18|knows_shield_4,roman_face_1, roman_face_2],
+  ["mithras_cultist","Syndexioi","Syndexioi",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_roman_pagans,[itm_dagger] + tunics_roman_civilian + tunics_roman_peasant + tunics_roman_rich + tunics_roman_military + shoes_roman, def_attrib_lvl_18|level(17),wp(160),override_skills(knows_lvl_18, knows_shield_4),roman_face_1, roman_face_2],
 
   ["mithraist_iniate","Julius","Julius",tf_hero, no_scene, reserved, fac_commoners,[itm_coptic_tunic_12,itm_ankle_boots],def_attrib_lvl_18|level(19),wp(180),knows_ironflesh_6|knows_power_strike_3|knows_athletics_5,roman_face_1, roman_face_2],
 
@@ -5526,7 +5550,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    [itm_club] + shoes_roman + tunics_roman_civilian + tunics_roman_peasant + pannonian_hats,
    def_attrib_lvl_18|level(17),wp(130),knows_common|knows_athletics_2|knows_power_strike_2|knows_ironflesh_2,roman_face_1, roman_face_2],
 
-  ["mithras_bandit","Mysterious Man","lol he's a bandit",tf_hero, no_scene,0, fac_outlaws,[itm_wrapping_boots,itm_battered_mail_1,(itm_intercisa_helmet_1,imod_battered),itm_battle_axe_2,itm_round_shield_gray_1],def_attrib_lvl_30|level(30),wp(230),knows_common|knows_riding_3|knows_athletics_4|knows_ironflesh_8|knows_shield_4|knows_power_throw_4,0x00000001b80032473ac49738206626b200000000001da7660000000000000000, bandit_face2],
+  ["mithras_bandit","Mysterious Man","lol he's a bandit",tf_hero, no_scene,0, fac_outlaws,[itm_wrapping_boots,itm_battered_mail_1,(itm_intercisa_helmet_1,imod_battered),itm_battle_axe_2,itm_round_shield_gray_1],def_attrib_lvl_30|level(30),wp(230),override_skills(knows_common, knows_riding_3, knows_athletics_4, knows_ironflesh_8, knows_shield_4, knows_power_throw_4),0x00000001b80032473ac49738206626b200000000001da7660000000000000000, bandit_face2],
 
   ["pilos_cultist","Mysterious Man","Mysterious Man",tf_hero,0,reserved, fac_commoners,[itm_coptic_tunic_2,itm_deurne_campagi_1,itm_pilos_helmet],def_attrib_lvl_18|level(19),wp(180),knows_ironflesh_6|knows_power_strike_3|knows_athletics_5, 0x00000006370023427f135636f5e8af2000000000001e36c20000000000000000],
 
@@ -5615,7 +5639,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
   #varying rebels, other characters
   #will revolt/challenge majorian's rule, eventually killed
-  ["tuldila","Tuldila","Tuldila",tf_hero, 0, reserved, fac_commoners,[itm_hun_rich_horse_1,itm_deurne_campagi_greaves_2,itm_kaftan_lamellar_7,itm_tab_shield_small_round_c,itm_pannonhalma_spatha,itm_niya_bow_2,itm_khergit_arrows,itm_iatrus_2],knight_attrib_5,wp_one_handed(290)|wp_two_handed(290)|wp_polearm(270)|wp_archery(190)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),knight_skills_3|knows_trainer_6, 0x00000007e700b3cc57556db3696d26db00000000001db7290000000000000000],
+  ["tuldila","Tuldila","Tuldila",tf_hero, 0, reserved, fac_commoners,[itm_hun_rich_horse_1,itm_deurne_campagi_greaves_2,itm_kaftan_lamellar_7,itm_tab_shield_small_round_c,itm_pannonhalma_spatha,itm_niya_bow_2,itm_khergit_arrows,itm_iatrus_2],knight_attrib_5,wp_one_handed(290)|wp_two_handed(290)|wp_polearm(270)|wp_archery(190)|wp_crossbow(100)|wp_throwing(100)|wp_firearm(100),override_skills(knight_skills_3|knows_trainer_6, knows_power_draw_3), 0x00000007e700b3cc57556db3696d26db00000000001db7290000000000000000],
   #collaborated in the death of Proterius, would have property seized and exiled by Leo
   ["pa_nicolaus", "Praefecti Augustales Nicolaus", "Praefecti Augustales Nicolaus", tf_hero, no_scene, 0, fac_commoners,[itm_deurne_campagi_2,itm_coptic_tunic_9,itm_arabian_sword_b],knight_attrib_5,wp(300),knight_skills_5|knows_trainer_4,0x00000008b61040c748596a48e251271200000000001d36ab0000000000000000],
   #will revolt some time between 459-470, will be killed by anagastes
@@ -5643,7 +5667,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   #riders of rohan
   ["northern_germanic_horse_archer","N. Germanic Horse Archer","N. Germanic Horse Archers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_culture_12,
    [itm_khergit_leather_boots,itm_wrapping_boots,itm_simple_shoes,itm_common_mail_short_4,itm_common_mail_short_4,itm_fernpass_helmet_1,itm_triveres_mail,itm_burgh_helmet_1,itm_woolen_cap,itm_woolen_cap_b,itm_heavy_lance,itm_khergit_bow,itm_khergit_arrows,itm_beja_spatha,itm_round_shield_roman_small_1,itm_concave_shield_germanic_small_2,itm_concave_shield_germanic_small_6,itm_concave_shield_germanic_small_7,itm_concave_shield_germanic_small_8,itm_concave_shield_germanic_small_9,itm_concave_shield_germanic_small_18]+horses_germanic_4,
-   def_attrib_lvl_25|level(25),wp_one_handed(220)|wp_two_handed(210)|wp_polearm(220)|wp_throwing(200)|wp_archery(200),knows_common|knows_riding_7|knows_power_throw_4|knows_horse_archery_7|knows_power_strike_7|knows_power_draw_7|knows_ironflesh_8,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_25|level(25),wp_one_handed(220)|wp_two_handed(210)|wp_polearm(220)|wp_throwing(200)|wp_archery(200),override_skills(knows_common, knows_riding_7, knows_power_throw_4, knows_horse_archery_7, knows_power_strike_7, knows_power_draw_7, knows_ironflesh_8),germanic_face_1, germanic_face_2],
   #secret old style roman legionaries
   ["miles_legionis","Miles Legionis","Milites Legionis",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_helmet,0,0,fac_culture_empire,
    [itm_deurne_campagi_1,itm_roman_lorum_fasciari_5,itm_roman_leather_boots_1,itm_roman_leather_boots_2,itm_roman_leather_boots_3,itm_deurne_campagi_greaves_1,itm_roman_greaves_5,itm_common_mail_short_1,itm_common_mail_short_5,itm_roman_scale_2,itm_sword_viking_3_small,itm_spiculum,itm_spiculum,itm_oval_shield_limitanei_8,itm_oval_shield_red_1,itm_florence_helmet_1],
@@ -5655,7 +5679,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   knight_attrib_5,wp(300),knows_berserker, 0x000000002a101002194265b8e3b0c4ec00000000001dc5130000000000000000],
   ["sabir_aydar",  "Aydar",  "Aydar",  tf_hero, 0,reserved,  fac_kingdom_23,
   [itm_hun_rich_horse_2,itm_kaftan_hunnic_2,itm_leather_boots,itm_kaftan_lamellar_2,itm_mace_sassanid,itm_niya_bow_2,itm_khergit_arrows,itm_kerch_lamellenhelm],
-  knight_attrib_5,wp(300),knows_berserker, 0x00000002800cc14c41156a451a563b1a00000000001d46ec0000000000000000],
+  knight_attrib_5,wp(300),override_skills(knows_berserker, knows_power_draw_3), 0x00000002800cc14c41156a451a563b1a00000000001d46ec0000000000000000],
   ["sabir_tatra",  "Tatra",  "Tatra",  tf_hero, 0,reserved,  fac_kingdom_23,
   [itm_hun_rich_horse_3,itm_kaftan_hunnic_green,itm_leather_boots,itm_kaftan_lamellar_9,itm_borok_spatha,itm_tarasovo_helmet_1],
   knight_attrib_5,wp(400),knows_berserker, 0x00000000110ce24b74ce26451a563b1a00000000001e28da0000000000000000],
@@ -5683,15 +5707,15 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 ##FINNS
   ["finn_garulf","Garulf Guthlafing","Garulf Guthlafing",tf_hero,0,0,fac_minor_frisians,
    [itm_simple_shoes,itm_common_mail_short_3_cloak,itm_fernpass_helmet_1,itm_battle_axe,itm_concave_shield_germanic_22],
-   def_attrib_lvl_25|level(25),wp_one_handed(210)|wp_two_handed(190)|wp_polearm(190)|wp_archery(120)|wp_throwing(210),knows_lvl_23|knows_shield_6|knows_power_strike_4,0x00000001a700424b5b1189286251b8e300000000001db68c0000000000000000],
+   def_attrib_lvl_25|level(25),wp_one_handed(210)|wp_two_handed(190)|wp_polearm(190)|wp_archery(120)|wp_throwing(210),override_skills(knows_lvl_23, knows_shield_6, knows_power_strike_4),0x00000001a700424b5b1189286251b8e300000000001db68c0000000000000000],
 
   ["finn_guthere","Guthere","Guthere",tf_hero,0,0,fac_minor_frisians,
    [itm_wrapping_boots,itm_tunic_rich_6_cloak,itm_woolen_cap_2,itm_round_shield_germanic_11,itm_sword_khergit_3],
-   def_attrib_lvl_25|level(25),wp_one_handed(210)|wp_two_handed(190)|wp_polearm(190)|wp_archery(120)|wp_throwing(210),knows_lvl_23|knows_shield_6|knows_power_strike_4,0x000000058f00644256536e586951b4e300000000001db6ea0000000000000000],
+   def_attrib_lvl_25|level(25),wp_one_handed(210)|wp_two_handed(190)|wp_polearm(190)|wp_archery(120)|wp_throwing(210),override_skills(knows_lvl_23, knows_shield_6, knows_power_strike_4),0x000000058f00644256536e586951b4e300000000001db6ea0000000000000000],
 
   ["finn_aethelbald","Aethelbald","Aethelbald",tf_hero,0,0,fac_minor_frisians,
    [itm_ankle_boots,itm_common_mail_short_1_cloak,itm_triveres_leather,itm_round_shield_germanic_22,itm_sword_viking_a_long],
-   def_attrib_lvl_25|level(25),wp_one_handed(210)|wp_two_handed(190)|wp_polearm(190)|wp_archery(120)|wp_throwing(210),knows_lvl_23|knows_shield_6|knows_power_strike_4,0x00000004c00020451651c248a195a49100000000001d368a0000000000000000],
+   def_attrib_lvl_25|level(25),wp_one_handed(210)|wp_two_handed(190)|wp_polearm(190)|wp_archery(120)|wp_throwing(210),override_skills(knows_lvl_23, knows_shield_6, knows_power_strike_4),0x00000004c00020451651c248a195a49100000000001d368a0000000000000000],
 
   ["finn_hildeburh","Hildeburh","Hildeburh",tf_hero|tf_female,0,0,fac_minor_frisians,
    [itm_wrapping_boots,itm_germanic_dress_middle_5,itm_germanic_f_headware_4],
@@ -5733,87 +5757,99 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
   ["dplmc_messenger","Messenger","Messengers",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_neutral,
    [itm_sword_medieval_a,itm_battered_mail_1,itm_intercisa_helmet_plume_2,itm_ankle_boots,itm_leather_gloves,itm_short_bow,itm_arrows]+horses_roman_1,
-   def_attrib_lvl_30|agi_21|int_30|cha_21|level(25),wp(130),knows_common|knows_riding_7|knows_horse_archery_5|knows_leadership_7|knows_power_draw_4,roman_face_1, roman_face_2],
+   override_attributes(def_attrib_lvl_30, agi_21, int_30, cha_21, level(25)),wp(130),override_skills(knows_common, knows_riding_7, knows_horse_archery_5, knows_leadership_7, knows_power_draw_4),roman_face_1, roman_face_2],
   ["dplmc_scout","Scout","Scouts",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_neutral,
    [itm_sword_medieval_a,itm_battered_mail_2,itm_intercisa_helmet_plume_2,itm_ankle_boots,itm_leather_gloves,itm_short_bow,itm_arrows]+horses_roman_1,
-   def_attrib_lvl_30|agi_21|int_30|cha_21|level(25),wp(130),knows_common|knows_riding_7|knows_horse_archery_5|knows_leadership_7|knows_power_draw_4,roman_face_1, roman_face_2],
+   override_attributes(def_attrib_lvl_30, agi_21, int_30, cha_21, level(25)),wp(130),override_skills(knows_common, knows_riding_7, knows_horse_archery_5, knows_leadership_7, knows_power_draw_4),roman_face_1, roman_face_2],
 # recruiter kit begin
   ["dplmc_recruiter","Recruiter","Recruiter",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_gloves|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_neutral,
    [itm_sword_medieval_a,itm_battered_mail_3,itm_intercisa_helmet_plume_2,itm_ankle_boots,itm_leather_gloves,itm_short_bow,itm_arrows]+horses_roman_1,
-   def_attrib_lvl_30|agi_21|int_30|cha_21|level(25),wp(130),knows_common|knows_riding_7|knows_horse_archery_5|knows_leadership_7|knows_power_draw_4,roman_face_1, roman_face_2],
+   override_attributes(def_attrib_lvl_30, agi_21, int_30, cha_21, level(25)),wp(130),override_skills(knows_common, knows_riding_7, knows_horse_archery_5, knows_leadership_7, knows_power_draw_4),roman_face_1, roman_face_2],
 # recruiter kit end
 
   # Historical tavern visitors (non-recruitable; not kingdom heroes).
-  ["historical_orestes", "Notarius Orestes", "Orestes", tf_hero, 0, reserved, fac_commoners, [itm_deurne_campagi_5,itm_coptic_tunic_12], str_10|agi_10|int_20|cha_18|level(18), wp(70), knows_common|knows_persuasion_3|knows_trade_3, 0x000000003800404524db6e46936db6da00000000001dc6ec0000000000000000],
-  ["historical_arvandus", "Notarius Arvandus", "Arvandus", tf_hero, 0, reserved, fac_commoners, [itm_deurne_campagi_5,itm_coptic_tunic_12], str_10|agi_10|int_20|cha_18|level(18), wp(70), knows_common|knows_persuasion_3|knows_trade_3, 0x000000006200308246db6da8db6db6db00000000001db6d60000000000000000],
-  ["historical_tonantius", "Senator Tonantius Ferreolus", "Tonantius Ferreolus", tf_hero, 0, reserved, fac_commoners, [itm_deurne_campagi_5,itm_coptic_tunic_12], str_10|agi_10|int_23|cha_21|level(22), wp(70), knows_common|knows_persuasion_4|knows_trade_3, 0x000000059400304746db6da8cb6db4da00000000001db6d80000000000000000],
+  ["historical_orestes", "Notarius Orestes", "Orestes", tf_hero, 0, reserved, fac_commoners, [itm_deurne_campagi_5,itm_coptic_tunic_12], str_10|agi_10|int_20|cha_18|level(18), wp(70), override_skills(knows_common, knows_persuasion_3, knows_trade_3), 0x000000003800404524db6e46936db6da00000000001dc6ec0000000000000000],
+  ["historical_arvandus", "Notarius Arvandus", "Arvandus", tf_hero, 0, reserved, fac_commoners, [itm_deurne_campagi_5,itm_coptic_tunic_12], str_10|agi_10|int_20|cha_18|level(18), wp(70), override_skills(knows_common, knows_persuasion_3, knows_trade_3), 0x000000006200308246db6da8db6db6db00000000001db6d60000000000000000],
+  ["historical_tonantius", "Senator Tonantius Ferreolus", "Tonantius Ferreolus", tf_hero, 0, reserved, fac_commoners, [itm_deurne_campagi_5,itm_coptic_tunic_12], str_10|agi_10|int_23|cha_21|level(22), wp(70), override_skills(knows_common, knows_persuasion_4, knows_trade_3), 0x000000059400304746db6da8cb6db4da00000000001db6d80000000000000000],
   ["historical_narsai", "Rabban Narsai", "Narsai", tf_hero, 0, reserved, fac_commoners, [itm_wrapping_boots,itm_late_roman_priest], str_10|agi_10|int_20|cha_18|level(18), wp(70), knows_common|knows_persuasion_4, 0x0000000f3600314f46da91b6636db6db00000000001db6d20000000000000000],
 
 #madsci dont move these guys, trp_jewish agitator is fake_npcs_begin and trp_no_troop is fake_npcs_end
   ["jewish_agitator","Justa","Justa",tf_hero,0,0,fac_samaritan_rebels,   [itm_wrapping_boots,itm_roman_peasant_tunic_1,itm_turban,itm_strong_hammer],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,coptic_face_1],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),coptic_face_1],
   ["armenian_agitator","Hapet Mamikonian","Hapet Mamikonian",tf_hero,0,0,fac_culture_17,   [itm_sassanid_cavalry_boots_2,itm_caucasian_scale_2,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,caucaus_face_1],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),caucaus_face_1],
   ["generic_agitator","Federicus","Federicus",tf_hero,0,0,fac_outlaws,   [itm_sassanid_cavalry_boots_2,itm_caucasian_scale_2,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,germanic_face_1],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),germanic_face_1],
   ["coptic_agitator","Menas","Menas",tf_hero,0,0,fac_coptic_rebels,   [itm_wrapping_boots,itm_roman_peasant_tunic_1,itm_turban,itm_strong_hammer],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,coptic_face_1],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),coptic_face_1],
 
 #indigenoi fake nobles
   ["indigenoi_noble_1","Masuna","Masuna",tf_hero,0,0,fac_indigenoi,   [itm_barb_cham_1,itm_sassanid_cavalry_boots_2,itm_common_mail_short_2,itm_burgh_helmet_1,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x000000001e0d950b3daa8c987489496400000000001d93390000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x000000001e0d950b3daa8c987489496400000000001d93390000000000000000],
   ["indigenoi_noble_2","Takfarin","Takfarin",tf_hero,0,0,fac_indigenoi,   [itm_barb_cham_1,itm_sassanid_cavalry_boots_2,itm_common_mail_short_2,itm_burgh_helmet_1,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x00000000150133c74b0a8bcd75e6c72d00000000001d28a50000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x00000000150133c74b0a8bcd75e6c72d00000000001d28a50000000000000000],
   ["indigenoi_noble_3","Edemon","Edemon",tf_hero,0,0,fac_indigenoi,   [itm_barb_cham_1,itm_sassanid_cavalry_boots_2,itm_common_mail_short_2,itm_burgh_helmet_1,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x0000000f210134c04b0a8bcd75e6c72d00000000001d28a50000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x0000000f210134c04b0a8bcd75e6c72d00000000001d28a50000000000000000],
   ["indigenoi_noble_4","Zamma","Zamma",tf_hero,0,0,fac_indigenoi,   [itm_barb_cham_1,itm_sassanid_cavalry_boots_2,itm_common_mail_short_2,itm_burgh_helmet_1,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x0000000d3f11448a12d40ca86276951400000000001e572b0000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x0000000d3f11448a12d40ca86276951400000000001e572b0000000000000000],
   # slav indie lord  
   ["indigenoi_noble_5","Theomar Adalulfing","Theomar Adalulfing",tf_hero,0,0,fac_indigenoi,   [itm_slav_heavy_forest_horse_2,itm_common_mail_short_2,itm_kerch_lamellenhelm_gilded,itm_hunnic_spatha,itm_obenaltendorf_shoes_2,itm_tunic_11_cloak],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x00000006220063814ae155e90bf1455a00000000000556da0000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x00000006220063814ae155e90bf1455a00000000000556da0000000000000000],
   # "polish" lord
   ["indigenoi_noble_6","Rodereic Godaberting","Rodereic Godaberting",tf_hero,0,0,fac_indigenoi, [itm_slav_heavy_forest_horse_3,itm_common_mail_short_5_cloak,itm_gultlingen_helmet_plume,itm_concave_shield_germanic_17,itm_sword_viking_2,itm_obenaltendorf_shoes_1,itm_tunic_12],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x000000060b0c108236b38e4a59553ce600000000001d389d0000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x000000060b0c108236b38e4a59553ce600000000001d389d0000000000000000],
   # dacian indie lord  
   ["indigenoi_noble_7","Mucaporis of the Carpi","Mucaporis",tf_hero,0,0,fac_indigenoi,   [itm_slav_heavy_forest_horse_1,itm_battered_mail_3_cloak,itm_breda_helmet_plume_1,itm_sword_viking_3,itm_simple_shoes,itm_tunic_13],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x00000006070890c6386471d94b33372b00000000001446d10000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x00000006070890c6386471d94b33372b00000000001446d10000000000000000],
   # finnic indie lord (jaervi)
   ["indigenoi_noble_8","Valta of the Phinnoi","Valta",tf_hero,0,0,fac_indigenoi,   [itm_slav_heavy_forest_horse_4,itm_common_mail_short_8_cloak,itm_komi_ridge_helmet_1,itm_baltic_sword_1,itm_simple_shoes,itm_tunic_rich_2],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x000000061410048b56a3ca58a385bd5900000000001632db0000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x000000061410048b56a3ca58a385bd5900000000001632db0000000000000000],
   # moskva lord
   ["indigenoi_noble_9","Kargata of the Merens","Kargata",tf_hero,0,0,fac_indigenoi,   [itm_slav_heavy_forest_horse_2,itm_battered_mail_1,itm_suvorovsky_helmet_mail,itm_tarasovo_axe_1,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x00000006160453904b544592e3199cc300000000000edb1b0000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x00000006160453904b544592e3199cc300000000000edb1b0000000000000000],
   ["indigenoi_noble_10","Amorkesos","Amorkesos",tf_hero,0,0,fac_indigenoi,   [itm_barb_cham_1,itm_sassanid_cavalry_boots_2,itm_common_mail_short_2,itm_burgh_helmet_1,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(30),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x000000001e0d950b3daa8c987489496400000000001d93390000000000000000],
+   def_attrib_lvl_13|level(30),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x000000001e0d950b3daa8c987489496400000000001d93390000000000000000],
   # naraj indie mordvin lord
   ["indigenoi_noble_11","Kanaken Picpanda","Picpanda",tf_hero,0,0,fac_indigenoi,   [itm_slav_heavy_forest_horse_2,itm_battered_mail_1,itm_suvorovsky_helmet_mail,itm_baltic_sword_1,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x00000006160453904b544592e3199cc300000000000edb1b0000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x00000006160453904b544592e3199cc300000000000edb1b0000000000000000],
    ["indigenoi_noble_12","Ahto","Ahto",tf_hero,0,0,fac_indigenoi,   [itm_slav_heavy_forest_horse_2,itm_battered_mail_1,itm_suvorovsky_helmet_mail,itm_baltic_sword_1,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x0000000ab504050a34f34b495a95a76200000000001d52a60000000000000000],
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x0000000ab504050a34f34b495a95a76200000000001d52a60000000000000000],
    
   # == MACENITE (romano-berber) lords, knights & family members ==
   ["indigenoi_macenites_king", "Ait Macen","Ait Macen", tf_hero, 0, 0, fac_indigenoi, [itm_barb_cham_1,itm_sassanid_cavalry_boots_2,itm_common_mail_short_2,itm_burgh_helmet_1,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x0000000f210134c04b0a8bcd75e6c72d00000000001d28a50000000000000000],
-  ["indigenoi_macenites_lady_1", "Taklit tin Tafouk","Taklit tin Tafouk", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi,  [itm_sarranid_lady_dress,       itm_wrapping_boots], def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007b6002004252d524cd925c89b00000000001d569d0000000000000000], # kings mother
-  ["indigenoi_macenites_lady_2", "Taziri tin Afla","Taziri tin Afla", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007fd001008168a694b15a9a91b00000000001cc4d40000000000000000], # kings wife
-  ["indigenoi_macenites_lady_3", "Tin-Ilili tam Uqerram", "Tin-Ilili tam Uqerram", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # kings sister
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x0000000f210134c04b0a8bcd75e6c72d00000000001d28a50000000000000000],
+  ["indigenoi_macenites_lady_1", "Taklit tin Tafouk","Taklit tin Tafouk", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi,  [itm_sarranid_lady_dress,       itm_wrapping_boots], def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007b6002004252d524cd925c89b00000000001d569d0000000000000000], # kings mother
+  ["indigenoi_macenites_lady_2", "Taziri tin Afla","Taziri tin Afla", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007fd001008168a694b15a9a91b00000000001cc4d40000000000000000], # kings wife
+  ["indigenoi_macenites_lady_3", "Tin-Ilili tam Uqerram", "Tin-Ilili tam Uqerram", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # kings sister
 
   ["indigenoi_macenites_noble_1","Marcus Sammac Chullamensis","Marcus Sammac", tf_hero, 0, 0, fac_indigenoi, [itm_barb_cham_1,itm_sassanid_cavalry_boots_2,itm_common_mail_short_2,itm_burgh_helmet_1,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x000000001c0064d0295bb1e29e3638de00000000000b35120000000000000000],
-  ["indigenoi_macenites_lady_4", "Domitia Salvina Maurica","Domitia Salvina Maurica", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007fd001008168a694b15a9a91b00000000001cc4d40000000000000000], # prefectus mother
-  ["indigenoi_macenites_lady_5", "Aurelia Lucilla Massyla","Aurelia Lucilla Massyla", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # prefectus wife
-  ["indigenoi_macenites_lady_6", "Cyria Marcia Chullamensis","Cyria Marcia Chullamensis", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # prefectus sister
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x000000001c0064d0295bb1e29e3638de00000000000b35120000000000000000],
+  ["indigenoi_macenites_lady_4", "Domitia Salvina Maurica","Domitia Salvina Maurica", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007fd001008168a694b15a9a91b00000000001cc4d40000000000000000], # prefectus mother
+  ["indigenoi_macenites_lady_5", "Aurelia Lucilla Massyla","Aurelia Lucilla Massyla", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # prefectus wife
+  ["indigenoi_macenites_lady_6", "Cyria Marcia Chullamensis","Cyria Marcia Chullamensis", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # prefectus sister
    
   ["indigenoi_macenites_noble_2", "Ait Baquates", "Ait Baquates",tf_hero,0,0,fac_indigenoi,   [itm_barb_cham_1,itm_sassanid_cavalry_boots_2,itm_common_mail_short_2,itm_burgh_helmet_1,itm_turban,itm_strong_hammer,itm_simple_shoes,itm_tunic_rich_7],
-   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),knows_lvl_13|knows_power_strike_4,0x000000001c01350648cc79b7146ac51c00000000001216640000000000000000],
-  ["indigenoi_macenites_lady_7", "Tadla tin Arawen", "Tadla tin Arawen", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2, 0x00000007fd001008168a694b15a9a91b00000000001cc4d40000000000000000], # lords mother
-  ["indigenoi_macenites_lady_8", "Tafoukt tan Melil", "Tafoukt tan Melil", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # lords wife
-  ["indigenoi_macenites_lady_9", "Azelma tam Ghasen", "Azelma tam Ghasen",tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),knows_common|knows_riding_2,   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # lords sister
+   def_attrib_lvl_13|level(13),wp_one_handed(210)|wp_polearm(100)|wp_firearm(150),override_skills(knows_lvl_13, knows_power_strike_4),0x000000001c01350648cc79b7146ac51c00000000001216640000000000000000],
+  ["indigenoi_macenites_lady_7", "Tadla tin Arawen", "Tadla tin Arawen", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2), 0x00000007fd001008168a694b15a9a91b00000000001cc4d40000000000000000], # lords mother
+  ["indigenoi_macenites_lady_8", "Tafoukt tan Melil", "Tafoukt tan Melil", tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # lords wife
+  ["indigenoi_macenites_lady_9", "Azelma tam Ghasen", "Azelma tam Ghasen",tf_hero|tf_female|tf_unmoveable_in_party_window, 0, reserved, fac_indigenoi, [itm_sarranid_lady_dress_b,      itm_wrapping_boots],     def_attrib|level(2),wp(50),override_skills(knows_common, knows_riding_2),   0x00000003bf0010061b5cb5d8ed75b4db00000000001e271c0000000000000000], # lords sister
 
   ##diplomacy end
   ["no_troop","_","the place",tf_hero,0,0,fac_commoners,[],0,0,0,0,0],
 ]
 
+
+# Fail the build rather than export an accidentally inflated starting skill.
+# All 42 skill fields are four-bit values; higher unused bits must be zero.
+for _troop in troops:
+  _packed_skills = _troop[10]
+  if _packed_skills < 0 or _packed_skills >> (42 * 4):
+    raise ValueError("Invalid packed skills for troop %s" % _troop[0])
+  for _skill_id in range(42):
+    _skill_value = (_packed_skills >> (_skill_id * 4)) & 0xF
+    if _skill_value > skill_base_cap_457:
+      raise ValueError("Troop %s: skill %d has level %d (cap %d)" %
+                       (_troop[0], _skill_id, _skill_value, skill_base_cap_457))
 
 #Troop upgrade declarations
 

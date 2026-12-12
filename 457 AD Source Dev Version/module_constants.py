@@ -6,6 +6,7 @@ from ID_troops import *
 
 from compiler import *
 from header_triggers import *
+from header_skills import skill_base_cap_457, skill_effective_cap_457
 ##############################################################
 # These constants are used in various files.
 # If you need to define a value that will be used in those files,
@@ -3485,6 +3486,7 @@ slot_faction_457_migration_walled = 4003
 slot_faction_457_migration_lords = 4004
 slot_faction_457_migration_list = 4010 # at most number of walled centers
 slot_troop_457_refuge_retry_hour = 166
+slot_troop_457_spouse_bonuses_granted = 167 # one-time recruitment package
 slot_party_457_orphan_since = 821 # hour + 1
 slot_party_457_neighbor_count = 822 # count + 1, zero = unbuilt
 slot_party_457_neighbor_list = 900 # higher-index geographical neighbors

@@ -1124,6 +1124,7 @@ simple_triggers = [
          (party_is_active, ":hero_party"),
 
          (store_skill_level, ":trainer_level", skl_trainer, ":troop_no"),
+         (val_clamp, ":trainer_level", 0, skill_effective_cap_457 + 1),
          (val_add, ":trainer_level", 5), #average trainer level is 3 for npc lords, worst : 0, best : 6
          (store_mul, ":xp_gain", ":trainer_level", 1000), #xp gain in two days of period for each lord, average : 8000.
 
@@ -3646,6 +3647,7 @@ simple_triggers = [
      (troop_get_inventory_capacity, ":inv_size", "trp_player"),
      #SB : add chance to prevent spoilage
      (store_skill_level, ":management", "skl_inventory_management", "trp_player"),
+     (val_clamp, ":management", 0, skill_effective_cap_457 + 1),
      (val_mul, ":management", 4),
      (val_div, ":management", 5),
      (try_for_range, ":i_slot", 10, ":inv_size"),
@@ -3919,6 +3921,7 @@ simple_triggers = [
     (is_currently_night),
     (try_begin),
       (store_skill_level, ":leadership", "skl_leadership", "trp_player"),
+      (val_clamp, ":leadership", 0, skill_effective_cap_457 + 1),
       (val_mul, ":leadership", 5),
       (store_sub, ":chance", 66, ":leadership"),
       (gt, ":chance", 0),
@@ -5410,6 +5413,7 @@ simple_triggers = [
 	(store_random_in_range, ":rng", 0, 40),
 	(eq, ":rng", 1),
 	(store_skill_level, ":skill", "skl_persuasion", "trp_player"),
+	(val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
 	(val_add, ":skill", 1),
 	(val_mul, ":skill", 4),
 	(party_get_slot, ":prosperity", "$g_encountered_party", slot_town_prosperity),
@@ -5448,6 +5452,7 @@ simple_triggers = [
 	(neq, ":religion_player", ":religion_center"),
 	(assign, ":rev_chance", 40),
 	(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+	(val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
 	(val_add, ":rev_chance", ":persuasion"),
 	(store_random_in_range, ":rng", 0, ":rev_chance"),
          (try_begin),
@@ -6543,6 +6548,7 @@ simple_triggers = [
     (is_between, "$g_constable_training_center", walled_centers_begin, walled_centers_end),
     (party_slot_eq, "$g_constable_training_center", slot_town_lord, "trp_player"),
     (store_skill_level, ":trainer_level", skl_trainer, "trp_player"),
+    (val_clamp, ":trainer_level", 0, skill_effective_cap_457 + 1),
     (val_add, ":trainer_level", 4),
     (faction_get_slot, ":quality", "$players_kingdom", dplmc_slot_faction_quality),
     (try_begin), #quantity policy

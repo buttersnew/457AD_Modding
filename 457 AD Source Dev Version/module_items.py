@@ -2361,7 +2361,7 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 
 #27-11-06 items
 ["sassanid_sword", "Sassanid Sword", [("sassanid_sword",0),("sassanid_sword_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
-1600 , weight(1.5)|abundance(60)|difficulty(7)|spd_rtng(85) | weapon_length(100)|swing_damage(33 , cut) | thrust_damage(25 ,  pierce),imodbits_sword_high, [], culture_sassanid ],
+1600 , weight(1.5)|abundance(60)|difficulty(7)|spd_rtng(85) | weapon_length(100)|swing_damage(32 , cut) | thrust_damage(25 ,  pierce),imodbits_sword_high, [], culture_sassanid ],
 
 ["hunnic_spatha_b", "Short Spatha", [("hunnic_spatha_b",0),("hunnic_spatha_b_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  1350 , weight(1.25)|abundance(60)|difficulty(0)|spd_rtng(96) | weapon_length(87)|swing_damage(32 , cut)| thrust_damage(24 ,  pierce),imodbits_sword_high, [], culture_hunnic ],
@@ -2369,17 +2369,17 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["gothic_semispatha", "Semispatha", [("gothic_semispatha",0),("gothic_semispatha_c_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  750 , weight(1)|abundance(10)|difficulty(0)|spd_rtng(99) | weapon_length(53)|swing_damage(25 , cut)| thrust_damage(21 ,  pierce),imodbits_sword_high, [], culture_gothic ],
 
-["omani_broad_spatha", "Broad Spatha", [("omani_broad_spatha",0),("omani_broad_spatha_scab", ixmesh_carry)], itp_type_two_handed_wpn| itp_two_handed|itp_primary|itp_cant_use_on_horseback, itc_greatsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
- 1200 , weight(2.35)|difficulty(8)|spd_rtng(86) | weapon_length(101)|swing_damage(37 , cut) | thrust_damage(17 ,  pierce),imodbits_sword_high, [],  culture_sassanid ],
+["omani_broad_spatha", "Broad Spatha", [("omani_broad_spatha",0),("omani_broad_spatha_scab", ixmesh_carry)], itp_merchandise|itp_type_two_handed_wpn| itp_two_handed|itp_primary|itp_cant_use_on_horseback, itc_greatsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
+ 2500 , weight(2.35)|difficulty(10)|spd_rtng(86) | weapon_length(101)|swing_damage(37 , cut) | thrust_damage(17 ,  pierce),imodbits_sword_high, [],  culture_sassanid ],
 
-["elite_spatha", "Elite Spatha", [("Pouan2",0),("Pouan2_scabbard", ixmesh_carry)], itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
-5600 , weight(1.5)|abundance(60)|difficulty(7)|spd_rtng(99) | weapon_length(89)|swing_damage(36 , cut) | thrust_damage(28 ,  pierce),imodbits_sword_high, [], culture_germanic+culture_gothic ],
+["elite_spatha", "Elite Spatha", [("Pouan2",0),("Pouan2_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
+4000 , weight(1.5)|abundance(10)|difficulty(9)|spd_rtng(99) | weapon_length(89)|swing_damage(32 , cut) | thrust_damage(25 ,  pierce),imodbits_sword_high, [], culture_germanic+culture_gothic ],
 
 ["gothic_semispatha_b", "Semispatha", [("gothic_semispatha_b",0),("gothic_semispatha_c_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  850 , weight(1)|abundance(10)|difficulty(0)|spd_rtng(97) | weapon_length(55)|swing_damage(27 , cut)| thrust_damage(22 ,  pierce),imodbits_sword_high, [], culture_gothic ],
 
 ["hunnic_narrow_seax", "Narrow Seax", [("hunnic_narrow_seax",0),("hunnic_narrow_seax_scab", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
- 450 , weight(1)|abundance(60)|difficulty(0)|spd_rtng(99) | weapon_length(43)|swing_damage(24 , cut)| thrust_damage(19 ,  pierce),imodbits_sword_high, [], culture_hunnic ],
+ 450 , weight(1)|abundance(60)|difficulty(0)|spd_rtng(99) | weapon_length(43)|swing_damage(23 , cut)| thrust_damage(19 ,  pierce),imodbits_sword_high, [], culture_hunnic ],
 
 #Spears
 
@@ -2893,7 +2893,7 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["norman_shield_7", "Round Shield", [("leathershield_small_b",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  395 , weight(2.75)|hit_points(320)|body_armor(12)|spd_rtng(90)|shield_width(32),imodbits_shield],
 ["norman_shield_8", "Round Shield", [("leathershield_small_d",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  395 , weight(2.50)|hit_points(320)| body_armor(12)|spd_rtng(90)|shield_width(32),imodbits_shield],
 ["plate_covered_round_shield", "Round Shield", [("woodenshield_small",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  395 , weight(4)|hit_points(320)|body_armor(12)|spd_rtng(90)|shield_width(32),imodbits_shield ],
-["steel_shield", "Round Shield", [("woodenshield_small_d",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  395 , weight(4)|hit_points(320)|body_armor(12)|spd_rtng(690)|shield_width(32),imodbits_shield ],
+["steel_shield", "Round Shield", [("woodenshield_small_d",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  395 , weight(4)|hit_points(320)|body_armor(12)|spd_rtng(90)|shield_width(32),imodbits_shield ],
 ["leathershield_small_b_y", "Round Shield", [("leathershield_small_b_y",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  395 , weight(4)|hit_points(320)|body_armor(12)|spd_rtng(90)|shield_width(32),imodbits_shield ],
 
 #ROUND SHIELDS - THORSBERG
@@ -3482,7 +3482,7 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["lance_of_longiunus_melee", "Lancea Longini", [("holy_lance",0)],itp_unique|itp_type_polearm|itp_can_penetrate_shield|itp_crush_through|itp_primary|itp_wooden_parry , itc_spear_upstab|itp_bonus_against_shield,
 9000 , weight(1.75)|difficulty(8)|spd_rtng(97)|swing_damage(18 , cut)|thrust_damage(35 ,  pierce)|weapon_length(180),imodbits_polearm ],
 
-["rock_of_zamb",  "Rock of Zamb", [("rock4",0)], itp_unique, 0, 1, weight(250), imodbits_none],
+["rock_of_zamb",  "Rock of Zamb", [("rock4",0)], itp_unique, 0, 1, weight(25), imodbits_none],
 
 ["axe_of_zamb",  "Axe of Zamb", [("vikingaxeb",0)], itp_unique|itp_type_two_handed_wpn| itp_two_handed|itp_primary|itp_wooden_parry|itp_unbalanced, itc_nodachi|itp_can_penetrate_shield|itcf_carry_axe_back, 1, weight(5.5)|difficulty(30)|spd_rtng(80) | weapon_length(82)|swing_damage(48 , cut) | thrust_damage(0 ,  blunt),imodbits_axe ],
 
@@ -3596,10 +3596,10 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["perfume_bottle", "Scented Oil", [("perfume_bottle",0)], itp_type_goods, 0, 500, weight(2)|abundance(100), imodbits_none ],
 #INVASION MODE END
 #invisible items
-["empty_hands","empty_hands",[("nothing_rig",0)],itp_type_hand_armor|itp_unique,0,130,weight(225)|body_armor(100)|difficulty(0),0],
-["empty_legs","empty_legs",[("nothing_rig",0)],itp_type_foot_armor|itp_unique,0,130,weight(225)|leg_armor(100)|difficulty(0),0],
-["empty_head","empty head",[("nothing_rig",0)],itp_type_head_armor|itp_unique|itp_covers_head,0,1,weight(250)|head_armor(100)|difficulty(0),0],
-["empty_body","empty body",[("nothing",0)],itp_type_body_armor|itp_unique|itp_covers_legs,0,1,weight(250)|head_armor(100)|difficulty(0),0],
+["empty_hands","empty_hands",[("nothing_rig",0)],itp_type_hand_armor|itp_unique,0,130,weight(25)|body_armor(100)|difficulty(0),0],
+["empty_legs","empty_legs",[("nothing_rig",0)],itp_type_foot_armor|itp_unique,0,130,weight(25)|leg_armor(100)|difficulty(0),0],
+["empty_head","empty head",[("nothing_rig",0)],itp_type_head_armor|itp_unique|itp_covers_head,0,1,weight(25)|head_armor(100)|difficulty(0),0],
+["empty_body","empty body",[("nothing",0)],itp_type_body_armor|itp_unique|itp_covers_legs,0,1,weight(25)|head_armor(100)|difficulty(0),0],
 
 ["animal_big","Big_Animal", [
     ("cow_a",0),("cow_b",imodbit_cracked),("cow_c",imodbit_rusty),("cow_d",imodbit_bent)],

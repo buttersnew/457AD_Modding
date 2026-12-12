@@ -2004,6 +2004,7 @@ game_menus = [
     (assign, ":party_size_limit", reg0),
 
     (store_skill_level, ":leadership", "skl_leadership", "trp_player"),
+    (val_clamp, ":leadership", 0, skill_effective_cap_457 + 1),
     (val_mul, ":leadership", 10),
     (store_attribute_level, ":charisma", "trp_player", ca_charisma),
 
@@ -3046,6 +3047,7 @@ TOTAL:  {reg5}"),
       (store_current_hours, "$g_prisoner_recruit_last_time"),
       (store_random_in_range, ":rand", 0, 100),
       (store_skill_level, ":persuasion_level", "skl_persuasion", "trp_player"),
+      (val_clamp, ":persuasion_level", 0, skill_effective_cap_457 + 1),
       (store_sub, ":reject_chance", 15, ":persuasion_level"),
       (val_mul, ":reject_chance", 4),
       (try_begin),
@@ -12834,6 +12836,7 @@ TOTAL:  {reg5}"),
 		(troop_clear_inventory, "trp_temp_troop"),
 		(try_end),
          (party_get_skill_level, ":player_party_looting", "p_main_party", "skl_looting"),
+         (val_clamp, ":player_party_looting", 0, skill_effective_cap_457 + 1),
          (val_mul, ":player_party_looting", 3),
          (store_sub, ":random_chance", 70, ":player_party_looting"), #Increases the chance of looting by 3% per skill level
          (try_for_range, ":slot_no", num_equipment_kinds ,max_inventory_items + num_equipment_kinds),
@@ -13255,6 +13258,7 @@ TOTAL:  {reg5}"),
     (try_end),
     #end of changes
     (party_get_skill_level, ":looting_skill", "p_main_party", "skl_looting"),
+    (val_clamp, ":looting_skill", 0, skill_effective_cap_457 + 1),
     (val_mul, ":looting_skill", 3),
     (val_add, ":looting_skill", 5),
     (troop_add_merchandise,"trp_temp_troop",itp_type_goods,":looting_skill"),
@@ -16357,6 +16361,7 @@ TOTAL:  {reg5}"),
  [
    (str_store_party_name, s1, "$current_town"),
    (store_skill_level, ":loot", "skl_looting", "trp_player"),
+   (val_clamp, ":loot", 0, skill_effective_cap_457 + 1),
    (store_random_in_range, ":roll", 0, 100),
    (store_random_in_range, ":finds", 1, 3),
    (val_add, ":finds", ":loot"),
@@ -16730,6 +16735,7 @@ TOTAL:  {reg5}"),
 		(else_try),
 		(store_random_in_range, ":rng", 0, 20),
 		(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+		(val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
 		(val_add, ":rng", ":persuasion"),
 		(lt, ":rng", 12),
 		(str_store_party_name, s1, "$current_town"),
@@ -16739,6 +16745,7 @@ TOTAL:  {reg5}"),
 		(else_try),
 		(store_random_in_range, ":rng", 0, 25),
 		(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+		(val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
 		(val_add, ":rng", ":persuasion"),
 		(gt, ":rng", 20),
 		(str_store_party_name, s1, "$current_town"),
@@ -18614,7 +18621,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
 
       #SB : modify this interval
-      (party_get_skill_level, ":training", "p_main_party", "skl_trainer"), #from 0 to 10
+      (party_get_skill_level, ":training", "p_main_party", "skl_trainer"),
+      (val_clamp, ":training", 0, skill_effective_cap_457 + 1), #from 0 to 10
       (try_begin), #grab trainer troop if it isn't linked
         (party_get_slot, ":trainer_troop", "$g_encountered_party", slot_grounds_trainer),
         (try_begin),
@@ -18907,6 +18915,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
    "none",
    [
      (store_skill_level, ":trainer_skill", "skl_trainer", "trp_player"),
+     (val_clamp, ":trainer_skill", 0, skill_effective_cap_457 + 1),
      (store_add, ":trainer_skill_multiplier", 5, ":trainer_skill"),
      (call_script, "script_write_fit_party_members_to_stack_selection", "p_main_party", 1),
      (str_clear, s2),
@@ -23569,6 +23578,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (try_end),
 
       (store_skill_level, ":persuasion_level", "skl_persuasion", "trp_player"),
+      (val_clamp, ":persuasion_level", 0, skill_effective_cap_457 + 1),
       (val_add, ":center_relation", ":persuasion_level"),
       (val_mul, ":center_relation", ":center_relation"),
       (assign, reg0, ":center_relation"),
@@ -23836,6 +23846,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (val_sub, ":besieger_size", ":garrison_size"),
 
       (store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+      (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
       (val_mul, ":player_persuasion_skill", 10),
       (store_sub, "$diplomacy_var", ":besieger_size", ":player_persuasion_skill"),
       (val_mul, "$diplomacy_var", 4),
@@ -29788,6 +29799,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     (party_get_slot, ":wealth", "$g_encountered_party", slot_town_wealth),
 
     (party_get_skill_level, ":looting_skill", "p_main_party", "skl_looting"),
+    (val_clamp, ":looting_skill", 0, skill_effective_cap_457 + 1),
 
     #if 45 * 100 = 4500 / 2 = 2250 total, greater than what the player would get from tributes
     (val_add, ":prosperity_factor", ":looting_skill"),#looting skill makes factor better
@@ -30756,7 +30768,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         ]
       ),
       ("choice_22_2",[
-(party_get_skill_level,":leadership","p_main_party","skl_leadership"),
+(party_get_skill_level,":leadership","p_main_party","skl_leadership"), (val_clamp, ":leadership", 0, skill_effective_cap_457 + 1),
 (ge,":leadership",4),
 ],"Forbid unauthorized foraging and punish the worst offenders. (Leadership)",
         [
@@ -30810,7 +30822,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
           (change_screen_return, 0),
         ]
       ),
-      ("choice_23_2",[(party_get_skill_level,":engineer","p_main_party","skl_engineer"),(ge,":engineer",4),(store_troop_gold,":money","trp_player"),(ge,":money",300)],"Have your engineers direct a cheaper repair (300 siliquae). (Engineer)",
+      ("choice_23_2",[(party_get_skill_level,":engineer","p_main_party","skl_engineer"), (val_clamp, ":engineer", 0, skill_effective_cap_457 + 1),(ge,":engineer",4),(store_troop_gold,":money","trp_player"),(ge,":money",300)],"Have your engineers direct a cheaper repair (300 siliquae). (Engineer)",
         [
           (troop_remove_gold, "trp_player", 300),
           (call_script, "script_change_center_prosperity", "$g_457_event_center", 4),
@@ -30855,7 +30867,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (try_end),
     ],
     [
-      ("choice_24_1",[(store_skill_level,":persuasion","skl_persuasion","trp_player"),(ge,":persuasion",3)],"Hear both sides and force a compromise. (Persuasion)",
+      ("choice_24_1",[(store_skill_level,":persuasion","skl_persuasion","trp_player"), (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),(ge,":persuasion",3)],"Hear both sides and force a compromise. (Persuasion)",
         [
           (call_script, "script_change_player_relation_with_center", "$g_457_event_center", 4),
           (call_script, "script_change_player_honor", 2),
@@ -30935,7 +30947,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
           (change_screen_return, 0),
         ]
       ),
-      ("choice_25_2",[(troops_can_join,5),(store_skill_level,":persuasion","skl_persuasion","trp_player"),(ge,":persuasion",4),(troop_get_slot,":renown","trp_player",slot_troop_renown),(ge,":renown",300),(store_troop_gold,":money","trp_player"),(ge,":money",400)],"Offer modest pay and a share of future victories (400 siliquae). (Persuasion, Renown 300)",
+      ("choice_25_2",[(troops_can_join,5),(store_skill_level,":persuasion","skl_persuasion","trp_player"), (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),(ge,":persuasion",4),(troop_get_slot,":renown","trp_player",slot_troop_renown),(ge,":renown",300),(store_troop_gold,":money","trp_player"),(ge,":money",400)],"Offer modest pay and a share of future victories (400 siliquae). (Persuasion, Renown 300)",
         [
           (troop_remove_gold, "trp_player", 400),
           (party_add_members, "p_main_party", "trp_mercenary_swordsman", 5),
@@ -31204,6 +31216,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       ),
       ("choice_02_4b",[
           (party_get_skill_level, ":heal", "p_main_party", skl_wound_treatment),
+          (val_clamp, ":heal", 0, skill_effective_cap_457 + 1),
           (ge, ":heal", 5),
         ],"I or my companions can cure them.",
         [
@@ -31290,6 +31303,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     [
       ("choice_03_4c",[
           (party_get_skill_level, ":leadership", "p_main_party", skl_leadership),
+          (val_clamp, ":leadership", 0, skill_effective_cap_457 + 1),
           (ge, ":leadership", 6),
         ],"I will give an inspiring speech to gain time.",
         [
@@ -36914,7 +36928,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
          (str_store_string,s4,"@Once everyone must explain rather than shout, the crowd loses interest in fighting. The theological disagreement remains perfectly intact, but the stones return to the ground."),
          (jump_to_menu,"mnu_457_rest_event_result"),
        ]),
-      ("vigil_persuasion", [(store_skill_level,":skill","skl_persuasion","trp_player"),(ge,":skill",3)],
+      ("vigil_persuasion", [(store_skill_level,":skill","skl_persuasion","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",3)],
        "Separate the groups and negotiate rules for finishing the vigil peacefully. (Persuasion)",
        [
          (call_script,"script_change_player_relation_with_center","$g_last_rest_center", 1),
@@ -36960,7 +36974,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (set_background_mesh, "mesh_pic_argument"),
 ],
     [
-      ("firetemple_engineer", [(store_skill_level,":skill","skl_engineer","trp_player"),(ge,":skill",3)],
+      ("firetemple_engineer", [(store_skill_level,":skill","skl_engineer","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",3)],
        "Vent the smoke and isolate the burning roof without flooding the sanctuary. (Engineer)",
        [
          (call_script,"script_change_player_relation_with_center","$g_last_rest_center",3),
@@ -37006,7 +37020,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
          (str_store_string,s4,"@You mark which trees are ordinary and which belong to the sanctuary. You gather enough deadwood without violating the place, pleasing almost everyone."),
          (jump_to_menu,"mnu_457_rest_event_result"),
        ]),
-      ("grove_tracking", [(store_skill_level,":skill","skl_tracking","trp_player"),(ge,":skill",2)],
+      ("grove_tracking", [(store_skill_level,":skill","skl_tracking","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",2)],
        "Search beyond the grove for a better source of deadwood. (Tracking)",
        [
          (call_script,"script_change_player_relation_with_center", "$g_last_rest_center", 1),
@@ -37038,7 +37052,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (set_background_mesh, "mesh_pic_argument"),
 ],
     [
-      ("body_tracking", [(store_skill_level,":skill","skl_tracking","trp_player"),(ge,":skill",2)],
+      ("body_tracking", [(store_skill_level,":skill","skl_tracking","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",2)],
        "Examine the tracks before the crowd tramples them. (Tracking)",
        [
          (call_script,"script_change_player_relation_with_center","$g_last_rest_center",1),
@@ -37046,7 +37060,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
          (str_store_string,s4,"@The tracks show that the dead man was dragged from a nearby doorway. Your evidence points the local watch toward a drinking den rather than toward the terrified household servants they had begun accusing."),
          (jump_to_menu,"mnu_457_rest_event_result"),
        ]),
-      ("body_medicine", [(store_skill_level,":first_aid","skl_first_aid","trp_player"),(ge,":first_aid",2)],
+      ("body_medicine", [(store_skill_level,":first_aid","skl_first_aid","trp_player"), (val_clamp, ":first_aid", 0, skill_effective_cap_457 + 1),(ge,":first_aid",2)],
        "Examine the body carefully. (First Aid)",
        [
          (call_script,"script_change_player_relation_with_center","$g_last_rest_center",1),
@@ -37083,7 +37097,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (set_background_mesh, "mesh_pic_argument"),
 ],
     [
-      ("fire_engineer", [(store_skill_level,":skill","skl_engineer","trp_player"),(ge,":skill",3)],
+      ("fire_engineer", [(store_skill_level,":skill","skl_engineer","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",3)],
        "Order a firebreak and direct the bucket lines. (Engineer)",
        [
          (call_script,"script_change_center_prosperity", "$g_last_rest_center", 1),
@@ -37092,7 +37106,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
          (str_store_string,s4,"@You have two sheds pulled down before the flames can leap across them. The loss looks wasteful until the wind shifts and the rest of the quarter survives."),
          (jump_to_menu,"mnu_457_rest_event_result"),
        ]),
-      ("fire_athletics", [(store_skill_level,":skill","skl_athletics","trp_player"),(ge,":skill",3)],
+      ("fire_athletics", [(store_skill_level,":skill","skl_athletics","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",3)],
        "Go inside for the trapped workers. (Athletics)",
        [
          (call_script,"script_change_player_honor", 2),
@@ -37139,7 +37153,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
          (str_store_string,s4,"@The story collapses under basic questions. The dealer retreats before the crowd can decide whether fraud is a theological or commercial offense."),
          (jump_to_menu,"mnu_457_rest_event_result"),
        ]),
-      ("jeru_trade", [(store_skill_level,":skill","skl_trade","trp_player"),(ge,":skill",3)],
+      ("jeru_trade", [(store_skill_level,":skill","skl_trade","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",3)],
        "Ignore holiness and examine the silverwork, wood, and asking price. (Trade)",
        [
          (troop_add_gold,"trp_player",140),
@@ -37177,7 +37191,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (set_background_mesh, "mesh_pic_argument"),
 ],
     [
-      ("dice_looting", [(store_skill_level,":skill","skl_looting","trp_player"),(ge,":skill",2)],
+      ("dice_looting", [(store_skill_level,":skill","skl_looting","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",2)],
        "Examine the dice. You have seen enough crooked games to know the tricks. (Looting)",
        [
          (troop_add_gold,"trp_player",250),
@@ -37223,7 +37237,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (set_background_mesh, "mesh_pic_argument"),
 ],
     [
-      ("roman_engineer", [(store_skill_level,":skill","skl_engineer","trp_player"),(ge,":skill",4)],
+      ("roman_engineer", [(store_skill_level,":skill","skl_engineer","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",4)],
        "Inspect the masonry and show them how to shore the break. (Engineer)",
        [
          (call_script,"script_change_center_prosperity", "$g_last_rest_center", 2),
@@ -37265,7 +37279,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (set_background_mesh, "mesh_pic_argument"),
 ],
     [
-      ("feud_persuasion", [(store_skill_level,":skill","skl_persuasion","trp_player"),(ge,":skill",3)],
+      ("feud_persuasion", [(store_skill_level,":skill","skl_persuasion","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",3)],
        "Keep both sides talking until a blood-price is agreed. (Persuasion)",
        [
          (call_script,"script_change_player_honor",2),
@@ -37282,7 +37296,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
          (str_store_string,s4,"@Both kindreds prefer an imperfect settlement witnessed by someone of rank to an endless feud nobody can control. Your presence gives the agreement weight."),
          (jump_to_menu,"mnu_457_rest_event_result"),
        ]),
-      ("feud_freeman", [(eq,"$background_type",cb_freeman),(store_skill_level,":trade","skl_trade","trp_player"),(ge,":trade",2)],
+      ("feud_freeman", [(eq,"$background_type",cb_freeman),(store_skill_level,":trade","skl_trade","trp_player"), (val_clamp, ":trade", 0, skill_effective_cap_457 + 1),(ge,":trade",2)],
        "Work out a compensation package they can actually pay. (Freeman, Trade)",
        [
          (call_script,"script_change_player_relation_with_center", "$g_last_rest_center", 3),
@@ -37312,7 +37326,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (set_background_mesh, "mesh_pic_argument"),
 ],
     [
-      ("scribe_trade", [(store_skill_level,":skill","skl_trade","trp_player"),(ge,":skill",3)],
+      ("scribe_trade", [(store_skill_level,":skill","skl_trade","trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),(ge,":skill",3)],
        "Audit the figures and compare the totals. (Trade)",
        [
          (call_script,"script_change_player_relation_with_center", "$g_last_rest_center", 1),

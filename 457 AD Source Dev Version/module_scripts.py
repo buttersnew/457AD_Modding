@@ -924,6 +924,7 @@ scripts = [
 
 		(try_begin),
 		(store_skill_level, ":trade_skill", "skl_trade", ":npc"),
+		(val_clamp, ":trade_skill", 0, skill_effective_cap_457 + 1),
 		(lt, ":trade_skill", 2),
 			(try_begin),
 			(is_between, ":npc", companions_begin, companions_end),
@@ -936,6 +937,7 @@ scripts = [
 
 		(try_begin),
 		(store_skill_level, ":engineer_skill", "skl_engineer", ":npc"),
+		(val_clamp, ":engineer_skill", 0, skill_effective_cap_457 + 1),
 		(lt, ":engineer_skill", 2),
 			(try_begin),
 			(is_between, ":npc", companions_begin, companions_end),
@@ -7545,6 +7547,7 @@ scripts = [
       (assign, ":penalty",0),
 
       (party_get_skill_level, ":trade_skill", "p_main_party", skl_trade),
+      (val_clamp, ":trade_skill", 0, skill_effective_cap_457 + 1),
       (try_begin),
 	(this_or_next|eq, ":item_kind_id", "itm_amber"),
         (this_or_next|is_between, ":item_kind_id", "itm_signet_ring", "itm_empty_hands"),
@@ -8022,6 +8025,7 @@ scripts = [
       (try_end),
 
       (store_skill_level, ":leadership_level", "skl_leadership", "trp_player"),
+      (val_clamp, ":leadership_level", 0, skill_effective_cap_457 + 1),
       (store_mul, ":leadership_bonus", 5, ":leadership_level"),
       (store_sub, ":leadership_factor", 100, ":leadership_bonus"),
       (val_mul, ":wage", ":leadership_factor"),  #wage = wage * (100 - 5*leadership)/100
@@ -8580,6 +8584,7 @@ scripts = [
 
       (assign, ":limit", 50),
       (store_skill_level, ":skill", "skl_leadership", ":troop_no"),
+      (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
       (store_attribute_level, ":charisma", ":troop_no", ca_charisma),
       (val_mul, ":skill", 10),
       (val_add, ":limit", ":skill"),
@@ -21194,6 +21199,7 @@ scripts = [
 	(party_stack_get_troop_id, ":party_leader", ":party_no", 0),
 
 	(store_skill_level, ":skill", "skl_leadership", ":party_leader"),
+	(val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
 	(val_clamp, ":skill", 1, 16),
 	(val_mul, ":skill", 10),
 	(val_add, ":limit", ":skill"),
@@ -21267,6 +21273,7 @@ scripts = [
 
       (assign, ":limit", 0),
       (store_skill_level, ":skill", "skl_prisoner_management", ":troop_no"),
+      (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
       (store_mul, ":limit", ":skill", 5),
       (try_begin), #SB : override with diplomacy_var2
         (eq, "$diplomacy_var", DPLMC_CURRENT_VERSION_CODE),
@@ -22023,6 +22030,8 @@ scripts = [
             (this_or_next|eq, ":stack_troop", "trp_pagan_priest"),
             (this_or_next|eq, ":stack_troop", "trp_semitic_pagan_priest"),
             (this_or_next|eq, ":stack_troop", "trp_zoroastrian_priest"),
+		(this_or_next|eq, ":stack_troop", "trp_nestorian_priest"),
+		(this_or_next|eq, ":stack_troop", "trp_donatist_priest"),
             (eq, ":stack_troop", "trp_roman_pagan_priest"),
 
             (party_stack_get_size, ":stack_size", ":party", ":i"),
@@ -22074,6 +22083,10 @@ scripts = [
         (try_end),
       (try_end),
 
+    # Base skills are capped at 10. Avoid store_skill_level here: the engine
+    # may invoke this callback during a skill lookup. This keeps individual
+    # bonuses within the remaining five points without recursive lookups.
+    (val_clamp, ":modifier_value", 0, skill_effective_cap_457 - skill_base_cap_457 + 1),
     (set_trigger_result, ":modifier_value"),
     ]),
 
@@ -22196,7 +22209,8 @@ scripts = [
         (try_begin), #lords
           (neg|party_slot_eq, ":party_no", slot_party_on_water, 1),##not on water
           (party_slot_eq, ":party_no", slot_party_type, spt_kingdom_hero_party),
-          (party_get_skill_level, ":speed_multiplier_additio", ":party_no", skl_pathfinding), #skills is important now
+          (party_get_skill_level, ":speed_multiplier_additio", ":party_no", skl_pathfinding),
+          (val_clamp, ":speed_multiplier_additio", 0, skill_effective_cap_457 + 1), #skills is important now
           (val_mul,":speed_multiplier_additio",2),
           (val_add,":speed_multiplier",":speed_multiplier_additio"),
         (else_try),
@@ -23616,6 +23630,7 @@ scripts = [
 		#add extra gold from enemy's looting skill
 		(gt, ":enemy_party_no", 0),
 		(party_get_skill_level, reg0, ":enemy_party_no", "skl_looting"),
+		(val_clamp, reg0, 0, skill_effective_cap_457 + 1),
 		(val_clamp, reg0, 0, 11),#allow range +0 to +10
 		(val_add, reg0, 10),
 		(val_mul, ":lost_gold", reg0),
@@ -23729,6 +23744,7 @@ scripts = [
       (store_mul, ":loot_probability", player_loot_share, 3),
       (val_mul, ":loot_probability", "$g_strength_contribution_of_player"),
       (party_get_skill_level, ":player_party_looting", "p_main_party", "skl_looting"),
+      (val_clamp, ":player_party_looting", 0, skill_effective_cap_457 + 1),
       (val_add, ":player_party_looting", 10),
       (val_mul, ":loot_probability", ":player_party_looting"),
       (val_div, ":loot_probability", 10),
@@ -26777,6 +26793,7 @@ scripts = [
 	            (is_between, ":giver_center_no", villages_begin, villages_end),
 	            #The quest giver is the village elder
 	            (store_skill_level, ":player_trainer", "skl_trainer", "trp_player"),
+	            (val_clamp, ":player_trainer", 0, skill_effective_cap_457 + 1),
 	            (gt, ":player_trainer", 0),
 	            (store_random_in_range, ":quest_target_amount", 5, 8),
                 #SB : add condition to have at least this many farmers remaining to show up
@@ -27130,6 +27147,7 @@ scripts = [
                   #SB : has to be companion, otherwise pretender/wife gets called
                   (is_between, ":stack_troop", companions_begin, companions_end),
                   (store_skill_level, ":cur_surgery_skill", skl_surgery, ":stack_troop"),
+                  (val_clamp, ":cur_surgery_skill", 0, skill_effective_cap_457 + 1),
                   (gt, ":cur_surgery_skill", ":max_surgery_level"),
                   (assign, ":max_surgery_level", ":cur_surgery_skill"),
                   (assign, ":best_surgeon", ":stack_troop"),
@@ -27804,6 +27822,7 @@ scripts = [
 				##diplomacy end+
 	            (neq, ":giver_reputation", lrep_goodnatured),
 	            (party_get_skill_level, ":tracking_skill", "p_main_party", "skl_tracking"),
+	            (val_clamp, ":tracking_skill", 0, skill_effective_cap_457 + 1),
 	            (ge, ":tracking_skill", 2),
 	            (ge, ":player_level", 10),
 	            (eq, "$g_defending_against_siege", 0), #Skip if the center is under siege (because of resting)
@@ -29804,13 +29823,16 @@ scripts = [
       (assign, ":friend_count", reg(0)),
 
       (party_get_skill_level, ":player_party_tactics",  "p_main_party", skl_tactics),
+      (val_clamp, ":player_party_tactics", 0, skill_effective_cap_457 + 1),
       (party_get_skill_level, ":ally_party_tactics",  "p_collective_friends", skl_tactics),
+      (val_clamp, ":ally_party_tactics", 0, skill_effective_cap_457 + 1),
       (val_max, ":player_party_tactics", ":ally_party_tactics"),
 
       (call_script, "script_party_count_fit_for_battle", "p_collective_enemy"),
       (assign, ":enemy_count", reg(0)),
 
       (party_get_skill_level, ":enemy_party_tactics",  "p_collective_enemy", skl_tactics),
+      (val_clamp, ":enemy_party_tactics", 0, skill_effective_cap_457 + 1),
 
       (val_add, ":friend_count", 1),
       (val_add, ":enemy_count", 1),
@@ -32113,6 +32135,7 @@ scripts = [
 	     #economics changes must be enabled
          (ge, "$g_dplmc_gold_changes", DPLMC_GOLD_CHANGES_HIGH),
          (store_skill_level, ":leadership_level", "skl_leadership", ":troop_no"),
+         (val_clamp, ":leadership_level", 0, skill_effective_cap_457 + 1),
          (val_clamp, ":leadership_level", 0, 11),
          (store_mul, ":leadership_bonus", 5, ":leadership_level"),
          (store_sub, ":leadership_factor", 100, ":leadership_bonus"),
@@ -34396,6 +34419,7 @@ scripts = [
                 (party_get_slot, ":looter_party", ":village_no", slot_village_raided_by),
                 (try_begin),
                     (party_get_skill_level, ":looting_skill", ":looter_party", "skl_looting"),
+                    (val_clamp, ":looting_skill", 0, skill_effective_cap_457 + 1),
                     (val_add, ":raid_progress_increase", ":looting_skill"),
                 (try_end),
                 (try_begin),
@@ -34493,6 +34517,7 @@ scripts = [
                     (eq, ":looter_party", "p_main_party"),
                     (party_slot_eq, ":village_no", slot_town_last_nearby_fire_time, 2), #enslavement mode
                     (party_get_skill_level, ":management", ":looter_party", "skl_prisoner_management"),
+                    (val_clamp, ":management", 0, skill_effective_cap_457 + 1),
                     (val_mul, ":management", 5), #0 to 50 to 75
                     (val_div, ":management", 3), #around 25
                     (store_sub, ":threshold", 90, ":management"), #make sure this is before regular looting completes
@@ -35705,6 +35730,7 @@ scripts = [
 			(troop_slot_eq,"trp_player",slot_troop_spouse, ":troop_no"),
 		(call_script, "script_troop_get_player_relation", ":troop_no"),
 		(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+		(val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
 		(val_add, reg0, ":persuasion"),
 		#reduce magnitude, since >= 0 succeeds
 		(store_sub, ":persuasion_modifier", 20, ":persuasion"),
@@ -35810,7 +35836,8 @@ scripts = [
             (assign, ":improvement_cost", reg0),
             (assign, ":improvement_time", reg40),
 
-            (store_skill_level, ":skill", "skl_engineer", ":troop_no"), #0 to 15
+            (store_skill_level, ":skill", "skl_engineer", ":troop_no"),
+            (val_clamp, ":skill", 0, skill_effective_cap_457 + 1), #0 to 15
 
             #account for serfs, each level past base adds 10 effective manpower
             (store_faction_of_party, ":faction_no", ":center_no"),
@@ -38484,6 +38511,7 @@ scripts = [
         #LAZERAS MODIFIED  {Troop morale based on quality}
 
         (store_skill_level, ":player_leadership", "skl_leadership", "trp_player"),
+        (val_clamp, ":player_leadership", 0, skill_effective_cap_457 + 1),
 
         (try_begin),
           (eq, "$players_kingdom", "fac_player_supporters_faction"),
@@ -45608,6 +45636,7 @@ scripts = [
 
 		(assign, ":trade_destination", -1),
 		(store_skill_level, ":trade_skill", "skl_trade", "trp_player"),
+		(val_clamp, ":trade_skill", 0, skill_effective_cap_457 + 1),
 
 		(try_begin),
 			(is_between, "$g_encountered_party", villages_begin, villages_end),
@@ -48481,6 +48510,7 @@ scripts = [
         (else_try),
           (store_random_in_range, ":amount", 3, 9), #script increases the amount of men with leadership
           (store_skill_level, ":skill", "skl_leadership", "trp_player"),
+          (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
           (val_add, ":amount", ":skill"),
         (try_end),
 	  ##diplomacy start+
@@ -50941,17 +50971,20 @@ scripts = [
     [(store_script_param, ":skill_no", 1),
      (party_get_num_companion_stacks, ":num_stacks","p_main_party"),
      (store_skill_level, ":max_skill", ":skill_no", "trp_player"),
+     (val_clamp, ":max_skill", 0, skill_effective_cap_457 + 1),
      (assign, ":skill_owner", "trp_player"),
      (try_for_range, ":i_stack", 0, ":num_stacks"),
        (party_stack_get_troop_id, ":stack_troop","p_main_party",":i_stack"),
        (troop_is_hero, ":stack_troop"),
        (neg|troop_is_wounded, ":stack_troop"),
        (store_skill_level, ":cur_skill", ":skill_no", ":stack_troop"),
+       (val_clamp, ":cur_skill", 0, skill_effective_cap_457 + 1),
        (gt, ":cur_skill", ":max_skill"),
        (assign, ":max_skill", ":cur_skill"),
        (assign, ":skill_owner", ":stack_troop"),
      (try_end),
      (party_get_skill_level, reg0, "p_main_party", ":skill_no"),
+     (val_clamp, reg0, 0, skill_effective_cap_457 + 1),
 ##     (assign, reg0, ":max_skill"),
      (assign, reg1, ":skill_owner"),
      ]),
@@ -61009,6 +61042,7 @@ scripts = [
 		(store_add, ":result_for_argument", ":argument_appeal", ":argument_strength"),
 
 		(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+		(val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
 		(try_begin),
 			(gt, ":result_for_argument", 0),
 			#make sure player is the one making the overture
@@ -61023,6 +61057,7 @@ scripts = [
 		(else_try),
 			(lt, ":result_for_argument", 0),
 			(store_sub, ":ten_minus_player_persuasion_skill", 10, ":player_persuasion_skill"),
+			(val_max, ":ten_minus_player_persuasion_skill", 0),
 			(val_mul, ":result_for_argument", ":ten_minus_player_persuasion_skill"),
 			(val_div, ":result_for_argument", 10),
 		(try_end),
@@ -66001,6 +66036,7 @@ scripts = [
     (try_begin),
         (gt, ":envoy", -1),
         (store_skill_level, ":persuasion_x_2", "skl_persuasion", ":envoy"),
+        (val_clamp, ":persuasion_x_2", 0, skill_effective_cap_457 + 1),
         (val_mul, ":persuasion_x_2", 2),
         (val_add, ":modified_honor_and_relation", ":persuasion_x_2"),
         (try_begin),
@@ -71531,6 +71567,7 @@ scripts = [
       (try_begin),
         (eq, ":type", itp_type_horse),
         (store_skill_level, ":skill", skl_riding, ":troop"),
+        (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
       (else_try),
         (this_or_next|eq, ":type", itp_type_crossbow),
         (this_or_next|eq, ":type", itp_type_one_handed_wpn),
@@ -71544,12 +71581,15 @@ scripts = [
       (else_try),
         (eq, ":type", itp_type_shield),
         (store_skill_level, ":skill", skl_shield, ":troop"),
+        (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
       (else_try),
         (eq, ":type", itp_type_bow),
         (store_skill_level, ":skill", skl_power_draw, ":troop"),
+        (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
       (else_try),
         (eq, ":type", itp_type_thrown),
         (store_skill_level, ":skill", skl_power_throw, ":troop"),
+        (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
       (try_end),
 
       (try_begin),
@@ -72815,6 +72855,7 @@ scripts = [
     (store_script_param_1, ":troop"),
 
     (store_skill_level, ":skill", skl_ironflesh, ":troop"),
+    (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
     (store_attribute_level, ":attrib", ":troop", ca_strength),
     (val_mul, ":skill", 2),
     (val_add, ":skill", ":attrib"),
@@ -75059,6 +75100,7 @@ scripts = [
       (gt, reg0, 0),
 
       (store_skill_level, ":value", "skl_persuasion", "trp_player"),
+      (val_clamp, ":value", 0, skill_effective_cap_457 + 1),
       (store_random_in_range, ":value", 0, ":value"),
       ##nested diplomacy start+   Fix mistake.
       ##
@@ -75213,9 +75255,11 @@ scripts = [
           (val_sub, ":min_prosperity", ":relation_div_10"),
           #...take into account persuasion
           (store_skill_level, ":asker_persuasion", "skl_persuasion", ":asker"),
+          (val_clamp, ":asker_persuasion", 0, skill_effective_cap_457 + 1),
           (val_sub, ":min_prosperity", ":asker_persuasion"),
           #...take into account personal (not party) trade skill
           (store_skill_level, ":asker_trade", "skl_trade", ":asker"),
+          (val_clamp, ":asker_trade", 0, skill_effective_cap_457 + 1),
           (val_sub, ":min_prosperity", ":asker_trade"),
           #...don't let it rise above original's prosperity.
           (val_min, ":min_prosperity", ":target_prosperity"),
@@ -77189,6 +77233,7 @@ scripts = [
                 (gt, ":guaranteed_horse_percent", ":hero_percent"),#don't bother if we wouldn't use the result
                 (neg|troop_is_guarantee_horse, ":stack_troop"),#don't bother if we already know the troop has a horse
                 (store_skill_level, reg0, "skl_riding", ":stack_troop"),
+                (val_clamp, reg0, 0, skill_effective_cap_457 + 1),
                 (ge, reg0, 2),#don't bother if the troop has no/minimal riding skill
                 #Just checking ek_horse may not work for non-companions, so check the inventory
                 (troop_get_inventory_capacity, ":inv_cap", ":stack_troop"),
@@ -78516,6 +78561,7 @@ scripts = [
 		 #Player: use skill of player party
 	     (eq, ":customer_troop", "trp_player"),
 		 (party_get_skill_level, ":trade_skill", "p_main_party", skl_trade),
+		 (val_clamp, ":trade_skill", 0, skill_effective_cap_457 + 1),
 	  (else_try),
 		 #Hero leading a party: use skill of led party
 	     (gt, ":customer_troop", -1),
@@ -78524,17 +78570,16 @@ scripts = [
 		 (gt, ":customer_party", 0),
 		 (party_is_active, ":customer_party"),
 		 (party_get_skill_level, ":trade_skill", ":customer_party", skl_trade),
+		 (val_clamp, ":trade_skill", 0, skill_effective_cap_457 + 1),
 	  (else_try),
 		 #Troop: use troop skill
 		 (gt, ":customer_troop", -1),
-		 (store_skill_level, ":trade_skill", ":customer_troop"),
+		 (store_skill_level, ":trade_skill", skl_trade, ":customer_troop"),
+		 (val_clamp, ":trade_skill", 0, skill_effective_cap_457 + 1),
 	  (else_try),
 		 (assign, ":trade_skill", 0),
 	  (try_end),
-		(try_begin), #madsci make sure the skill value is valid
-		(neg|is_between, ":trade_skill", 0, 16),
-		(assign, ":trade_skill", 0),
-		(try_end),
+		(val_clamp, ":trade_skill", 0, skill_effective_cap_457 + 1),
 	  ##End Change
       (try_begin),
 	(this_or_next|eq, ":item_kind_id", "itm_amber"),
@@ -79327,7 +79372,9 @@ scripts = [
 ("cf_dplmc_player_party_meets_autoloot_conditions",
 [
 	  (store_skill_level, ":best_loot_skill", "skl_looting", "trp_player"),
+	  (val_clamp, ":best_loot_skill", 0, skill_effective_cap_457 + 1),
 	  (store_skill_level, ":player_inv_skill", "skl_inventory_management", "trp_player"),
+	  (val_clamp, ":player_inv_skill", 0, skill_effective_cap_457 + 1),
 	  (assign, ":best_inv_skill", ":player_inv_skill"),
 	  (assign, ":num_companions", 0),
       (party_get_num_companion_stacks, ":num_stacks", "p_main_party"),
@@ -79337,9 +79384,11 @@ scripts = [
 		 #Check skill
 		 (is_between, ":stack_troop", heroes_begin, heroes_end),
 		 (store_skill_level, ":hero_skill", "skl_inventory_management", ":stack_troop"),
+		 (val_clamp, ":hero_skill", 0, skill_effective_cap_457 + 1),
 		 (val_max, ":best_inv_skill", ":hero_skill"),
 
 		 (store_skill_level, ":hero_skill", "skl_looting", ":stack_troop"),
+		 (val_clamp, ":hero_skill", 0, skill_effective_cap_457 + 1),
 		 (val_max, ":best_loot_skill", ":hero_skill"),
 		 #Check is companion
          (is_between, ":stack_troop", companions_begin, companions_end),
@@ -82333,6 +82382,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     #a separate trigger handles when they're actually knocked out
     ("troop_set_training_health_from_agent", [
       (party_get_skill_level, ":first_aid", "p_main_party", "skl_first_aid"),
+      (val_clamp, ":first_aid", 0, skill_effective_cap_457 + 1),
     #first aid double-stacks since it's not a battle
       (try_for_agents, ":agent_no"),
         # (agent_is_active, ":agent_no"),
@@ -82342,19 +82392,23 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (store_troop_health, ":health", ":troop_no", 0), #this is not yet deducted
         (store_agent_hit_points, ":hp", ":agent_no", 0),
         (val_sub, ":hp", ":health"), #this is the difference
+        (val_min, ":hp", 0),
         (try_begin),
           (agent_is_alive, ":agent_no"),
           (store_skill_level, ":skill", "skl_first_aid", ":troop_no"),
+          (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
           (val_add, ":skill", ":first_aid"),
         (else_try),
           (assign, ":skill", ":first_aid"),
         (try_end),
+        (val_clamp, ":skill", 0, 21), # combined First Aid cannot reverse damage
         (val_mul, ":skill", -5),  #as per skill description
         (val_add, ":skill", 100), # 100 - skill effect
         #apply skill effect and set health
         (val_mul, ":hp", ":skill"),
         (val_div, ":hp", 100),
         (val_add, ":hp", ":health"), #subtract modified difference
+        (val_clamp, ":hp", 0, 101),
         (troop_set_health, ":troop_no", ":hp", 0),
       (try_end),
     ]),
@@ -82366,6 +82420,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       # (store_script_param_2, "$current_town"),
 
       (party_get_skill_level, ":first_aid", "p_main_party", "skl_first_aid"),
+      (val_clamp, ":first_aid", 0, skill_effective_cap_457 + 1),
       (try_begin),
         (is_between, "$current_town", centers_begin, centers_end),
         (party_get_slot, ":relation", "$current_town", slot_center_player_relation), #range from -100 to 100
@@ -82378,13 +82433,16 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (store_agent_hit_points, ":hp", ":agent_no", 0),
 
       (val_sub, ":hp", ":health"), #this is the difference (non-positive)
+      (val_min, ":hp", 0),
       (try_begin),
         (agent_is_alive, ":agent_no"),
         (store_skill_level, ":skill", "skl_first_aid", "trp_player"),
+        (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
       (else_try),
         (assign, ":skill", 0),
       (try_end),
       (val_add, ":skill", ":first_aid"),
+      (val_clamp, ":skill", 0, 21), # combined First Aid cannot reverse damage
       (val_mul, ":skill", -5),  #as per skill description
       (val_add, ":skill", 100), # 100 - skill effect
       #apply skill effect, relation effect and set health
@@ -82393,7 +82451,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (val_mul, ":hp", ":relation"),
       (val_div, ":hp", 200),
       (val_add, ":health", ":hp"), #subtract modified difference
-      (val_max, ":health", 5),
+      (val_clamp, ":health", 5, 101),
       (troop_set_health, "trp_player", ":health", 0),
     ]),
 
@@ -87167,6 +87225,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
             (assign, reg0, 5),
           (else_try),
             (party_get_skill_level, reg0, "p_main_party", "skl_tactics"),
+            (val_clamp, reg0, 0, skill_effective_cap_457 + 1),
           (try_end),
           (store_mul, ":range_limit", reg0, 1000),
 
@@ -88019,12 +88078,16 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
           (assign, ":support_skills", 0), #OPEN TO SUGGESTIONS HERE ?skl_trade, skl_spotting, skl_pathfinding,
           #skl_tracking?
           (store_skill_level, reg0, skl_engineer, ":cur_troop"),
+          (val_clamp, reg0, 0, skill_effective_cap_457 + 1),
           (val_add, ":support_skills", reg0),
           (store_skill_level, reg0, skl_first_aid, ":cur_troop"),
+          (val_clamp, reg0, 0, skill_effective_cap_457 + 1),
           (val_add, ":support_skills", reg0),
           (store_skill_level, reg0, skl_surgery, ":cur_troop"),
+          (val_clamp, reg0, 0, skill_effective_cap_457 + 1),
           (val_add, ":support_skills", reg0),
           (store_skill_level, reg0, skl_wound_treatment, ":cur_troop"),
+          (val_clamp, reg0, 0, skill_effective_cap_457 + 1),
           (val_add, ":support_skills", reg0),
           (try_begin),
             (gt, ":support_skills", 5),
@@ -91594,7 +91657,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         #inverts the commander's party morale
         (store_sub, ":commander_neg_morale", 100, ":commander_party_morale"), #still a positive number... 100-80 = 20
         (store_skill_level, ":cur_leadership", "skl_leadership", "trp_player"),
+        (val_clamp, ":cur_leadership", 0, skill_effective_cap_457 + 1),
         (store_skill_level, ":cur_persuasion", "skl_persuasion", "trp_player"),
+        (val_clamp, ":cur_persuasion", 0, skill_effective_cap_457 + 1),
         #had to multiply these skills to give them a decent effect on desertion chance
         (val_mul, ":cur_leadership", 10), #up to 100
         (val_mul, ":cur_persuasion", 10), #up to 100
@@ -97217,10 +97282,15 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (store_attribute_level, ":troop_agi", ":troop_id", ca_agility),
 
     (store_skill_level, ":troop_powerstrike", "skl_power_strike", ":troop_id"),
+    (val_clamp, ":troop_powerstrike", 0, skill_effective_cap_457 + 1),
     (store_skill_level, ":troop_athletics", "skl_athletics", ":troop_id"),
+    (val_clamp, ":troop_athletics", 0, skill_effective_cap_457 + 1),
     (store_skill_level, ":troop_riding", "skl_riding", ":troop_id"),
+    (val_clamp, ":troop_riding", 0, skill_effective_cap_457 + 1),
     (store_skill_level, ":troop_powerthrow", "skl_power_throw", ":troop_id"),
+    (val_clamp, ":troop_powerthrow", 0, skill_effective_cap_457 + 1),
     (store_skill_level, ":troop_powerdraw", "skl_power_draw", ":troop_id"),
+    (val_clamp, ":troop_powerdraw", 0, skill_effective_cap_457 + 1),
 
     (store_proficiency_level, ":troop_onehanded", ":troop_id", wpt_one_handed_weapon),
     (store_proficiency_level, ":troop_twohanded", ":troop_id", wpt_two_handed_weapon),
@@ -98655,7 +98725,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
   #Roman Paganism
   (faction_set_slot, "fac_roman_pagans", slot_faction_religion, slot_religion_roman_paganism),
-  (faction_set_slot, "fac_roman_pagans", slot_faction_tier_1_troop, "trp_roman_pagan_high_priest"), #priest troop
+  (faction_set_slot, "fac_roman_pagans", slot_faction_tier_1_troop, "trp_roman_pagan_priest"), #priest troop
   (faction_set_slot, "fac_roman_pagans", slot_faction_tier_2_troop, "trp_imperial_town_walker_1"), #walker
   (faction_set_slot, "fac_roman_pagans", slot_faction_tier_3_troop, "trp_imperial_town_walker_2"), #walker
   #locations
@@ -98691,6 +98761,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (party_set_slot, "p_religious_site_20", slot_town_center, "scn_siwa"), # reuse existing desert sanctuary scene
   (party_add_leader, "p_religious_site_20", "trp_semitic_pagan_high_priest"),
   (party_set_slot, "p_religious_site_20", slot_town_lord, "trp_semitic_pagan_high_priest"),
+
+(troop_set_slot, "trp_donatist_priest", slot_troop_religion, slot_religion_christian_donatist),
+(troop_set_slot, "trp_roman_pagan_priest", slot_troop_religion, slot_religion_roman_paganism),
 ]),
 # script_init_charioteer_skills
 ("init_charioteer_skills",[]),
@@ -108453,6 +108526,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (call_script, "script_457_recruitment_bonus", ":lord", "$players_kingdom", ":offer"),
     (val_add, ":score", reg0),
     (store_skill_level, ":skill", "skl_persuasion", ":emissary"),
+    (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
     (val_mul, ":skill", 5),
     (val_add, ":score", ":skill"),
     (call_script, "script_troop_get_relation_with_troop", ":emissary", ":lord"),

@@ -3546,6 +3546,7 @@ bodyguard_triggers = [
    [
     #Get number of bodyguards
     (store_skill_level, ":leadership", skl_leadership, "trp_player"),
+    (val_clamp, ":leadership", 0, skill_effective_cap_457 + 1),
     (troop_get_slot, ":renown", "trp_player", slot_troop_renown),
     (val_div, ":leadership", 3),
     (val_div, ":renown", 400),
@@ -3674,7 +3675,7 @@ miracles = (3,0,ti_once,[
       (agent_is_human, ":cur_agent"),
       (agent_is_alive, ":cur_agent"),
       (agent_is_active,":cur_agent"),
-      (agent_is_ally, ":cur_agent"),
+      (neg|agent_is_ally, ":cur_agent"), #madsci fix
       (agent_set_damage_modifier, ":cur_agent", 95),
     (end_try),
     (display_message, "@Your faith increases you and your troops' defense!", color_good_news),
@@ -6245,6 +6246,7 @@ dplmc_horse_speed = (
       (try_end),
       (agent_get_troop_id, ":agent_troop", ":agent_no"),
       (store_skill_level, ":skl_level", skl_riding, ":agent_troop"),
+      (val_clamp, ":skl_level", 0, skill_effective_cap_457 + 1),
       (store_mul, ":speed_multi", ":skl_level", 2),
       (val_add, ":speed_multi", 100),
       (val_mul, ":speed_factor", ":speed_multi"),
@@ -11616,6 +11618,7 @@ convert_horse_props_to_living_horses,
        (agent_get_troop_id, ":troop_no", ":agent_no"),
        #yes, there's a chance that the highest skill troop is the one getting injured, but w/e
        (party_get_skill_level, ":first_aid", "p_main_party", "skl_first_aid"),
+       (val_clamp, ":first_aid", 0, skill_effective_cap_457 + 1),
        (val_mul, ":first_aid", 5), #as per skill description
        (val_add, ":first_aid", 100),
        (try_begin),
@@ -23182,6 +23185,7 @@ convert_horse_props_to_living_horses,
 
                         (0.1, 0, ti_once, [
             (store_skill_level,":player_sneaking_skill","skl_athletics","trp_player"),
+            (val_clamp, ":player_sneaking_skill", 0, skill_effective_cap_457 + 1),
 
 
                        (try_begin),
@@ -24678,6 +24682,7 @@ convert_horse_props_to_living_horses,
 
                         (0.1, 0, ti_once, [
             (store_skill_level,":player_sneaking_skill","skl_athletics","trp_player"),
+            (val_clamp, ":player_sneaking_skill", 0, skill_effective_cap_457 + 1),
 
 
                        (try_begin),
@@ -29293,6 +29298,7 @@ common_battle_init_banner,
 
       (0.1, 0, ti_once, [
           (store_skill_level,":player_sneaking_skill","skl_athletics","trp_player"),
+          (val_clamp, ":player_sneaking_skill", 0, skill_effective_cap_457 + 1),
         #  (val_min, ":player_sneaking_skill", 0),
 
           (try_begin),
@@ -29482,6 +29488,7 @@ common_battle_init_banner,
 
                         (0.1, 0, ti_once, [
             (store_skill_level,":player_sneaking_skill","skl_athletics","trp_player"),
+            (val_clamp, ":player_sneaking_skill", 0, skill_effective_cap_457 + 1),
 
 
                        (try_begin),

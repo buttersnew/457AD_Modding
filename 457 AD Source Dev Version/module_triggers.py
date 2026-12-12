@@ -440,6 +440,7 @@ triggers = [
         (try_end),
         (val_sub, ":grievance_divisor", ":npcs_in_party"),
         (store_skill_level, ":persuasion_level", "skl_persuasion", "trp_player"),
+        (val_clamp, ":persuasion_level", 0, skill_effective_cap_457 + 1),
 	(val_clamp, ":persuasion_level", 1, 16),
         (val_add, ":grievance_divisor", ":persuasion_level"),
         (assign, reg7, ":grievance_divisor"),
@@ -1340,7 +1341,9 @@ triggers = [
         (quest_slot_eq, "qst_freelancer_revolt", slot_quest_current_state, 1),
 
       (store_skill_level, ":cur_leadership", "skl_leadership", "trp_player"),
+      (val_clamp, ":cur_leadership", 0, skill_effective_cap_457 + 1),
       (store_skill_level, ":cur_persuasion", "skl_persuasion", "trp_player"),
+      (val_clamp, ":cur_persuasion", 0, skill_effective_cap_457 + 1),
       (store_add, ":chance", ":cur_persuasion", ":cur_leadership"),
       (val_add, ":chance", 10),
       (store_random_in_range, ":prisoner_state", 0, ":chance"),

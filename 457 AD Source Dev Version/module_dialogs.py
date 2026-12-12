@@ -59,6 +59,7 @@ dialogs = [
           #This may be different way to handle persuasion, which might be a little more transparent to the player in its effects
           #Persuasion will affect the player's relation with the other character -- but only for 1 on 1 conversations
           (store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+          (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
           (assign, "$g_talk_troop_effective_relation", "$g_talk_troop_relation"),
           (val_add, "$g_talk_troop_effective_relation", ":persuasion"),
           (try_begin),
@@ -3015,7 +3016,7 @@ If you would like to practice your horsemanship, you can take my horse here. The
 [anyone, "dplmc_drunk_attempt_placate", [
 (neq, "$g_talk_troop", "trp_hired_assassin"),
 #Right now this is the same as the check in Native to persuade a companion to stay in your party
-(store_skill_level, reg1, "skl_persuasion", "trp_player"),
+(store_skill_level, reg1, "skl_persuasion", "trp_player"), (val_clamp, reg1, 0, skill_effective_cap_457 + 1),
 (store_random_in_range, reg0, -2, 13),
 (try_begin),
    (ge, "$cheat_mode", 1),
@@ -3459,6 +3460,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [party_tpl|pt_looters,"looters_1", [], "{s4}", "looters_2",[]],
 [party_tpl|pt_looters|plyr,"looters_2", [
       (store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+      (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
       (ge, ":persuasion", 1),
       ], "Don't risk your life fighting me. (Persuasion)", "bandit_escape_talked", [
   ]],
@@ -4384,8 +4386,11 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
  #evaluate chance of success, three outcomes : successful rescue, failed rescue, failed and captured
 
  (store_skill_level, ":management", "skl_prisoner_management", "$g_talk_troop"),
+ (val_clamp, ":management", 0, skill_effective_cap_457 + 1),
  (store_skill_level, ":persuasion", "skl_persuasion", "$g_talk_troop"),
+ (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
  (store_skill_level, ":athletics", "skl_athletics", "$g_talk_troop"),
+ (val_clamp, ":athletics", 0, skill_effective_cap_457 + 1),
  # (store_skill_level, ":riding", "skl_riding", "$g_talk_troop"), #in town, no horses for getaways
  (store_attribute_level, ":str", "$g_talk_troop", ca_strength),
  (store_attribute_level, ":agi", "$g_talk_troop", ca_agility),
@@ -4409,7 +4414,8 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
  (else_try),
    (troop_set_slot, "$g_talk_troop", dplmc_slot_troop_mission_diplomacy, 1), #epic fail
    (store_mul, ":base_score", ":athletics", 4), #0 to 40
-   (store_skill_level, ":athletics", "skl_athletics", "$lord_selected"), #lords have 1-5 athletics
+   (store_skill_level, ":athletics", "skl_athletics", "$lord_selected"),
+   (val_clamp, ":athletics", 0, skill_effective_cap_457 + 1), #lords have 1-5 athletics
    (val_mul, ":athletics", 3), #3 to 15
    (val_add, ":base_score", ":athletics"),
    # (val_mul, ":agi", 2),
@@ -5698,22 +5704,22 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (remove_member_from_party, "$g_talk_troop", "p_main_party"),
 
 (try_begin), #madsci give the npc atleast one point in the skills below if they have none because scripts use these skills
-(store_skill_level, ":leadership_skill", "skl_leadership", "$g_talk_troop"),
+(store_skill_level, ":leadership_skill", "skl_leadership", "$g_talk_troop"), (val_clamp, ":leadership_skill", 0, skill_effective_cap_457 + 1),
 (lt, ":leadership_skill", 1),
 (troop_raise_skill, "$g_talk_troop", "skl_leadership", 1),
 (try_end),
 (try_begin),
-(store_skill_level, ":trainer_skill", "skl_trainer", "$g_talk_troop"),
+(store_skill_level, ":trainer_skill", "skl_trainer", "$g_talk_troop"), (val_clamp, ":trainer_skill", 0, skill_effective_cap_457 + 1),
 (lt, ":trainer_skill", 1),
 (troop_raise_skill, "$g_talk_troop", "skl_trainer", 1),
 (try_end),
 (try_begin),
-(store_skill_level, ":riding_skill", "skl_riding", "$g_talk_troop"),
+(store_skill_level, ":riding_skill", "skl_riding", "$g_talk_troop"), (val_clamp, ":riding_skill", 0, skill_effective_cap_457 + 1),
 (lt, ":riding_skill", 1),
 (troop_raise_skill, "$g_talk_troop", "skl_riding", 1),
 (try_end),
 (try_begin),
-(store_skill_level, ":looting_skill", "skl_looting", "$g_talk_troop"),
+(store_skill_level, ":looting_skill", "skl_looting", "$g_talk_troop"), (val_clamp, ":looting_skill", 0, skill_effective_cap_457 + 1),
 (lt, ":looting_skill", 1),
 (troop_raise_skill, "$g_talk_troop", "skl_looting", 1),
 (try_end),
@@ -11384,7 +11390,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (eq, 0, 1),#This is no longer used as the primary autoloot pool!
 ##diplomacy end+
    (eq, "$g_autoloot", 1),
-(store_skill_level, ":inv_skill", "skl_inventory_management", "trp_player"),
+(store_skill_level, ":inv_skill", "skl_inventory_management", "trp_player"), (val_clamp, ":inv_skill", 0, skill_effective_cap_457 + 1),
 (gt, "$g_player_chamberlain", 0),
 (ge, ":inv_skill", 3),
 ],
@@ -12280,6 +12286,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
     (try_end),
 
     (store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+    (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
     (val_add, "$diplomacy_var", ":player_persuasion_skill"),
 
     (assign, reg50, 0),
@@ -12332,6 +12339,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
   (try_end),
 
   (store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+  (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
   (val_add, "$diplomacy_var", ":player_persuasion_skill"),
 
 #4 reasons
@@ -12485,7 +12493,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (val_sub, "$diplomacy_var", 4),
 (try_end),
 
-(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"), (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
 (val_add, "$diplomacy_var", ":player_persuasion_skill"),
 
 (assign, reg50, 0),
@@ -12554,7 +12562,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (assign, ":persuasion", 1),
 (try_end),
 
-(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"), (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
 (val_mul, ":player_persuasion_skill", ":persuasion"),
 (val_add, ":persuasion", ":player_persuasion_skill"),
 (val_add, "$diplomacy_var", ":persuasion"),
@@ -12582,7 +12590,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (eq, ":war_peace_truce_status", -1),
 (assign, ":persuasion", 1),
 (try_end),
-(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"), (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
 (val_mul, ":player_persuasion_skill", ":persuasion"),
 (val_add, ":persuasion", ":player_persuasion_skill"),
 (val_add, "$diplomacy_var", ":persuasion"),
@@ -12610,7 +12618,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (eq, reg0, -2),
 (assign, ":persuasion", 1),
 (try_end),
-(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"), (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
 (val_mul, ":player_persuasion_skill", ":persuasion"),
 (val_add, ":persuasion", ":player_persuasion_skill"),
 (val_add, "$diplomacy_var", ":persuasion"),
@@ -12637,7 +12645,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (eq, reg0, -2),
 (assign, ":persuasion", -1),
 (try_end),
-(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"), (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
 (val_mul, ":player_persuasion_skill", ":persuasion"),
 (val_add, ":persuasion", ":player_persuasion_skill"),
 (val_add, "$diplomacy_var", ":persuasion"),
@@ -12667,7 +12675,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
   (eq, ":party_ex_faction", "$players_kingdom"),
   (assign, ":persuasion", 1),
 (try_end),
-(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"), (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
 (val_mul, ":player_persuasion_skill", ":persuasion"),
 (val_add, ":persuasion", ":player_persuasion_skill"),
 (val_add, "$diplomacy_var", ":persuasion"),
@@ -13257,7 +13265,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [anyone, "dplmc_lord_family_affiliate_persuasion",
 [
 (troop_get_slot, ":lord_renown", "$g_talk_troop", slot_troop_renown),
-(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
+(store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"), (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
 (val_add, ":player_persuasion_skill", 1),
 
 (call_script, "script_troop_get_player_relation", "$g_talk_troop"),
@@ -14225,7 +14233,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (str_store_faction_name, s12, "$g_faction_selected"),
 (eq, "$g_initiative_selected", dplmc_npc_mission_spy_request),
 (str_store_string, s14, "str_dplmc_gather_information"),
-(store_skill_level, ":emissary_spotting", "skl_spotting", "$g_emissary_selected"),
+(store_skill_level, ":emissary_spotting", "skl_spotting", "$g_emissary_selected"), (val_clamp, ":emissary_spotting", 0, skill_effective_cap_457 + 1),
 (val_mul, ":emissary_spotting", 5),
 (val_add, ":emissary_spotting", 65),
 (val_min, ":emissary_spotting", 95),
@@ -16523,6 +16531,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [anyone, "dplmc_companion_quitting_lord_persuasion", [
           (store_random_in_range, ":random", -2, 13),
           (store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+          (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
           (le, ":random", ":persuasion"),
                ],
 "Hm.  I suppose I can afford to put it off a bit longer.", "close_window",
@@ -16614,7 +16623,8 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 		#As the lesser of several evils, I'll add a secondary check for Engineer,
 		#which is obviously arbitrary somewhat targeted but may catch Artimenner-like
 		#characters in other mods.
-		(store_skill_level, ":engineer", "$map_talk_troop", "skl_engineer"),
+		(store_skill_level, ":engineer", "skl_engineer", "$map_talk_troop"),
+		(val_clamp, ":engineer", 0, skill_effective_cap_457 + 1),
 		(ge, ":engineer", 4),
 		(assign, ":formal_response", 1),
 	(try_end),
@@ -16644,12 +16654,14 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 	#Since there's no random check here, instead the persuasion skill
 	#is used to reduce the price.
 	(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+	(val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
 
 	#Because this pertains to the handling of subordinates, in my
 	#opinion skl_leadership is also directly relevant (since this is
 	#how it works with non-hero troops, where your leadership
 	#raises their morale and makes them less likely to desert).
 	(store_skill_level, reg0, "skl_leadership", "trp_player"),
+	(val_clamp, reg0, 0, skill_effective_cap_457 + 1),
 	(val_max, ":persuasion", reg0),
 
 	(val_clamp, ":persuasion", 0, 19),
@@ -16695,12 +16707,14 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [anyone, "companion_quitting_persuasion", [
           (store_random_in_range, ":random", -2, 13),
           (store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+          (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
   		  ##diplomacy start+
 	  	  #Because this pertains to the handling of subordinates, in my
 		  #opinion skl_leadership is also directly relevant (especially since
 		  #this is how it works with non-hero troops, where your leadership
 		  #raises their morale and makes them less likely to desert).
  		  (store_skill_level, reg0, "skl_leadership", "trp_player"),
+ 		  (val_clamp, reg0, 0, skill_effective_cap_457 + 1),
 		  (val_max, ":persuasion", reg0),
 		  ##diplomacy end+
 
@@ -18471,7 +18485,8 @@ Here, take this purse of {reg3} siliquae, as I promised. I hope we can travel to
   [anyone,"player_hostage_surrender", [
       #(lt, "$g_enemy_strength", 200),
       (store_mul,":required_str","$g_enemy_strength",1.5), #total need x1,5 here Player has lord enemy
-      (store_skill_level, ":persuasion_level", "skl_persuasion", "trp_player"), #each rank of persuasion help
+      (store_skill_level, ":persuasion_level", "skl_persuasion", "trp_player"),
+      (val_clamp, ":persuasion_level", 0, skill_effective_cap_457 + 1), #each rank of persuasion help
       (store_mul, ":persuasion_m", ":persuasion_level", 10),  #persuasion is the key now
       (store_mul, ":starving_m", "$g_days_spent_starving", 100), #each day they've starved your side seems x2 stronger
       (store_add, ":conditions", ":persuasion_m", ":starving_m"),
@@ -22144,6 +22159,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 		(assign, ":new_score", reg0),
 		#Modify using persuasion score
 		(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+		(val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
 		(ge, ":persuasion", 1),
 		(try_begin),
    			(ge, ":new_score", 0),
@@ -23201,7 +23217,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 	(val_div, ":relation_modifier", 10),
 (try_end),
 #alter effective relation using player's persuasion, then apply the relation modifier
-(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"), (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
 (val_add, ":player_pick_relation", ":persuasion"),
 (try_begin),
    (gt, ":player_pick_relation", 0),
@@ -23576,7 +23592,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 (try_end),
 
 (assign, ":continue", 0),
-(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"), (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
 
 (try_begin),
   (lt, "$g_talk_troop_relation", -5),
@@ -23746,6 +23762,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
       (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),
 
    (store_skill_level, ":persuasion_skill", "skl_persuasion", "trp_player"),
+   (val_clamp, ":persuasion_skill", 0, skill_effective_cap_457 + 1),
 
    (faction_get_slot, ":faction_liege", "$g_talk_troop_faction", slot_faction_leader),
    (call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", ":faction_liege"),
@@ -24480,7 +24497,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 (val_sub, ":random", 2), #random changes between -2 to (14 - (":result_for_political" div 3))
 
 #(val_sub, ":random", 20), #open this line when you want to 100% pass this step and remove again after making tests.
-(store_skill_level, ":persuasion_skill", "skl_persuasion", "trp_player"),
+(store_skill_level, ":persuasion_skill", "skl_persuasion", "trp_player"), (val_clamp, ":persuasion_skill", 0, skill_effective_cap_457 + 1),
 (lt, ":random", ":persuasion_skill"),
 ],
 "If you put it that way, I admit that I do sometimes worry about the state of the realm.", "lord_recruit_3", []],
@@ -24907,7 +24924,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 (eq, "$g_persuasion_trump_used", 0),
 (assign, "$g_persuasion_trump_used", 1),
 #persuasion check
-(store_skill_level, ":persuasion_skill", "skl_persuasion", "trp_player"),
+(store_skill_level, ":persuasion_skill", "skl_persuasion", "trp_player"), (val_clamp, ":persuasion_skill", 0, skill_effective_cap_457 + 1),
 
 (troop_get_slot, ":persuasion_random", "$g_talk_troop", slot_troop_recruitment_random),
 
@@ -27294,6 +27311,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
         (val_sub, ":score", reg0),
 
         (store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+        (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
         (store_mul, ":persuasion_bonus", ":persuasion", 4),
         (val_add, ":score", ":persuasion_bonus"),
 
@@ -28093,7 +28111,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
     "A new role in the infantry: {s1}", "lord_request_reassignment_confirm", [(assign, "$temp", reg1)]],
   [anyone|plyr,"lord_request_reassignment_select", [(call_script, "script_cf_freelancer_get_reassign_troop", "trp_temp_array_a", grc_archers),(assign, reg2, reg0),(str_store_troop_name, s2, reg0)],
    "A position with your ranged troops: {s2}", "lord_request_reassignment_confirm", [(assign, "$temp", reg2)]],
-  [anyone|plyr,"lord_request_reassignment_select", [(call_script, "script_cf_freelancer_get_reassign_troop", "trp_temp_array_a", grc_cavalry),(assign, reg3, reg0),(str_store_troop_name, s3, reg0),(store_skill_level, ":skill", skl_riding, "trp_player"),
+  [anyone|plyr,"lord_request_reassignment_select", [(call_script, "script_cf_freelancer_get_reassign_troop", "trp_temp_array_a", grc_cavalry),(assign, reg3, reg0),(str_store_troop_name, s3, reg0),(store_skill_level, ":skill", skl_riding, "trp_player"), (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
 (ge, ":skill", 1),],
     "A spot amongst your horsemen: {s3}", "lord_request_reassignment_confirm", [(assign, "$temp", reg3)]],
     [anyone|plyr,"lord_request_reassignment_select", [], "I'd like to start with the recruits again.", "lord_request_reassignment_confirm", [(faction_get_slot, "$temp", "$g_talk_troop_faction", slot_faction_tier_1_troop)]],
@@ -28709,6 +28727,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
   #(lt, ":player_relation", 0),
 
   (store_skill_level, ":player_persuasion_level", "skl_persuasion", "trp_player"),
+  (val_clamp, ":player_persuasion_level", 0, skill_effective_cap_457 + 1),
   (store_div, ":player_relation_div_5", ":player_relation", 5),
   (val_min, ":player_relation_div_5", 10),
   (store_add, ":player_persuasion_power", ":player_relation_div_5", ":player_persuasion_level"),
@@ -35898,12 +35917,20 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     "close_window",
 
     [
-      (call_script, "script_recruit_troop_as_companion", "$g_talk_troop"),
 
       (assign, "$g_leave_encounter", 1),
+      (assign, ":grant_spouse_bonuses", 0),
       (try_begin),
+        (troop_slot_eq, "$g_talk_troop", slot_troop_457_spouse_bonuses_granted, 0),
+        # Older saves: a recruitment center may mean bonuses were already granted.
         (troop_get_slot, ":encountered_town", "$g_talk_troop", slot_troop_first_encountered),
         (neg|is_between, ":encountered_town", centers_begin, centers_end),
+        (assign, ":grant_spouse_bonuses", 1),
+      (try_end),
+      # Save civilian clothing and record recruitment before equipping the new kit.
+      (call_script, "script_recruit_troop_as_companion", "$g_talk_troop"),
+      (try_begin),
+        (eq, ":grant_spouse_bonuses", 1),
         # let's add some objects to this adventurous wife
         (troop_add_item, "$g_talk_troop","itm_hunter", imod_spirited),
         (troop_add_item, "$g_talk_troop","itm_tribal_warrior_outfit", imod_lordly),
@@ -35935,6 +35962,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
         (add_xp_to_troop, 500, "$g_talk_troop"),
         (troop_equip_items, "$g_talk_troop"),
       (try_end),
+      (troop_set_slot, "$g_talk_troop", slot_troop_457_spouse_bonuses_granted, 1),
 
       (try_begin),
         (call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", "trp_player"),
@@ -35960,11 +35988,19 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     "close_window",
 
     [
-      (call_script, "script_recruit_troop_as_companion", "$g_talk_troop"),
       (assign, "$g_leave_encounter", 1),
+      (assign, ":grant_spouse_bonuses", 0),
       (try_begin),
+        (troop_slot_eq, "$g_talk_troop", slot_troop_457_spouse_bonuses_granted, 0),
+        # Older saves: a recruitment center may mean bonuses were already granted.
         (troop_get_slot, ":encountered_town", "$g_talk_troop", slot_troop_first_encountered),
         (neg|is_between, ":encountered_town", centers_begin, centers_end),
+        (assign, ":grant_spouse_bonuses", 1),
+      (try_end),
+      # Save civilian clothing and record recruitment before equipping the new kit.
+      (call_script, "script_recruit_troop_as_companion", "$g_talk_troop"),
+      (try_begin),
+        (eq, ":grant_spouse_bonuses", 1),
         # let's add some objects to this otherworldly wife
         (troop_add_item, "$g_talk_troop","itm_saddle_horse", imod_spirited),
         (troop_add_item, "$g_talk_troop","itm_lady_dress_ruby", imod_lordly),
@@ -35990,6 +36026,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
         # (troop_add_proficiency_points, "$g_talk_troop", 20),
         (troop_equip_items, "$g_talk_troop"),
       (try_end),
+      (troop_set_slot, "$g_talk_troop", slot_troop_457_spouse_bonuses_granted, 1),
 
       (try_begin),
         (le, "$g_talk_troop_relation", 50),
@@ -36010,9 +36047,18 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
      # (call_script, "script_dplmc_save_civilian_clothing", "$g_talk_troop"),#Save personal items
      # (str_store_troop_name, s6, "$g_talk_troop"),
      # (display_message, "@{s6} has joined your party."),
+    (assign, ":grant_spouse_bonuses", 0),
     (try_begin),
+      (troop_slot_eq, "$g_talk_troop", slot_troop_457_spouse_bonuses_granted, 0),
+      # Older saves: a recruitment center may mean bonuses were already granted.
       (troop_get_slot, ":encountered_town", "$g_talk_troop", slot_troop_first_encountered),
-      (neg|is_between, ":encountered_town", centers_begin, centers_end), #if we did not distribute equipment already
+      (neg|is_between, ":encountered_town", centers_begin, centers_end),
+      (assign, ":grant_spouse_bonuses", 1),
+    (try_end),
+    # Save civilian clothing and record recruitment before equipping the new kit.
+    (call_script, "script_recruit_troop_as_companion", "$g_talk_troop"),
+    (try_begin),
+      (eq, ":grant_spouse_bonuses", 1),
       (troop_add_item, "$g_talk_troop","itm_courser", imod_old), #add at least 1 horse
 
        # ..and some proficiencies
@@ -36024,9 +36070,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (troop_raise_attribute, "$g_talk_troop", ":attr", 2),
 
       (try_for_range, ":skill", "skl_persuasion", "skl_reserved_5"),
-        (store_random_in_range, ":increase", -3, 3), #chance of 3x0, 1 or 2
+        (store_random_in_range, ":increase", -3, 3), #four outcomes of 0, one of 1, one of 2
         (val_max, ":increase", 0), #validate param
-        (troop_raise_skill, "$g_talk_troop", ":skill", 1),
+        (troop_raise_skill, "$g_talk_troop", ":skill", ":increase"),
       (try_end),
 
       #assume no combat skill but raise riding, add a leadership skill
@@ -36038,7 +36084,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       # (troop_add_proficiency_points, "$g_talk_troop", 10),
       (troop_equip_items, "$g_talk_troop"),
     (try_end),
-    (call_script, "script_recruit_troop_as_companion", "$g_talk_troop"),
+    (troop_set_slot, "$g_talk_troop", slot_troop_457_spouse_bonuses_granted, 1),
     (assign, "$g_leave_encounter", 1),
   ]],
   [
@@ -38300,6 +38346,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	(assign, reg5, ":cur_relation"),
 	(assign, reg9, 1),
     (store_skill_level, ":persuasion_level", "skl_persuasion", "trp_player"),
+    (val_clamp, ":persuasion_level", 0, skill_effective_cap_457 + 1),
 	(store_sub, ":difference", ":required_relation", ":cur_relation"),
     (val_max, ":difference", 0),
 	(val_mul, ":persuasion_level", 2),
@@ -38992,6 +39039,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (troop_set_slot, "$g_talk_troop", slot_troop_last_persuasion_time, ":cur_hours"),
         (try_end),
         (store_skill_level, ":persuasion_level", "skl_persuasion", "trp_player"),
+        (val_clamp, ":persuasion_level", 0, skill_effective_cap_457 + 1),
         (store_add, ":persuasion_potential", ":persuasion_level", 5),
 
         (store_random_in_range, ":random_1", 0, ":persuasion_potential"),
@@ -41103,6 +41151,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
       # (store_skill_level, ":persuasion_level", "skl_persuasion", "trp_player"),
       (party_get_skill_level, ":persuasion", "p_main_party", "skl_persuasion"),
+      (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
       (faction_get_slot, ":serfdom", "$g_talk_troop_faction", dplmc_slot_faction_serfdom),
       (val_sub, ":persuasion", ":serfdom"),
       (val_mul, ":persuasion", 3), #high serfdom leads to a malus in hiring deserter
@@ -49012,6 +49061,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 [anyone|plyr,"bandit_talk", [
       (store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+      (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
       (ge, ":persuasion", 1),
 ], "Don't risk your life fighting me. (Persuasion)", "bandit_escape_talked",[]],
   [anyone|plyr,"bandit_talk", [], "I'll give you nothing but cold steel, you scum!", "close_window",[(encounter_attack)]],
@@ -50176,6 +50226,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"town_dweller_ask_rumor", [
   (store_skill_level, reg0, "skl_persuasion", "trp_player"),
+  (val_clamp, reg0, 0, skill_effective_cap_457 + 1),
   (store_sub, reg0, -5, reg0),
   (neg|party_slot_ge, "$current_town", slot_center_player_relation, reg0),
   ],
@@ -53406,6 +53457,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_hun_drunkard, "bounty_hunter_persuasion_3", [
   (store_skill_level, reg1, "skl_persuasion", "trp_player"),
+  (val_clamp, reg1, 0, skill_effective_cap_457 + 1),
   (store_random_in_range, reg0, -2, 11),
   (try_begin),
      (ge, "$cheat_mode", 1),
@@ -54060,6 +54112,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "I've heard you are hiring mercenaries. Why do you need them?", "agrippinus_talk_mercenaries_1", []],
   [trp_agrippinus, "agrippinus_talk_mercenaries_1", [
   (store_skill_level, reg1, "skl_persuasion", "trp_player"),
+  (val_clamp, reg1, 0, skill_effective_cap_457 + 1),
   (store_random_in_range, reg0, -2, 11),
   (try_begin),
      (ge, "$cheat_mode", 1),
@@ -54364,6 +54417,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Nor should it trouble him to hire a centuria of skilled veterans, who await the return of their scout not far from here. Spare them the labor of wetting their swords and you may live to steal another day.", "hathus_persuasion_1", []],
   [anyone, "hathus_persuasion_1", [
   (store_skill_level, reg1, "skl_persuasion", "trp_player"),
+  (val_clamp, reg1, 0, skill_effective_cap_457 + 1),
   (store_random_in_range, reg0, -2, 11),
   (try_begin),
      (ge, "$cheat_mode", 1),
@@ -60584,7 +60638,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 #persuasion in bandit encounters
 [anyone,"bandit_escape_talked", [
-(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+(store_skill_level, ":persuasion", "skl_persuasion", "trp_player"), (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
       (store_random_in_range, ":rnd", 0, 19),
 (val_add, ":rnd", ":persuasion"),
 (le, ":rnd", 9),], "{s5}", "close_window",[

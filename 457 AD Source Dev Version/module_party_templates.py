@@ -230,7 +230,7 @@ party_templates = [
   ("culture_20_reinforcements_b", "{!}Slavic Reinforcements", 0, 0, fac_commoners, 0, [(trp_slav_footman,6,15),(trp_standard_bearer,1,1)]),
   ("culture_20_reinforcements_c", "{!}Slavic Reinforcements", 0, 0, fac_commoners, 0, [(trp_slav_horseman,2,5),(trp_slav_horsearcher,2,5)]),
 
-  ("culture_21_reinforcements_a", "{!}Phinnoi Reinforcements", 0, 0, fac_commoners, 0, [(trp_phinnoi_warrior,4,12),(trp_phinnoi_warrior,4,8)]),
+  ("culture_21_reinforcements_a", "{!}Phinnoi Reinforcements", 0, 0, fac_commoners, 0, [(trp_phinnoi_hunter,4,12),(trp_phinnoi_warrior,4,8)]),
   ("culture_21_reinforcements_b", "{!}Phinnoi Reinforcements", 0, 0, fac_commoners, 0, [(trp_phinnoi_warrior,3,8),(trp_phinnoi_horseman,3,7),(trp_standard_bearer,1,1)]),
   ("culture_21_reinforcements_c", "{!}Phinnoi Reinforcements", 0, 0, fac_commoners, 0, [(trp_phinnoi_retainer,4,10)]),
 

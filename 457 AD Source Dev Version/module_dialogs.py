@@ -31304,7 +31304,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
   (ge, "$g_target_after_gathering", 0),
   (str_store_party_name, s4, "$g_target_after_gathering"),
 (else_try),
-  (str_store_party_name, s4, "str_error_string"),
+  (str_store_string, s4, "str_error_string"),
 (try_end),
 
 (str_store_troop_name, s5, ":faction_marshal"),

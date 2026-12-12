@@ -13306,7 +13306,7 @@ TOTAL:  {reg5}"),
         (try_end),
 
         (store_mul, ":morale_decrease", "$qst_eliminate_bandits_infesting_village_num_villagers", -75),
-        (val_max, ":morale_decrease", "$qst_eliminate_bandits_infesting_village_num_villagers", -2000), #capped at -20 per loot
+        (val_max, ":morale_decrease", -2000), #capped at -20 per loot
         (call_script, "script_change_faction_troop_morale", ":village_faction", ":morale_decrease", 1), #SB : script call
         (assign, reg1, "$qst_eliminate_bandits_infesting_village_num_villagers"),
 
@@ -33403,7 +33403,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "none", [
     (quest_set_slot, "qst_finnsburh_quest", slot_quest_current_state, 4),
     (party_relocate_near_party, "p_main_party", "p_frisian_village", 0),
-    (disable_party),
+    (disable_party, "p_main_party"),
 
     (store_time_of_day,":cur_time_of_day"),#0 to 24
     (val_add, ":cur_time_of_day", 1),

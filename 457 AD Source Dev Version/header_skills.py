@@ -1,3 +1,8 @@
+# 457 AD skill limits. Keep the engine progression cap distinct from the
+# effective cap used by equipment, support troops and custom calculations.
+skill_base_cap_457 = 10
+skill_effective_cap_457 = 15
+
 sf_base_att_str         = 0x000
 sf_base_att_agi         = 0x001
 sf_base_att_int         = 0x002

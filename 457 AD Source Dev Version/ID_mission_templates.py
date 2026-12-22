@@ -97,3 +97,4 @@ mt_haddingr_duel = 95
 mt_haddingr_giant_hall = 96
 mt_travel_cutscene = 97
 mt_slave_hideout = 98
+mt_457_service_village_raid = 99

@@ -154,3 +154,6 @@ qst_quests_end = 152
 qst_sea_battle_spawn = 153
 qst_team_0_ships = 154
 qst_team_1_ships = 155
+qst_bread_for_the_faithful = 156
+qst_ricimer_tuldila = 157
+qst_rumour_journal = 158

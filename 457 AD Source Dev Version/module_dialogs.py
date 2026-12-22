@@ -55,15 +55,15 @@ IMPORTANT_LOCAL_RUMOUR_XP = 100
 IMPORTANT_REGIONAL_RUMOUR_XP = 50
 
 
-def important_discovery(guards, effects, text, journal_id, kind="lead", xp=None):
+def important_discovery(guards, effects, journal_id, kind="lead", xp=None):
     """Return guarded, one-time discovery operations for a dialogue consequence.
 
     guards must verify an undiscovered state; effects must advance that state.
     Keep the log concise, factual, and limited to information just disclosed.
     An explicit XP override is only for preserving an existing milestone reward.
     """
-    if not guards or not effects or not text or text.startswith("@"):
-        raise ValueError("An important discovery requires guards, effects and a plain-text clue")
+    if not guards or not effects or not 0 <= journal_id < len(rumour_entries):
+        raise ValueError("An important discovery requires guards, effects and a valid journal ID")
     if kind not in ("rumour", "regional", "lead"):
         raise ValueError("Unknown important discovery category: " + kind)
     if xp is None:
@@ -71,9 +71,14 @@ def important_discovery(guards, effects, text, journal_id, kind="lead", xp=None)
     if not isinstance(xp, int) or xp <= 0:
         raise ValueError("Important discovery XP must be positive")
     prefix = "@Important lead: " if kind == "lead" else "@Important rumour: "
+    row = rumour_entries[journal_id]
+    names = {"trp": str_store_troop_name, "p": str_store_party_name, "fac": str_store_faction_name}
+    log_names = [(names[target.split("_")[0]], reg, target)
+                 for reg, target in zip((s51, s52, s53, s54), row[1:])]
     return [(try_begin,)] + list(guards) + list(effects) + [
         (call_script, "script_record_rumour", journal_id),
-        (display_log_message, prefix + text, message_positive),
+    ] + log_names + [
+        (display_log_message, prefix + row[0], message_positive),
         (add_xp_as_reward, xp),
 	(play_sound, "snd_important_rumour"),
         (try_end,),
@@ -21039,7 +21044,7 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
       (quest_set_slot, "qst_the_wolfmen", slot_quest_current_state, 1),
       (enable_party, "p_wolfmen_lair"),
     ],
-    'The Langobard king has revealed where the Cynocephali gather.', journal_id=14, kind='lead')],
+    journal_id=14, kind='lead')],
 
 [trp_knight_6_14|plyr, "lord_talk", [(neg|faction_slot_eq, "fac_kingdom_6", slot_faction_leader, "trp_kingdom_6_pretender"),],
   "What do you think of Peroz's claim?", "kirdir_peroz_reply", []],
@@ -42016,7 +42021,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     ], [
       (enable_party, "p_waylands_smithy"),
     ],
-    'Wayland has a smithy in southern Brittania.', journal_id=15, kind='rumour')],
+    journal_id=15, kind='rumour')],
 
   [anyone|plyr,"tavernkeeper_herrero4", [],
     "Thank you. Farewell!", "close_window",[]],
@@ -50259,7 +50264,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (add_quest_note_from_sreg, "qst_agrippinus_quest", 2, "@Agrippinus is currently residing in his private villa.",0),
       (enable_party, "p_agrippinus_quest_villa"),
     ],
-    'Agrippinus is receiving guests at his private villa east of Aurelianorum.', journal_id=16, kind='lead')],
+    journal_id=16, kind='lead')],
   [anyone,"town_dweller_ask_rumor", [
   (this_or_next|eq, "$current_town", "p_village_23"),
   (this_or_next|eq, "$current_town", "p_village_70"),
@@ -50273,7 +50278,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (quest_set_slot,"qst_agrippinus_quest",slot_quest_current_state, 4),
       (add_quest_note_from_sreg, "qst_agrippinus_quest", 3, "@Agrippinus is rumored to be angry about his demotion by Majorian.",0),
     ],
-    'Aegidius has accused Agrippinus of treason; his demotion is a subject of gossip.', journal_id=17, kind='lead')],
+    journal_id=17, kind='lead')],
   [anyone,"town_dweller_ask_rumor", [
   (eq, "$current_town", "p_town_15"), #lutetia only
   (check_quest_active,"qst_agrippinus_quest"),
@@ -50285,7 +50290,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (quest_set_slot,"qst_agrippinus_quest",slot_quest_current_state, 5),
       (add_quest_note_from_sreg, "qst_agrippinus_quest", 4, "@Someone has been sending couriers to recruit mercenaries. Speaking to the domesticus (guild master) may reveal more information.",0),
     ],
-    'Someone is recruiting mercenaries in Lutetia; the domesticus may know more.', journal_id=18, kind='lead')],
+    journal_id=18, kind='lead')],
   [anyone,"town_dweller_ask_rumor", [ #must be in noricum / raetia
   (this_or_next|eq, "$current_town", "p_village_6"),
   (this_or_next|eq, "$current_town", "p_village_11"),
@@ -50303,7 +50308,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (assign, "$g_severinus_quest", 1),
       (enable_party, "p_sq_asturis_1"),
     ],
-    'Severinus: a wandering holy man is staying at Asturis.', journal_id=19, kind='rumour')], #will place him in castra regina, where the player can escort him through the region of noricum
+    journal_id=19, kind='rumour')], #will place him in castra regina, where the player can escort him through the region of noricum
 
   [anyone,"town_dweller_ask_rumor", [
   (eq, "$current_town", "p_village_150"),
@@ -50313,7 +50318,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     ], [
       (assign, "$g_aurelian_hint", 1),
     ],
-    "Aurelian: an old man in Cularo speaks of an emperor's armour.", journal_id=20, kind='rumour')],
+    journal_id=20, kind='rumour')],
 
   [anyone,"town_dweller_ask_rumor", [ #settlement must be pagan
   (party_get_slot, ":religion_center", "$current_town", slot_center_religion),
@@ -50328,7 +50333,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     ], [
       (assign, "$g_wolf_quest", 1),
     ],
-    'Eadric may know more about the Cynocephali.', journal_id=21, kind='rumour')],
+    journal_id=21, kind='rumour')],
   [anyone|plyr,"town_dweller_talk_cynocephali_3", [], "Thank you for the advice. I'll look for this Eadric and see if he can shed some light on the matter.", "town_dweller_talk_cynocephali_4",[]],
   [anyone,"town_dweller_talk_cynocephali_4", [], "Safe travels, traveler. And don't say I didn't warn you about them Cynocephali. May the gods protect you.", "town_dweller_talk",[]],
 
@@ -50347,7 +50352,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (assign, "$g_nero_quest", 1),
       (enable_party, "p_grove_of_nymphs"),
     ],
-    'A man claiming to be Nero has been seen in Greece.', journal_id=22, kind='rumour')],
+    journal_id=22, kind='rumour')],
 
   [anyone,"town_dweller_ask_rumor", [ #must be in n. egypt, palestine - new start for the holy lance quest
   (this_or_next|eq, "$current_town", "p_village_91"),
@@ -50365,7 +50370,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (assign, "$g_holy_lance_quest", 1),
       (enable_party, "p_holy_lance_cave"),
     ],
-    'The Holy Lance is said to be hidden south of Jerusalem.', journal_id=23, kind='rumour')],
+    journal_id=23, kind='rumour')],
 
   #agrippinus quest
   
@@ -51443,7 +51448,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (quest_set_slot,"qst_sword_of_mars", slot_quest_current_state, 1),
       (add_troop_to_site, "trp_bigilas", "scn_town_7_tavern", 12),
     ],
-    'Priscus suggests asking Bigilas in Thessalonika about the Sword of Mars.', journal_id=24, kind='lead')],
+    journal_id=24, kind='lead')],
   [trp_priscus|plyr, "priscus_talk_history_sword3", [],
    "Thank you for the information.", "close_window", []],
 
@@ -51469,7 +51474,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     ], [
       (quest_set_slot,"qst_song_of_attila", slot_quest_current_state, 2),
     ],
-    'Priscus has provided the funeral song of Attila for Frumirus.', journal_id=25, kind='lead')],
+    journal_id=25, kind='lead')],
 
   [trp_priscus|plyr, "priscus_talk_normal", [],
    "I didn't mean to bother you. Farewell.", "close_window", []],
@@ -51529,7 +51534,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (display_message, "str_quest_log_updated"),
       (add_quest_note_from_sreg, "qst_sword_of_mars", 6, "@Although not knowing about the sword, Bigilas has shared the location of Attila's court. It is located between the lands of the Langobards and Gepids.",0),
     ],
-    "Bigilas has revealed the location of Attila's abandoned court.", journal_id=26, kind='lead')],
+    journal_id=26, kind='lead')],
 
   [trp_bigilas, "start", [(check_quest_active,"qst_sword_of_mars"),(quest_slot_eq,"qst_sword_of_mars",slot_quest_current_state, 9),],
    "Ah yes, {playername}, fancy to see you here.", "bigilas_duel_talk_1", []],
@@ -51568,7 +51573,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (display_message, "str_quest_log_updated"),
       (add_quest_note_from_sreg, "qst_sword_of_mars", 7, "@An old merchant living in the ruins of Attila's court has pointed to Ildico, the last wife of Attila, as having knowledge of the exact location of the sword. He claims she resides either in the lands of the Gepids, Langobards and Amali Goths.",0),
     ],
-    "A former merchant at Attila's court suggests seeking Ildico in the lands of the Gepids, Langobards or Amali Goths.", journal_id=27, kind='lead')],
+    journal_id=27, kind='lead')],
 
   #not related to the quest
   #allows the player to learn a bunch of fun historical stuff, and complete a side quest (without quest markers)
@@ -51613,7 +51618,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (enable_party, "p_ruins_1"),
       (assign, "$viminacium", 2),
     ],
-    'The ruins of Viminacium lie along the Danube, south of Singidunum.', journal_id=28, kind='lead')],
+    journal_id=28, kind='lead')],
 
   [trp_greek_scythaboo|plyr, "greek_scythaboo_talk_start_1", [(player_has_item,"itm_heirloom")],
    "I found the ring you asked me about.", "greek_scythaboo_talk_home_quest_1", []],
@@ -51678,7 +51683,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (str_store_party_name_link, s3, "p_town_10"),
       (add_quest_note_from_sreg, "qst_sword_of_mars", 9, "@Ildico has given me the location of the sword. She claims that it is hidden in a grove outside of {s3}.",0),
     ],
-    'Ildico has revealed where she hid the Sword of Mars.', journal_id=29, kind='lead', xp=850)],
+    journal_id=29, kind='lead', xp=850)],
 
   [trp_ildico, "start", [],
    "Yes? What do you need?", "ildico_talk_normal", []],
@@ -52246,7 +52251,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (add_quest_note_from_sreg, "qst_mithras_quest", 5, "@The Pater of the Mitharist cult in Rome has requested me to look for an abandoned antrum and look for any relics to be used in the mithraic mysteries. He said it should be north of {s3}.",0),
       (enable_party, "p_abandoned_mithraic_temple"),
     ],
-    'The Pater has revealed the abandoned Mithraic temple north of Mediolanum.', journal_id=30, kind='lead')],
+    journal_id=30, kind='lead')],
 
   [trp_mithraist_leader, "start", [(eq, "$g_talk_troop_met", 1),], #already has met the player
    "Yes, {playername}?", "mithraist_leader_talk_met", []],
@@ -59574,7 +59579,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     ], [
       (assign, "$g_wolf_quest", 2),
     ],
-    'Eadric recommends seeking an audience with the king of the Langobards.', journal_id=31, kind='lead')],
+    journal_id=31, kind='lead')],
   [trp_eadric|plyr, "eadric_talk_wolf_4", [],
    "I appreciate your guidance. I shall approach the Langobard king and seek the truth behind these tales.", "eadric_talk_wolf_5", []],
   [trp_eadric, "eadric_talk_wolf_5", [],
@@ -61122,7 +61127,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 # Regional, non-activating word-of-mouth hints; original dialogue rows stay intact.
 LEAD_COOLDOWN_DAYS = 4
 # Append new bits; never recycle these identifiers in released saves.
-SEEN = "$g_457_quest_leads_seen"
+SEEN = rumour_seen_bits
 NEXT_DAY = "$g_457_quest_leads_next_day"
 
 
@@ -61291,11 +61296,18 @@ def add_ruler_leads():
 add_ruler_leads()
 
 
-def lead_conditions(entry):
+if [row[0] for row in LEADS] != list(range(len(rumour_lead_ids))):
+    raise ValueError("Regional leads must match the saved bit mapping")
+
+
+def lead_conditions(entry, wrap, pool_size=len(LEADS)):
     bit, anchor, radius, guards, unused_text = entry
     ops = [
         (store_current_day, ":lead_day"),
         (ge, ":lead_day", NEXT_DAY),
+        # Start at a different lead each day, then wrap to earlier entries.
+        (store_mod, ":lead_start", ":lead_day", pool_size),
+        (lt if wrap else ge, bit, ":lead_start"),
         (store_and, ":lead_seen", SEEN, 1 << bit),
         (eq, ":lead_seen", 0),
         (neq, "$g_player_is_captive", 1),
@@ -61318,30 +61330,6 @@ def lead_conditions(entry):
 
 
 def lead_effects(bit):
-    # Brief log reminders, with no hidden quest objectives or rewards revealed.
-    lead_text = (
-        "Ask Visavaldas at the Fort of the Bull about local affairs.",
-        "Hnaef, son of Hoc, may have work at Heorot.",
-        "Visit Guthormr at Heorot to learn about recent troubles.",
-        "Ask the Hunnic lords where Ernak, son of Attila, rides.",
-        "Ask the villagers of Vindobona about a wandering holy man.",
-        "Ask the villagers of Cularo about the eccentric antiquarian.",
-        "Ask the people of Thessaloniki about a would-be emperor.",
-        "Ask the people of Jerusalem about the relics of the Passion.",
-        "Ask the inhabitants of Anthaib about warriors with the spirit of beasts.",
-        "Speak to Amatus in a tavern in Roma.",
-        "Seek the anxious priest in the tavern at Emerita Augusta.",
-        "Ask Bishop Hydatius in Bracara whether he needs assistance.",
-        "Speak to Caius in Chersonesus.",
-        "Seek Priscus in the palace at Constantinopolis.",
-        "Ask Majorian for a task concerning the raids in Campania.",
-        "Ask Majorian for a task concerning affairs in Gaul.",
-        "Ask Emperor Leo for a task concerning the Isaurians.",
-        "Ask Valamir for a task concerning threats to the Amali.",
-        "Ask Gaiseric for a task concerning his distant kin.",
-    )[bit]
-    # Bits 14..18 are new, but journal IDs 14..31 already belong to local discoveries.
-    journal_id = bit if bit < 14 else 32 + bit - 14
     return important_discovery([
         (store_and, ":lead_already_heard", SEEN, 1 << bit),
         (eq, ":lead_already_heard", 0),
@@ -61349,14 +61337,14 @@ def lead_effects(bit):
         (val_or, SEEN, 1 << bit),
         (store_current_day, NEXT_DAY),
         (val_add, NEXT_DAY, LEAD_COOLDOWN_DAYS),
-    ], lead_text, journal_id, kind="regional")
+    ], rumour_lead_ids[bit], kind="regional")
 
 
 def _rows(base, prefix, channel_checks):
     """Preserve every condition and consequence of the original response."""
-    return [[base[0], base[1], list(base[2]) + channel_checks + lead_conditions(entry),
+    return [[base[0], base[1], list(base[2]) + channel_checks + lead_conditions(entry, wrap),
              prefix + entry[4], base[4], lead_effects(entry[0]) + list(base[5])] + list(base[6:])
-            for entry in LEADS]
+            for wrap in (False, True) for entry in LEADS]
 
 
 def tavern_rumour_replies():
@@ -61364,8 +61352,8 @@ def tavern_rumour_replies():
     # discovery bits, journal IDs and cooldown as the other regional sources.
     state = "tavernkeeper_ask_rumour"
     checks = [(eq, "$talk_context", tc_tavern_talk), (ge, "$g_encountered_party_relation", 0)]
-    replies = [[anyone, state, checks + lead_conditions(entry), entry[4],
-                "tavernkeeper_pretalk", lead_effects(entry[0])] for entry in LEADS]
+    replies = [[anyone, state, checks + lead_conditions(entry, wrap), entry[4],
+                "tavernkeeper_pretalk", lead_effects(entry[0])] for wrap in (False, True) for entry in LEADS]
 
     # Sample eligible tales uniformly, excluding the previous tale. Two
     # unconditional tales guarantee a reply even when every other check fails.
@@ -61705,12 +61693,14 @@ _service_advice_rows = [
     [anyone|plyr, "road_service_talk", [(call_script, "script_cf_457_freelance_live_party")],
      "Have you heard of any work or interesting affairs in these parts?", "road_service_regional_advice", []],
 ]
-for _entry in LEADS:
-    if _entry[0] >= 14:  # Enlisted soldiers cannot ask a ruler for a task.
-        continue
-    _service_checks = [op for op in lead_conditions(_entry) if op != (eq, "$freelancer_state", 0)]
-    _service_advice_rows.append([anyone, "road_service_regional_advice", _service_checks,
-        _entry[4], "road_service_talk", lead_effects(_entry[0])])
+# Enlisted soldiers cannot ask a ruler for a task.
+_service_leads = [entry for entry in LEADS if entry[0] < 14]
+for _wrap in (False, True):
+    for _entry in _service_leads:
+        _service_checks = [op for op in lead_conditions(_entry, _wrap, len(_service_leads))
+                           if op != (eq, "$freelancer_state", 0)]
+        _service_advice_rows.append([anyone, "road_service_regional_advice", _service_checks,
+            _entry[4], "road_service_talk", lead_effects(_entry[0])])
 _service_advice_rows.extend([
     [anyone, "road_service_regional_advice", [(eq, "$g_457_freelance_kind", freelance_457_warband),
         (eq, "$enlisted_faction", "fac_minor_dani"),

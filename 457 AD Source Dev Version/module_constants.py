@@ -3938,3 +3938,65 @@ conquest_objectives = (
         "p_town_51",
     )),
 )
+
+# Permanent Journal of Rumours. These quest slots and IDs are save data.
+slot_rumour_count = 100
+slot_rumour_order = 101        # positions 0..38
+slot_rumour_heard = 140        # IDs 0..39
+slot_rumour_last = 180         # position 39 would overlap heard[0]
+slot_rumour_recovered = 181
+rumour_note_count = 8
+rumour_page_size = 4
+rumour_capacity = rumour_note_count * (rumour_page_size + 1)
+rumour_lead_ids = tuple(range(14)) + (32, 33, 34, 35, 36)
+rumour_seen_bits = "$g_457_quest_leads_seen"
+
+# Append only. Plain log messages and linked notes share the same source.
+# Regional entries 0..13 match the permanent LEADS bit numbers in module_dialogs.
+# Use the actual named map sites instead of linking invisible regional spawners.
+rumour_entries = [
+    ("Ask the Visavaldas, {s51}, about local affairs at {s52}.", "trp_aestii_king", "p_aestii_village"),
+    ("{s51} may have work for me at {s52}.", "trp_dani_hocing", "p_dani_village"),
+    ("Visit {s51} at {s52} to ask about recent troubles.", "trp_dani_guthormr", "p_dani_village"),
+    ("Ask the lords of the {s51} where {s52} rides.", "fac_kingdom_23", "trp_knight_23_8"),
+    ("Ask the villagers of {s51} about a wandering holy man.", "p_village_158"),
+    ("Ask the villagers of {s51} about an eccentric antiquarian.", "p_village_150"),
+    ("The people of {s51} have tales of a would-be emperor.", "p_town_7"),
+    ("Ask in {s51} about relics of the Passion.", "p_town_22"),
+    ("Ask in {s51} about warriors with the spirit of beasts.", "p_town_31"),
+    ("Look for {s51} in a tavern in {s52}.", "trp_br_amatus", "p_town_8"),
+    ("An anxious priest is looking for travellers in the tavern at {s51}.", "p_town_25"),
+    ("Ask {s51} in {s52} whether he needs help.", "trp_hydatius", "p_town_23"),
+    ("Speak to {s51} in {s52}.", "trp_caius_cosades", "p_town_36"),
+    ("Seek {s51} in the palace at {s52}.", "trp_priscus", "p_town_6"),
+    # Local rumours and important story leads, starting at 14.
+    ("{s51} says the Cynocephali gather in the {s52} north of {s53}.", "trp_kingdom_17_lord", "p_wolfmen_lair", "p_town_31"),
+    ("{s51} works at {s52} in southern Britannia.", "trp_wayland", "p_waylands_smithy"),
+    ("{s51} is receiving guests at {s52}, east of {s53}.", "trp_agrippinus", "p_agrippinus_quest_villa", "p_alan_2_village"),
+    ("{s51} has accused {s52} of treason. People are talking about the demotion.", "trp_knight_1_2", "trp_agrippinus"),
+    ("Someone is recruiting mercenaries in {s51}. Ask the domesticus.", "p_town_15"),
+    ("The wandering holy man {s51} is staying at {s52}.", "trp_severinus", "p_sq_asturis_1"),
+    ("The {s51} in {s52} speaks of an emperor's armour.", "trp_aurelian_fanatic", "p_village_150"),
+    ("{s51} may know more about the Cynocephali.", "trp_eadric"),
+    ("A man calling himself {s51} has been seen in Greece.", "trp_nero_larper"),
+    ("The Holy Lance is said to be hidden south of {s51}.", "p_town_22"),
+    ("{s51} suggests asking {s52} in {s53} about the Sword of Mars.", "trp_priscus", "trp_bigilas", "p_town_7"),
+    ("{s51} gave me Attila's funeral song for {s52}.", "trp_priscus", "trp_german_bard"),
+    ("{s51} showed me where to find {s52}.", "trp_bigilas", "p_court_of_attila"),
+    ("A merchant suggests looking for {s51} in the lands of {s52}, {s53} or {s54}.", "trp_ildico", "fac_kingdom_11", "fac_kingdom_17", "fac_kingdom_4"),
+    ("The {s51} lie along the Danube south of {s52}.", "p_ruins_1", "p_village_81"),
+    ("{s51} hid the Sword of Mars in the {s52} outside {s53}.", "trp_ildico", "p_attila_sword_location", "p_town_10"),
+    ("The {s51} told me of the {s52} north of {s53}.", "trp_mithraist_leader", "p_abandoned_mithraic_temple", "p_town_33"),
+    ("{s51} recommends asking {s52} about the Cynocephali.", "trp_eadric", "trp_kingdom_17_lord"),
+    # Ruler leads 32..36. Link both the travelling lord and his realm.
+    ("Ask {s51} of the {s52} for a task concerning the raids in Campania.", "trp_kingdom_1_lord", "fac_kingdom_1"),
+    ("Ask {s51} of the {s52} for a task concerning affairs in Gaul.", "trp_kingdom_1_lord", "fac_kingdom_1"),
+    ("Ask {s51} of the {s52} for a task concerning the Isaurians.", "trp_kingdom_2_lord", "fac_kingdom_2"),
+    ("Ask {s51} of the {s52} for a task concerning the threat to the Amali.", "trp_kingdom_4_lord", "fac_kingdom_4"),
+    ("Ask {s51} of the {s52} for a task concerning his distant kin.", "trp_kingdom_15_lord", "fac_kingdom_15"),
+]
+
+if (len(rumour_entries) > rumour_capacity or
+        slot_rumour_order + rumour_capacity - 1 > slot_rumour_heard or
+        slot_rumour_heard + rumour_capacity > slot_rumour_last):
+    raise ValueError("Increase journal storage and note capacity before adding entries")

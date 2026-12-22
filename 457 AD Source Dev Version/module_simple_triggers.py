@@ -10727,8 +10727,23 @@ simple_triggers = [
      (assign, reg11, ":saved11"),
    ]),
 
-  # Existing campaigns open the journal on the next hourly map tick.
-  (1, [(neg|check_quest_active, "qst_rumour_journal"),
-       (call_script, "script_open_rumour_journal")]),
+  # Recover only documented discoveries. Old bits do not encode chronology.
+  # Append missing entries in bit order without replaying dialogue rewards.
+  (1, [
+       (try_begin,),
+           (neg|check_quest_active, "qst_rumour_journal"),
+           (call_script, "script_open_rumour_journal"),
+       (try_end,),
+       (quest_slot_eq, "qst_rumour_journal", slot_rumour_recovered, 0),
+  ] + [op for bit, entry_id in enumerate(rumour_lead_ids) for op in [
+       (try_begin,),
+           (store_and, ":seen", rumour_seen_bits, 1 << bit),
+           (neq, ":seen", 0),
+           (quest_slot_eq, "qst_rumour_journal", slot_rumour_heard + entry_id, 0),
+           (call_script, "script_record_rumour", entry_id),
+       (try_end,),
+  ]] + [
+       (quest_set_slot, "qst_rumour_journal", slot_rumour_recovered, 1),
+  ]),
 
 ]#end of file

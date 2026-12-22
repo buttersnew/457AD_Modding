@@ -120178,8 +120178,102 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
 ]
 
-from rumour_journal import journal_scripts
-scripts.extend(journal_scripts)
+# Journal of Rumours. Keep both scripts in their original positions.
+def _render_rumour_entry():
+    links = {"trp": str_store_troop_name_link, "p": str_store_party_name_link,
+             "fac": str_store_faction_name_link}
+    ops = []
+    for index, row in enumerate(rumour_entries):
+        ops += [(else_try if index else try_begin,), (eq, ":entry", index)]
+        for reg, target in zip((s51, s52, s53, s54), row[1:]):
+            ops.append((links[target.split("_")[0]], reg, target))
+        ops.append((str_store_string, s55, "@" + row[0]))
+    return ops + [(try_end,)]
+
+# Bypass the normal quest giver, time limit and reward bookkeeping.
+scripts.extend([
+    ("open_rumour_journal", [
+        (try_begin,),
+            (neg|check_quest_active, "qst_rumour_journal"),
+            (setup_quest_text, "qst_rumour_journal"),
+            (quest_set_slot, "qst_rumour_journal", slot_quest_giver_troop, -1),
+            (start_quest, "qst_rumour_journal", -1),
+            (quest_slot_eq, "qst_rumour_journal", slot_rumour_count, 0),
+            (add_quest_note_from_sreg, "qst_rumour_journal", 0, "@I will keep a record of important rumours and leads here as I hear them.", 0),
+        (try_end,),
+    ]),
+    ("record_rumour", [
+        (store_script_param, ":id", 1),
+        (call_script, "script_open_rumour_journal"),
+        (try_begin,),
+            (is_between, ":id", 0, len(rumour_entries)),
+            (store_add, ":flag", slot_rumour_heard, ":id"),
+            (quest_slot_eq, "qst_rumour_journal", ":flag", 0),
+            (quest_get_slot, ":count", "qst_rumour_journal", slot_rumour_count),
+            (store_add, ":last", slot_rumour_order, ":count"),
+            (lt, ":count", rumour_capacity),
+            (try_begin,),
+                (eq, ":last", slot_rumour_heard),
+                (quest_set_slot, "qst_rumour_journal", slot_rumour_last, ":id"),
+            (else_try,),
+                (quest_set_slot, "qst_rumour_journal", ":last", ":id"),
+            (try_end,),
+            (quest_set_slot, "qst_rumour_journal", ":flag", 1),
+            (val_add, ":count", 1),
+            (quest_set_slot, "qst_rumour_journal", slot_rumour_count, ":count"),
+            (val_add, ":last", 1),
+            # Keep old saves' notes intact until the next layout change.
+            # At 33 rewrite pages 3..7, at 38 rewrite all eight.
+            (store_sub, ":index", ":count", 1),
+            (assign, ":offset", 0),
+            (assign, ":width", rumour_page_size),
+            (try_begin,),
+                (gt, ":count", (rumour_note_count * rumour_page_size)),
+                (val_add, ":width", 1),
+                (try_begin,),
+                    (le, ":count", (rumour_note_count * rumour_page_size) + 5),
+                    (assign, ":offset", 3),
+                (try_end,),
+            (try_end,),
+            (store_mul, ":first", ":offset", rumour_page_size),
+            (store_sub, ":relative", ":index", ":first"),
+            (store_div, ":page_start", ":relative", ":width"),
+            (val_add, ":page_start", ":offset"),
+            (store_add, ":page_end", ":page_start", 1),
+            (try_begin,),
+                (this_or_next|eq, ":count", (rumour_note_count * rumour_page_size) + 1),
+                (eq, ":count", (rumour_note_count * rumour_page_size) + 6),
+                (assign, ":page_start", ":offset"),
+            (else_try,),
+                (store_mod, ":within", ":relative", ":width"),
+                (store_sub, ":first", ":index", ":within"),
+            (try_end,),
+            (val_add, ":first", slot_rumour_order),
+            (try_for_range, ":page", ":page_start", ":page_end"),
+                (store_add, ":stop", ":first", ":width"),
+                (val_min, ":stop", ":last"),
+                (str_clear, s50),
+                (try_for_range, ":slot", ":first", ":stop"),
+                    (assign, ":source", ":slot"),
+                    (try_begin,),
+                        (eq, ":source", slot_rumour_heard),
+                        (assign, ":source", slot_rumour_last),
+                    (try_end,),
+                    (quest_get_slot, ":entry", "qst_rumour_journal", ":source"),
+    ] + _render_rumour_entry() + [
+                    (try_begin,),
+                        (eq, ":slot", ":first"),
+                        (str_store_string, s50, s55),
+                    (else_try,),
+                        (str_store_string, s50, "@{s50}^^{s55}"),
+                    (try_end,),
+                (try_end,),
+                (add_quest_note_from_sreg, "qst_rumour_journal", ":page", s50, 0),
+                (assign, ":first", ":stop"),
+            (try_end,),
+        (try_end,),
+    ]),
+])
 
 # Append after the journal to preserve all existing script IDs.
 def _457_road_service_scripts():

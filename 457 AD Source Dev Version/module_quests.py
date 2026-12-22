@@ -466,7 +466,7 @@ quests = [
   "{!}None"
  ),
 
- ("bagadua_quest", "The Bagadua", 0,
+ ("bagadua_quest", "The Bagaudae", 0,
   "{!}None"
  ),
 
@@ -574,7 +574,7 @@ quests = [
  ),
 
  ("conquest_hispania", "The Reconquest of Hispania", 0, #WRE
-  "{!}The Empire has lost the lands of hispania to the Visigoths and Suebi. It is time to take it back."
+  "{!}The Empire has lost the lands of Hispania to the Visigoths and Suebi. It is time to take it back."
  ),
 
  ("conquest_africa", "The Reconquest of Africa", 0, #WRE
@@ -590,7 +590,7 @@ quests = [
  ),
 
  ("conquest_northern_gaul", "Conquer Northern Gaul", 0, #shared for the Salian + Visigoth starts - must conquer Lutetia, Augusta Suessionum, Avaricum
-  "{!}Through the tourmoil of the 5th century, the rich lands of Northern Gaul stay under Roman rule. Conquering the land is at the utmost importance!"
+  "{!}Through the turmoil of the 5th century, the rich lands of Northern Gaul stay under Roman rule. Conquering the land is of the utmost importance!"
  ),
 
  ("conquest_ripuari", "Conquer the Ripuarii", 0, #Salian Franks - must conquer Colonia Agrippina, Mogontiacum
@@ -601,7 +601,7 @@ quests = [
   "{!}"
  ),
 
- ("conquest_alemmani", "Conquer the Alamanni", 0, #Salian Franks - must conquer Argentoratum, Uburzis, Augusta Rauricorum
+ ("conquest_alemmani", "Conquer the Alamanni", 0, #Salian Franks - must conquer Argentoratum, Uburzis, Castrum Rauracense
   "{!}"
  ),
 
@@ -628,4 +628,15 @@ quests = [
   ("sea_battle_spawn", "a spawning system.", 0, "{!}placeholder."),
   ("team_0_ships", "a spawning system.", 0, "{!}placeholder."),
   ("team_1_ships", "a spawning system.", 0, "{!}placeholder."),
+
+  # Appended after legacy naval storage to preserve every existing quest ID.
+  # This story quest has its own lifecycle trigger; do not extend all_quests_end
+  # across the naval scratch quests.
+  ("bread_for_the_faithful", "Bread for the Faithful", 0,
+   "{!}A messenger from Pope Leo has asked you to visit him in Roma."),
+  # Standalone story quest, outside the generic quest and naval-storage ranges.
+  ("ricimer_tuldila", "The Price of Promises", 0,
+   "{!}Ricimer seeks your assistance against the mutinous Foederati."),
+  # Permanent record outside all assignment and expiration ranges.
+  ("rumour_journal", "Journal of Rumours", 0, "{!}Important rumours and leads heard on my travels."),
 ]

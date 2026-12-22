@@ -1347,6 +1347,8 @@ scene_props = [
   ("banner_kingdom_39", 0, "banner_kingdom_39", "0", []),
   ("banner_kingdom_41", 0, "banner_kingdom_41", "0", []),
   ("banner_kingdom_42", 0, "banner_kingdom_42", "0", []),
+  ("banner_kingdom_43", 0, "banner_kingdom_43", "0", []),
+  ("banner_kingdom_44", 0, "banner_kingdom_44", "0", []),
 
   ("banner_end", 0, "banner_a15", "0", []),
 
@@ -5882,4 +5884,5 @@ scene_props = [
       (try_end),      
     ]),
   ]),
+("central_asia_fortress_wall_a",0,"central_asia_fortress_wall_a","bo_central_asia_fortress_wall_a",[]),
 ]

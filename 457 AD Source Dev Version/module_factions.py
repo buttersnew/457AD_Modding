@@ -104,6 +104,8 @@ factions = [
   ("kingdom_37", "Al-Manadhira", 0, 0.9, [("saxons", -0.5),("outlaws",-0.05),("peasant_rebels",-0.1),("deserters",-0.02),("mountain_bandits",-0.05),("forest_bandits",-0.05),("berber_rebels",-0.05),("coptic_rebels",-0.05)], [], 0xDFED7D),
   ("kingdom_38", "Makuria", 0, 0.9, [("outlaws", -0.05), ("peasant_rebels", -0.1), ("deserters", -0.02), ("mountain_bandits", -0.05), ("forest_bandits", -0.05)], [], 0x537F55),
   ("kingdom_39", "Alodia", 0, 0.9, [("outlaws", -0.05), ("peasant_rebels", -0.1), ("deserters", -0.02), ("mountain_bandits", -0.05), ("forest_bandits", -0.05)], [], 0x9B4E78),
+  ("kingdom_40", "Col_Eli", 0, 0.9, [("outlaws", -0.05), ("peasant_rebels", -0.1), ("deserters", -0.02), ("mountain_bandits", -0.05), ("forest_bandits", -0.05)], [], 0xD27A7F),
+  ("kingdom_41", "Banu_Salih", 0, 0.9, [("outlaws", -0.05), ("peasant_rebels", -0.1), ("deserters", -0.02), ("mountain_bandits", -0.05), ("forest_bandits", -0.05)], [], 0xB5638C),
 
 
 #madsci Spanish rebel factions, will be renamed automatically by a script depending on where they start

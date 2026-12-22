@@ -30,6 +30,15 @@ num_merchandise_goods = 36
 
 
 
+def _conquest_checks(quest):
+    checks = [(check_quest_active, quest)]
+    for center in dict(conquest_objectives)[quest]:
+        checks.extend([
+            (store_faction_of_party, ":owner", center),
+            (eq, ":owner", "fac_player_supporters_faction"),
+        ])
+    return checks
+
 triggers = [
 
 #    (0,0,ti_once,[(troop_slot_eq, "trp_player", slot_troop_religion, 0),],[
@@ -890,32 +899,32 @@ triggers = [
     (eq, ":player_religion", slot_religion_christian_donatist),
     (troop_raise_attribute, "trp_player",ca_intelligence,1),
     (troop_raise_attribute, "trp_player",ca_charisma,1),
-    (dialog_box, "@Your dedication to God has increased some of your attributes!", "@Your faith..."),
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 1, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
     (eq, ":player_religion", slot_religion_paganism), #Germanic paganism
     (eq,"$g_paganism_dedication",1),
     (troop_raise_attribute, "trp_player",ca_strength,2),
-    (dialog_box, "@Your dedication to the Germanic gods has increased some of your attributes!", "@Your faith..."),
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 2, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
     (eq, ":player_religion", slot_religion_paganism), #Celtic paganism
     (eq,"$g_paganism_dedication",2),
     (troop_raise_attribute, "trp_player",ca_strength,1),
     (troop_raise_attribute, "trp_player",ca_agility,1),
-    (dialog_box, "@Your dedication to the Celtic gods has increased some of your attributes!", "@Your faith..."),
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 3, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
     (eq, ":player_religion", slot_religion_paganism), #Steppe paganism/Shamanism
     (eq,"$g_paganism_dedication",3),
     (troop_raise_attribute, "trp_player",ca_agility,2),
-    (dialog_box, "@Your dedication to the skyfather has increased some of your attributes!", "@Your faith..."),
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 4, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
     (eq, ":player_religion", slot_religion_christian_arian),
     (troop_raise_attribute, "trp_player",ca_intelligence,1),
     (troop_raise_attribute, "trp_player",ca_charisma,1),
-    (dialog_box, "@Your dedication to God has increased some of your attributes!", "@Your faith..."),
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 5, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
     (this_or_next|eq, ":player_religion", slot_religion_zoroastrianism), #zoroastrianism
@@ -923,20 +932,20 @@ triggers = [
     (eq,"$g_paganism_dedication",1),
     (troop_raise_attribute, "trp_player",ca_strength,1),
     (troop_raise_attribute, "trp_player",ca_intelligence,1),
-    (dialog_box, "@Your dedication to Ahura Mazda has increased some of your attributes!", "@Your faith..."),
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 6, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
     (eq, ":player_religion", slot_religion_roman_paganism), #Roman paganism
     (eq,"$g_paganism_roman_dedication",1),
     (troop_raise_attribute, "trp_player",ca_intelligence,2), #le intellectual big brain reddit
-    (dialog_box, "@Your dedication to the Roman gods has increased some of your attributes!", "@Your faith..."),
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 7, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
     (eq, ":player_religion", slot_religion_roman_paganism), #Egyptian paganism
     (eq,"$g_paganism_roman_dedication",2),
     (troop_raise_attribute, "trp_player",ca_strength,1),
     (troop_raise_attribute, "trp_player",ca_charisma,1),
-    (dialog_box, "@Your dedication to the Aegyptian gods has increased some of your attributes!", "@Your faith..."),
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 8, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
   (try_end)
@@ -954,6 +963,7 @@ triggers = [
   (quest_slot_eq,"qst_nero_larper_quest",slot_quest_current_state, 2),
 ],[
   (assign, "$g_nero_quest", 3),
+  (quest_set_slot, "qst_nero_larper_quest", slot_quest_current_state, 6),
 ]),
 
 (24*5,0,ti_once,[ #storming the palace
@@ -963,7 +973,7 @@ triggers = [
 	(try_begin),
 	(eq, "$g_infinite_camping", 0),
   	(neg|party_slot_eq, "p_main_party", slot_party_on_water, 1), #madsci a messenger doesnt appear if the player is sea traveling
-  	(dialog_box, "@While travelling, you hear news that a man claiming to be Nero stormed the Domus Augusti in Rome, with a small group of supporters. During a scuffle with the Palatini, he was struck down and killed...", "@While travelling..."),
+  	(call_script, "script_add_notification_menu", "mnu_457_campaign_event", 9, 0),
 	(try_end),
 	(display_log_message, "@A man claiming to be Nero stormed the Domus Augusti in Rome, with a small group of supporters. During a scuffle with the Palatini, he was struck down and killed..."),
   (quest_set_slot,"qst_nero_larper_quest",slot_quest_current_state, 5),
@@ -977,7 +987,7 @@ triggers = [
 	(try_begin),
 	(eq, "$g_infinite_camping", 0),
   	(neg|party_slot_eq, "p_main_party", slot_party_on_water, 1), #madsci a messenger doesnt appear if the player is sea traveling
-  	(dialog_box, "@A messenger approaches your warband, bringing news of rebellion! A man claiming to Nero has hired an army and marched on Rome!", "@A messenger approaches your warband"),
+  	(call_script, "script_add_notification_menu", "mnu_457_campaign_event", 10, 0),
 	(try_end),
 	(display_log_message, "@A man claiming to Nero has hired an army and marched on Rome!"),
   (set_spawn_radius, 4),
@@ -994,7 +1004,7 @@ triggers = [
 	(try_begin),
 	(eq, "$g_infinite_camping", 0),
 	(neg|party_slot_eq, "p_main_party", slot_party_on_water, 1), #madsci a messenger doesnt appear if the player is sea traveling
-  	(dialog_box, "@A messenger approaches your warband, bringing news of rebellion! The former Magister Militum Per Gallias, Agrippinus has risen up after a failed capture by Majorian!", "@A messenger approaches your warband"),
+  	(call_script, "script_add_notification_menu", "mnu_457_campaign_event", 11, 0),
 	(try_end),
 	(display_log_message, "@The former Magister Militum Per Gallias, Agrippinus has risen up after a failed capture by Majorian!"),
   (spawn_around_party, "p_town_8", "pt_agrippinus_rebel_army"),
@@ -1007,119 +1017,35 @@ triggers = [
 	(try_begin),
 	(eq, "$g_infinite_camping", 0),
 	(neg|party_slot_eq, "p_main_party", slot_party_on_water, 1), #madsci a messenger doesnt appear if the player is sea traveling
-	(dialog_box, "@News spreads that Agrippinus has been found guilty of treason and was sentenced to death in Rome, however he was able to escape and how takes refuge in the church of St. Peter!", "@A messenger approaches your warband"),
+	(call_script, "script_add_notification_menu", "mnu_457_campaign_event", 12, 0),
 	(try_end),
 	(display_log_message, "@Agrippinus has been found guilty of treason and was sentenced to death in Rome, however he was able to escape."),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_gaul"),
-    (store_faction_of_party, ":town_3_faction", "p_town_3"),
-    (store_faction_of_party, ":town_5_faction", "p_town_5"),
-    (store_faction_of_party, ":town_15_faction", "p_town_15"),
-    (store_faction_of_party, ":town_16_faction", "p_town_16"),
-    (store_faction_of_party, ":castle_12_faction", "p_castle_12"),
-    (store_faction_of_party, ":castle_14_faction", "p_castle_14"),
-    (store_faction_of_party, ":castle_18_faction", "p_castle_18"),
-    (store_faction_of_party, ":castle_21_faction", "p_castle_21"),
-    (eq, ":town_3_faction", "fac_player_supporters_faction"),
-    (eq, ":town_5_faction", "fac_player_supporters_faction"),
-    (eq, ":town_15_faction", "fac_player_supporters_faction"),
-    (eq, ":town_16_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_12_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_14_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_18_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_21_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered Gaul!", "@Roma invicta!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_gaul"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 13, 0),
     (call_script, "script_end_quest", "qst_conquest_gaul"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 250),
     (troop_add_item, "trp_player", "itm_caesar_gladius", 0), #gets special gladius
     (troop_add_gold, "trp_player", 50000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_hispania"),
-    (store_faction_of_party, ":town_23_faction", "p_town_23"),  #starts with towns first - player must own most of hispania
-    (store_faction_of_party, ":town_25_faction", "p_town_25"), 
-    (store_faction_of_party, ":town_40_faction", "p_town_40"), 
-    (store_faction_of_party, ":castle_4_faction", "p_castle_4"), #now collects castle factions
-    (store_faction_of_party, ":castle_33_faction", "p_castle_33"),
-    (store_faction_of_party, ":castle_53_faction", "p_castle_53"),
-    (store_faction_of_party, ":castle_55_faction", "p_castle_55"),
-    (store_faction_of_party, ":castle_116_faction", "p_castle_116"),
-    (store_faction_of_party, ":castle_60_faction", "p_castle_60"),
-    (eq, ":town_23_faction", "fac_player_supporters_faction"), #towns
-    (eq, ":town_25_faction", "fac_player_supporters_faction"),
-    (eq, ":town_40_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_4_faction", "fac_player_supporters_faction"), #castles
-    (eq, ":castle_33_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_53_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_55_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_60_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_116_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered Hispania!", "@Roma invicta!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_hispania"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 14, 0),
     (call_script, "script_end_quest", "qst_conquest_hispania"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 200),
     (troop_add_gold, "trp_player", 50000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_africa"),
-    (store_faction_of_party, ":town_17_faction", "p_town_17"),  #starts with towns first - player must own most of hispania
-    (store_faction_of_party, ":town_34_faction", "p_town_34"), 
-    (store_faction_of_party, ":town_35_faction", "p_town_35"), 
-    (store_faction_of_party, ":town_49_faction", "p_town_49"), 
-    (store_faction_of_party, ":castle_8_faction", "p_castle_8"), #now collects castle factions
-    (store_faction_of_party, ":castle_22_faction", "p_castle_22"),
-    (store_faction_of_party, ":castle_39_faction", "p_castle_39"),
-    (store_faction_of_party, ":castle_40_faction", "p_castle_40"),
-    (store_faction_of_party, ":castle_78_faction", "p_castle_78"),
-    (store_faction_of_party, ":castle_79_faction", "p_castle_79"),
-    (eq, ":town_17_faction", "fac_player_supporters_faction"), #towns
-    (eq, ":town_34_faction", "fac_player_supporters_faction"),
-    (eq, ":town_35_faction", "fac_player_supporters_faction"),
-    (eq, ":town_49_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_8_faction", "fac_player_supporters_faction"), #castles
-    (eq, ":castle_22_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_39_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_40_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_78_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_79_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered Africa!", "@Roma invicta!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_africa"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 15, 0),
     (call_script, "script_end_quest", "qst_conquest_africa"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 200),
     (troop_add_gold, "trp_player", 50000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_unite_britannia"),
-    (store_faction_of_party, ":town_2_faction", "p_town_2"),  #starts with towns first - player must own britannia
-    (store_faction_of_party, ":town_18_faction", "p_town_18"), 
-    (store_faction_of_party, ":town_24_faction", "p_town_24"),
-    (store_faction_of_party, ":castle_2_faction", "p_castle_2"), 
-    (store_faction_of_party, ":castle_15_faction", "p_castle_15"), #now collects castle factions
-    (store_faction_of_party, ":castle_50_faction", "p_castle_50"),
-    (store_faction_of_party, ":castle_57_faction", "p_castle_57"),
-    (store_faction_of_party, ":castle_58_faction", "p_castle_58"),
-    (store_faction_of_party, ":castle_73_faction", "p_castle_73"),
-    (store_faction_of_party, ":castle_74_faction", "p_castle_74"),
-    (store_faction_of_party, ":castle_119_faction", "p_castle_119"),
-    (eq, ":town_2_faction", "fac_player_supporters_faction"), #towns
-    (eq, ":town_18_faction", "fac_player_supporters_faction"),
-    (eq, ":town_24_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_2_faction", "fac_player_supporters_faction"), #castles
-    (eq, ":castle_15_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_50_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_57_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_58_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_73_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_74_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_119_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered Britannia, the island is now united under your banner!", "@Victory!"),
+(24,0,ti_once, _conquest_checks("qst_unite_britannia"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 16, 0),
     (call_script, "script_end_quest", "qst_unite_britannia"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 220),
     (troop_add_item, "trp_player", "itm_excalibur", 0), #gets special sword
@@ -1127,104 +1053,50 @@ triggers = [
     (troop_add_gold, "trp_player", 30000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_suebi"),
-    (store_faction_of_party, ":town_23_faction", "p_town_23"),
-    (store_faction_of_party, ":castle_53_faction", "p_castle_53"),
-    (store_faction_of_party, ":castle_60_faction", "p_castle_60"),
-    (eq, ":town_23_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_53_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_60_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered the Suebi lands!", "@Victory!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_suebi"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 17, 0),
     (call_script, "script_end_quest", "qst_conquest_suebi"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 150),
     (troop_add_gold, "trp_player", 10000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_northern_gaul"),
-    (store_faction_of_party, ":town_15_faction", "p_town_15"),
-    (store_faction_of_party, ":castle_12_faction", "p_castle_12"),
-    (store_faction_of_party, ":castle_21_faction", "p_castle_21"),
-    (eq, ":town_15_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_12_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_21_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered the North of Gaul!", "@Victory!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_northern_gaul"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 18, 0),
     (call_script, "script_end_quest", "qst_conquest_northern_gaul"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 150),
     (troop_add_gold, "trp_player", 10000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_ripuari"),
-    (store_faction_of_party, ":town_1_faction", "p_town_1"),
-    (store_faction_of_party, ":castle_30_faction", "p_castle_30"),
-    (eq, ":town_1_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_30_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered the Ripuari lands!", "@Victory!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_ripuari"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 19, 0),
     (call_script, "script_end_quest", "qst_conquest_ripuari"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 100),
     (troop_add_gold, "trp_player", 8000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_saxons"),
-    (store_faction_of_party, ":town_32_faction", "p_town_32"),
-    (store_faction_of_party, ":castle_11_faction", "p_castle_11"),
-    (store_faction_of_party, ":castle_67_faction", "p_castle_67"),
-    (store_faction_of_party, ":castle_72_faction", "p_castle_72"),
-    (eq, ":town_32_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_11_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_67_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_72_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered the Saxon lands!", "@Victory!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_saxons"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 20, 0),
     (call_script, "script_end_quest", "qst_conquest_saxons"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 150),
     (troop_add_gold, "trp_player", 12000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_alemmani"),
-    (store_faction_of_party, ":town_14_faction", "p_town_14"),
-    (store_faction_of_party, ":castle_56_faction", "p_castle_56"),
-    (store_faction_of_party, ":castle_66_faction", "p_castle_66"),
-    (eq, ":town_14_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_56_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_66_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered the Alamanni lands!", "@Victory!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_alemmani"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 21, 0),
     (call_script, "script_end_quest", "qst_conquest_alemmani"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 150),
     (troop_add_gold, "trp_player", 10000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_mauri"),
-    (store_faction_of_party, ":town_34_faction", "p_town_34"),
-    (store_faction_of_party, ":castle_39_faction", "p_castle_39"),
-    (store_faction_of_party, ":castle_78_faction", "p_castle_78"),
-    (store_faction_of_party, ":castle_79_faction", "p_castle_79"),
-    (eq, ":town_34_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_39_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_78_faction", "fac_player_supporters_faction"),
-    (eq, ":castle_79_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered Africa!", "@Victory!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_mauri"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 22, 0),
     (call_script, "script_end_quest", "qst_conquest_mauri"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 150),
     (troop_add_gold, "trp_player", 12000),
 ]),
 
-(24,0,ti_once,[
-    (check_quest_active,"qst_conquest_sicily"),
-    (store_faction_of_party, ":castle_20_faction", "p_town_51"),
-    (eq, ":castle_20_faction", "fac_player_supporters_faction"),
-],[
-    (dialog_box, "@You have conquered Sicily!", "@Victory!"),
+(24,0,ti_once, _conquest_checks("qst_conquest_sicily"),[
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 23, 0),
     (call_script, "script_end_quest", "qst_conquest_sicily"), #ends the quest
     (call_script, "script_change_troop_renown", "trp_player", 50),
     (troop_add_gold, "trp_player", 5000),
@@ -1243,7 +1115,7 @@ triggers = [
   (neg|party_slot_eq, "p_main_party", slot_party_on_water, 1), #madsci a messenger doesnt appear if the player is sea traveling
     (eq, "$unique_sword_crafted", 2),
 ],[
-    (dialog_box, "@A messenger approaches your warband, carrying the sword wayland has forged for you...", "@A messenger approaches your warband"),
+    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 24, 0),
     (assign, "$unique_sword_crafted", 3),
     (troop_add_item, "trp_player", "itm_nagelring", 0),
 ]),
@@ -1260,18 +1132,60 @@ triggers = [
     (jump_to_menu, "mnu_recruit_bagadua_lord"),
 ]),
 
-#  CHECKS IF "$enlisted_party" IS DEFEATED
+# Active service must always have a valid employer; never use a stale enemy party as captor.
     (0.0, 0, 0, [
-    (eq, "$freelancer_state", 1),
-    (gt, "$enlisted_party", 0),
-    (neg|party_is_active, "$enlisted_party"),
-    (check_quest_active, "qst_freelancer_enlisted"),
-    ],
-    [
-    (call_script, "script_freelancer_event_player_captured"),   
-    (assign, "$g_encountered_party", "$g_enemy_party"),
-    (jump_to_menu, "mnu_captivity_start_wilderness"),
+      (eq, "$freelancer_state", 1),
+      (neq, "$g_457_siege_auto_mode", 2),
+      (this_or_next|le, "$enlisted_party", 0),
+      (neg|party_is_active, "$enlisted_party"),
+    ], [(call_script, "script_457_freelance_lost_party")]),
+
+    # Road parties can disappear normally, change owner, or have a recycled party id.
+    (0.0, 0, 0, [
+      (eq, "$freelancer_state", 1),
+      (neq, "$g_457_siege_auto_mode", 2),
+      (gt, "$g_457_freelance_kind", 0),
+      (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+      (assign, ":end_contract", 0),
+      (try_begin),
+        (neq, "$players_kingdom", 0),
+        (assign, ":end_contract", 1),
+      (else_try),
+        # Capture conditional-script success explicitly before testing for failure.
+        (assign, ":road_employer_valid", 0),
+        (try_begin),
+          (call_script, "script_cf_457_freelance_live_party"),
+          (assign, ":road_employer_valid", 1),
+        (try_end),
+        (eq, ":road_employer_valid", 0),
+        (assign, ":end_contract", 1),
+      (try_end),
+      (eq, ":end_contract", 1),
+    ], [(call_script, "script_457_freelance_end_road")]),
+
+    # Record only a live opponent of the actual employer. Clear once the fight is over.
+    (0.0, 0, 0, [
+      (eq, "$freelancer_state", 1),
+      (neq, "$g_457_siege_auto_mode", 2),
+      (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+    ], [
+      (assign, "$g_457_freelance_last_enemy", -1),
+      (call_script, "script_457_service_battle_context"),
+      (assign, ":opponent", reg1),
+      (try_begin),
+        (gt, ":opponent", 0), (party_is_active, ":opponent"),
+        (assign, "$g_457_freelance_last_enemy", ":opponent"),
+      (else_try),
+        (assign, "$g_457_freelance_penalized_enemy", -1),
+      (try_end),
     ]),
+
+    # Expired leave/capture quest previously left service state 2 with no route back.
+    (1.0, 0, 0, [
+      (eq, "$freelancer_state", 2),
+      (neg|check_quest_active, "qst_freelancer_vacation"),
+      (neg|check_quest_active, "qst_freelancer_captured"),
+    ], [(call_script, "script_457_freelance_end_lost_lord")]),
 
  #  CHECKS IF "$enlisted_party" HAS JOINED BATTLE
     (0.0, 0, 0, [
@@ -1292,13 +1206,11 @@ triggers = [
       (try_end),
     (try_end),
     
-    #Is currently in battle
-        (party_get_battle_opponent, ":commander_enemy", "$enlisted_party"),
-        (gt, ":commander_enemy", 0),
-    
-    #checks that the player's health is high enough to join battle
-        (store_troop_health, ":player_health", "trp_player"),
-        (ge, ":player_health", 50),
+    #Is currently in battle; a personally withdrawn soldier must not
+    #be pulled straight back into the same siege by the auto prompt.
+        (eq, "$g_457_siege_auto_mode", 0),
+        (call_script, "script_cf_457_service_in_battle"),
+        (neg|troop_is_wounded, "trp_player"),
     ],
     [
         (jump_to_menu, "mnu_world_map_soldier"),
@@ -1365,17 +1277,15 @@ triggers = [
 
         (quest_set_slot, "qst_freelancer_revolt", slot_quest_current_state, 2),
         
-        (dialog_box, "@The released prisoners were not be trusted and they are preparing to attack you!", "@Warning!"),
-        (start_encounter, ":revolt_joiners"),
-        (change_screen_map),
+        (jump_to_menu, "mnu_457_revolt_betrayal"),
       (else_try),
         (is_between, ":prisoner_state", 5, 10),
-        (dialog_box, "@The released prisoners scattered as soon as the battle finished. You will not be seeing them again.", "@Notice!"),
+        (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 25, 0),
         (remove_party, ":revolt_joiners"),
         (call_script, "script_finish_quest", "qst_freelancer_revolt", 100),
         (quest_set_slot, "qst_freelancer_revolt", slot_quest_current_state, 0),
       (else_try),
-        (dialog_box, "@The released prisoners have remained loyal and will join your party", "@Notice!"),
+        (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 26, 0),
         (call_script, "script_party_add_party", "p_main_party", ":revolt_joiners"),
         (remove_party, ":revolt_joiners"),
         (call_script, "script_finish_quest", "qst_freelancer_revolt", 100),
@@ -1398,6 +1308,7 @@ triggers = [
 # IF LEFT MOUSE CLICK GO TO SOLDIER'S MENU
     (0.0, 0, 0, [
         (eq, "$freelancer_state", 1),
+        (eq, "$g_457_siege_auto_mode", 0),
         (key_clicked, key_left_mouse_button),
 
         (set_fixed_point_multiplier, 1000),
@@ -1422,7 +1333,7 @@ triggers = [
       (try_begin),
         (eq, ":days_left", 5),
         (str_store_troop_name, s13, "$enlisted_lord"),
-        (dialog_box, "@You have 5 days remaining in your leave from the party of {s13} before you will be declared a deserter.", "@Notice!"),
+        (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 27, "$enlisted_lord"),
       (else_try),
         (is_between, ":days_left", 2, 5),
         (assign, reg0, ":days_left"),
@@ -1430,7 +1341,7 @@ triggers = [
       (else_try),
         (eq, ":days_left", 1),
         (str_store_troop_name, s13, "$enlisted_lord"),
-        (dialog_box, "@You must check in with your commander {s13} immediately or you will be declared a deserter!", "@Warning!"),
+        (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 28, "$enlisted_lord"),
       (try_end),
     (try_end),
     ]),

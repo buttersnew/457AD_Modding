@@ -503,6 +503,8 @@ meshes = [
   ("banner_kingdom_39", 0, "banner_kingdom_39", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("banner_kingdom_41", 0, "banner_kingdom_41", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("banner_kingdom_42", 0, "banner_kingdom_42", 0, 0, 0, -90, 0, 0, 1, 1, 1),
+  ("banner_kingdom_43", 0, "banner_kingdom_43", 0, 0, 0, -90, 0, 0, 1, 1, 1),
+  ("banner_kingdom_44", 0, "banner_kingdom_44", 0, 0, 0, -90, 0, 0, 1, 1, 1),
 
   ("banner_end", 0, "banner_a15", 0, 0, 0, -90, 0, 0, 1, 1, 1),
 
@@ -729,6 +731,8 @@ meshes = [
   ("arms_kingdom_39", 0, "arms_kingdom_39", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("arms_kingdom_41", 0, "arms_kingdom_41", 0, 0, 0, -90, 0, 0, 1, 1, 1),
   ("arms_kingdom_42", 0, "arms_kingdom_42", 0, 0, 0, -90, 0, 0, 1, 1, 1),
+  ("arms_kingdom_43", 0, "arms_kingdom_43", 0, 0, 0, -90, 0, 0, 1, 1, 1),
+  ("arms_kingdom_44", 0, "arms_kingdom_44", 0, 0, 0, -90, 0, 0, 1, 1, 1),
 
   ("arms_end", 0, "banner_a15", 0, 0, 0, -90, 0, 0, 1, 1, 1),
 

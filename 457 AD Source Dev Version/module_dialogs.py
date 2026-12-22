@@ -48,6 +48,139 @@ from compiler import *
 # 7) Voice-over (string): sound filename for the voice over. Leave here empty for no voice over
 ####################################################################################################################
 
+# Dev 135: standard important-rumour convention. Build-time helper only.
+# Use existing irreversible discovery flags or quest stages as guards; the
+# transition and reward must be in CONSEQUENCES, never in condition blocks.
+IMPORTANT_LOCAL_RUMOUR_XP = 100
+IMPORTANT_REGIONAL_RUMOUR_XP = 50
+
+
+def important_discovery(guards, effects, text, journal_id, kind="lead", xp=None):
+    """Return guarded, one-time discovery operations for a dialogue consequence.
+
+    guards must verify an undiscovered state; effects must advance that state.
+    Keep the log concise, factual, and limited to information just disclosed.
+    An explicit XP override is only for preserving an existing milestone reward.
+    """
+    if not guards or not effects or not text or text.startswith("@"):
+        raise ValueError("An important discovery requires guards, effects and a plain-text clue")
+    if kind not in ("rumour", "regional", "lead"):
+        raise ValueError("Unknown important discovery category: " + kind)
+    if xp is None:
+        xp = IMPORTANT_REGIONAL_RUMOUR_XP if kind == "regional" else IMPORTANT_LOCAL_RUMOUR_XP
+    if not isinstance(xp, int) or xp <= 0:
+        raise ValueError("Important discovery XP must be positive")
+    prefix = "@Important lead: " if kind == "lead" else "@Important rumour: "
+    return [(try_begin,)] + list(guards) + list(effects) + [
+        (call_script, "script_record_rumour", journal_id),
+        (display_log_message, prefix + text, message_positive),
+        (add_xp_as_reward, xp),
+	(play_sound, "snd_important_rumour"),
+        (try_end,),
+    ]
+
+
+# One lead per reply. The second match unlocks a follow-up question.
+# Each speaker has three ways to describe each stage of the feast.
+feast_stories = {
+  "poet": (
+    ("The lords of {s3} have just sat down to feast at {s4}. With luck, you might hear the very first song.",
+     "At {s4}, the first cups are being poured for the lords of {s3}. A fine time to arrive, if you ask me.",
+     "Word has just reached me from {s4}. The lords of {s3} have begun their feast, and here I sit with my finest songs still unsung!"),
+    ("I'd try {s4}. The lords of {s3} are feasting there, and a good song is worth a supper in a hall like that.",
+     "The lords of {s3} are making merry at {s4}. If you hear someone singing my verses, tell me how they went down.",
+     "There's a feast in full swing at {s4}. I know a tale or two the lords of {s3} would dearly love to hear."),
+    ("Make haste if you're bound for {s4}. The lords of {s3} will be calling for the last song soon.",
+     "The lords of {s3} are still at table in {s4}, though I fear you'll catch only the last few verses.",
+     "You might still find the lords of {s3} at {s4}. Their feast is nearly over, so I wouldn't linger here."),
+  ),
+  "lady": (
+    ("The lords of {s3} have just begun their feast at {s4}. If you wish to meet someone there, this would be a good time to go.",
+     "I hear the first guests have taken their places at {s4}. The lords of {s3} are holding a feast there.",
+     "The feast at {s4} has only just begun. You have time yet to make yourself known to the lords of {s3}."),
+    ("The lords of {s3} are gathered at {s4}. If you seek an introduction, a feast is a good place to ask for one.",
+     "I hear there's quite a gathering at {s4}. The lords of {s3} are feasting there even as we speak.",
+     "The lords of {s3} are feasting at {s4}. In my experience, a quiet word over supper can spare you a long wait for an audience."),
+    ("The feast at {s4} is drawing to a close. If you have business with the lords of {s3}, I'd leave at once.",
+     "You may still catch the lords of {s3} at {s4}, though I hear the guests will soon be taking their leave.",
+     "I fear you've nearly missed the feast at {s4}. The lords of {s3} will be taking their leave soon."),
+  ),
+}
+
+def feast_page_conditions(speaker):
+  replies = []
+  for stage, variants in enumerate(feast_stories[speaker]):
+    for voice, line in enumerate(variants):
+      if replies:
+        replies.append((else_try,))
+      replies.extend([(eq, ":stage", stage), (eq, ":voice", voice),
+                      (str_store_string, s12, "@" + line)])
+  # $temp holds the last lead. Advance it only on an explicit request.
+  return [
+    (assign, ":cursor", "$temp"),
+    (assign, "$temp_2", -1),
+    (store_current_hours, ":now"),
+    (store_sub, ":stride", kingdoms_end, kingdoms_begin),
+    (str_clear, s12),
+    (assign, ":limit", 2),
+    (try_for_range, ":row", 0, ":limit"),
+      (assign, ":next", -1),
+      (assign, ":host", -1),
+      (try_for_range, ":realm", kingdoms_begin, kingdoms_end),
+        (faction_slot_eq, ":realm", slot_faction_state, sfs_active),
+        (faction_slot_eq, ":realm", slot_faction_ai_state, sfai_feast),
+        (faction_get_slot, ":venue", ":realm", slot_faction_ai_object),
+        (is_between, ":venue", walled_centers_begin, walled_centers_end),
+        (party_is_active, ":venue"),
+        (store_faction_of_party, ":owner", ":venue"),
+        (eq, ":owner", ":realm"),
+        # Realm index breaks distance ties, including across page boundaries.
+        (store_distance_to_party_from_party, ":distance", "p_main_party", ":venue"),
+        (store_mul, ":key", ":distance", ":stride"),
+        (val_add, ":key", ":realm"),
+        (gt, ":key", ":cursor"),
+        (this_or_next|lt, ":next", 0),
+        (lt, ":key", ":next"),
+        (assign, ":next", ":key"),
+        (assign, ":host", ":realm"),
+        (assign, ":place", ":venue"),
+      (try_end),
+      (try_begin),
+        (lt, ":host", 0),
+        (assign, ":limit", 0),
+      (else_try),
+        (eq, ":row", 1),
+        (assign, "$temp_2", ":cursor"),
+      (else_try),
+        (assign, ":cursor", ":next"),
+        (str_store_party_name, s4, ":place"),
+        (str_store_faction_name, s3, ":host"),
+        (faction_get_slot, ":start", ":host", slot_faction_last_feast_start_time),
+        (store_sub, ":age", ":now", ":start"),
+        (try_begin),
+          # Only team-controlled feasts have a scheduled end (hour + 1).
+          (store_add, ":tag", ":place", 1),
+          (faction_slot_eq, ":host", slot_faction_457_team_feast, ":tag"),
+          (faction_get_slot, ":end", ":host", slot_faction_457_team_rest_until),
+          (gt, ":end", 0),
+          (store_sub, ":remaining", ":end", ":now"),
+          (le, ":remaining", 13),
+          (assign, ":stage", 2),
+        (else_try),
+          (is_between, ":age", 0, 6),
+          (assign, ":stage", 0),
+        (else_try),
+          (assign, ":stage", 1),
+        (try_end),
+        (store_mod, ":voice", ":host", 3),
+        (try_begin),
+  ] + replies + [
+        (try_end),
+      (try_end),
+    (try_end),
+    (gt, ":cursor", "$temp"),
+  ]
+
 dialogs = [
 [anyone ,"start", [(store_conversation_troop, "$g_talk_troop"),
                (store_conversation_agent, "$g_talk_agent"),
@@ -1906,9 +2039,9 @@ This practice can be very useful if you use manual blocking.)", "fighter_talk_tr
 (get_player_agent_no, ":player_agent"),
 (agent_has_item_equipped, ":player_agent", "itm_practice_sword"), #TODO: add other melee weapons
 ],
-"Sparring is an excellent way to prepare for actual combat.\
-We'll fight each other with non-lethal weapons now, until one of us falls to the ground.\
-You can get some bruises of course, but better that than being cut down in the real thing.", "fighter_talk_train_combat_2",
+"Sparring is an excellent way to prepare for actual combat. "+
+"We'll fight each other with non-lethal weapons now, until one of us falls to the ground. "+
+"You can get some bruises of course, but better that than being cut down in the real thing.", "fighter_talk_train_combat_2",
 []],
 
 [anyone|plyr, "fighter_talk_train_combat_2",  [],
@@ -2347,13 +2480,13 @@ If you would like to practice your horsemanship, you can take my horse here. The
   ]],
   [anyone|other(trp_sabir_aydar),"ernak_quest_final_battle_2", [
   ],
-    "...because the mouse is an inhabitant of the earth, and eats the same food as man, while the frog passes his life in the water; the bird bears a great resemblance to the horse, and the arrows might signify the surrender of all their power.",
+    "...because the mouse is an inhabitant of the earth, and eats the same food as man, while the frog passes his life in the water. ^^The bird bears a great resemblance to the horse, and the arrows might signify the surrender of all their power.",
   "ernak_quest_final_battle_3",[
   (call_script, "script_set_conversation_troop", "trp_sabir_aydar"),
   ]],
   [anyone,"ernak_quest_final_battle_3", [
   ],
-    "Is this true, fallen prince? Are you here to bend your knee? You have no chance; we are more numerous, and our soldiers are veterans of many battles while your kin are decadent and corrupt by comforts.",
+    "Is this true, fallen prince? Are you here to bend your knee? You have no chance! We are more numerous, and our soldiers are veterans of many battles while your kin are decadent and corrupt by comforts.",
   "ernak_quest_final_battle_4",[
   ]],
   [anyone|other(trp_knight_23_8),"ernak_quest_final_battle_4", [
@@ -3421,7 +3554,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 
 [party_tpl|pt_manhunters|plyr,"manhunter_talk_b", [], "Yes, they went this way about an hour ago.", "manhunter_talk_b1",[]],
 
-[party_tpl|pt_manhunters,"manhunter_talk_b1", [], "I knew it! Come on, lads, lets go get these bastards! Thanks a lot, friend.", "close_window",[(assign, "$g_leave_encounter",1)]],
+[party_tpl|pt_manhunters,"manhunter_talk_b1", [], "I knew it! Come on, lads, let's go get these bastards! Thanks a lot, friend.", "close_window",[(assign, "$g_leave_encounter",1)]],
 
 [party_tpl|pt_manhunters|plyr,"manhunter_talk_b", [(neg|encountered_party_is_attacker),
 (party_get_num_prisoner_stacks, ":num_stacks", "p_main_party"),
@@ -3455,7 +3588,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (str_store_string, s13, "@This a robbery, eh? I givin' you one chance to hand over everythin' you got, or me and my mates'll kill you. Understand?"),
 (store_random_in_range, ":random", 11, 14),
 (str_store_string_reg, s4, ":random"),
-(play_sound, "snd_encounter_looters")
+(play_sound, "snd_encounter_looters"),
 ]],
 [party_tpl|pt_looters,"looters_1", [], "{s4}", "looters_2",[]],
 [party_tpl|pt_looters|plyr,"looters_2", [
@@ -3494,6 +3627,130 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (try_end),
 (assign, reg1, ":outbound"),
 ]],
+
+[anyone|plyr, "village_farmer_talk", [],
+ "What business takes you on the road together?", "village_farmer_business", []],
+
+[anyone, "village_farmer_business", [
+  # Read the route again in case another conversation used the greeting registers.
+  (party_get_slot, ":home", "$g_encountered_party", slot_party_home_center),
+  (party_get_slot, ":target", "$g_encountered_party", slot_party_ai_object),
+  (assign, reg60, 0),
+  (try_begin),
+    (is_between, ":target", towns_begin, towns_end),
+    (assign, reg60, 1),
+  (try_end),
+  (troop_get_slot, ":renown", "trp_player", slot_troop_renown),
+  (try_begin),
+    # Even kin have reason to fear a raider. Keep the whole reply guarded.
+    (lt, "$player_honor", 0),
+    (try_begin),
+      (ge, ":renown", 150),
+      (str_store_string, s60, "@Mercy! We've heard what happens to folk who cross you."),
+    (else_try),
+      (str_store_string, s60, "@Please, keep your people back. I'll tell you."),
+    (try_end),
+    (str_store_string, s61, "@{reg60?We're taking a few sacks to market. There's hardly enough to pay the rent.:We've been to market. What little we got belongs to half the village.}"),
+    (try_begin),
+      (le, "$player_honor", -10),
+      (str_store_string, s62, "@Take my coat if you must, only let the others go!"),
+    (else_try),
+      (str_store_string, s62, "@You'll let us pass, won't you?"),
+    (try_end),
+  (else_try),
+    (is_between, ":home", villages_begin, villages_end),
+    (party_get_slot, ":culture", ":home", slot_center_culture),
+    (party_get_slot, ":faith", ":home", slot_center_religion),
+    (troop_get_slot, ":belief", "trp_player", slot_troop_religion),
+    (call_script, "script_457_lord_culture_affinity", "$background_answer_5", ":culture"),
+    (assign, ":kinship", reg0),
+    # Follow 457_select_starting_center, using current faith after conversions.
+    (assign, ":shared", 0),
+    (try_begin),
+      (eq, ":faith", ":belief"),
+      (this_or_next|neq, ":faith", slot_religion_paganism),
+      (gt, ":kinship", 0),
+      (assign, ":shared", 2),
+    (else_try),
+      (is_between, ":faith", slot_religion_christian_chalcedonian, slot_religion_paganism),
+      (is_between, ":belief", slot_religion_christian_chalcedonian, slot_religion_paganism),
+      (assign, ":shared", 1),
+    (else_try),
+      (is_between, ":faith", slot_religion_zoroastrianism, slot_religion_judaism),
+      (is_between, ":belief", slot_religion_zoroastrianism, slot_religion_judaism),
+      (assign, ":shared", 1),
+    (try_end),
+
+    (try_begin),
+      (ge, ":kinship", 40),
+      (str_store_string, s60, "@Come, walk with us a little."),
+    (else_try),
+      (gt, ":kinship", 0),
+      (str_store_string, s60, "@You sound much like my cousins across the hills."),
+    (else_try),
+      (eq, ":shared", 0),
+      (lt, "$player_honor", 15),
+      (str_store_string, s60, "@You'll forgive us if we keep our distance, stranger."),
+    (else_try),
+      (str_store_string, s60, "@You're a long way from home by the sound of it."),
+    (try_end),
+
+    (try_begin),
+      (eq, "$background_type", cb_slave),
+      (str_store_string, s61, "@{reg60?We're selling what we can to buy what we need to survive. You know the worth of that.:We've put the day's takings towards buying supplies for the winter. A few more trips and we'll have enough.}"),
+    (else_try),
+      (eq, "$background_type", cb_priest),
+      (str_store_string, s61, "@{reg60?We're selling our goods just to survive in this cruel world. Will you remember us in your prayers?:We sold most of our goods recently.}"),
+    (else_try),
+      (eq, "$background_type", cb_noble),
+      (str_store_string, s61, "@{reg60?The rent falls due soon. Would a family like yours give us till harvest to pay?:We sold enough to pay the steward. I wish he'd come for his share as slowly as the grain grows.}"),
+    (else_try),
+      (this_or_next|eq, "$background_answer_3", cb3_shrewd),
+      (eq, "$background_answer_3", cb3_genius),
+      (str_store_string, s61, "@{reg60?You've a sharp eye. Would you sell the whole load to one dealer or take a stall and sell by the measure?:We took our own weights this time. Funny how much more our wool weighed!}"),
+    (else_try),
+      (eq, "$background_answer_2", cb2_strong),
+      (str_store_string, s61, "@{reg60?We're taking turns with the sacks. With shoulders like yours I'd take two at a time!:We've sold the last sack. Even a stout back like yours would be glad to be rid of it.}"),
+    (else_try),
+      (str_store_string, s61, "@{reg60?You know how it is on a small farm. None of us has enough to fill a cart alone.:We went halves on a cart for market. Now we've only to settle whose turn it is to feed the mule.}"),
+    (try_end),
+
+    (try_begin),
+      (ge, "$player_honor", 15),
+      (ge, ":renown", 150),
+      (str_store_string, s62, "@We know your name. My father says your word is worth more than a purse of gold."),
+    (else_try),
+      (le, "$piety", -10),
+      (gt, ":shared", 0),
+      (str_store_string, s62, "@They say you've little time for prayer these days. We still say one for you."),
+    (else_try),
+      (ge, "$piety", 20),
+      (eq, ":shared", 2),
+      (str_store_string, s62, "@We'd be glad to have you lead us in prayer before we go on."),
+    (else_try),
+      (ge, "$player_honor", 15),
+      (str_store_string, s62, "@They say you deal fairly even with poor folk. That's worth knowing."),
+    (else_try),
+      (ge, ":renown", 150),
+      (str_store_string, s62, "@My sons will never believe who stopped to speak to us!"),
+    (else_try),
+      (eq, ":shared", 2),
+      (str_store_string, s62, "@It's good to meet one of the faithful on the road."),
+    (else_try),
+      (eq, ":shared", 1),
+      (str_store_string, s62, "@Our priests may quarrel, but I reckon we pray for much the same things."),
+    (else_try),
+      (ge, "$piety", 20),
+      (str_store_string, s62, "@We worship differently, but I can see you hold your vows dear."),
+    (else_try),
+      (str_store_string, s62, "@We keep to our own ways and give no cause for trouble."),
+    (try_end),
+  (else_try),
+    (str_store_string, s60, "@Market business."),
+    (str_store_string, s61, "@{reg60?We share the cost of taking our goods to town.:We're walking home together after the day's trading.}"),
+    (str_store_string, s62, "@There's safety in numbers."),
+  (try_end),
+], "{s60} {s61} {s62}", "village_farmer_talk", []],
 
 [anyone|plyr,"village_farmer_talk",
 [(check_quest_active, "qst_track_down_bandits"),
@@ -5246,7 +5503,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 
 [anyone, "merchant_quest_4b2",
 [],
-"As a consequence, it seems, our captain turned to villainy to recoup his fortune. I supposed I'd do the same if, the Heavens forbid, I ever faced indebtedness and ruination. Now, any watch captain worth his salary will have a few thieves and robbers on his payroll, to inform on the rest, but our captain decides to employ these bastards wholesale. He brings them into the town, lets them do as they will, and takes a share of their take. You've heard of poachers turning gamekeepers? Well, in the unfortunate world we live in, sometimes gamekeepers will turn poacher. Luckily, there's are still a few brave, honest souls in the watch who've told me how he works.", "merchant_quest_4b3",
+"As a consequence, it seems, our captain turned to villainy to recoup his fortune. I suppose I'd do the same if, the Heavens forbid, I ever faced indebtedness and ruination. Now, any watch captain worth his salary will have a few thieves and robbers on his payroll, to inform on the rest, but our captain decides to employ these bastards wholesale. He brings them into the town, let's them do as they will, and takes a share of their take. You've heard of poachers turning gamekeepers? Well, in the unfortunate world we live in, sometimes gamekeepers will turn poacher. Luckily, there are still a few brave, honest souls in the watch who've told me how he works.", "merchant_quest_4b3",
 []],
 
 [anyone, "merchant_quest_4b3",
@@ -5615,9 +5872,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
                (troop_slot_eq, "$g_talk_troop", slot_troop_current_mission, npc_mission_gather_intel)],
 "Greetings, stranger.", "member_intel_liaison", []],
 
-[anyone|plyr, "member_intel_liaison", [
-],
-"What have you discovered?", "member_intel_liaison_results", []],
+
 
 [anyone|plyr, "member_intel_liaison", [],
 "It's time to pull you out. Let's leave town separately, but join me soon after!", "close_window", [
@@ -6839,10 +7094,9 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [
 (store_repeat_object, ":faction_no"),
 (is_between, ":faction_no", npc_kingdoms_begin, npc_kingdoms_end),
-(store_sub, ":offset", ":faction_no", npc_kingdoms_begin),
-(store_add, ":adjective", "str_kingdom_1_adjective", ":offset"),
+(faction_get_slot, ":adjective", ":faction_no", slot_faction_adjective),
 (try_begin),
-(is_between, ":adjective", "str_kingdom_1_adjective", "str_credits_1"),
+(gt, ":adjective", 0),
 (str_store_string, s11, ":adjective"),
 (else_try),
 (str_store_faction_name, s11, ":faction_no"),
@@ -7068,6 +7322,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 	(neq, "$players_kingdom", "fac_player_supporters_faction"),
 	(is_between, "$players_kingdom", kingdoms_begin, kingdoms_end),
 	(try_for_range, ":slot_no", dplmc_slot_faction_policies_begin, dplmc_slot_faction_policies_end),
+		(neq, ":slot_no", dplmc_slot_faction_patrol_time), # not a domestic policy
 		(faction_get_slot, reg0, "$players_kingdom", ":slot_no"),
 		(faction_set_slot, "fac_player_supporters_faction", ":slot_no",  reg0),
 	(try_end),
@@ -7399,6 +7654,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 	(neq, "$players_kingdom", "fac_player_supporters_faction"),
 	(is_between, "$players_kingdom", kingdoms_begin, kingdoms_end),
 	(try_for_range, ":slot_no", dplmc_slot_faction_policies_begin, dplmc_slot_faction_policies_end),
+		(neq, ":slot_no", dplmc_slot_faction_patrol_time), # not a domestic policy
 	   (faction_get_slot, reg0, "fac_player_supporters_faction", ":slot_no"),
 		(faction_set_slot, "$players_kingdom", ":slot_no",  reg0),
 	(try_end),
@@ -8228,11 +8484,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (store_repeat_object, "$lord_selected"),
 ]],
 
-[anyone|plyr, "dplmc_chancellor_gift_lord_select",
-[
-],
-"I can't think of anyone.", "dplmc_chancellor_pretalk",[
-]],
+
 
 [anyone, "dplmc_chancellor_gift_send_ask",
 [
@@ -9893,7 +10145,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 
 [anyone, "dplmc_constable_patrol_garrison",
 [],
-"My {lord/lady}, lets muster the patrol troops.", "dplmc_constable_patrol_garrison_2",
+"My {lord/lady}, let's muster the patrol troops.", "dplmc_constable_patrol_garrison_2",
 []],
 
 [anyone, "dplmc_constable_patrol_garrison_2",
@@ -12139,6 +12391,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
                        (assign, ":continue", npc_kingdoms_end),
                        (try_for_range, ":other_kingdom", npc_kingdoms_begin, ":continue"),
                          (neq, ":other_kingdom", "$players_kingdom"),
+      (faction_slot_eq, ":other_kingdom", slot_faction_state, sfs_active),
                          (store_relation, ":relation", ":other_kingdom", "$players_kingdom"),
                          (lt, ":relation", 0),
                          (assign, ":continue", -1),
@@ -12147,12 +12400,14 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
                        #make sure peace talks aren't in progress (also can't declare peace for all wars)
                        (eq, "$g_force_peace_faction_1", 0),
                        (eq, "$g_force_peace_faction_2", 0),
-                      ],
+    (neg|check_quest_active, "qst_persuade_lords_to_make_peace"),
+  ],
 "{s66}, you should declare a truce for this war.", "dplmc_lord_declare_peace",[
     # clear constants
     (assign, ":num_enemies", 0),
     (try_for_range, ":other_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
       (neq, ":other_kingdom", "$players_kingdom"),
+      (faction_slot_eq, ":other_kingdom", slot_faction_state, sfs_active),
       (store_relation, ":relation", ":other_kingdom", "$players_kingdom"),
       (lt, ":relation", 0),
       (val_add, ":num_enemies", 1),
@@ -12202,6 +12457,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 #get player's "best friend"
 (try_for_range, ":other_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
   (neq, ":other_kingdom", "$players_kingdom"),
+      (faction_slot_eq, ":other_kingdom", slot_faction_state, sfs_active),
   (store_relation, ":relation", ":other_kingdom", "$players_kingdom"),
   (lt, ":relation", 0),
   (try_begin),
@@ -12241,59 +12497,18 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
   (assign, "$g_leave_encounter", 1), #Added line by zerilius
 (try_end),
 ]],
-#if there is only one war
+# If a single opponent was selected, validate that specific realm.
+# Locals in other dialogue operation blocks are not available here.
 [anyone, "dplmc_lord_declare_peace",
 [
-    # (assign, ":num_enemies", 0),
-    # (try_begin),
-      # (eq, "$g_faction_selected", -1), #parse if selected already
-      # (try_for_range, ":other_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
-        # (neq, ":other_kingdom", "$players_kingdom"),
-        # (store_relation, ":relation", ":other_kingdom", "$players_kingdom"),
-        # (lt, ":relation", 0),
-        # (val_add, ":num_enemies", 1),
-        # (str_store_faction_name, s1, ":other_kingdom"),
-      # (try_end),
-    # (else_try),
-      # (str_store_faction_name, s1, "$g_faction_selected"),
-    # (try_end),
-    # (this_or_next|eq, ":num_enemies", 1),
-    (gt, "$g_faction_selected", 0),
+    (is_between, "$g_faction_selected", npc_kingdoms_begin, npc_kingdoms_end),
+    (neq, "$g_faction_selected", "$players_kingdom"),
+    (faction_slot_eq, "$g_faction_selected", slot_faction_state, sfs_active),
+    (store_relation, ":selected_war_relation", "$players_kingdom", "$g_faction_selected"),
+    (lt, ":selected_war_relation", 0),
     (str_store_faction_name, s11, "$g_faction_selected"),
 ], "You believe we should stop fighting the {s11}?", "dplmc_lord_declare_pax_why",
-[
-    # (try_begin), #fetch again if not set
-      # (eq, "$g_faction_selected", -1),
-      # (try_for_range, ":other_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
-        # (neq, ":other_kingdom", "$players_kingdom"),
-        # (store_relation, ":relation", ":other_kingdom", "$players_kingdom"),
-        # (lt, ":relation", 0),
-        # (assign, "$g_faction_selected", ":other_kingdom"),
-      # (try_end),
-    # (try_end),
-    # (store_repeat_object, "$g_faction_selected"),
-    (call_script, "script_npc_decision_checklist_peace_or_war", "$players_kingdom", "$g_faction_selected", "trp_player"),
-    (assign, "$diplomacy_var", reg0),
-    (val_mul, "$diplomacy_var", -6),
-    (val_min, "$diplomacy_var", 2),
-
-    (try_for_range, ":kingdom", kingdoms_begin, kingdoms_end),
-      (neq, ":kingdom", "$players_kingdom"),
-      (neq, ":kingdom", "$g_faction_selected"),
-      (call_script, "script_diplomacy_faction_get_diplomatic_status_with_faction",  "$players_kingdom", ":kingdom"),
-      (eq, reg0, -2),
-      (val_sub, "$diplomacy_var", 4),
-    (try_end),
-
-    (store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
-    (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
-    (val_add, "$diplomacy_var", ":player_persuasion_skill"),
-
-    (assign, reg50, 0),
-    (assign, reg51, 0),
-    (assign, reg52, 0),
-    (assign, reg53, 1), #pre-empt this reason if only 1 active war
-]],
+[(assign, "$diplomacy_var", 0)]],
 #if there are multiple opponents
 [anyone, "dplmc_lord_declare_peace",
 [], "I will humour your request. Which of our opponents do you believe to be worthy of a truce?", "dplmc_lord_declare_peace_kingdoms_select",
@@ -12323,59 +12538,185 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
   (str_store_faction_name, s11, ":faction_no"),
 ],
 "{s10} of the {s11}", "dplmc_lord_declare_peace", #go back to start
-[
-  (store_repeat_object, "$g_faction_selected"),
-  (call_script, "script_npc_decision_checklist_peace_or_war", "$players_kingdom", "$g_faction_selected", "trp_player"),
-  (assign, "$diplomacy_var", reg0),
-  (val_mul, "$diplomacy_var", -6),
-  (val_min, "$diplomacy_var", 2),
-
-  (try_for_range, ":kingdom", kingdoms_begin, kingdoms_end),
-    (neq, ":kingdom", "$players_kingdom"),
-    (neq, ":kingdom", "$g_faction_selected"),
-    (call_script, "script_diplomacy_faction_get_diplomatic_status_with_faction",  "$players_kingdom", ":kingdom"),
-    (eq, reg0, -2),
-    (val_sub, "$diplomacy_var", 4),
-  (try_end),
-
-  (store_skill_level, ":player_persuasion_skill", "skl_persuasion", "trp_player"),
-  (val_clamp, ":player_persuasion_skill", 0, skill_effective_cap_457 + 1),
-  (val_add, "$diplomacy_var", ":player_persuasion_skill"),
-
-#4 reasons
-  (assign, reg50, 0),
-  (assign, reg51, 0),
-  (assign, reg52, 0),
-  (assign, reg53, 0),
-
-]],
+[(store_repeat_object, "$g_faction_selected")]],
 
 [anyone|plyr, "dplmc_lord_declare_pax_why",
 [
-(eq, reg50, 0),
-], "They have far more holdings, we are not making enough progress.", "dplmc_lord_declare_peace_anything_else",
-[(assign, reg50, 1)]],
+    (store_and, ":argument_used", "$diplomacy_var", 1),
+    (eq, ":argument_used", 0),
+  ], "Consider their holdings and the progress of our armies.", "dplmc_lord_declare_peace_anything_else",
+[(val_or, "$diplomacy_var", 1)]],
 [anyone|plyr, "dplmc_lord_declare_pax_why",
 [
-(eq, reg51, 0),
-], "We have already reclaimed the objective of the war.", "dplmc_lord_declare_peace_anything_else",
-[(assign, reg51, 1)]],
+    (store_and, ":argument_used", "$diplomacy_var", 2),
+    (eq, ":argument_used", 0),
+  ], "Have we not already recovered the objective of this war?", "dplmc_lord_declare_peace_anything_else",
+[(val_or, "$diplomacy_var", 2)]],
 [anyone|plyr, "dplmc_lord_declare_pax_why",
 [
-(eq, reg52, 0),
-], "The bloodshed has gone on long enough. The people are suffering.", "dplmc_lord_declare_peace_anything_else",
-[(assign, reg52, 1)]],
+    (store_and, ":argument_used", "$diplomacy_var", 4),
+    (eq, ":argument_used", 0),
+  ], "The bloodshed has gone on long enough. The people are suffering.", "dplmc_lord_declare_peace_anything_else",
+[(val_or, "$diplomacy_var", 4)]],
 [anyone|plyr, "dplmc_lord_declare_pax_why",
 [
-(eq, reg53, 0),
-], "We are fighting on too many fronts simultaneously.", "dplmc_lord_declare_peace_anything_else",
-[(assign, reg53, 1)]],
+    (store_and, ":argument_used", "$diplomacy_var", 8),
+    (eq, ":argument_used", 0),
+  ], "Can we afford to fight on all our present fronts?", "dplmc_lord_declare_peace_anything_else",
+[(val_or, "$diplomacy_var", 8)]],
 
 [anyone|plyr, "dplmc_lord_declare_pax_why",
 [(str_store_faction_name, s11, "$g_faction_selected"),
-], "I mentioned all reasons for peace to be brokered between our realm and {s11}. I truly believe this is a necessary step.", "dplmc_lord_declare_pax_decision",
+    (gt, "$diplomacy_var", 0),
+  ], "I believe these are good grounds for seeking peace with {s11}.", "dplmc_lord_declare_pax_decision",
 [
-#SB : TODO warscore calculations here
+  (assign, ":arguments", "$diplomacy_var"),
+  (assign, "$diplomacy_var", -1),
+  (str_store_string, s12, "@The circumstances have changed; I cannot promise peace now."),
+  (try_begin),
+    (is_between, "$players_kingdom", kingdoms_begin, kingdoms_end),
+    (is_between, "$g_faction_selected", kingdoms_begin, kingdoms_end),
+    (neq, "$players_kingdom", "$g_faction_selected"),
+    (faction_slot_eq, "$players_kingdom", slot_faction_state, sfs_active),
+    (faction_slot_eq, "$g_faction_selected", slot_faction_state, sfs_active),
+    (faction_slot_eq, "$players_kingdom", slot_faction_leader, "$g_talk_troop"),
+    (eq, "$player_has_homage", 1),
+    (eq, "$g_force_peace_faction_1", 0),
+    (eq, "$g_force_peace_faction_2", 0),
+    (neg|check_quest_active, "qst_persuade_lords_to_make_peace"),
+    (store_relation, ":war_relation", "$players_kingdom", "$g_faction_selected"),
+    (lt, ":war_relation", 0),
+    (str_store_string, s12, "@We cannot set aside our obligations to an overlord while that war continues."),
+    (call_script, "script_cf_457_diplo_independent_peace", "$players_kingdom", "$g_faction_selected"),
+    (assign, "$diplomacy_var", 0),
+    (assign, ":saved_concession", "$g_concession_demanded"),
+    (call_script, "script_npc_decision_checklist_peace_or_war", "$players_kingdom", "$g_faction_selected", -1),
+    (assign, ":strategic_opinion", reg0),
+    (assign, "$g_concession_demanded", ":saved_concession"),
+    (store_mul, ":score", ":strategic_opinion", 5),
+    (store_skill_level, ":skill", "skl_persuasion", "trp_player"),
+    (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
+    (val_div, ":skill", 2),
+    (val_add, ":score", ":skill"),
+    (call_script, "script_troop_get_player_relation", "$g_talk_troop"),
+    (val_div, reg0, 15),
+    (val_clamp, reg0, -3, 4),
+    (val_add, ":score", reg0),
+    (troop_get_slot, ":renown", "trp_player", slot_troop_renown),
+    (val_div, ":renown", 300),
+    (val_clamp, ":renown", 0, 3),
+    (val_add, ":score", ":renown"),
+    (call_script, "script_dplmc_store_troop_personality_caution_level", "$g_talk_troop"),
+    (val_mul, reg0, 2),
+    (val_add, ":score", reg0),
+    (assign, ":our_holdings", 0),
+    (assign, ":their_holdings", 0),
+    (assign, ":outstanding_claims", 0),
+    (try_for_range, ":center", walled_centers_begin, walled_centers_end),
+      (party_is_active, ":center"),
+      (store_faction_of_party, ":owner", ":center"),
+      (try_begin),
+        (eq, ":owner", "$players_kingdom"),
+        (val_add, ":our_holdings", 1),
+      (else_try),
+        (eq, ":owner", "$g_faction_selected"),
+        (val_add, ":their_holdings", 1),
+        (call_script, "script_457_diplo_has_claim", ":center", "$players_kingdom"),
+        (eq, reg0, 1),
+        (val_add, ":outstanding_claims", 1),
+      (try_end),
+    (try_end),
+    (faction_get_slot, ":our_strength", "$players_kingdom", slot_faction_temp_slot),
+    (faction_get_slot, ":their_strength", "$g_faction_selected", slot_faction_temp_slot),
+    (store_sub, ":other_offset", "$g_faction_selected", kingdoms_begin),
+    (store_add, ":slot", slot_faction_war_damage_inflicted_on_factions_begin, ":other_offset"),
+    (faction_get_slot, ":inflicted", "$players_kingdom", ":slot"),
+    (store_sub, ":our_offset", "$players_kingdom", kingdoms_begin),
+    (store_add, ":slot", slot_faction_war_damage_inflicted_on_factions_begin, ":our_offset"),
+    (faction_get_slot, ":suffered", "$g_faction_selected", ":slot"),
+    (val_max, ":inflicted", 0),
+    (val_max, ":suffered", 0),
+    (assign, ":other_wars", 0),
+    (try_for_range, ":third", kingdoms_begin, kingdoms_end),
+      (neq, ":third", "$players_kingdom"),
+      (neq, ":third", "$g_faction_selected"),
+      (faction_slot_eq, ":third", slot_faction_state, sfs_active),
+      (store_relation, ":relation", "$players_kingdom", ":third"),
+      (lt, ":relation", 0),
+      (val_add, ":other_wars", 1),
+    (try_end),
+    (assign, ":objective_recovered", 0),
+    (try_begin),
+      (store_add, ":slot", slot_faction_457_diplo_war_motive_begin, ":other_offset"),
+      (faction_slot_eq, "$players_kingdom", ":slot", diplo_457_motive_claim),
+      (call_script, "script_457_get_war_reason", "$players_kingdom", "$g_faction_selected"),
+      (eq, reg0, logent_faction_declares_war_to_regain_territory),
+      (eq, reg1, "$players_kingdom"),
+      (store_add, ":slot", slot_faction_457_diplo_war_object_begin, ":other_offset"),
+      (faction_get_slot, ":objective", "$players_kingdom", ":slot"),
+      (is_between, ":objective", walled_centers_begin, walled_centers_end),
+      (party_is_active, ":objective"),
+      (store_faction_of_party, ":owner", ":objective"),
+      (eq, ":owner", "$players_kingdom"),
+      (assign, ":objective_recovered", 1),
+    (try_end),
+    # Arguments only matter when supported by the current campaign situation.
+    (try_begin),
+      (store_and, ":raised", ":arguments", 1),
+      (neq, ":raised", 0),
+      (gt, ":their_holdings", ":our_holdings"),
+      (this_or_next|gt, ":their_strength", ":our_strength"),
+      (gt, ":suffered", ":inflicted"),
+      (val_add, ":score", 2),
+    (try_end),
+    (try_begin),
+      (store_and, ":raised", ":arguments", 2),
+      (neq, ":raised", 0),
+      (eq, ":objective_recovered", 1),
+      (val_add, ":score", 3),
+    (try_end),
+    (try_begin),
+      (store_and, ":raised", ":arguments", 4),
+      (neq, ":raised", 0),
+      (store_add, ":damage", ":inflicted", ":suffered"),
+      (ge, ":damage", 100),
+      (val_add, ":score", 2),
+    (try_end),
+    (try_begin),
+      (store_and, ":raised", ":arguments", 8),
+      (neq, ":raised", 0),
+      (gt, ":other_wars", 0),
+      (val_add, ":score", 2),
+    (try_end),
+    (try_begin),
+      (ge, ":score", 6),
+      (assign, "$diplomacy_var", 1),
+      (try_begin),
+        (gt, ":other_wars", 0),
+        (str_store_string, s12, "@Our other front demands attention; I see merit in seeking peace here."),
+      (else_try),
+        (eq, ":objective_recovered", 1),
+        (str_store_string, s12, "@We have recovered the stronghold we sought. There is reason to consolidate what we hold."),
+      (else_try),
+        (gt, ":suffered", ":inflicted"),
+        (str_store_string, s12, "@Our losses outweigh the harm we have done them. More bloodshed may avail us little."),
+      (else_try),
+        (str_store_string, s12, "@I have weighed your counsel against the needs of the realm. A settlement is worth pursuing."),
+      (try_end),
+    (else_try),
+      (gt, ":outstanding_claims", 0),
+      (str_store_string, s12, "@They still hold land to which we lay claim. I am not prepared to set that dispute aside."),
+    (else_try),
+      (gt, ":inflicted", ":suffered"),
+      (str_store_string, s12, "@Our armies have inflicted more harm than we have suffered. I see no sufficient reason to stop now."),
+    (else_try),
+      (str_store_string, s12, "@Your arguments do not outweigh my reasons for continuing this war."),
+    (try_end),
+  (try_end),
+  (try_begin),
+    (is_between, "$g_faction_selected", kingdoms_begin, kingdoms_end),
+    (str_store_faction_name, s11, "$g_faction_selected"),
+  (try_end),
 ]],
 
 [anyone|plyr, "dplmc_lord_declare_pax_why",
@@ -12388,8 +12729,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 []],
 
 [anyone, "dplmc_lord_declare_pax_decision",
-[
-], "Your words have convinced me. I will send out the heralds - we will no longer fight against the {s11}.", "close_window",
+[(eq, "$diplomacy_var", 1)], "{s12} I will send heralds to seek a truce with {s11}.", "close_window",
 [
   (call_script, "script_change_player_relation_with_troop", "$g_talk_troop", 1),
   (call_script, "script_change_player_honor", 1),
@@ -12405,9 +12745,12 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 
 [anyone, "dplmc_lord_declare_pax_decision",
 [
-], "No, I am far from convinced. We must keep fighting {s11}.", "close_window",
+], "No. {s12}", "close_window",
 [
-  (call_script, "script_change_player_relation_with_troop", "$g_talk_troop", -1),
+  (try_begin),
+    (eq, "$diplomacy_var", 0),
+    (call_script, "script_change_player_relation_with_troop", "$g_talk_troop", -1),
+  (try_end),
   (try_begin),
     (eq,"$talk_context",tc_party_encounter), #Added line by zerilius
     (assign, "$g_leave_encounter", 1), #Added line by zerilius
@@ -12846,7 +13189,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (eq, "$g_talk_troop_faction", "$players_kingdom"),
 (ge, "$g_talk_troop_relation", 0),
 ],
-"Lets discuss this once we know each other better.", "lord_pretalk",[
+"Let's discuss this once we know each other better.", "lord_pretalk",[
 ]],
 
 [anyone,"lord_talk_convert", [],
@@ -15624,10 +15967,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 
 
 
-[anyone, "minister_diplomatic_kingdoms",
-[],
-"To whom do you wish to send this emissary?", "minister_diplomatic_kingdoms_select",
-[]],
+
 
 [anyone|plyr|repeat_for_factions, "minister_diplomatic_kingdoms_select",
 [
@@ -19775,7 +20115,7 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
 [anyone|plyr ,"lord_invite_1", [],  "Thank you, {s65}, you honour me with your offer.", "lord_invite_2",  []],
 [anyone|plyr ,"lord_invite_1", [],  "It is good to have my true value recognised.", "lord_invite_2",  []],
 
-[anyone ,"lord_invite_2", [],  "Aye. Let us dispense with the formalities, {playername}; are you ready to swear homage to me?", "lord_invite_3",  []],
+[anyone ,"lord_invite_2", [],  "Aye. Let us dispense with the formalities, {playername}. Are you ready to swear homage to me?", "lord_invite_3",  []],
 
 [anyone|plyr ,"lord_invite_3", [],  "Yes, {s65}.", "lord_give_oath_2",  []],
 [anyone|plyr ,"lord_invite_3", [],  "No, {s65}. I cannot serve you right now.", "lord_enter_service_reject",  []],
@@ -20101,6 +20441,7 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
 (call_script, "script_cf_457_coup_faction_is_eligible", "fac_kingdom_1", "$g_talk_troop"),
 (eq, "$majorian_death", 0),
 (eq, "$ricimer_offer", 0),
+(neg|check_quest_active, "qst_ricimer_tuldila"), # finish the earlier commission before the automatic conspiracy offer
 (faction_slot_eq, "fac_kingdom_1", slot_faction_state, sfs_active),
 (faction_slot_eq, "fac_kingdom_1", slot_faction_leader, "trp_kingdom_1_lord"),
 (troop_slot_eq, "trp_kingdom_1_lord", slot_troop_occupation, slto_kingdom_hero),
@@ -20235,6 +20576,154 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
 (assign, "$g_leave_encounter", 1),
 ]],
 
+
+# Bread for the Faithful - the Roman commander's side of the appeal.
+[anyone|plyr, "lord_talk", [
+    (eq, "$g_talk_troop", "trp_knight_1_7"),
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 8),
+    (troop_slot_eq, "$g_talk_troop", slot_troop_occupation, slto_kingdom_hero),
+    (neg|troop_slot_ge, "$g_talk_troop", slot_troop_prisoner_of_party, 0),
+    (store_faction_of_troop, ":faction", "$g_talk_troop"),
+    (eq, ":faction", "fac_kingdom_1"),
+    (le, "$talk_context", tc_party_encounter),
+  ], "Pope Leo has asked me to speak to you about grain taken for the army.", "457_bread_burco", []],
+[anyone, "457_bread_burco", [],
+  "I gave orders that provisions be secured for the men. The treasury is slow to pay, and soldiers cannot live on promises. I was not told the grain had been set aside for the poor of Roma. If you can convince me the army can spare it, or if I can trust your judgment, I may relent. Otherwise, 300 siliquae would pay for other provisions. You could also find grain for Leo elsewhere. What would you have me do?", "457_bread_burco_choice", [
+    (add_quest_note_from_sreg, "qst_bread_for_the_faithful", 4, "@Burco may release the grain if persuaded or if he trusts your judgment. Otherwise he asks 300 siliquae for replacement provisions. You can also buy six sacks of grain elsewhere and deliver them to Pope Leo in Roma.", 0),
+  ]],
+[anyone|plyr, "457_bread_burco_choice", [
+    (store_skill_level, ":persuasion", "skl_persuasion", "trp_player"),
+    (call_script, "script_troop_get_player_relation", "$g_talk_troop"),
+    (this_or_next|ge, ":persuasion", 2),
+    (ge, reg0, 5),
+  ], "Surely the army can draw on another store. Rome needs the goodwill of its people as much as their grain.", "457_bread_burco_agrees", [
+    (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_current_state, 3),
+    (call_script, "script_change_player_relation_with_troop", "$g_talk_troop", 3),
+    (add_quest_note_from_sreg, "qst_bread_for_the_faithful", 4, "@Burco has agreed to release the requisitioned grain. Return to Pope Leo in the lord's hall at Roma with his assurance.", 0),
+  ]],
+[anyone|plyr, "457_bread_burco_choice", [
+    (store_troop_gold, ":gold", "trp_player"),
+    (ge, ":gold", 300),
+  ], "I can give you 300 siliquae towards replacement provisions, if you release the grain to the church.", "457_bread_burco_agrees", [
+    (troop_remove_gold, "trp_player", 300),
+    (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_current_state, 3),
+    (call_script, "script_change_player_relation_with_troop", "$g_talk_troop", 3),
+    (add_quest_note_from_sreg, "qst_bread_for_the_faithful", 4, "@Burco has agreed to release the requisitioned grain. Return to Pope Leo in the lord's hall at Roma with his assurance.", 0),
+  ]],
+[anyone|plyr, "457_bread_burco_choice", [], "I understand. I may return when I have the means, or find grain for the church elsewhere.", "lord_pretalk", []],
+[anyone, "457_bread_burco_agrees", [],
+  "Very well. I shall send word to the officers responsible. Take my assurance to the Holy Father. I would rather our soldiers were remembered as the defenders of Rome than as the men who took bread from her children.", "lord_pretalk", [
+  ]],
+
+# A successful relief effort earns a genuine introduction to Roman service.
+[anyone|plyr, "lord_talk", [
+    (is_between, "$g_talk_troop", active_npcs_begin, active_npcs_end),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 4),
+    (neg|check_quest_active, "qst_bread_for_the_faithful"),
+    (troop_slot_eq, "$g_talk_troop", slot_troop_occupation, slto_kingdom_hero),
+    (neg|troop_slot_ge, "$g_talk_troop", slot_troop_prisoner_of_party, 0),
+    (store_faction_of_troop, ":faction", "$g_talk_troop"),
+    (eq, ":faction", "fac_kingdom_1"),
+    (le, "$talk_context", tc_party_encounter),
+  ], "Pope Leo commended me to the service of the Empire after the affair of the grain.", "457_bread_recommendation", []],
+[anyone, "457_bread_recommendation", [],
+  "The Holy Father does not commend a person lightly. The Empire has need of people who can see a difficult errand through without making more enemies than they find. If you seek employment, speak to me or to the other commanders of the Augustus. There is seldom a shortage of work.", "lord_pretalk", [
+    (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_current_state, 6),
+    (call_script, "script_change_player_relation_with_troop", "$g_talk_troop", 4),
+  ]],
+
+# Ricimer's commission against Tuldila. His claims are partisan, not a forced allegiance.
+[anyone|plyr, "lord_talk", [
+    (call_script, "script_cf_457_ricimer_conversation"),
+    (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 2),
+    (call_script, "script_cf_457_ricimer_audience_valid"),
+    (quest_get_slot, ":deadline", "qst_ricimer_tuldila", slot_quest_target_state),
+    (store_current_hours, ":now"),
+    (lt, ":now", ":deadline"),
+  ], "I received your letter, Magister. You wished to speak with me?", "457_ricimer_tuldila_intro", []],
+[anyone, "457_ricimer_tuldila_intro", [],
+  "I did. You have heard of the Foederati who are making a living off the people they were hired to defend? Their leader is Tuldila. Our Augustus gathered men wherever he could find them, promised them the fruits of his victories, and persuaded himself that this made an army. Now the villages of Italia are paying for promises made in Ravenna.^^Majorian is a brave man. He mistakes courage for judgment, and an imperial seal for the means to make good on a bargain. An emperor must understand the men who carry his standards, not merely expect them to obey.", "457_ricimer_tuldila_answer", []],
+[anyone|plyr, "457_ricimer_tuldila_answer", [], "Surely Tuldila is to blame for breaking his oath, not the Emperor?", "457_ricimer_tuldila_oath", []],
+[anyone|plyr, "457_ricimer_tuldila_answer", [], "What would you have done differently?", "457_ricimer_tuldila_judgment", []],
+[anyone|plyr, "457_ricimer_tuldila_answer", [], "What do you require of me?", "457_ricimer_tuldila_offer", []],
+[anyone, "457_ricimer_tuldila_oath", [],
+  "Of course he is. I have no affection for a man who feeds his soldiers at the point of a spear. But knowing the fault of the mutineer does not absolve the man who put swords in his hands. A good commander prepares for disobedience long before it comes. Our Emperor seems to discover it only when the smoke is visible from his palace.", "457_ricimer_tuldila_offer", []],
+[anyone, "457_ricimer_tuldila_judgment", [],
+  "I would have counted the pay chests before counting the regiments. I would have secured Italia before speaking of the restoration of Africa and Gaul. Our Emperor sees the empire as he wishes it to be; I must deal with the empire that remains. Perhaps history will vindicate him. The men whose farms are burning cannot wait for history.", "457_ricimer_tuldila_offer", []],
+[anyone, "457_ricimer_tuldila_offer", [],
+  "I want Tuldila's own company broken. Not another band of deserters, not a handful of hungry men driven off the road. Tuldila himself leads the largest of the rebel bands. Find his army and destroy it. Return to me when the work is done and I will pay you three thousand siliquae. ^^You are being asked to defend the Empire. I leave it to you to decide which of us best understands what that requires.", "457_ricimer_tuldila_choice", []],
+[anyone|plyr, "457_ricimer_tuldila_choice", [], "I will find Tuldila and defeat his company.", "457_ricimer_tuldila_accept", []],
+[anyone|plyr, "457_ricimer_tuldila_choice", [], "I need time to consider your request.", "lord_pretalk", []],
+[anyone|plyr, "457_ricimer_tuldila_choice", [], "I will not undertake this commission.", "457_ricimer_tuldila_decline", []],
+[anyone, "457_ricimer_tuldila_accept", [
+    (call_script, "script_cf_457_ricimer_conversation"),
+    (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 2),
+    (call_script, "script_cf_457_ricimer_audience_valid"),
+    (quest_get_slot, ":deadline", "qst_ricimer_tuldila", slot_quest_target_state),
+    (store_current_hours, ":now"),
+    (lt, ":now", ":deadline"),
+  ], "Good. Tuldila's company was first reported near Ravenna, though it may have moved on. Do not underestimate the men in his service for many have fought in our own ranks. When they are beaten, find me again. We shall see what the Emperor makes of the peace that others have won for him.", "lord_pretalk", [
+    (quest_set_slot, "qst_ricimer_tuldila", slot_quest_current_state, 3),
+    (quest_set_slot, "qst_ricimer_tuldila", slot_quest_target_troop, "trp_tuldila"),
+    (quest_set_slot, "qst_ricimer_tuldila", slot_quest_gold_reward, 3000),
+    (quest_set_slot, "qst_ricimer_tuldila", slot_quest_xp_reward, 1500),
+	(quest_set_slot, "qst_ricimer_tuldila", slot_quest_expiration_days, 60),
+	(try_begin),
+	(troop_get_slot, ":leaded_party", "trp_tuldila", slot_troop_leaded_party),
+	(gt, ":leaded_party", 0),
+	(party_is_active, ":leaded_party"),
+	(party_set_ai_patrol_radius, ":leaded_party", 10),
+	(party_set_slot, ":leaded_party", slot_party_ai_state, spai_patrolling_around_center),
+	(party_set_ai_behavior, ":leaded_party", ai_bhvr_patrol_party),
+	(party_set_ai_object, ":leaded_party", "p_town_13"),
+	(party_set_flags, ":leaded_party", pf_default_behavior, 1),
+	(str_store_party_name_link, s10, ":leaded_party"),
+	(str_store_party_name_link, s11, "p_town_13"),
+	(party_set_flags, ":leaded_party", pf_quest_party, 1),
+    	(add_quest_note_from_sreg, "qst_ricimer_tuldila", 2, "@Ricimer has commissioned you to defeat {s10}, the Foederati company first reported near {s11}. Ordinary rebel or deserter bands will not count. Return to Ricimer afterwards for 3,000 siliquae.", 0),
+    	(display_message, "@Quest log updated."),
+	(else_try),
+	(str_store_party_name_link, s11, "p_town_13"),
+    	(add_quest_note_from_sreg, "qst_ricimer_tuldila", 2, "@Ricimer has commissioned you to defeat Tuldila's Rebels, the Foederati company first reported near {s11}. Ordinary rebel or deserter bands will not count. Return to Ricimer afterwards for 3,000 siliquae.", 0),
+    	(display_message, "@Quest log updated."),
+	(try_end),
+  ]],
+[anyone, "457_ricimer_tuldila_accept", [], "The affair can no longer be pursued on those terms. We shall speak another time.", "lord_pretalk", []],
+[anyone, "457_ricimer_tuldila_decline", [], "As you wish. I shall find someone else. I hope the Emperor's confidence in his own judgment is better founded than mine in yours.", "lord_pretalk", [
+    (try_begin),
+      (call_script, "script_cf_457_ricimer_conversation"),
+      (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 2),
+      (call_script, "script_457_ricimer_tuldila_close"),
+    (try_end),
+  ]],
+[anyone|plyr, "lord_talk", [
+    (call_script, "script_cf_457_ricimer_conversation"),
+    (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 3),
+    (call_script, "script_cf_457_tuldila_target_active"),
+  ], "About Tuldila's company...", "457_ricimer_tuldila_reminder", []],
+[anyone, "457_ricimer_tuldila_reminder", [],
+  "Seek Tuldila's own army, not the lesser bands. The mutiny has carried them across the Italian countryside. I have not asked you to hunt every deserter in the Empire. Bring me word when his company is beaten.", "lord_pretalk", []],
+[anyone|plyr, "lord_talk", [
+    (call_script, "script_cf_457_ricimer_conversation"),
+    (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 4),
+    (check_quest_succeeded, "qst_ricimer_tuldila"),
+  ], "Tuldila's company has been defeated.", "457_ricimer_tuldila_reward", []],
+[anyone, "457_ricimer_tuldila_reward", [
+    (call_script, "script_cf_457_ricimer_conversation"),
+    (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 4),
+    (check_quest_succeeded, "qst_ricimer_tuldila"),
+  ], "Well done. Whatever is said in the palace, there are people in Italia who will sleep easier because of what you have done. Here is your reward, as promised.^^Remember this, {playername}, the purple gives a man the right to make promises. It is the men who can keep them who hold an empire together. Should the day come when you must choose whom to trust, I hope you will remember our conversation.", "lord_pretalk", [
+    (quest_set_slot, "qst_ricimer_tuldila", slot_quest_current_state, 5),
+    (quest_get_slot, ":gold", "qst_ricimer_tuldila", slot_quest_gold_reward),
+    (quest_get_slot, ":xp", "qst_ricimer_tuldila", slot_quest_xp_reward),
+    (call_script, "script_troop_add_gold", "trp_player", ":gold"),
+    (add_xp_as_reward, ":xp"),
+    (call_script, "script_change_player_relation_with_troop", "trp_knight_1_1", 5),
+    (call_script, "script_change_troop_renown", "trp_player", 4),
+    (call_script, "script_end_quest", "qst_ricimer_tuldila"),
+  ]],
+[anyone, "457_ricimer_tuldila_reward", [], "There is nothing further to settle on this matter.", "lord_pretalk", []],
 
 #MADSCI hispania quest stuff
 [anyone|plyr, "lord_talk", [
@@ -20537,15 +21026,20 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
 [anyone|plyr, "wolfmen_quest_intro_4", [],
   "I am grateful for your wisdom, Your Majesty. I shall approach the woods to the east with care and seek to uncover the truth about the Cynocephali.", "wolfmen_quest_intro_5",[]],
 [anyone, "wolfmen_quest_intro_5", [],
-  "May Wodan favor your quest, and may the ancestors guide you safely through the path you've chosen. Remember, knowledge can come at a price, and some truths are best approached with caution.", "lord_pretalk",[
-    (assign, "$g_wolf_quest", 3),
-    (setup_quest_text, "qst_the_wolfmen"),
-    (str_store_party_name, s5, "p_town_31"),
-    (str_store_string, s2, "@In your search to find the rumored Cynocephali, the king of the Langobards has directed you north of {s5}, where they gather in the woods at night."),
-    (call_script, "script_start_quest", "qst_the_wolfmen", "$g_talk_troop"),
-    (quest_set_slot, "qst_the_wolfmen", slot_quest_current_state, 1),
-    (enable_party, "p_wolfmen_lair"),
-  ]],
+  "May Wodan favor your quest, and may the ancestors guide you safely through the path you've chosen. Remember, knowledge can come at a price, and some truths are best approached with caution.", "lord_pretalk",important_discovery([
+      (eq, "$g_wolf_quest", 2),
+      (neg|check_quest_active, "qst_the_wolfmen"),
+      (quest_slot_eq, "qst_the_wolfmen", slot_quest_current_state, 0),
+    ], [
+      (assign, "$g_wolf_quest", 3),
+      (setup_quest_text, "qst_the_wolfmen"),
+      (str_store_party_name, s5, "p_town_31"),
+      (str_store_string, s2, "@In your search to find the rumored Cynocephali, the king of the Langobards has directed you north of {s5}, where they gather in the woods at night."),
+      (call_script, "script_start_quest", "qst_the_wolfmen", "$g_talk_troop"),
+      (quest_set_slot, "qst_the_wolfmen", slot_quest_current_state, 1),
+      (enable_party, "p_wolfmen_lair"),
+    ],
+    'The Langobard king has revealed where the Cynocephali gather.', journal_id=14, kind='lead')],
 
 [trp_knight_6_14|plyr, "lord_talk", [(neg|faction_slot_eq, "fac_kingdom_6", slot_faction_leader, "trp_kingdom_6_pretender"),],
   "What do you think of Peroz's claim?", "kirdir_peroz_reply", []],
@@ -20601,7 +21095,7 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
   (this_or_next|quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 7),
   (quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 8),
 ],
-"Thy aid, Horsa. Svipdagr threatens not only the Danes but the balance of all Scandza. Will thou truly stand aside?",
+"Thy aid, Horsa. Svipdagr threatens not only the Danes but the balance of all Scandza. Wilt thou truly stand aside?",
 "haddingrs_revenge_horsa_first_1",[]],
 [anyone, "haddingrs_revenge_horsa_first_1", [],
 "Thy spirit is fierce, I'll grant thee that. Yet my fight lies not with Svipdagr. My brother and I face threats enough without entangling ourselves in Danish quarrels. I wish thee luck, {playername}, but thou shalt not find my blade at thy side.",
@@ -20612,7 +21106,7 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
   (this_or_next|quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 7),
   (quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 8),
 ],
-"Hengist, I come to ask thee once more. Thy strength could turn the tide against Svipdagr. Will thou not stand with us?",
+"Hengist, I come to ask thee once more. Thy strength could turn the tide against Svipdagr. Wilt thou not stand with us?",
 "haddingrs_revenge_horsa_first_1",[]],
 [anyone, "haddingrs_revenge_horsa_first_1", [],
 "Thy cause is just, yet it is not mine. Gramr sought my people's lands and left us scars that time cannot heal. My sword is sworn to my kin and to the battles of Britannia, not the quarrels of the Danes. Still, thou hast my respect. When thy war is done, come to my hall. Perhaps then we shall find common purpose.",
@@ -22372,6 +22866,8 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 ]],
 
 [anyone,"lord_respond_to_insult", [
+    (call_script, "script_dplmc_store_troop_personality_caution_level", "$g_talk_troop"),
+    (le, reg0, 0),
 ##diplomacy start+
 #Make "no obligation to duel women..." line change depending on sexism settings.
 (try_begin),
@@ -22388,7 +22884,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
    (assign, reg1, 0),
 (try_end),
 #], "Are you trying to provoke me? Well, I would have you know that I am under no obligation to duel women, commoners, rebels, or brigands. However#, in your case, I would be delighted to make an exception. Are you ready for a lesson in deference to your betters, {varlot/girl}?", "lord_respond#_to_insult_challenge_duel",
-], "Are you trying to provoke me? Well, I would have you know that I am under no obligation to duel {reg0?women:{reg1?boys:fools}}, commoners, rebels, or brigands. However, in your case, I would be delighted to make an exception. Are you ready for a lesson in deference to your betters, {varlot/girl}?", "lord_respond_to_insult_challenge_duel",
+  ], "Are you trying to provoke me? Well, I would have you know that I am under no obligation to duel {reg0?women:{reg1?boys:fools}}, commoners, rebels, or brigands. However, in your case, I would be delighted to make an exception. Are you ready for a lesson in deference to your betters, {varlot/girl}?", "lord_respond_to_insult_challenge_duel",
 ##diplomacy end+
 [
 (call_script, "script_troop_change_relation_with_troop", "trp_player", "$g_talk_troop", -10),
@@ -22981,11 +23477,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 []
 ],
 
-[anyone|plyr,"dplmc_lord_internal_politics_plyr_request_support_1", [
-],
-"Never mind.", "lord_pretalk",
-[
-]],
+
 
 [anyone|plyr|repeat_for_troops,"dplmc_lord_internal_politics_plyr_request_support_1", [
 (store_repeat_object, ":candidate"),
@@ -26752,8 +27244,8 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
 
 [anyone,"lord_ask_pardon_tribue_accept", [
 (faction_slot_eq, "$g_talk_troop_faction", slot_faction_leader, "$g_talk_troop"),
-], "Excellent, {playername}.\
-I will use this to make amends to those you have wronged, and I will let it be known that you are no longer an enemy of the {s4}.", "close_window",
+], "Excellent, {playername}. "+
+"I will use this to make amends to those you have wronged, and I will let it be known that you are no longer an enemy of the {s4}.", "close_window",
 [
 ##diplomacy start+ transfer removed gold to bribed lords
 (faction_get_slot, ":king", "$g_talk_troop_faction", slot_faction_leader),
@@ -26781,8 +27273,8 @@ I will use this to make amends to those you have wronged, and I will let it be k
 (assign, "$g_leave_encounter", 1),
 ]],
 
-[anyone,"lord_ask_pardon_tribue_accept", [], "Excellent, {playername}.\
- I'll use the coin to smooth the feathers of those that can oppose your pardon, and I'm sure that word will soon spread that you are no longer an enemy of {s4}.", "close_window",
+[anyone,"lord_ask_pardon_tribue_accept", [], "Excellent, {playername}. "+
+ "I'll use the coin to smooth the feathers of those that can oppose your pardon, and I'm sure that word will soon spread that you are no longer an enemy of {s4}.", "close_window",
 [
 ##diplomacy start+ transfer removed gold to bribed lords
 (try_begin),
@@ -27164,6 +27656,10 @@ I will use this to make amends to those you have wronged, and I will let it be k
         (gt, ":ruler", 0),
         (neq, ":ruler", "$g_talk_troop"),
         (neq, ":ruler", "trp_player"),
+        # Do not let the generic invitation reopen the refused/exposed Majorian plot.
+        (this_or_next|neq, "$g_talk_troop", "trp_knight_1_1"),
+        (this_or_next|neq, ":ruler", "trp_kingdom_1_lord"),
+        (lt, "$ricimer_offer", 2),
 
         (troop_slot_ge, "trp_player", slot_troop_renown, 100),
         (call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", "trp_player"),
@@ -27209,9 +27705,24 @@ I will use this to make amends to those you have wronged, and I will let it be k
 
     [anyone|plyr, "457_coup_offer_choice", [],
      "I want no part in treason.",
+     "457_coup_offer_declined",
+     []],
+
+    [anyone, "457_coup_offer_declined", [],
+     "Then we have nothing more to discuss on this matter. I trust you understand the value of discretion.",
      "lord_pretalk",
      [
-	(quest_set_slot, "qst_depose_faction_ruler", slot_quest_dont_give_again_remaining_days, 30),
+        (try_begin),
+          (eq, "$g_talk_troop", "trp_knight_1_1"),
+          (eq, "$ricimer_offer", 1),
+          (eq, "$majorian_death", 0),
+          (faction_slot_eq, "fac_kingdom_1", slot_faction_leader, "trp_kingdom_1_lord"),
+          (store_faction_of_troop, ":ricimer_faction", "trp_knight_1_1"),
+          (eq, ":ricimer_faction", "fac_kingdom_1"),
+          (assign, "$ricimer_offer", 2),
+          (display_message, "@You may warn Majorian of Ricimer's proposal when you next speak to him."),
+        (try_end),
+        (quest_set_slot, "qst_depose_faction_ruler", slot_quest_dont_give_again_remaining_days, 30),
         (call_script, "script_change_player_relation_with_troop", "$g_talk_troop", -2),
      ]],
 
@@ -27223,6 +27734,11 @@ I will use this to make amends to those you have wronged, and I will let it be k
      ],
      "I want {s4} removed from the head of the realm. Not murdered in a dark corridor. Removed. If enough lords stand together, I will claim the rule and promise them continuity rather than civil war. You have the standing to ask questions that would sound like treason from another mouth. Find out who will stand with us.",
      "457_coup_offer_accept",
+     []],
+
+    [anyone|plyr, "457_coup_offer_accept", [],
+     "No. I will not lend my name to such a conspiracy.",
+     "457_coup_offer_declined",
      []],
 
     [anyone|plyr, "457_coup_offer_accept", [],
@@ -27531,6 +28047,59 @@ I will use this to make amends to those you have wronged, and I will let it be k
      "lord_pretalk",
      []],
 
+    # A loyal refusal is reportable without ever accepting the coup quest.
+    [trp_kingdom_1_lord|plyr, "lord_talk",
+     [
+        (eq, "$ricimer_offer", 2),
+        (eq, "$majorian_death", 0),
+        (faction_slot_eq, "fac_kingdom_1", slot_faction_state, sfs_active),
+        (faction_slot_eq, "fac_kingdom_1", slot_faction_leader, "trp_kingdom_1_lord"),
+        (troop_slot_eq, "trp_kingdom_1_lord", slot_troop_occupation, slto_kingdom_hero),
+        (store_faction_of_troop, ":ricimer_faction", "trp_knight_1_1"),
+        (eq, ":ricimer_faction", "fac_kingdom_1"),
+        (troop_slot_eq, "trp_knight_1_1", slot_troop_occupation, slto_kingdom_hero),
+        # Do not exile a captive or remove the player's current enlisted party.
+        (neg|troop_slot_ge, "trp_knight_1_1", slot_troop_prisoner_of_party, 0),
+        (neg|troop_slot_ge, "trp_kingdom_1_lord", slot_troop_prisoner_of_party, 0),
+        (this_or_next|neq, "$freelancer_state", 1),
+        (neg|troop_slot_eq, "trp_knight_1_1", slot_troop_leaded_party, "$enlisted_party"),
+     ],
+     "Augustus, Ricimer has sounded me out about removing you from power. I refused him.",
+     "457_ricimer_exposure_hearing",
+     []],
+
+    [anyone, "457_ricimer_exposure_hearing", [],
+     "Ricimer? I have long known that the loyalty of the generals cannot be taken for granted. But this is a grave charge. Did he himself speak to you of removing me, or do you repeat the gossip of the court?",
+     "457_ricimer_exposure_confirm",
+     []],
+
+    [anyone|plyr, "457_ricimer_exposure_confirm", [],
+     "He spoke to me himself, Augustus. He sought my support against you. I thought it my duty to bring his words to your attention.",
+     "457_ricimer_exposure_result",
+     []],
+
+    [anyone|plyr, "457_ricimer_exposure_confirm", [],
+     "Forgive me, Augustus. I must consider the matter further.",
+     "lord_pretalk",
+     []],
+
+    [anyone, "457_ricimer_exposure_result", [],
+     "You have done the Empire a service. I will not have a general use the armies of Rome to decide who wears the purple. Ricimer shall be relieved of his command, his estates shall revert to the Empire, and he shall go into exile. You have my gratitude for bringing me the truth before his ambitions could bring us to ruin.",
+     "lord_pretalk",
+     [
+        # Mark exposure before callbacks; the historical death trigger must not fire
+        # even if Ricimer eventually receives a pardon and returns to the realm.
+        (assign, "$ricimer_offer", 3),
+        # Existing exile helper unassigns holdings BEFORE faction change, so no
+        # Roman fiefs become outlaw territory. Faction change also handles marshal,
+        # military rank, title and quests; the helper handles party cleanup.
+        (call_script, "script_457_lord_exile_no_refuge", "trp_knight_1_1"),
+        (call_script, "script_change_player_relation_with_troop", "trp_kingdom_1_lord", 15),
+        (call_script, "script_change_player_relation_with_troop", "trp_knight_1_1", -30),
+        (call_script, "script_change_player_honor", 5),
+        (display_log_message, "@Majorian has dismissed and exiled Ricimer after you exposed his conspiracy."),
+     ]],
+
     [anyone|plyr, "lord_talk",
      [
         (check_quest_active, "qst_depose_faction_ruler"),
@@ -27619,7 +28188,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
      [
 	(neq, "$talk_context", tc_court_talk),
      ],
-     "Lets discuss this when we are safe inside the city walls.",
+     "Let's discuss this when we are safe inside the city walls.",
      "lord_pretalk",
      []],
 
@@ -27958,15 +28527,43 @@ I will use this to make amends to those you have wronged, and I will let it be k
 ]],
 
 # dialog_ask_enlistment
-    [anyone|plyr,"lord_talk", [
-	(is_between, "$g_talk_troop_faction", npc_kingdoms_begin, npc_kingdoms_end),
-        (eq, "$freelancer_state", 0),
-    (ge, "$g_talk_troop_faction_relation", 0),
-        (neq, "$players_kingdom", "$g_talk_troop_faction"),
-        (eq, "$players_kingdom", 0),
-    (neg|troop_slot_ge, "$g_talk_troop", slot_troop_prisoner_of_party, 0),
-	(assign, "$enlisted_faction", "$g_talk_troop_faction"), #madsci
-     ],"My Lord, I would like to enlist in your army.", "lord_specialise",[]],
+  # Let recognized kingdom commanders explain refusal instead of hiding the inquiry.
+  [anyone|plyr,"lord_talk", [
+    (is_between, "$g_talk_troop_faction", npc_kingdoms_begin, npc_kingdoms_end),
+    (troop_slot_eq, "$g_talk_troop", slot_troop_occupation, slto_kingdom_hero),
+    (this_or_next|neq, "$g_talk_troop", "$enlisted_lord"),
+    (eq, "$freelancer_state", 0),
+  ], "My Lord, I would like to enlist in your army.", "lord_specialise", []],
+  [anyone,"lord_specialise", [
+    (this_or_next|neq, "$freelancer_state", 0),
+    (this_or_next|check_quest_active, "qst_freelancer_enlisted"),
+    (this_or_next|check_quest_active, "qst_freelancer_vacation"),
+    (this_or_next|check_quest_active, "qst_freelancer_captured"),
+    (check_quest_active, "qst_freelancer_revolt"),
+  ], "You already have a place in another company. Settle your obligations before asking to join mine.", "lord_pretalk", []],
+  [anyone,"lord_specialise", [
+    (neq, "$players_kingdom", 0),
+  ], "You are bound to a realm already. I take free soldiers into my ranks, not another ruler's retainers.", "lord_pretalk", []],
+  [anyone,"lord_specialise", [
+    (lt, "$g_talk_troop_faction_relation", 0),
+  ], "There is enmity between you and our realm. Make peace with our people before seeking a place in my army.", "lord_pretalk", []],
+  [anyone,"lord_specialise", [
+    (lt, "$g_talk_troop_relation", 0),
+  ], "I do not yet trust you enough to accept your service. Give me reason to think better of you first.", "lord_pretalk", []],
+  [anyone,"lord_specialise", [
+    (troop_slot_ge, "$g_talk_troop", slot_troop_prisoner_of_party, 0),
+  ], "I am a captive, not a commander in the field. Come to me when I am free again.", "lord_pretalk", []],
+  [anyone,"lord_specialise", [(neq, "$g_player_is_captive", 0)],
+    "You must be free to swear service of your own accord. Come to me when you are no longer a captive.", "lord_pretalk", []],
+  [anyone,"lord_specialise", [
+    (this_or_next|main_party_has_troop, "trp_kidnapped_girl"),
+    (main_party_has_troop, "trp_bigilas_son"),
+  ], "You have someone in your care who must be brought home safely. See that duty through before you join my ranks.", "lord_pretalk", []],
+  [anyone,"lord_specialise", [
+    (call_script, "script_cf_457_freelance_lord_party", "$g_talk_troop"),
+  ], "A recruit must be able to use the equipment issued to that rank. For my horsemen I seek warriors of some renown who can ride and bear their arms. What manner of soldier are you?", "lord_specialise_choose", []],
+  [anyone,"lord_specialise", [],
+    "I cannot receive recruits into my army just now. Seek me when I command my own company on land and am free of battle.", "lord_pretalk", []],
 
   [anyone|plyr,"lord_talk", [
     (eq, "$g_talk_troop", "$enlisted_lord"),
@@ -27978,8 +28575,9 @@ I will use this to make amends to those you have wronged, and I will let it be k
   # dialog_advise_retirement
     [anyone|plyr,"lord_talk", [
         (eq, "$g_talk_troop", "$enlisted_lord"),
+    (eq, "$g_457_freelance_kind", freelance_457_lord),
     (neq, "$freelancer_state", 0),
-	(neg|party_slot_eq, "$enlisted_party", slot_party_on_water, 1), #madsci not if in water
+    (call_script, "script_cf_457_freelance_can_retire"), #madsci not if in water
         (ge, "$g_talk_troop_faction_relation", 0),
         (neq, "$players_kingdom", "$g_talk_troop_faction"),
         (eq, "$players_kingdom", 0),
@@ -27990,7 +28588,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
     [anyone|plyr,"lord_talk",[
     (eq, "$g_talk_troop", "$enlisted_lord"),
     (eq, "$freelancer_state", 1),
-	(neg|party_slot_eq, "$enlisted_party", slot_party_on_water, 1), #madsci not if in water
+    (call_script, "script_cf_457_freelance_can_retire"), #madsci not if in water
         (ge, "$g_talk_troop_faction_relation", 0),
         (neq, "$players_kingdom", "$g_talk_troop_faction"),
         (eq, "$players_kingdom", 0),
@@ -28009,11 +28607,6 @@ I will use this to make amends to those you have wronged, and I will let it be k
 # dialog_accept_enlistment
 
   #stolen from 1257 ad
-  [anyone,"lord_specialise",
-    [
-    ], "And you are?", "lord_specialise_choose", [
-(assign, "$enlisted_faction", "$g_talk_troop_faction"), #madsci
-]],
 
   [anyone|plyr,"lord_specialise_choose",
     [
@@ -28066,6 +28659,63 @@ I will use this to make amends to those you have wronged, and I will let it be k
 #(ge, ":skill", 1),
     ], "A horseman!", "lord_request_enlistment", [(assign, "$temp", slot_faction_tier_3_troop)]],
 
+  [anyone|plyr,"lord_specialise_choose", [
+    (assign, ":rank_available", 0),
+    (try_begin),
+      (faction_get_slot, ":troop", "$g_talk_troop_faction", slot_faction_tier_1_troop),
+      (gt, ":troop", 0),
+      (neg|troop_is_mounted, ":troop"),
+      (call_script, "script_cf_freelancer_player_can_upgrade", ":troop"),
+      (assign, ":rank_available", 1),
+    (try_end),
+    (eq, ":rank_available", 0),
+  ], "Why can I not serve as a skirmisher?", "lord_specialise_why_skirmisher", []],
+  [anyone,"lord_specialise_why_skirmisher", [], "Our skirmishers must be able to handle their weapons and equipment. If there is no suitable light unit in this army, try a different company.", "lord_specialise_choose", []],
+  [anyone|plyr,"lord_specialise_choose", [
+    (assign, ":rank_available", 0),
+    (try_begin),
+      (faction_get_slot, ":troop", "$g_talk_troop_faction", slot_faction_tier_1_troop),
+      (faction_get_slot, ":troop2", "$g_talk_troop_faction", slot_faction_tier_2_troop),
+      (gt, ":troop2", 0),
+      (neq, ":troop", ":troop2"),
+      (neg|troop_is_mounted, ":troop2"),
+      (call_script, "script_cf_freelancer_player_can_upgrade", ":troop2"),
+      (assign, ":rank_available", 1),
+    (try_end),
+    (eq, ":rank_available", 0),
+  ], "Why can I not serve as a footman?", "lord_specialise_why_footman", []],
+  [anyone,"lord_specialise_why_footman", [], "Our foot soldiers must be able to bear their issued armour and arms. Not every army has a separate infantry rank. Try another rank or return after improving your strength and skill.", "lord_specialise_choose", []],
+  [anyone|plyr,"lord_specialise_choose", [
+    (assign, ":rank_available", 0),
+    (try_begin),
+      (troop_slot_ge, "trp_player", slot_troop_renown, 120),
+      (faction_get_slot, ":troop", "$g_talk_troop_faction", slot_faction_tier_3_troop),
+      (faction_get_slot, ":culture", "$g_talk_troop_faction", slot_faction_culture),
+      try_begin,
+      (eq, ":culture", "fac_culture_empire"),
+      (assign, ":troop", "trp_eques_scutarii"),
+      else_try,
+      (eq, ":culture", "fac_culture_11"),
+      (assign, ":troop", "trp_eques_romano_mauri"),
+      else_try,
+      (eq, ":culture", "fac_culture_15"),
+      (assign, ":troop", "trp_nubian_horseman"),
+      else_try,
+      (eq, ":culture", "fac_culture_20"),
+      (assign, ":troop", "trp_slav_horseman"),
+      try_end,
+      (gt, ":troop", 0),
+      (troop_is_mounted, ":troop"),
+      (call_script, "script_cf_freelancer_player_can_upgrade", ":troop"),
+      (assign, ":rank_available", 1),
+    (try_end),
+    (eq, ":rank_available", 0),
+  ], "Why can I not serve as a horseman?", "lord_specialise_why_horseman", []],
+  [anyone,"lord_specialise_why_horseman", [(neg|troop_slot_ge, "trp_player", slot_troop_renown, 120)],
+    "My horsemen must have a name of their own before I entrust them with that place in the ranks. Prove yourself in the field first.", "lord_specialise_choose", []],
+  [anyone,"lord_specialise_why_horseman", [], "We need a suitable mounted unit and riders who can use its equipment. Improve your riding, strength or weapon skills, or seek a company that fields cavalry.", "lord_specialise_choose", []],
+
+
   [anyone|plyr,"lord_specialise_choose",
     [], "Well, on second thought my lord, I might try my luck alone a bit longer. My thanks.", "lord_pretalk",[]],
 
@@ -28073,26 +28723,36 @@ I will use this to make amends to those you have wronged, and I will let it be k
     [anyone,"lord_request_enlistment",
     [
         (ge, "$g_talk_troop_relation", 0),
-	(assign, "$enlisted_faction", "$g_talk_troop_faction"), #madsci
     ### tom - crusader order join
     (call_script, "script_freelancer_get_troop", "$g_talk_troop", "$g_talk_troop_faction", "$temp"),
     (str_store_troop_name, s1, reg1),
     (store_character_level, reg1, reg1),
     (val_mul, reg1, 10),
     (str_store_string, s2, "str_reg1_denars"),
-    ], "I've got room in my ranks for a {man/woman} of your disposition, {playername}.  I can take you on as a {s1}, with a weekly pay of {s2}. And food, of course.  Plenty of room for promotion and you'll be equipped as befits your rank. You'll have your take of what you can scavange in battle, too.  What do you say?", "lord_request_enlistment_confirm", []],
+    (call_script, "script_457_freelance_background", freelance_457_lord),
+    (call_script, "script_457_freelance_transfer_terms"),
+    ], "{s3} I've got room in my ranks for a {man/woman} of your disposition, {playername}.  I can take you on as a {s1}, with a weekly pay of {s2}. And food, of course.  Plenty of room for promotion and you'll be equipped as befits your rank. You'll have your share of what you can salvage in battle. {s12} What do you say?", "lord_request_enlistment_confirm", []],
 
-    [anyone|plyr,"lord_request_enlistment_confirm", [],
+    [anyone|plyr,"lord_request_enlistment_confirm", [
+    (eq, "$freelancer_state", 0), (eq, "$players_kingdom", 0),
+    (eq, "$g_player_is_captive", 0),
+    (neg|check_quest_active, "qst_freelancer_enlisted"),
+    (neg|check_quest_active, "qst_freelancer_vacation"),
+    (neg|check_quest_active, "qst_freelancer_captured"),
+    (neg|check_quest_active, "qst_freelancer_revolt"),
+    (neg|main_party_has_troop, "trp_kidnapped_girl"),
+    (neg|main_party_has_troop, "trp_bigilas_son"),
+      (ge, "$g_talk_troop_faction_relation", 0), (ge, "$g_talk_troop_relation", 0),
+      (call_script, "script_cf_457_freelance_lord_party", "$g_talk_troop")],
     "Seems a fair lot and steady work in these lands. I'm with you, my lord.", "close_window",
   [
-      (party_clear, "p_freelancer_party_backup"),
-        (call_script, "script_party_copy", "p_freelancer_party_backup", "p_main_party"),
-    (remove_member_from_party, "trp_player","p_freelancer_party_backup"),
         (call_script, "script_freelancer_event_player_enlists", "$temp"),
-    (assign, "$g_infinite_camping", 1),
-        (rest_for_hours_interactive, 24 * 365, 5, 1),
-    (eq,"$talk_context",tc_party_encounter),
-    (assign, "$g_leave_encounter", 1),
+        # Enlistment itself starts resting. Do not start it if validation failed.
+        (try_begin),
+          (eq, "$freelancer_state", 1),
+          (eq, "$talk_context", tc_party_encounter),
+          (assign, "$g_leave_encounter", 1),
+        (try_end),
   ]],
 
   [anyone|plyr,"lord_request_enlistment_confirm",[], "Well, on second thought my lord, I might try my luck alone a bit longer. My thanks.", "lord_pretalk",[]],
@@ -28141,9 +28801,11 @@ I will use this to make amends to those you have wronged, and I will let it be k
 
 
 # dialog_lord_accept_retire
-    [anyone,"lord_request_retire",[], "Very well {playername}. You are relieved of duty.", "lord_pretalk",[
+    [anyone,"lord_request_retire",[(call_script, "script_cf_457_freelance_can_retire")], "Very well {playername}. You are relieved of duty.", "lord_pretalk",[
+(assign, "$g_leave_encounter", 1),
     (call_script, "script_freelancer_event_player_discharge"),
    ]],
+[anyone,"lord_request_retire",[], "Your duties are not finished. We shall speak again when the company is free.", "lord_pretalk", []],
 #dialog_accept_leave
     [anyone,"lord_request_vacation", [#(ge, "$g_talk_troop_relation", 0)
      ],
@@ -28154,25 +28816,46 @@ I will use this to make amends to those you have wronged, and I will let it be k
 #dialog_accept_ask_return_from_leave
 
 #madsci add failsafe
+[anyone, "ask_return_from_leave", [(neq, "$g_player_is_captive", 0)],
+ "Come to me when you are free to return to duty.", "lord_pretalk", []],
+[anyone, "ask_return_from_leave", [(neg|check_quest_active, "qst_freelancer_vacation"), (neg|check_quest_active, "qst_freelancer_captured")],
+ "Your leave is no longer in force. We must settle that matter before you can return to duty.", "lord_pretalk", []],
 [anyone, "ask_return_from_leave",
 [
-(troop_get_slot, ":cur_party", "$g_talk_troop", slot_troop_leaded_party),
-(this_or_next|le, ":cur_party", 0),
-(neg|party_is_active, ":cur_party"),
+# Capture conditional-script success explicitly before testing for failure.
+(assign, ":return_lord_available", 0),
+(try_begin),
+  (call_script, "script_cf_457_freelance_lord_party", "$enlisted_lord"),
+  (assign, ":return_lord_available", 1),
+(try_end),
+(eq, ":return_lord_available", 0),
 ],
-"I am not in charge of a war party at the moment, {playername}.", "lord_pretalk",
+"I cannot take you back into the company at present, {playername}. Come to me when I am again at the head of my army and free to receive you.", "lord_pretalk",
 []],
 
 [anyone, "ask_return_from_leave",
-[(main_party_has_troop,"trp_kidnapped_girl"),
+[(this_or_next|main_party_has_troop,"trp_kidnapped_girl"),
+ (main_party_has_troop,"trp_bigilas_son"),
 ],
-"You should return that girl to her family first.", "lord_pretalk",
+"You should bring the person in your care home safely before returning to my ranks.", "lord_pretalk",
 []],
+
+  # A returning soldier may now have recruited a new contingent. Obtain
+  # explicit consent to transfer those soldiers (and other followers) first.
+  [anyone, "ask_return_from_leave", [
+    (call_script, "script_457_freelance_transfer_terms"), (gt, reg6, 0),
+  ], "Before you return to your post, understand this: {s12} Are you ready to rejoin us?", "457_return_service_confirm", []],
+  [anyone|plyr, "457_return_service_confirm", [(check_quest_active, "qst_freelancer_vacation")],
+    "Yes, my lord. I am ready to return.", "close_window", [(call_script, "script_freelancer_event_player_returns", plyr_mission_vacation)]],
+  [anyone|plyr, "457_return_service_confirm", [(check_quest_active, "qst_freelancer_captured")],
+    "Yes, my lord. I am ready to return.", "close_window", [(call_script, "script_freelancer_event_player_returns", plyr_mission_captured)]],
+  [anyone|plyr, "457_return_service_confirm", [],
+    "I need a little more time, my lord.", "lord_pretalk", []],
 
     [anyone,"ask_return_from_leave", [
         #(ge, "$g_talk_troop_relation", 0),
     (check_quest_active, "qst_freelancer_vacation"),
-   ], "Welcome back {playername}. Your regiment has missed you I daresay! Now return to your post.", "lord_pretalk",[
+   ], "Welcome back {playername}. Your regiment has missed you I daresay! Now return to your post.", "close_window",[
         (call_script, "script_freelancer_event_player_returns", plyr_mission_vacation),
    ]],
   [anyone,"ask_return_from_leave", [
@@ -28183,7 +28866,7 @@ I will use this to make amends to those you have wronged, and I will let it be k
     (quest_get_slot, reg0, "qst_freelancer_captured", slot_quest_object_faction),
     (str_store_faction_name, s1, reg0),
    ],
-       "It is good to see you, {playername}. Was quite the ordeal we faced against the {s1}. Glad to have you back in the company.", "lord_pretalk",[
+       "It is good to see you, {playername}. Was quite the ordeal we faced against the {s1}. Glad to have you back in the company.", "close_window",[
         (call_script, "script_freelancer_event_player_returns", plyr_mission_captured),
    ]],
 #+freelancer end
@@ -28478,8 +29161,16 @@ I will use this to make amends to those you have wronged, and I will let it be k
 
 
 [anyone,"lord_give_order_assault", [
+   (gt, "$g_talk_troop_party", 0),
+   (party_is_active, "$g_talk_troop_party"),
    (party_get_slot, ":ai_object", "$g_talk_troop_party", slot_party_ai_object),
+   (is_between, ":ai_object", walled_centers_begin, walled_centers_end),
+   (party_is_active, ":ai_object"),
    (party_get_slot, ":besieging_party", ":ai_object", slot_center_is_besieged_by),
+   (ge, ":besieging_party", 0),
+   (party_is_active, ":besieging_party"),
+   (party_get_num_companion_stacks, ":stacks", ":besieging_party"),
+   (gt, ":stacks", 0),
      (neq, ":besieging_party", "$g_talk_troop_party"),
    (party_stack_get_troop_id, ":siege_commander", ":besieging_party", 0),
    (str_store_troop_name, s4, ":siege_commander"),
@@ -28497,14 +29188,20 @@ I will use this to make amends to those you have wronged, and I will let it be k
 
 
 [anyone,"lord_give_order_assault", [
+ (gt, "$g_talk_troop_party", 0),
+ (party_is_active, "$g_talk_troop_party"),
+ (party_slot_eq, "$g_talk_troop_party", slot_party_ai_state, spai_besieging_center),
+ (party_slot_eq, "$g_talk_troop_party", slot_party_ai_substate, 0),
  (party_get_slot, ":ai_object", "$g_talk_troop_party", slot_party_ai_object),
+ (is_between, ":ai_object", walled_centers_begin, walled_centers_end),
+ (party_is_active, ":ai_object"),
+ (party_slot_eq, ":ai_object", slot_center_is_besieged_by, "$g_talk_troop_party"),
  (party_get_slot, ":siege_begun", ":ai_object", slot_center_siege_begin_hours),
 (store_current_hours, ":cur_hour"),
 (store_sub, ":hours_of_siege", ":cur_hour", ":siege_begun"),
 
-(try_begin),
-   (assign, ":hours_required", 9),
-(try_end),
+(call_script, "script_457_siege_preparation_hours", ":ai_object"),
+(assign, ":hours_required", reg0),
 (val_sub, ":hours_required", ":hours_of_siege"),
 (gt, ":hours_required", 0),
 (try_begin),
@@ -28521,11 +29218,29 @@ I will use this to make amends to those you have wronged, and I will let it be k
 
 
 [anyone,"lord_give_order_assault", [
+ (gt, "$g_talk_troop_party", 0),
+ (party_is_active, "$g_talk_troop_party"),
+ (party_get_num_companion_stacks, ":stacks", "$g_talk_troop_party"),
+ (gt, ":stacks", 0),
+ (party_slot_eq, "$g_talk_troop_party", slot_party_ai_state, spai_besieging_center),
+ (party_get_slot, ":ai_object", "$g_talk_troop_party", slot_party_ai_object),
+ (is_between, ":ai_object", walled_centers_begin, walled_centers_end),
+ (party_is_active, ":ai_object"),
+ (party_slot_eq, ":ai_object", slot_center_is_besieged_by, "$g_talk_troop_party"),
+ (store_faction_of_party, ":lord_faction", "$g_talk_troop_party"),
+ (store_faction_of_party, ":center_faction", ":ai_object"),
+ (store_relation, ":relation", ":lord_faction", ":center_faction"),
+ (lt, ":relation", 0),
+ (store_distance_to_party_from_party, ":distance", "$g_talk_troop_party", ":ai_object"),
+ (le, ":distance", ai_siege_assault_join_radius),
+ (party_get_battle_opponent, ":opponent", "$g_talk_troop_party"),
+ (this_or_next|lt, ":opponent", 0),
+ (eq, ":opponent", ":ai_object"),
 ],
 "Very well -- to the walls!", "close_window",
 [
 	(party_get_slot, ":ai_object", "$g_talk_troop_party", slot_party_ai_object),
-	(party_set_slot, "$g_talk_troop_party", slot_party_ai_substate, 0), #madsci bugfix
+	# Do not reset a live assault before calling the shared launcher.
 	(call_script, "script_begin_assault_on_center", ":ai_object"),
 	(str_store_party_name_link, s1, "$g_talk_troop_party"),
         (str_store_party_name_link, s2, ":ai_object"),
@@ -28535,7 +29250,8 @@ I will use this to make amends to those you have wronged, and I will let it be k
 
   ]],
 
-
+[anyone,"lord_give_order_assault", [],
+"We cannot begin the assault at present. The situation has changed.", "lord_pretalk", []],
 
 
 #only as suggestion
@@ -29407,6 +30123,8 @@ I will use this to make amends to those you have wronged, and I will let it be k
 [anyone|plyr,"lord_talk_ask_something_2", [
   (ge, "$g_encountered_party_relation", 0),
   (neg|troop_slot_ge, "$g_talk_troop", slot_troop_prisoner_of_party, 0),
+  (is_between, "$g_talk_troop_faction", kingdoms_begin, kingdoms_end),
+  (faction_slot_eq, "$g_talk_troop_faction", slot_faction_state, sfs_active),
 ], "What is the realm's strategy?", "lord_talk_ask_about_strategy", []],
 
 #madsci
@@ -29447,8 +30165,10 @@ I will use this to make amends to those you have wronged, and I will let it be k
 
 [anyone|plyr,"lord_talk_ask_something_2", [#(troop_slot_eq, "$g_talk_troop", slot_troop_is_prisoner, 0),
                                (neg|troop_slot_ge, "$g_talk_troop", slot_troop_prisoner_of_party, 0),
+ (is_between, "$g_talk_troop_faction", kingdoms_begin, kingdoms_end),
+ (faction_slot_eq, "$g_talk_troop_faction", slot_faction_state, sfs_active),
 ],
-"How goes the war?", "lord_talk_ask_about_war",[]],
+"How goes the war, and where do we stand with other realms?", "lord_talk_ask_about_war",[]],
 
 #SB : qst_capture_prisoners proposal
 [anyone|plyr,"lord_talk_ask_something_2",[
@@ -30202,7 +30922,21 @@ I will use this to make amends to those you have wronged, and I will let it be k
 "Unfortunately, there is one final complication -- there is no safe place to hold the wedding. Let us hold off on finalizing this, for the time being.", "close_window",
 []],
 
-[anyone,"lord_marriage_permission_endowment_answer_delay", [],
+[anyone,"lord_marriage_permission_endowment_answer_delay", [
+    (assign, ":strict_refusal", 0),
+    (try_begin),
+    (check_quest_active, "qst_formal_marriage_proposal"),
+    (store_troop_gold, ":gold", "trp_player"),
+    (lt, ":gold", "$marriage_dower"),
+    (troop_get_slot, ":temperament", "$g_talk_troop", slot_lord_reputation_type),
+    (this_or_next|eq, ":temperament", lrep_selfrighteous),
+    (eq, ":temperament", lrep_quarrelsome),
+    (call_script, "script_troop_get_player_relation", "$g_talk_troop"),
+    (lt, reg0, 0),
+    (assign, ":strict_refusal", 1),
+    (try_end),
+    (eq, ":strict_refusal", 0),
+  ],
 "No matter -- take the time you need to raise the money. I want her ladyship to be well looked after.", "lord_pretalk",[
 ]],
 
@@ -30489,505 +31223,137 @@ I will use this to make amends to those you have wronged, and I will let it be k
   ],
 "{s1}", "lord_pretalk",[]],
 
-[anyone,"lord_talk_ask_about_war", [],
-"{s12}", "lord_talk_ask_about_war_2",[
-                                                                   (assign, ":num_enemies", 0),
-                                                                   (try_for_range_backwards, ":cur_faction", kingdoms_begin, kingdoms_end),
-                                                                     (faction_slot_eq, ":cur_faction", slot_faction_state, sfs_active),
-                                                                     (store_relation, ":cur_relation", ":cur_faction", "$g_talk_troop_faction"),
-                                                                     (lt, ":cur_relation", 0),
-                                                                     (try_begin),
-                                                                       (eq, ":num_enemies", 0),
-                                                                       (str_store_faction_name_link, s12, ":cur_faction"),
-                                                                     (else_try),
-                                                                       (eq, ":num_enemies", 1),
-                                                                       (str_store_faction_name_link, s11, ":cur_faction"),
-                                                                       (str_store_string, s12, "@{s11} and {s12}"),
-                                                                     (else_try),
-                                                                       (str_store_faction_name_link, s11, ":cur_faction"),
-                                                                       (str_store_string, s12, "@{!}{s11}, {s12}"),
-                                                                     (try_end),
-                                                                     (val_add, ":num_enemies", 1),
-                                                                   (try_end),
-                                                                   (try_begin),
-                                                                     (eq, ":num_enemies", 0),
-                                                                     (str_store_string, s12, "@We are not at war with anyone."),
-                                                                   (else_try),
-                                                                     (str_store_string, s12, "@We are at war with {s12}."),
-                                                                   (try_end),
-                                                                   ]],
+# Dev 110: facts are collected in conditions before the dialogue is displayed.
+[anyone,"lord_talk_ask_about_war", [
+ (call_script, "script_457_realm_report_wars", "$g_talk_troop_faction"),
+], "{s12}", "lord_talk_ask_about_war_2", []],
 
 [anyone|plyr|repeat_for_factions, "lord_talk_ask_about_war_2", [(store_repeat_object, ":faction_no"),
                                                                (is_between, ":faction_no", kingdoms_begin, kingdoms_end),
+                                                               (neq, ":faction_no", "$g_talk_troop_faction"),
                                                                (faction_slot_eq, ":faction_no", slot_faction_state, sfs_active),
                                                                   (store_relation, ":cur_relation", ":faction_no", "$g_talk_troop_faction"),
                                                                   (lt, ":cur_relation", 0),
                                                                   (str_store_faction_name, s1, ":faction_no")],
 "Tell me more about the war with {s1}.", "lord_talk_ask_about_war_details",[(store_repeat_object, "$faction_requested_to_learn_more_details_about_the_war_against")]],
 
+[anyone|plyr|repeat_for_factions, "lord_talk_ask_about_war_2", [
+ (store_repeat_object, ":other"),
+ (is_between, ":other", kingdoms_begin, kingdoms_end),
+ (neq, ":other", "$g_talk_troop_faction"),
+ (faction_slot_eq, ":other", slot_faction_state, sfs_active),
+ (call_script, "script_457_realm_report_treaty", "$g_talk_troop_faction", ":other"),
+ (gt, reg0, 0),
+ (str_store_faction_name, s1, ":other"),
+], "What of our agreements with {s1}?", "lord_457_realm_treaty_detail", [
+ (store_repeat_object, "$faction_requested_to_learn_more_details_about_the_war_against"),
+]],
+
 [anyone|plyr,"lord_talk_ask_about_war_2", [], "That's all I wanted to know. Thank you.", "lord_pretalk",[]],
 
-[anyone,"lord_talk_ask_about_war_details", [],
-#   "We have {reg5?{reg5}:no} {reg3?armies:army} and they have {reg6?{reg6}:none}. Overall, {s9}.",
-"{s9}.",
-"lord_talk_ask_about_war_2",
-[#(call_script, "script_faction_get_number_of_armies", "$g_encountered_party_faction"),
- #(assign, reg5, reg0),
- #(assign, reg3, 1),
- #(try_begin),
-                             #  (eq, reg5, 1),
-                             #  (assign, reg3, 0),
-                             #(try_end),
-                             #(call_script, "script_faction_get_number_of_armies", "$faction_requested_to_learn_more_details_about_the_war_against"),
-                             #(assign, reg6, reg0),
-                             #(assign, reg4, 1),
-                             #(try_begin),
-                             #  (eq, reg6, 1),
-                             #  (assign, reg4, 0),
-                             #(try_end),
-                             #(store_div, ":our_str", reg5, 2),
-                             #(store_div, ":enemy_str", reg6, 2),
-                             #(store_sub, ":advantage", ":our_str", ":enemy_str"),
-                             #(val_clamp, ":advantage", -4, 5),
-                             #(val_add, ":advantage", 4),
-                             #(store_add, ":adv_str", "str_war_report_minus_4", ":advantage"),
-                             #(str_store_string, s9, ":adv_str"),
+[anyone,"lord_talk_ask_about_war_details", [
+ (call_script, "script_457_realm_report_war_detail", "$g_talk_troop", "$g_talk_troop_faction", "$faction_requested_to_learn_more_details_about_the_war_against"),
+], "{s9}", "lord_talk_ask_about_war_2", []],
 
-   (store_add, ":war_damage_slot", "$faction_requested_to_learn_more_details_about_the_war_against", slot_faction_war_damage_inflicted_on_factions_begin),
-   (val_sub, ":war_damage_slot", kingdoms_begin),
-    (faction_get_slot, ":war_damage_inflicted", "$g_talk_troop_faction", ":war_damage_slot"),
-
-   (store_add, ":war_damage_slot", "$g_talk_troop_faction", slot_faction_war_damage_inflicted_on_factions_begin),
-   (val_sub, ":war_damage_slot", kingdoms_begin),
-    (faction_get_slot, ":war_damage_suffered", "$faction_requested_to_learn_more_details_about_the_war_against", ":war_damage_slot"),
-
-   (val_max, ":war_damage_suffered", 1),
-
-   (store_mul, ":war_damage_ratio", ":war_damage_inflicted", 100),
-   (val_div, ":war_damage_ratio", ":war_damage_suffered"),
-
-   (try_begin),
-      (eq, "$cheat_mode", 1),
-      (assign, reg3, ":war_damage_inflicted"),
-      (assign, reg4, ":war_damage_suffered"),
-      (assign, reg5, ":war_damage_ratio"),
-      (display_message, "str_war_damage_inflicted_reg3_suffered_reg4_ratio_reg5"),
-   (try_end),
-
-   (str_store_string, s9, "str_error__did_not_calculate_war_progress_string_properly"),
-   (try_begin),
-      (lt, ":war_damage_inflicted", 5),
-      (str_store_string, s9, "str_the_war_has_barely_begun_so_and_it_is_too_early_to_say_who_is_winning_and_who_is_losing"),
-   (else_try),
-      (gt, ":war_damage_inflicted", 100),
-      (gt, ":war_damage_ratio", 200),
-      (str_store_string, s9, "str_we_have_been_hitting_them_very_hard_and_giving_them_little_chance_to_recover"),
-   (else_try),
-      (gt, ":war_damage_inflicted", 80),
-      (gt, ":war_damage_ratio", 150),
-      (str_store_string, s9, "str_the_fighting_has_been_hard_but_we_have_definitely_been_getting_the_better_of_them"),
-   (else_try),
-      (gt, ":war_damage_suffered", 100),
-      (lt, ":war_damage_ratio", 50),
-      (str_store_string, s9, "str_they_have_been_hitting_us_very_hard_and_causing_great_suffering"),
-   (else_try),
-      (gt, ":war_damage_suffered", 80),
-      (lt, ":war_damage_ratio", 68),
-      (str_store_string, s9, "str_the_fighting_has_been_hard_and_i_am_afraid_that_we_have_been_having_the_worst_of_it"),
-   (else_try),
-      (gt, ":war_damage_suffered", 50),
-      (gt, ":war_damage_inflicted", 50),
-      (gt, ":war_damage_ratio", 65),
-      (str_store_string, s9, "str_both_sides_have_suffered_in_the_fighting"),
-   (else_try),
-      (gt, ":war_damage_ratio", 125),
-      (str_store_string, s9, "str_no_clear_winner_has_yet_emerged_in_the_fighting_but_i_think_we_are_getting_the_better_of_them"),
-   (else_try),
-      (gt, ":war_damage_ratio", 80),
-      (str_store_string, s9, "str_no_clear_winner_has_yet_emerged_in_the_fighting_but_i_fear_they_may_be_getting_the_better_of_us"),
-   (else_try),
-      (str_store_string, s9, "str_no_clear_winner_has_yet_emerged_in_the_fighting"),
-   (try_end),
-
-   (try_begin),
-      (neg|faction_slot_eq, "$g_talk_troop_faction", slot_faction_leader, "$g_talk_troop"),
-      (call_script, "script_npc_decision_checklist_peace_or_war", "$g_talk_troop_faction", "$faction_requested_to_learn_more_details_about_the_war_against", -1),
-      (str_store_string, s9, "str_s9_s14"),
-     (try_end),
-   ]],
-
-
+[anyone,"lord_457_realm_treaty_detail", [
+ (call_script, "script_457_realm_report_treaty_detail", "$g_talk_troop", "$g_talk_troop_faction", "$faction_requested_to_learn_more_details_about_the_war_against"),
+], "{s9}", "lord_talk_ask_about_war_2", []],
 
 [anyone,"lord_talk_ask_about_strategy", [
  (lt, "$g_talk_troop_faction_relation", 0),
 ], "I will not discuss our campaign with an enemy.", "lord_pretalk", []],
 
 [anyone,"lord_talk_ask_about_strategy", [
- (faction_get_slot, ":state", "$g_talk_troop_faction", slot_faction_ai_state),
- (faction_get_slot, ":object", "$g_talk_troop_faction", slot_faction_ai_object),
- (troop_get_slot, ":reputation", "$g_talk_troop", slot_lord_reputation_type),
- (assign, ":trust", 10),
- (try_begin),
-   (this_or_next|eq, ":reputation", lrep_goodnatured),
-   (this_or_next|eq, ":reputation", lrep_upstanding),
-   (eq, ":reputation", lrep_benefactor),
-   (assign, ":trust", -5),
- (else_try),
-   (this_or_next|eq, ":reputation", lrep_cunning),
-   (this_or_next|eq, ":reputation", lrep_debauched),
-   (eq, ":reputation", lrep_quarrelsome),
-   (assign, ":trust", 20),
- (else_try),
-   (eq, ":reputation", lrep_martial),
-   (assign, ":trust", 0),
- (try_end),
- (assign, ":detail", 0),
- (try_begin),
-   (this_or_next|eq, "$g_talk_troop_faction", "$players_kingdom"),
-   (ge, "$g_talk_troop_effective_relation", ":trust"),
-   (assign, ":detail", 1),
- (try_end),
- (str_store_string, s8, "@our objective"),
- (try_begin),
-   (ge, ":object", 0),
-   (party_is_active, ":object"),
-   (str_store_party_name, s8, ":object"),
- (try_end),
- (str_store_string, s7, "@There is no general campaign in progress. The lords are attending to their own duties."),
- (try_begin),
-   (eq, ":state", sfai_gathering_army),
-   (str_store_string, s7, "@We are assembling our forces. It takes time for the vassals to arrive, and we must be strong enough to undertake an offensive."),
- (else_try),
-   (eq, ":state", sfai_attacking_center),
-   (str_store_string, s7, "@We are campaigning to capture {s8}. Taking and holding a stronghold will give us a lasting advantage."),
- (else_try),
-   (eq, ":state", sfai_raiding_village),
-   (str_store_string, s7, "@We are raiding {s8} to deny the enemy supplies and income."),
- (else_try),
-   (eq, ":state", sfai_attacking_enemy_army),
-   (str_store_string, s7, "@We are seeking to defeat an enemy army before it can do further damage."),
- (else_try),
-   (eq, ":state", sfai_attacking_enemies_around_center),
-   (str_store_string, s7, "@We are riding to defend {s8}. We cannot let our own lands fall while we pursue conquests elsewhere."),
- (else_try),
-   (eq, ":state", sfai_feast),
-   (str_store_string, s7, "@The lords are gathering for a feast, a chance to settle affairs and renew their ties."),
- (else_try),
-   (eq, ":state", sfai_nascent_rebellion),
-   (str_store_string, s7, "@There is unrest in the realm. Our affairs are far from settled."),
- (try_end),
- (str_clear, s10),
- (try_begin),
-   (eq, ":detail", 1),
-   (eq, ":state", sfai_gathering_army),
-   (faction_get_slot, ":marshal", "$g_talk_troop_faction", slot_faction_marshall),
-   (ge, ":marshal", 0),
-   (troop_get_slot, ":marshal_party", ":marshal", slot_troop_leaded_party),
-   (try_begin),
-     (eq, ":marshal", "trp_player"),
-     (assign, ":marshal_party", "p_main_party"),
-   (try_end),
-   (ge, ":marshal_party", 0),
-   (party_is_active, ":marshal_party"),
-   (assign, reg10, 0),
-   (assign, reg11, 0),
-   (try_for_range, ":vassal", heroes_begin, heroes_end),
-     (this_or_next|is_between, ":vassal", active_npcs_begin, active_npcs_end),
-     (troop_slot_eq, ":vassal", slot_troop_occupation, slto_kingdom_hero),
-     (neq, ":vassal", ":marshal"),
-     (store_faction_of_troop, ":faction", ":vassal"),
-     (eq, ":faction", "$g_talk_troop_faction"),
-     (troop_get_slot, ":vassal_party", ":vassal", slot_troop_leaded_party),
-     (gt, ":vassal_party", 0),
-     (party_is_active, ":vassal_party"),
-     (val_add, reg11, 1),
-     (party_slot_eq, ":vassal_party", slot_party_ai_state, spai_accompanying_army),
-     (party_slot_eq, ":vassal_party", slot_party_ai_object, ":marshal_party"),
-     (store_distance_to_party_from_party, ":distance", ":vassal_party", ":marshal_party"),
-     (lt, ":distance", 15),
-     (val_add, reg10, 1),
-   (try_end),
-   (gt, reg11, 0),
-   (str_store_string, s10, "@At present {reg10} of our {reg11} other lords in the field have joined the marshal."),
- (try_end),
- (str_clear, s9),
- (try_begin),
-   (eq, ":reputation", lrep_martial),
-   (str_store_string, s9, "@I would favour a decisive battle or the capture of a stronghold over petty raids."),
- (else_try),
-   (eq, ":reputation", lrep_quarrelsome),
-   (str_store_string, s9, "@I would have our enemies pay for every injury they have done us."),
- (else_try),
-   (eq, ":reputation", lrep_selfrighteous),
-   (str_store_string, s9, "@The realm must show that its authority cannot be defied."),
- (else_try),
-   (eq, ":reputation", lrep_cunning),
-   (str_store_string, s9, "@I would choose the objective that promises the greatest lasting gain for the least cost."),
- (else_try),
-   (eq, ":reputation", lrep_debauched),
-   (str_store_string, s9, "@I see no reason to undertake a campaign that offers us nothing in return."),
- (else_try),
-   (eq, ":reputation", lrep_goodnatured),
-   (str_store_string, s9, "@I would put the safety of our people and soldiers above the glory of conquest."),
- (else_try),
-   (eq, ":reputation", lrep_upstanding),
-   (str_store_string, s9, "@I would have us fulfil our duties to the realm and defend those who depend upon us."),
- (else_try),
-   (eq, ":reputation", lrep_roguish),
-   (str_store_string, s9, "@I prefer a bold campaign with some reward to a season of waiting."),
- (else_try),
-   (eq, ":reputation", lrep_benefactor),
-   (str_store_string, s9, "@I would make the protection of our villages a priority."),
- (else_try),
-   (eq, ":reputation", lrep_custodian),
-   (str_store_string, s9, "@I would secure the lands and revenues that sustain our armies."),
- (try_end),
+ (call_script, "script_457_realm_report_strategy", "$g_talk_troop", "$g_talk_troop_faction"),
+], "{s7} {s11} {s10} {s9}", "lord_strategy_follow_evaluation", [
  (assign, "$g_talk_troop_disagrees_with_marshal", 0),
-], "{s7} {s10} {s9}", "lord_strategy_follow_evaluation", []],
+]],
 
-# Private dissension is shared only with fellow vassals or a well-trusted outsider.
-# Player marshals receive advice above, not a recalculation of NPC marshal orders.
-[anyone, "lord_strategy_follow_evaluation", [
+# Keep the political follow-up, but do not rerun campaign AI or attribute a fresh calculation to the marshal.
+[anyone,"lord_strategy_follow_evaluation", [
+ (call_script, "script_457_realm_report_context", "$g_talk_troop", "$g_talk_troop_faction"),
+ (eq, reg0, 0),
+], "That is all I can tell you of our affairs.", "lord_pretalk", []],
+
+[anyone,"lord_strategy_follow_evaluation", [
  (eq, "$g_talk_troop_faction", "$players_kingdom"),
  (faction_slot_eq, "$g_talk_troop_faction", slot_faction_marshall, "trp_player"),
 ], "You command the army. I hope my counsel is of use to you.", "lord_pretalk", []],
 
-[anyone, "lord_strategy_follow_evaluation", [
- (neg|troop_slot_ge, "$g_talk_troop", slot_troop_leaded_party, 1),
-], "I am not in the field myself, so I cannot judge the present situation more closely.", "lord_pretalk", []],
-[anyone, "lord_strategy_follow_evaluation", [
- (neq, "$g_talk_troop_faction", "$players_kingdom"),
- (troop_get_slot, ":reputation", "$g_talk_troop", slot_lord_reputation_type),
- (assign, ":trust", 10),
- (try_begin),
-   (this_or_next|eq, ":reputation", lrep_goodnatured),
-   (this_or_next|eq, ":reputation", lrep_upstanding),
-   (this_or_next|eq, ":reputation", lrep_benefactor),
-   (eq, ":reputation", lrep_martial),
-   (assign, ":trust", 0),
- (else_try),
-   (this_or_next|eq, ":reputation", lrep_cunning),
-   (this_or_next|eq, ":reputation", lrep_debauched),
-   (eq, ":reputation", lrep_quarrelsome),
-   (assign, ":trust", 20),
- (try_end),
- (lt, "$g_talk_troop_effective_relation", ":trust"),
-], "That is how I see matters. I would rather keep the deliberations of our council private.", "lord_pretalk", []],
-
-[anyone, "lord_strategy_follow_evaluation", [
+# A personal grievance is not evidence that the campaign has failed. Only expose genuine political distrust.
+[anyone,"lord_strategy_follow_evaluation", [
+ (eq, "$g_talk_troop_faction", "$players_kingdom"),
+ (call_script, "script_457_realm_report_context", "$g_talk_troop", "$g_talk_troop_faction"),
+ (eq, reg0, 1),
+ (eq, reg1, 0),
  (faction_get_slot, ":marshal", "$g_talk_troop_faction", slot_faction_marshall),
- (neg|is_between, ":marshal", active_npcs_begin, active_npcs_end),
-], "There is no marshal in the field whose plans I can judge. That is my view of our situation.", "lord_pretalk", []],
-
-[anyone, "lord_strategy_follow_evaluation", [
-(this_or_next|faction_slot_eq, "$g_talk_troop_faction", slot_faction_marshall, "$g_talk_troop"),
-(this_or_next|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_default),
-   (faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_feast),
-],
-"I weigh the needs of the realm against the strength of our army. We must choose our moment carefully.",
-"lord_strategy_follow_up",[
-]],
-
-
-[anyone, "lord_strategy_follow_evaluation", [
-(faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_gathering_army),
-(call_script, "script_npc_decision_checklist_faction_ai_alt", "$g_talk_troop"),
-(assign, ":talk_troop_preferred_strategy", reg0),
-(neq, ":talk_troop_preferred_strategy", sfai_gathering_army),
-
-(store_current_hours, ":hours_at_current_state"),
-(faction_get_slot, ":current_state_started", "$g_talk_troop_faction", slot_faction_ai_current_state_started),
-(val_sub, ":hours_at_current_state", ":current_state_started"),
-(ge, ":hours_at_current_state", 40),
-
-(faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
-(is_between, ":faction_marshal", active_npcs_begin, active_npcs_end),
-(neq, ":faction_marshal", "$g_talk_troop"),
-(str_store_troop_name, s4, ":faction_marshal"),
-],
-"Our leader {s4} is far too cautious. {reg4?She:He} should either use the army to attack the enemy, or let it go home.",
-"lord_strategy_follow_up",[
-(assign, "$g_talk_troop_disagrees_with_marshal", 1),
-
-]],
-
-
-[anyone, "lord_strategy_follow_evaluation", [
-(faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_gathering_army),
-
-(store_current_hours, ":hours_at_current_state"),
-(faction_get_slot, ":current_state_started", "$g_talk_troop_faction", slot_faction_ai_current_state_started),
-(val_sub, ":hours_at_current_state", ":current_state_started"),
-(ge, ":hours_at_current_state", 40),
-
-(faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
-(is_between, ":faction_marshal", active_npcs_begin, active_npcs_end),
-(neq, ":faction_marshal", "$g_talk_troop"),
-
-(call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", ":faction_marshal"),
-(lt, reg0, 5),
-
-(str_store_troop_name, s4, ":faction_marshal"),
-
-],
-"Our army sits, doing nothing. Apparently, too few vassals have answered the call to arms. Perhaps {s4} does not enjoy the confidence of the great lords of this realm.",
-"lord_strategy_follow_up",[
-(assign, "$g_talk_troop_disagrees_with_marshal", 1),
-
-]],
-
-#To Steve - Why we need this dialog? It already included in below lord_strategy_follow_evaluation dialogs
-#[anyone, "lord_strategy_follow_evaluation",
-#[
-#  (this_or_next|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_attacking_center),
-#  (faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_raiding_village),
-#
-#  (faction_get_slot, ":cur_object", "$g_talk_troop_faction", slot_faction_ai_object),
-#  (call_script, "script_npc_decision_checklist_evaluate_enemy_center_for_attack", "$g_talk_troop", ":cur_object", 1, 0),
-#  (lt, reg0, 0),
-#
-#  (str_store_string, s9, reg1),
-#  (str_store_party_name, s8, ":cur_object"),
-#],
-# "I disagree with the marshal's decision. I believe that {s8} {s9}",
-# "lord_strategy_why_not",[
-# ]],
-
-#This dialog appears when lord disagrees with marshal about the selected faction ai (attack/defend/gather/other).
-#To Steve - I took that dialog upper from below one. Lord should compare his faction ai choice with marshal's one before comparing preffered ai objects.
-[anyone, "lord_strategy_follow_evaluation",
-[
- (call_script, "script_npc_decision_checklist_faction_ai_alt", "$g_talk_troop"),
- (assign, ":talk_troop_preferred_strategy", reg0),
-
- (neg|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, ":talk_troop_preferred_strategy"),
-
- (assign, ":continue", 1),
- (try_begin),
-   (eq, ":talk_troop_preferred_strategy", sfai_raiding_village),
-   (str_store_string, s4, "@go on the offensive now."),
- (else_try),
-   (eq, ":talk_troop_preferred_strategy", sfai_attacking_center),
-   (str_store_string, s4, "@go on the offensive now."),
- (else_try),
-   (eq, ":talk_troop_preferred_strategy", sfai_attacking_enemies_around_center),
-   (str_store_string, s4, "@act to defend our lands."),
- (else_try),
-   (eq, ":talk_troop_preferred_strategy", sfai_gathering_army),
-   (str_store_string, s4, "@take more time to gather the army."),
- (else_try),
-   (assign, ":continue", 0),
- (try_end),
-
-(eq, ":continue", 1),
-
-(faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
-(is_between, ":faction_marshal", active_npcs_begin, active_npcs_end),
-(neq, ":faction_marshal", "$g_talk_troop"),
-
- (str_store_troop_name, s10, ":faction_marshal"),
+ (is_between, ":marshal", active_npcs_begin, active_npcs_end),
+ (neq, ":marshal", "$g_talk_troop"),
+ (call_script, "script_troop_get_relation_with_troop", "$g_talk_troop", ":marshal"),
+ (lt, reg0, -5),
+ (str_store_troop_name, s4, ":marshal"),
+], "Between ourselves, I have little confidence in {s4}. That is my judgement of the commander, not a report of what the army has achieved.", "lord_strategy_follow_up", [
  (assign, "$g_talk_troop_disagrees_with_marshal", 1),
-
-],
-"I disagree with this strategy. I would prefer to {s4}.",
-"lord_strategy_follow_up", [
- (assign, "$g_talk_troop_disagrees_with_marshal", 1),
-
 ]],
 
-#This dialog appears when lord disagrees with marshal about the city will be attacked.
-[anyone, "lord_strategy_follow_evaluation",
-[
+# A lord can disagree on a real strategic priority without disliking the marshal.
+[anyone,"lord_strategy_follow_evaluation", [
+ (eq, "$g_talk_troop_faction", "$players_kingdom"),
+ (call_script, "script_457_realm_report_context", "$g_talk_troop", "$g_talk_troop_faction"),
+ (eq, reg0, 1),
+ (eq, reg1, 0),
+ (faction_get_slot, ":marshal", "$g_talk_troop_faction", slot_faction_marshall),
+ (is_between, ":marshal", active_npcs_begin, active_npcs_end),
+ (neq, ":marshal", "$g_talk_troop"),
  (this_or_next|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_attacking_center),
  (faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_raiding_village),
-
- (call_script, "script_find_center_to_attack_alt", "$g_talk_troop", 1, 0),
- (assign, ":preferred_center", reg0),
-(is_between, ":preferred_center", centers_begin, centers_end),
-
- (faction_get_slot, ":cur_object", "$g_talk_troop_faction", slot_faction_ai_object),
- (neq, ":cur_object", ":preferred_center"),
-
- #To Steve - if lord's preffered center is different from marshal's current one then this should be enough for lord to say I disagree with marshal isn't this better?
- #Because it is not easy for any lord to return minus score for a center, so if we do not do this, we will not be able to see lords which disagree with marshal.
- #Conclusion : I removed condition of (lt, reg0, 0),
-
- (faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
-(is_between, ":faction_marshal", active_npcs_begin, active_npcs_end),
-(neq, ":faction_marshal", "$g_talk_troop"),
-
- (call_script, "script_npc_decision_checklist_evaluate_enemy_center_for_attack", ":faction_marshal", ":preferred_center", 1, 0),
- #(lt, reg0, 0),
-
- (str_store_string, s9, reg1),
- (str_store_party_name, s8, ":preferred_center"),
-
- (faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
-(is_between, ":faction_marshal", active_npcs_begin, active_npcs_end),
-(neq, ":faction_marshal", "$g_talk_troop"),
-
- (str_store_troop_name, s10, ":faction_marshal"),
-
-],
-"I personally would prefer to attack {s8}, but our marshal {s10} believes that it {s9}",
-"lord_strategy_follow_up",[
- (assign, "$g_talk_troop_disagrees_with_marshal", 1),
-
-]],
-
-#This dialog appears when lord disagrees with marshal about the city will be defended.
-[anyone, "lord_strategy_follow_evaluation",
-[
- (faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_attacking_enemies_around_center),
-
- (call_script, "script_find_center_to_defend", "$g_talk_troop"),
- (assign, ":preferred_center", reg0),
-(is_between, ":preferred_center", centers_begin, centers_end),
- (faction_get_slot, ":cur_object", "$g_talk_troop_faction", slot_faction_ai_object),
- (neq, ":cur_object", ":preferred_center"),
-
- (faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
-(is_between, ":faction_marshal", active_npcs_begin, active_npcs_end),
-(neq, ":faction_marshal", "$g_talk_troop"),
-
- (str_store_party_name, s8, ":preferred_center"),
- (str_store_party_name, s9, ":cur_object"),
-
-],
-"I personally would prefer to defend {s8}, instead of {s9}.",
-"lord_strategy_follow_up",[
+ (troop_get_slot, ":rep", "$g_talk_troop", slot_lord_reputation_type),
+ (this_or_next|eq, ":rep", lrep_goodnatured),
+ (this_or_next|eq, ":rep", lrep_upstanding),
+ (this_or_next|eq, ":rep", lrep_benefactor),
+ (eq, ":rep", lrep_custodian),
+ (assign, ":threatened", -1),
+ (try_for_range, ":center", centers_begin, centers_end),
+   (lt, ":threatened", 0),
+   (party_is_active, ":center"),
+   (party_slot_eq, ":center", slot_town_lord, "$g_talk_troop"),
+   (party_slot_ge, ":center", slot_center_sortie_enemy_strength, 1),
+   (store_faction_of_party, ":owner", ":center"),
+   (eq, ":owner", "$g_talk_troop_faction"),
+   (assign, ":threatened", ":center"),
+ (try_end),
+ (ge, ":threatened", 0),
+ (str_store_party_name, s4, ":threatened"),
+], "Reports place enemy forces near my own holding at {s4}. I would rather see the army turn to its defence before pursuing further conquests. That is my disagreement with the present orders.", "lord_strategy_follow_up", [
  (assign, "$g_talk_troop_disagrees_with_marshal", 1),
 ]],
 
-
-
-
-
-[anyone, "lord_strategy_follow_evaluation",
-[
-(faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
-(this_or_next|neg|is_between, ":faction_marshal", active_npcs_begin, active_npcs_end),
-(eq, ":faction_marshal", "$g_talk_troop"),
-],
-"Is there anything else?",
-"lord_talk",[
-]],
-
-
-[anyone, "lord_strategy_follow_evaluation",
-[],
-"This strategy seems reasonable to me.",
-"lord_strategy_follow_up",[
-(assign, "$g_talk_troop_disagrees_with_marshal", 0),
-]],
+[anyone,"lord_strategy_follow_evaluation", [], "That is my view of our present affairs. The orders may change as circumstances change.", "lord_strategy_follow_up", []],
 
 [anyone|plyr, "lord_strategy_follow_up", [
-(this_or_next|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_attacking_center),
-(faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_raiding_village),
-],
-"If you're attacking, why aren't you...",
-"lord_strategy_why_not",[
-]],
+ (call_script, "script_457_realm_report_context", "$g_talk_troop", "$g_talk_troop_faction"),
+ (eq, reg0, 1),
+ (faction_get_slot, ":object", "$g_talk_troop_faction", slot_faction_ai_object),
+ (is_between, ":object", centers_begin, centers_end),
+ (party_is_active, ":object"),
+ (store_faction_of_party, ":owner", ":object"),
+ (assign, ":valid", 0),
+ (try_begin),
+   (faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_attacking_enemies_around_center),
+   (eq, ":owner", "$g_talk_troop_faction"),
+   (assign, ":valid", 1),
+ (else_try),
+   (this_or_next|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_attacking_center),
+   (faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_raiding_village),
+   (store_relation, ":relation", ":owner", "$g_talk_troop_faction"),
+   (lt, ":relation", 0),
+   (assign, ":valid", 1),
+ (try_end),
+ (eq, ":valid", 1),
+], "What of other possible objectives?", "lord_strategy_why_not", []],
+
+[anyone|plyr, "lord_strategy_follow_up", [],
+ "And where do we stand with the other realms?", "lord_talk_ask_about_war", []],
 
 [anyone|plyr, "lord_strategy_follow_up", [
 ],
@@ -31093,261 +31459,33 @@ I will use this to make amends to those you have wronged, and I will let it be k
 "Never mind.",
 "lord_talk_ask_something_again",[]],
 
-[anyone|plyr, "lord_strategy_why_not_select",
-[
- (this_or_next|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_raiding_village),
- (faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_attacking_center),
-
- (faction_get_slot, ":cur_object", "$g_talk_troop_faction", slot_faction_ai_object),
- (faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
- (gt, ":faction_marshal", -1),
- (call_script, "script_find_center_to_attack_alt", ":faction_marshal", 1, 0),
- (neq, reg0, ":cur_object"),
- (str_store_party_name,s4, ":cur_object"),
-],
-"..planning to continue with the attack on {s4}?",
-"lord_strategy_why_not_reason",[
-]],
-
-[anyone|plyr|repeat_for_parties, "lord_strategy_why_not_select",
-[
+[anyone|plyr|repeat_for_parties, "lord_strategy_why_not_select", [
  (store_repeat_object, ":selected_center"),
  (is_between, ":selected_center", centers_begin, centers_end),
-
- (store_faction_of_party, ":selected_center_faction", ":selected_center"),
- (eq, ":selected_center_faction", "$g_talk_troop_faction"),
-
- (neg|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_object, ":selected_center"),
- (neq, "$g_target_after_gathering", ":selected_center"),
-
+ (party_is_active, ":selected_center"),
+ (store_faction_of_party, ":owner", ":selected_center"),
+ (eq, ":owner", "$g_talk_troop_faction"),
  (party_slot_ge, ":selected_center", slot_center_sortie_enemy_strength, 1),
- (str_store_party_name,s4, ":selected_center"),
-],
-"..defending {s4}?",
-"lord_strategy_why_not_reason",[
-(store_repeat_object, "$temp"),
+ (str_store_party_name, s4, ":selected_center"),
+], "What of defending {s4}?", "lord_strategy_why_not_reason", [
+ (store_repeat_object, "$temp"),
 ]],
 
-[anyone|plyr|repeat_for_parties, "lord_strategy_why_not_select",
-[
+[anyone|plyr|repeat_for_parties, "lord_strategy_why_not_select", [
  (store_repeat_object, ":selected_center"),
  (is_between, ":selected_center", centers_begin, centers_end),
-
- (store_faction_of_party, ":selected_center_faction", ":selected_center"),
- (store_relation, ":relation", ":selected_center_faction", "$g_talk_troop_faction"),
+ (party_is_active, ":selected_center"),
+ (store_faction_of_party, ":owner", ":selected_center"),
+ (store_relation, ":relation", ":owner", "$g_talk_troop_faction"),
  (lt, ":relation", 0),
-
- (neg|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_object, ":selected_center"),
- (str_store_party_name,s4, ":selected_center"),
-],
-"..attacking {s4}?",
-"lord_strategy_why_not_reason",
-[
-  (store_repeat_object, "$temp"),
-
-  #(try_begin),
-  #  (eq, "$cheat_mode", 1),
-  #  (store_sub, ":faction_recce_slot", "$g_talk_troop_faction", kingdoms_begin),
-  #  (val_add, ":faction_recce_slot", slot_center_last_reconnoitered_by_faction_time),
-  #  (store_current_hours, ":hours_since_last_recon"),
-  #  (party_get_slot, ":last_recon_time", "$temp", ":faction_recce_slot"),
-  #  (val_sub, ":hours_since_last_recon", ":last_recon_time"),
-  #(try_end),
+ (str_store_party_name, s4, ":selected_center"),
+], "What of attacking {s4}?", "lord_strategy_why_not_reason", [
+ (store_repeat_object, "$temp"),
 ]],
 
-[anyone, "lord_strategy_why_not_reason",
-[
- (assign, ":selected_center", "$temp"),
- (store_faction_of_party, ":selected_center_faction", ":selected_center"),
- (eq, ":selected_center_faction", "$g_talk_troop_faction"),
- (faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
- (call_script, "script_find_center_to_defend", ":faction_marshal"),
- (assign, ":most_threatened_center", reg0),
- (assign, ":threat_danger_level", reg1),
- (assign, ":enemy_strength_near_threatened_center", reg2),
-
- (try_begin),
-   (call_script, "script_find_center_to_attack_alt", ":faction_marshal", 1, 0),
-   (assign, ":target_value_level", reg1),
-   (call_script, "script_find_center_to_attack_alt", ":faction_marshal", 1, 1),
-   (assign, ":target_value_level_all_vassals", reg1),
-
-   (try_begin),
-     (ge, ":target_value_level_all_vassals", ":target_value_level"),
-     (assign, ":target_value_level_max", ":target_value_level_all_vassals"),
-   (else_try),
-     (assign, ":target_value_level_max", ":target_value_level"),
-   (try_end),
-
-   (gt, ":target_value_level_max", ":threat_danger_level"),
-   (assign, reg4, ":target_value_level"),
-   (assign, reg5, ":threat_danger_level"),
-   (str_store_string, s9, "str_reason_1"),
- (else_try),
-   (assign, ":continue", 0),
-   (try_begin),
-     (is_between, ":selected_center", villages_begin, villages_end),
-     (is_between, ":most_threatened_center", walled_centers_begin, walled_centers_end),
-     (assign, ":continue", 1),
-   (try_end),
-
-   (try_begin),
-     (is_between, ":selected_center", castles_begin, castles_end),
-     (is_between, ":most_threatened_center", towns_begin, towns_end),
-     (assign, ":continue", 1),
-   (try_end),
-
-   (eq, ":continue", 1),
-
-   (str_store_party_name, s8, ":most_threatened_center"),
-   #values of centers : town > castle > village
-   #Situation : We are going to defend more valueable center.
-   #To Steve - Please find a better explaining string for below line.
-   (str_store_string, s9, "str_reason_2"),
- (else_try),
-   (neq, ":most_threatened_center", ":selected_center"),
-   (str_store_party_name, s8, ":most_threatened_center"),
-   (str_store_string, s9, "str_reason_3"),
- (else_try),
-   (troop_get_slot, ":marshal_party", ":faction_marshal", slot_troop_leaded_party),
-   (party_is_active, ":marshal_party"),
-   (party_get_slot, ":cached_strength", ":marshal_party", slot_party_cached_strength),
-   (party_get_slot, ":follower_strength", ":marshal_party", slot_party_follower_strength),
-   (store_add, ":total_strength", ":cached_strength", ":follower_strength"),
-   (ge, ":enemy_strength_near_threatened_center", ":total_strength"),
-   (assign, reg4, ":enemy_strength_near_threatened_center"),
-   (assign, reg5, ":total_strength"),
-   (str_store_string, s9, "str_reason_4"),
- (else_try),
-   (str_store_string, s9, "str_reason_5"),
- (try_end),
-],
-"{s9}",
-"lord_talk_why_not_repeat",[]],
-
-[anyone, "lord_strategy_why_not_reason",
-[
- (assign, ":selected_center", "$temp"),
- (faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
-
- (faction_get_slot, ":faction_ai_object", "$g_talk_troop_faction", slot_faction_ai_object),
-
- (call_script, "script_npc_decision_checklist_evaluate_enemy_center_for_attack", ":faction_marshal", ":faction_ai_object", 1, 0),
- (assign, "$g_faction_object_score", reg0),
-
- (assign, "$g_do_not_skip_other_than_current_ai_object", 1),
- (call_script, "script_npc_decision_checklist_evaluate_enemy_center_for_attack", ":faction_marshal", ":selected_center", 1, 0),
- (assign, "$g_do_not_skip_other_than_current_ai_object", 0),
-
- (lt, reg0, 0),
- (assign, ":explainer_string", reg1),
- (try_begin),
-   (eq, "$g_use_current_ai_object_as_s8", 0),
-   (str_store_party_name, s8, ":selected_center"),
- (else_try),
-   (str_store_party_name, s8, ":faction_ai_object"),
- (try_end),
- (str_store_string, s9, ":explainer_string"),
- (str_clear, s10),
-(str_store_troop_name, s11, ":faction_marshal"),
-#s10 will say that
-],
-"Our marshal {s11} believes that {s8} {s9}{s10}",
-"lord_talk_why_not_repeat",[]],
-
-[anyone, "lord_strategy_why_not_reason",
-[
- (faction_get_slot, ":faction_marshal", "$g_talk_troop_faction", slot_faction_marshall),
- (faction_get_slot, ":cur_object", "$g_talk_troop_faction", slot_faction_ai_object),
-
- (call_script, "script_npc_decision_checklist_evaluate_enemy_center_for_attack", ":faction_marshal", ":cur_object", 1, 0),
- (assign, ":power_ratio_for_cur_object", reg2),
- (call_script, "script_npc_decision_checklist_evaluate_enemy_center_for_attack", ":faction_marshal", "$temp", 1, 0),
- (assign, ":power_ratio_for_selected_center", reg2),
-
- (try_begin),
-   (eq, ":power_ratio_for_selected_center", 0),
-   (str_store_string, s7, "str_reason_6"),
- (else_try),
-   (lt, ":power_ratio_for_selected_center", 200),
-   (str_store_string, s7, "str_reason_7"),
- (else_try),
-   (is_between, ":power_ratio_for_selected_center", 200, 300),
-   (str_store_string, s7, "str_reason_8"),
- (else_try),
-   (ge, ":power_ratio_for_selected_center", 300),
-   (str_store_string, s7, "str_reason_9"),
- (else_try),
-   (str_store_string, s7, "str_error_string"),
-(try_end),
-
-(try_begin),
-  (eq, ":power_ratio_for_cur_object", 0),
-  (str_store_string, s8, "str_reason_6"),
-(else_try),
-  (lt, ":power_ratio_for_cur_object", 200),
-  (str_store_string, s8, "str_reason_7"),
-(else_try),
-  (is_between, ":power_ratio_for_cur_object", 200, 300),
-  (str_store_string, s8, "str_reason_8"),
-(else_try),
-  (ge, ":power_ratio_for_cur_object", 300),
-  (str_store_string, s8, "str_reason_9"),
-(else_try),
-  (str_store_string, s8, "str_error_string"),
-(try_end),
-
-(try_begin),
-  (ge, ":cur_object", 0),
-  (str_store_party_name, s4, ":cur_object"),
-(else_try),
-  (ge, "$g_target_after_gathering", 0),
-  (str_store_party_name, s4, "$g_target_after_gathering"),
-(else_try),
-  (str_store_string, s4, "str_error_string"),
-(try_end),
-
-(str_store_troop_name, s5, ":faction_marshal"),
-
-#(try_begin),
-#  (eq, "$cheat_mode", 1),
-#  (store_sub, ":faction_recce_slot", "$g_talk_troop_faction", kingdoms_begin),
-#  (val_add, ":faction_recce_slot", slot_center_last_reconnoitered_by_faction_time),
-#  (store_current_hours, ":hours_since_last_recon"),
-#  (party_get_slot, ":last_recon_time", "$temp", ":faction_recce_slot"),
-#  (val_sub, ":hours_since_last_recon", ":last_recon_time"),
-
-#  (store_sub, ":faction_recce_slot", "$g_talk_troop_faction", kingdoms_begin),
-#  (val_add, ":faction_recce_slot", slot_center_last_reconnoitered_by_faction_time),
-#  (store_current_hours, ":hours_since_last_recon"),
-#  (party_get_slot, ":last_recon_time", ":cur_object", ":faction_recce_slot"),
-#  (val_sub, ":hours_since_last_recon", ":last_recon_time"),
-#(try_end),
-
-(try_begin),
-  (assign, ":continue", 0),
-  (try_begin),
-    (party_slot_eq, "$g_talk_troop_party", slot_party_ai_state, sfai_gathering_army),
-    (lt, "$g_target_after_gathering", 0), #then this means faction is gathering army to attack a center.
-    (assign, ":continue", 1),
-  (try_end),
-
-   (this_or_next|eq, ":continue", 1),
-  (this_or_next|faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_attacking_center),
-  (faction_slot_eq, "$g_talk_troop_faction", slot_faction_ai_state, sfai_raiding_village),
-
-  (str_store_string, s3, "str_has_decided_that_an_attack_on_"),
-  (str_store_string, s6, "str_this_would_be_better_worth_the_effort"),
-(else_try),
-  (str_store_string, s3, "str_has_decided_to_defend_"),
-  (str_store_party_name, s9, "$temp"),
-  (str_store_string, s6, "str_before_going_offensive_we_should_protect_our_lands_if_there_is_any_threat_so_this_can_be_reason_marshall_choosed_defending_s4"),
-  (str_clear, s8),
-(try_end),
-],
-"We could go there. {s7} However, {s5} {s3} {s4}. {s6} {s8}.",
-"lord_talk_why_not_repeat",[
-]],
+[anyone,"lord_strategy_why_not_reason", [
+ (call_script, "script_457_realm_report_alternative", "$g_talk_troop", "$g_talk_troop_faction", "$temp"),
+], "{s9}", "lord_talk_why_not_repeat", []],
 
 [anyone,"lord_talk_why_not_repeat", [
 ],
@@ -32186,7 +32324,8 @@ I will use this to make amends to those you have wronged, and I will let it be k
      (party_get_slot, ":started", ":object", slot_center_siege_begin_hours),
      (val_sub, ":elapsed", ":started"),
      (try_begin),
-       (le, ":elapsed", ai_siege_assault_preparation_hours),
+       (call_script, "script_457_siege_preparation_hours", ":object"),
+       (lt, ":elapsed", reg0),
        (str_store_string, s15, "@We must finish our preparations before we can storm the walls."),
      (else_try),
        (eq, ":detail", 1),
@@ -34072,7 +34211,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (neg|check_quest_active, "qst_silingi_quest"),
   ], "We, the Vandallic people have travelled far, to our new home here in Africa. However our people's kinsmen, the Silingi are still settled in our ancestral homeland. "+
  "With the Romans at our doorstep, always threatening us, and the Mauri people revolting, we need not only strong allies, but strong warriors within our kingdom... ^^"+
- "{playername}, I wish to ask you this; Find the remnants of our kin back in Germania, and convince them to migrate here to Africa.", "lord_tell_mission_silingi_1",
+ "{playername}, I wish to ask you this. ^^Find the remnants of our kin back in Germania, and convince them to migrate here to Africa.", "lord_tell_mission_silingi_1",
    [
    ]],
    [anyone|plyr,"lord_tell_mission_silingi_1", [
@@ -36850,7 +36989,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	]],
 
   [anyone, "lady_duel_lost_flaunt_conventions",
-	[], "Oh, {playername}! Although people will talk, it would so break my heart to no longer be able to see you. We shall ignore this silly, cruel tradition.", "close_window", [
+	[
+    (call_script, "script_troop_get_player_relation", "$g_talk_troop"),
+    (assign, ":affection", reg0),
+    (troop_get_slot, ":temperament", "$g_talk_troop", slot_lord_reputation_type),
+    (assign, ":required_affection", 20),
+    (try_begin),
+    (this_or_next|eq, ":temperament", lrep_conventional),
+    (eq, ":temperament", lrep_moralist),
+    (assign, ":required_affection", 45),
+    (else_try),
+    (this_or_next|eq, ":temperament", lrep_adventurous),
+    (eq, ":temperament", lrep_otherworldly),
+    (assign, ":required_affection", 10),
+    (try_end),
+    (ge, ":affection", ":required_affection"),
+  ], "Oh, {playername}! Although people will talk, it would so break my heart to no longer be able to see you. We shall ignore this silly, cruel tradition.", "close_window", [
 	(troop_set_slot, "$g_talk_troop", slot_troop_courtship_state, 2),
 	(call_script, "script_change_player_honor", -5),
 	]],
@@ -37841,51 +37995,19 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 #Ask kingdom ladies about feasts.
     [anyone|plyr, "lady_talk", [(neg|eq, "$g_talk_troop_met", 0),],
-   "Do you know of any ongoing feasts?",
-   "dplmc_lady_feasts", []],
+   "Where are the lords feasting?",
+   "dplmc_lady_feasts", [(assign, "$temp", -1)]],
 
-  [anyone, "dplmc_lady_feasts", [
-
-  (str_clear, s12),
-  (assign, ":feast_found", 0),
-  (try_for_range, ":kingdom", kingdoms_begin, kingdoms_end),
-	##zerilius changes begin
-	##Bug Fix since they tell about feasts of eliminated kingdoms also.
-	(faction_slot_eq, ":kingdom", slot_faction_state, sfs_active),
-	##zerilius changes end
-	(faction_slot_eq, ":kingdom", slot_faction_ai_state, sfai_feast),
-    (assign, ":feast_found", 1),
-
-	(faction_get_slot, ":feast_venue", ":kingdom", slot_faction_ai_object),
-	(str_store_party_name, s4, ":feast_venue"),
-	(str_store_faction_name, s3, ":kingdom"),
-
-	(store_current_hours, ":hour"),
-	(store_sub, ":hours_since_start", ":hour", 72),
-	(faction_get_slot, ":feast_time", ":kingdom", slot_faction_last_feast_start_time),
-	(val_add, ":hours_since_start", ":feast_time"),
-
-	(try_begin),
-		(gt, ":hours_since_start", 48),
-		(str_store_string, s12, "str_s12there_is_a_feast_of_the_s3_in_progress_at_s4_but_it_has_been_going_on_for_a_couple_of_days_and_is_about_to_end_"),
-	(else_try),
-		(gt, ":hours_since_start", 24),
-		(str_store_string, s12, "str_s12there_is_a_feast_of_the_s3_in_progress_at_s4_which_should_last_for_at_least_another_day_"),
-	(else_try),
-		(str_store_string, s12, "str_s12there_is_a_feast_of_the_s3_in_progress_at_s4_which_has_only_just_begun_"),
-	(try_end),
-  (try_end),
-
-  (try_begin),
-    (eq, ":feast_found", 0),
-	(str_store_string, s12, "str_not_at_this_time_no"),
-  (else_try),
-	(str_store_string, s12, "str_s12the_great_lords_bring_their_daughters_and_sisters_to_these_occasions_to_see_and_be_seen_so_they_represent_an_excellent_opportunity_to_make_a_ladys_acquaintance"),
-  (try_end),
-
-  ],
-   "{s12}",
-"lady_pretalk", []],
+  [anyone, "dplmc_lady_feasts", feast_page_conditions("lady"),
+   "{s12}", "457_lady_feast_choices", []],
+  [anyone, "dplmc_lady_feasts", [],
+   "I've heard of no feasts just now.", "lady_talk", []],
+  [anyone|plyr, "457_lady_feast_choices", [(ge, "$temp_2", 0)],
+   "Have you heard of another gathering?", "dplmc_lady_feasts", [
+     (assign, "$temp", "$temp_2"),
+   ]],
+  [anyone|plyr, "457_lady_feast_choices", [],
+   "Thank you for the news.", "lady_pretalk", []],
 ##diplomacy end+
 
   [anyone|plyr,"lady_talk",
@@ -39108,7 +39230,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 #SB : merged dialogs for the quest state
   [anyone,"start",
-   [(quest_slot_eq, "qst_escort_merchant_caravan", slot_quest_current_state, 1),
+   [(check_quest_active, "qst_escort_merchant_caravan"),
+    (quest_slot_eq, "qst_escort_merchant_caravan", slot_quest_current_state, 1),
     (quest_slot_eq, "qst_escort_merchant_caravan", slot_quest_target_party, "$g_encountered_party"),
     (le, "$talk_context",tc_party_encounter),
     (quest_get_slot, ":destination", "qst_escort_merchant_caravan", slot_quest_target_center),
@@ -39168,7 +39291,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     ]],
 
   [party_tpl|pt_kingdom_caravan_party,"start",
-   [(quest_slot_eq, "qst_escort_merchant_caravan", slot_quest_current_state, 1),
+   [(check_quest_active, "qst_escort_merchant_caravan"),
+    (quest_slot_eq, "qst_escort_merchant_caravan", slot_quest_current_state, 1),
     (quest_slot_eq, "qst_escort_merchant_caravan", slot_quest_target_party, "$g_encountered_party"),
     (eq, "$talk_context", tc_party_encounter),
     ],
@@ -39179,8 +39303,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Trust me, {playername}, we're already staying as close to you as we can. Lead the way.", "close_window",[(assign, "$g_leave_encounter",1)]],
   [anyone|plyr,"talk_caravan_escort", [],
    "No sign of trouble, we can breathe easy.", "talk_caravan_escort_2b",[]],
-  [anyone,"talk_caravan_escort_2b", [(quest_get_slot, ":destination", "qst_escort_merchant_caravan", slot_quest_target_center),
-    (str_store_party_name, s3, ":destination"),],
+  [anyone,"talk_caravan_escort_2b", [
+    (check_quest_active, "qst_escort_merchant_caravan"),
+    (quest_slot_eq, "qst_escort_merchant_caravan", slot_quest_target_party, "$g_encountered_party"),
+    (quest_get_slot, ":destination", "qst_escort_merchant_caravan", slot_quest_target_center),
+    (is_between, ":destination", centers_begin, centers_end),
+    (str_store_party_name, s3, ":destination"),
+  ],
    "I'll breathe easy when we reach {s3} and not a moment sooner. Let's keep moving.", "close_window",[(assign, "$g_leave_encounter",1)]],
 
 #caravan merchants
@@ -39222,14 +39351,17 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (eq, "$talk_context", tc_party_encounter),
     ],
    "We've made it this far... Is everything clear up ahead?", "talk_caravan_escort",[]],
-  [anyone|plyr,"talk_caravan_escort", [],
-   "There might be bandits nearby. Stay close.", "talk_caravan_escort_2a",[]],
-  [anyone,"talk_caravan_escort_2a", [],
-   "Trust me, {playername}, we're already staying as close to you as we can. Lead the way.", "close_window",[(assign, "$g_leave_encounter",1)]],
-  [anyone|plyr,"talk_caravan_escort", [],
-   "No sign of trouble, we can breathe easy.", "talk_caravan_escort_2b",[]],
-  [anyone,"talk_caravan_escort_2b", [],
-   "I'll breathe easy when we reach {s1} and not a moment sooner. Let's keep moving.", "close_window",[[str_store_party_name,s1,"$caravan_escort_destination_town"],(assign, "$g_leave_encounter",1)]],
+  
+  
+  
+  [anyone,"talk_caravan_escort_2b", [
+    (eq, "$caravan_escort_state", 1),
+    (eq, "$g_encountered_party", "$caravan_escort_party_id"),
+    (is_between, "$caravan_escort_destination_town", centers_begin, centers_end),
+    (str_store_party_name, s1, "$caravan_escort_destination_town"),
+  ],
+   "I'll breathe easy when we reach {s1} and not a moment sooner. Let's keep moving.", "close_window",[(assign, "$g_leave_encounter", 1)]],
+  [anyone, "talk_caravan_escort_2b", [], "Let us keep moving.", "close_window", [(assign, "$g_leave_encounter", 1)]],
 
   [anyone,"start", [(eq,"$talk_context", tc_party_encounter),
                     (eq, "$g_encountered_party_type", spt_kingdom_caravan),
@@ -39759,6 +39891,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone|plyr,"prison_guard_visit_prison_4", [],
    "Give me the keys to the cells -- now!", "prison_guard_visit_break",[
+(try_begin),
+(eq, "$freelancer_state", 0),
+(neq, "$g_encountered_party_faction", "$players_kingdom"),
+(is_between, "$g_encountered_party_faction", kingdoms_begin, kingdoms_end),
+(call_script, "script_make_kingdom_hostile_to_player", "$g_encountered_party_faction", -1),
+(try_end),
    ]],
 
   [anyone,"prison_guard_visit_break", [], "Help! Help! Prison break!", "close_window",[
@@ -41485,13 +41623,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (str_store_item_name, s4, ":quest_target_item"),
     (str_store_troop_name, s1, ":quest_giver_troop"),
     #SB : recalculate new debt
-    (store_item_value,":qst_deliver_wine_debt",":quest_target_item"),
+    (store_item_value,":wine_debt_amount",":quest_target_item"),
     (item_get_max_ammo, ":max_amount", ":quest_target_item"),
-    (val_mul,":qst_deliver_wine_debt",":quest_target_amount"),
-    (val_mul,":qst_deliver_wine_debt", 6),
-    (val_div,":qst_deliver_wine_debt", 5),
-    (val_div, ":qst_deliver_wine_debt", ":max_amount"),
-    (val_add, "$debt_to_merchants_guild", ":qst_deliver_wine_debt"),
+    (val_mul,":wine_debt_amount",":quest_target_amount"),
+    (val_mul,":wine_debt_amount", 6),
+    (val_div,":wine_debt_amount", 5),
+    (val_div, ":wine_debt_amount", ":max_amount"),
+    (val_add, "$debt_to_merchants_guild", ":wine_debt_amount"),
     (call_script, "script_end_quest", "qst_deliver_wine"),
    ]],
 
@@ -41543,9 +41681,6 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ##  [anyone|plyr,"tavernkeeper_rest_2", [], "Forget it.", "close_window",[]],
 
   [anyone|plyr,"tavernkeeper_talk", [
-      (store_current_hours,":cur_hours"),
-      (val_sub, ":cur_hours", 24),
-      (gt, ":cur_hours", "$buy_drinks_last_time"),
 	  ##diplomacy start+ Replace with cultural equivalent
 	  ##OLD:
       #], "I'd like to buy every man who comes in here tonight a jar of your best wine.", "tavernkeeper_buy_drinks",[]],
@@ -41553,6 +41688,15 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	  (call_script, "script_dplmc_print_cultural_word_to_sreg", "$g_talk_troop", DPLMC_CULTURAL_TERM_TAVERNWINE, s0),
 	  ], "I'd like to buy every man who comes in here tonight a jar of your best {s0}.", "tavernkeeper_buy_drinks",[]],
 	  ##diplomacy end+
+
+  # Gate the keeper's reply, never the player's question. A zero deadline
+  # means no purchase yet, even if the campaign is still in hour zero.
+  [anyone, "tavernkeeper_buy_drinks", [
+      (store_current_hours, ":now"),
+      (store_sub, reg48, "$g_457_town_round_ready", ":now"),
+      (gt, reg48, 0),
+      (store_sub, reg49, reg48, 1),
+  ], "They're still toasting your last round! Give it another {reg48} hour{reg49?s:} before you stand the whole tavern a drink again.", "tavernkeeper_pretalk", []],
 
       #SB : make it harder to buy back relations
   [anyone,"tavernkeeper_buy_drinks",
@@ -41618,8 +41762,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
        (troop_remove_gold, "trp_player", "$temp"),
        (call_script, "script_change_player_relation_with_center", "$current_town", 1),
        (store_current_hours,":cur_hours"),
-       #SB : TODO store_add longer delay once relation is high enough
-       (assign, "$buy_drinks_last_time", ":cur_hours"),
+       (store_add, "$g_457_town_round_ready", ":cur_hours", 24),
        ]],
 
 
@@ -41627,10 +41770,14 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   [anyone|plyr,"tavernkeeper_talk", [
-      (store_current_hours,":cur_hours"),
-      (val_sub, ":cur_hours", 24),
-      (gt, ":cur_hours", "$buy_drinks_last_time"),
       ], "I'd like to buy me and my men a barrel of your best wine.", "tavernkeeper_buy_drinks_troops",[]],
+
+  [anyone, "tavernkeeper_buy_drinks_troops", [
+      (store_current_hours, ":now"),
+      (store_sub, reg48, "$g_457_party_barrel_ready", ":now"),
+      (gt, reg48, 0),
+      (store_sub, reg49, reg48, 1),
+  ], "Your lot have had their barrel. Give them another {reg48} hour{reg49?s:} to find their feet before you buy the next one.", "tavernkeeper_pretalk", []],
 
   [anyone,"tavernkeeper_buy_drinks_troops",
     [
@@ -41655,7 +41802,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (troop_remove_gold, "trp_player", "$temp"),
       (call_script, "script_change_player_party_morale", 10),
       (store_current_hours,":cur_hours"),
-      (assign, "$buy_drinks_last_time", ":cur_hours"),
+      (store_add, "$g_457_party_barrel_ready", ":cur_hours", 24),
       (rest_for_hours, 2, 5, 0)
   ]],
 
@@ -41715,8 +41862,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	(try_end),
 (val_mul, ":total_prisoners", 20),
 (call_script, "script_troop_add_gold", "trp_player", ":total_prisoners"),
-], "Here is your siliquae. Pleasure to do business with you.", "tavernkeeper_pretalk",[]],
+], "Here is your payment. Pleasure to do business with you.", "tavernkeeper_pretalk",[]],
 
+
+  [anyone|plyr, "tavernkeeper_talk", [],
+   "Have you heard any interesting rumours lately?", "tavernkeeper_ask_rumour", []],
 
   [anyone|plyr,"tavernkeeper_talk", [
   (neq, "$g_encountered_party_faction", "fac_player_supporters_faction"),
@@ -41861,7 +42011,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ], "You do not have enough money!", "tavernkeeper_herrero4", []],
 
   [anyone,"tavernkeeper_herrero3",
-    [(troop_remove_gold, "trp_player", 50),], "The armor smiths are in Rome, Ravenna and Constantinople, and the rumors say Wayland set up his smithy in the south of Brittania.", "tavernkeeper_herrero4", [(enable_party, "p_waylands_smithy"),]],
+    [(store_troop_gold, ":money", "trp_player"), (ge, ":money", 50)], "The armor smiths are in Rome, Ravenna and Constantinople, and the rumors say Wayland set up his smithy in the south of Brittania.", "tavernkeeper_herrero4", [(troop_remove_gold, "trp_player", 50)] + important_discovery([
+      (neg|party_is_active, "p_waylands_smithy"),
+    ], [
+      (enable_party, "p_waylands_smithy"),
+    ],
+    'Wayland has a smithy in southern Brittania.', journal_id=15, kind='rumour')],
 
   [anyone|plyr,"tavernkeeper_herrero4", [],
     "Thank you. Farewell!", "close_window",[]],
@@ -41975,38 +42130,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   ]],
   #TODO also facilitate qst_capture_enemy_hero
   #SB : ransom lord (only active for quests)
-  [anyone|plyr,"ransom_broker_talk",[
-  #pre-fetch quest lord
-  (try_begin),
-    (check_quest_active, "qst_rescue_prisoner"),
-    (neg|check_quest_succeeded, "qst_rescue_prisoner"),
-    (quest_get_slot, "$lord_selected", "qst_rescue_prisoner", slot_quest_target_troop),
-  (else_try),
-    (assign, "$lord_selected", -1),
-  (try_end),
-  (party_get_num_prisoner_stacks, ":end", "$current_town"),
-  (try_for_range, ":i_stack", 0, ":end"),
-    (party_prisoner_stack_get_troop_id, ":stack_troop", "$current_town", ":i_stack"),
-    (troop_is_hero, ":stack_troop"),
-    (troop_slot_eq, ":stack_troop", slot_troop_occupation, slto_kingdom_hero),
-    (store_faction_of_troop, ":troop_faction", ":stack_troop"),
-    (try_begin), #allow quest troop to always be ransomed regardless of weird relations
-      (eq, ":stack_troop", "$lord_selected"),
-      (assign, ":troop_faction", "$players_kingdom"),
-    (try_end),
-    (store_relation, ":kingdom_relation", "$players_kingdom", ":troop_faction"),
-    #found a candidate
-    (call_script, "script_troop_get_player_relation", ":stack_troop"),
-    (assign, ":relation", reg0),
-    (this_or_next|ge, ":relation", 0), #inter-personal relation
-    (eq, "$players_kingdom", ":troop_faction"), #always enabled
-    (ge, ":kingdom_relation", 0), #at peace
-    (assign, ":end", -1),
-  (try_end),
-  (eq, ":end", -1),
-  ], "I wish to ransom one of the nobles in the local dungeons.", "ransom_kingdom_hero",[
-    (party_get_num_prisoner_stacks, "$temp", "$current_town"), #store stack size
-  ]],
+  
   [anyone,"ransom_kingdom_hero",[
     (party_slot_eq, "$current_town", slot_town_lord, "trp_player"),
     (call_script, "script_dplmc_print_commoner_at_arg1_says_sir_madame_to_s0", "$current_town"),
@@ -42372,28 +42496,27 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   #met can be located.
   #Code credit to rubik's Custom Commander
   # CC
-  #SB : minstrels
-  [anyone|plyr, "tavern_traveler_talk", [], "I am looking for minstrels...", "tavern_traveler_minstrel_location", []],
+  [anyone|plyr, "tavern_traveler_talk", [], "Where might I find a minstrel?", "tavern_traveler_minstrel_location", []],
+  [anyone, "tavern_traveler_minstrel_location", [
+     (call_script, "script_457_traveler_poets"),
+     (gt, reg0, 0),
+   ], "A song travels faster than a horse, my friend. For 30 siliquae I'll tell you where to hear one.", "tavern_traveler_minstrel_location_ask_money", []],
+  [anyone, "tavern_traveler_minstrel_location", [],
+   "I've heard their songs, but I couldn't tell you where to find a singer just now. Keep your silver.", "tavern_traveler_pretalk", []],
 
-  [anyone, "tavern_traveler_minstrel_location",
-    [
-        (call_script, "script_cf_no_known_taverngoers", tavern_minstrels_begin, tavern_minstrels_end),
-    ], "I am sorry, I'm not really a big fan of their music.", "tavern_traveler_pretalk", []],
-
-  [anyone, "tavern_traveler_minstrel_location", [], "I might have heard some ribald songs recently. For 30 siliquae, I'll tell you where.", "tavern_traveler_minstrel_location_ask_money", []],
-
-  [anyone|plyr, "tavern_traveler_minstrel_location_ask_money",
-   [
+  [anyone|plyr, "tavern_traveler_minstrel_location_ask_money", [
      (store_troop_gold, ":cur_gold", "trp_player"),
      (ge, ":cur_gold", 30),
-     ], "All right. Here is 30 siliquae.", "tavern_traveler_npc_location_tell",
-   [ #SB : redirect dialog, set range
+   ], "Here are 30 siliquae. Where should I look?", "457_traveler_poet_reply", []],
+  [anyone, "457_traveler_poet_reply", [
+     (call_script, "script_457_traveler_poets"),
+     (gt, reg0, 0),
+     (store_troop_gold, ":cur_gold", "trp_player"),
+     (ge, ":cur_gold", 30),
+   ], "{s11} Look for a wandering poet by the hearth. Best be quick, though. They seldom stay long in one place.", "tavern_traveler_pretalk", [
      (troop_remove_gold, "trp_player", 30),
-     (call_script, "script_list_known_taverngoers", tavern_minstrels_begin, tavern_minstrels_end, slot_center_tavern_minstrel),
-     # (assign, "$temp", slot_center_tavern_minstrel),
-     # (assign, "$temp_2", tavern_minstrels_begin),
-     # (assign, "$temp_3", tavern_minstrels_end),
-     ]],
+   ]],
+  [anyone, "457_traveler_poet_reply", [], "Keep your silver, friend. I can't give you a sure lead after all.", "tavern_traveler_pretalk", []],
 
   [anyone|plyr, "tavern_traveler_minstrel_location_ask_money", [], "Never mind.", "tavern_traveler_pretalk", []],
 
@@ -42726,29 +42849,45 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	 # (try_end),
      ]],
 
-  [anyone|plyr, "tavern_traveler_talk", [],
-   "Farewell.", "close_window", []],
-
-   #SB: this is never really useful since it gets excluded, plus script_update_faction_traveler_notes is not informative at all
-  [anyone, "start", [(is_between, "$g_talk_troop", tavern_travelers_begin, tavern_travelers_end),
-                     (party_get_slot, ":info_faction", "$g_encountered_party", slot_center_traveler_info_faction),
-                     (str_store_faction_name, s17, ":info_faction"),
-                     ],
+  # The traveller speaks the news and leaves a dated note for later.
+  [anyone|plyr, "tavern_traveler_talk", [(is_between, "$current_town", towns_begin, towns_end),
+    (party_get_slot, ":info_faction", "$current_town", slot_center_traveler_info_faction),
+    (is_between, ":info_faction", kingdoms_begin, kingdoms_end),
+    (faction_slot_eq, ":info_faction", slot_faction_state, sfs_active)],
+   "Have you heard anything concerning the affairs of other kingdoms?", "457_traveler_intelligence_offer", []],
+  [anyone, "457_traveler_intelligence_offer", [
+    (is_between, "$current_town", towns_begin, towns_end),
+    (party_get_slot, ":info_faction", "$current_town", slot_center_traveler_info_faction),
+    (is_between, ":info_faction", kingdoms_begin, kingdoms_end),
+    (faction_slot_eq, ":info_faction", slot_faction_state, sfs_active),
+    (str_store_faction_name, s17, ":info_faction"),
+  ],
                      #SB : grammar kingdom string
-   "Greetings. They say you're the kind of {man/woman} who'd be interested to hear that I travel frequently through the {s17}. I'll tell you all I know for a mere 100 siliquae.", "tavern_traveler_answer", []],
+   "I have travelled through {s17}. For 100 siliquae I can tell you what I know of their affairs.", "tavern_traveler_answer", []],
+  [anyone, "457_traveler_intelligence_offer", [], "I have no reliable news from another realm just now.", "tavern_traveler_pretalk", []],
 
   [anyone|plyr, "tavern_traveler_answer", [(store_troop_gold, ":cur_gold", "trp_player"),
-                                            (ge, ":cur_gold", 100)],
-   "Here's 100 siliquae. Tell me what you know.", "tavern_traveler_continue", [(party_get_slot, ":info_faction", "$g_encountered_party", slot_center_traveler_info_faction),
-                                           (call_script, "script_update_faction_traveler_notes", ":info_faction"),
-                                           (change_screen_notes, 2, ":info_faction"),
-                                           ]],
+                                            (ge, ":cur_gold", 100),
+    (is_between, "$current_town", towns_begin, towns_end),
+    (party_get_slot, ":info_faction", "$current_town", slot_center_traveler_info_faction),
+    (is_between, ":info_faction", kingdoms_begin, kingdoms_end),
+    (faction_slot_eq, ":info_faction", slot_faction_state, sfs_active),
+  ],
+   "Here's 100 siliquae. Tell me what you know.", "tavern_traveler_continue", [
+    (party_get_slot, ":info_faction", "$current_town", slot_center_traveler_info_faction),
+    (troop_remove_gold, "trp_player", 100),
+    (call_script, "script_update_faction_traveler_notes", ":info_faction"),
+  ]],
 
   [anyone|plyr, "tavern_traveler_answer", [],
-   "Sorry friend. I am not interested.", "close_window", []],
+   "Sorry friend. I am not interested.", "tavern_traveler_pretalk", []],
 
-  [anyone, "tavern_traveler_continue", [],
-   "Well, that's all I can tell you. Good bye.", "close_window", [(troop_remove_gold, "trp_player", 100),]],
+  [anyone, "tavern_traveler_continue", [], "{s17}", "457_traveler_roads", []],
+  [anyone, "457_traveler_roads", [], "{s18}", "457_traveler_strength", []],
+  [anyone, "457_traveler_strength", [], "{s19}", "tavern_traveler_pretalk", []],
+
+  [anyone|plyr, "tavern_traveler_talk", [],
+   "Farewell.", "close_window", []],
 
 #Tavern Talk (with book sellers)
   [anyone, "start", [(is_between, "$g_talk_troop", tavern_booksellers_begin, tavern_booksellers_end),
@@ -43444,51 +43583,21 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   [anyone|plyr, "minstrel_1", [(eq, "$minstrels_introduced", 1)  ],
-   "Do you know of any ongoing feasts?",
-   "minstrel_courtship_locations", []],
+   "Where are the lords feasting?",
+   "minstrel_courtship_locations", [(assign, "$temp", -1)]],
 
-  [anyone, "minstrel_courtship_locations", [
+  [anyone, "minstrel_courtship_locations", feast_page_conditions("poet"),
+   "{s12}", "457_poet_feast_choices", []],
 
-  (str_clear, s12),
-  (assign, ":feast_found", 0),
-  (try_for_range, ":kingdom", kingdoms_begin, kingdoms_end),
-	##zerilius changes begin
-	##Bug Fix since they tell about feasts of eliminated kingdoms also.
-	(faction_slot_eq, ":kingdom", slot_faction_state, sfs_active),
-	##zerilius changes end
-	(faction_slot_eq, ":kingdom", slot_faction_ai_state, sfai_feast),
-    (assign, ":feast_found", 1),
+  [anyone, "minstrel_courtship_locations", [],
+   "No word of a feast has reached me, my friend. A pity, too. I've a new song to try.", "minstrel_1", []],
 
-	(faction_get_slot, ":feast_venue", ":kingdom", slot_faction_ai_object),
-	(str_store_party_name, s4, ":feast_venue"),
-	(str_store_faction_name, s3, ":kingdom"),
-
-	(store_current_hours, ":hour"),
-	(store_sub, ":hours_since_start", ":hour", 72),
-	(faction_get_slot, ":feast_time", ":kingdom", slot_faction_last_feast_start_time),
-	(val_add, ":hours_since_start", ":feast_time"),
-
-	(try_begin),
-		(gt, ":hours_since_start", 48),
-		(str_store_string, s12, "str_s12there_is_a_feast_of_the_s3_in_progress_at_s4_but_it_has_been_going_on_for_a_couple_of_days_and_is_about_to_end_"),
-	(else_try),
-		(gt, ":hours_since_start", 24),
-		(str_store_string, s12, "str_s12there_is_a_feast_of_the_s3_in_progress_at_s4_which_should_last_for_at_least_another_day_"),
-	(else_try),
-		(str_store_string, s12, "str_s12there_is_a_feast_of_the_s3_in_progress_at_s4_which_has_only_just_begun_"),
-	(try_end),
-  (try_end),
-
-  (try_begin),
-    (eq, ":feast_found", 0),
-	(str_store_string, s12, "str_not_at_this_time_no"),
-  (else_try),
-	(str_store_string, s12, "str_s12the_great_lords_bring_their_daughters_and_sisters_to_these_occasions_to_see_and_be_seen_so_they_represent_an_excellent_opportunity_to_make_a_ladys_acquaintance"),
-  (try_end),
-
-  ],
-   "{s12}",
-"minstrel_pretalk", []],
+  [anyone|plyr, "457_poet_feast_choices", [(ge, "$temp_2", 0)],
+   "Where else might I find a feast?", "minstrel_courtship_locations", [
+     (assign, "$temp", "$temp_2"),
+   ]],
+  [anyone|plyr, "457_poet_feast_choices", [],
+   "Thank you. That's all I need.", "minstrel_pretalk", []],
 
   [anyone|plyr, "minstrel_1", [],
    "Farewell.", "close_window", []],
@@ -43873,7 +43982,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (neg|main_party_has_troop, "$g_talk_troop"),
 (party_slot_ge, "$current_town", slot_center_is_besieged_by, 1),
 ],
-   "Lets talk later when the town isn't under siege.", "close_window", []],
+   "Let's talk later when the town isn't under siege.", "close_window", []],
 
   [anyone, "start", [
 (neq, "$g_encountered_party_faction", "$players_kingdom"),
@@ -43885,7 +43994,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone|plyr, "jewish_agitator_start_riot_ask",
    [],
-   "Yes, lets do this!", "jewish_agitator_start_riot", [
+   "Yes, let's do this!", "jewish_agitator_start_riot", [
 (call_script, "script_finish_quest", "qst_jewish_riot_meet", 100),
 ]],
 
@@ -43992,9 +44101,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "I am interested. What's the plan?", "jewish_agitator_talk_d", [(assign, "$jewish_rebellion", 1),]],
   [anyone|plyr, "jewish_agitator_talk_c", [],
    "No thank you.", "close_window", [(assign, "$jewish_rebellion", -1),]],
-  [anyone, "jewish_agitator_talk_d", [], "My men have been sneaking into the town over the past few weeks. The plans is to agitate the townsfolk and swiftly overpower the garrison.",
+  [anyone, "jewish_agitator_talk_d", [], "My men have been sneaking into the town over the past few weeks. The plan is to agitate the townsfolk and swiftly overpower the garrison.",
    "jewish_agitator_talk_e", []],
-  [anyone, "jewish_agitator_talk_e", [], "Meet in me in the streets during daytime when you are ready.",
+  [anyone, "jewish_agitator_talk_e", [], "Meet me in the streets during the day when you are ready.",
    "close_window", [
      (str_store_troop_name, s10, "$g_talk_troop"),
      (str_store_party_name_link, s11, "$current_town"),
@@ -44010,7 +44119,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (neg|main_party_has_troop, "$g_talk_troop"),
 (party_slot_ge, "$current_town", slot_center_is_besieged_by, 1),
 ],
-   "Lets talk later when the town isn't under siege.", "close_window", []],
+   "Let's talk later when the town isn't under siege.", "close_window", []],
 
   [anyone, "start", [
 (neq, "$g_encountered_party_faction", "$players_kingdom"),
@@ -44022,7 +44131,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone|plyr, "armenian_agitator_start_riot_ask",
    [],
-   "Yes, lets do this!", "armenian_agitator_start_riot", [
+   "Yes, let's do this!", "armenian_agitator_start_riot", [
 (call_script, "script_finish_quest", "qst_armenian_riot_meet", 100),
 ]],
 
@@ -44129,9 +44238,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "I am interested. What's the plan?", "armenian_agitator_talk_d", [(assign, "$armenian_rebellion", 1),]],
   [anyone|plyr, "armenian_agitator_talk_c", [],
    "No thank you.", "close_window", [(assign, "$armenian_rebellion", -1),]],
-  [anyone, "armenian_agitator_talk_d", [], "My men have been sneaking into the town over the past few weeks. The plans is to agitate the townsfolk and swiftly overpower the garrison. The rightful king Artashir Artaxiad has a small army in the mountains nearby and will seize the town if we are successful.",
+  [anyone, "armenian_agitator_talk_d", [], "My men have been sneaking into the town over the past few weeks. The plan is to agitate the townsfolk and swiftly overpower the garrison. The rightful king Artashir Artaxiad has a small army in the mountains nearby and will seize the town if we are successful.",
    "armenian_agitator_talk_e", []],
-  [anyone, "armenian_agitator_talk_e", [], "Meet in me in the streets during daytime when you are ready.",
+  [anyone, "armenian_agitator_talk_e", [], "Meet me in the streets during the day when you are ready.",
    "close_window", [
      (str_store_troop_name, s10, "$g_talk_troop"),
      (str_store_party_name_link, s11, "$current_town"),
@@ -44520,6 +44629,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (gt, ":flag", banner_scene_props_begin),
       (try_begin),
         (this_or_next|eq, ":flag", "spr_banner_kingdom_41"),
+        (this_or_next|eq, ":flag", "spr_banner_kingdom_43"),
+        (this_or_next|eq, ":flag", "spr_banner_kingdom_44"),
         (eq, ":flag", "spr_banner_kingdom_42"),
         (party_set_banner_icon, "$g_encountered_party", "icon_heraldic_banner_03"),
       (else_try),
@@ -44982,6 +45093,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone,"mayor_begin", [(check_quest_active, "qst_persuade_lords_to_make_peace"),
                           (quest_slot_eq, "qst_persuade_lords_to_make_peace", slot_quest_giver_troop, "$g_talk_troop"),
                           (check_quest_succeeded, "qst_persuade_lords_to_make_peace"),
+                          (eq, "$g_force_peace_faction_1", 0),
+                          (eq, "$g_force_peace_faction_2", 0),
                           (quest_get_slot, ":quest_target_troop", "qst_persuade_lords_to_make_peace", slot_quest_target_troop),
                           (quest_get_slot, ":quest_object_troop", "qst_persuade_lords_to_make_peace", slot_quest_object_troop),
                           (val_mul, ":quest_target_troop", -1),
@@ -44993,20 +45106,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
                           (str_store_faction_name, s14, ":quest_target_faction"),
                           (str_store_faction_name, s15, ":quest_object_faction"),
                           (str_store_party_name, s19, "$current_town"),
+                          (quest_get_slot, reg12, "qst_persuade_lords_to_make_peace", slot_quest_gold_reward),
                          ],
-   "{playername}, it was an incredible feat to get {s14} and {s15} make peace, and you made it happen.\
- Your involvement has not only saved our town from disaster, but it has also saved thousands of lives, and put an end to all the grief this bitter war has caused.\
+   "{playername}, you have done a great service in clearing the obstacles to peace between {s14} and {s15}.\
+ We shall urge the rulers to honour the proposed settlement.\
  As the townspeople of {s19}, know that we'll be good on our word, and we are ready to pay the {reg12} siliquae we promised.", "lord_persuade_lords_to_make_peace_completed",
-   [(quest_get_slot, ":quest_target_faction", "qst_persuade_lords_to_make_peace", slot_quest_target_faction),
-    (quest_get_slot, ":quest_object_faction", "qst_persuade_lords_to_make_peace", slot_quest_object_faction),
-    #Forcing 2 factions to make peace within 72 hours.
-    (assign, "$g_force_peace_faction_1", ":quest_target_faction"),
-    (assign, "$g_force_peace_faction_2", ":quest_object_faction"),
-    (quest_get_slot, ":quest_reward", "qst_persuade_lords_to_make_peace", slot_quest_gold_reward),
-    (assign, reg12, ":quest_reward"),
-    #TODO: Change these values
-    (add_xp_as_reward, 4000),
-    ]],
+   []],
 
 
   [anyone|plyr,"lord_persuade_lords_to_make_peace_completed", [],
@@ -45021,6 +45126,15 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    [(quest_get_slot, ":quest_reward", "qst_persuade_lords_to_make_peace", slot_quest_gold_reward),
     (call_script, "script_troop_add_gold", "trp_player", ":quest_reward"),
     (call_script, "script_change_player_relation_with_center", "$current_town", 5),
+    (try_begin),
+      (eq, "$g_force_peace_faction_1", 0),
+      (eq, "$g_force_peace_faction_2", 0),
+      (quest_get_slot, ":peace_a", "qst_persuade_lords_to_make_peace", slot_quest_target_faction),
+      (quest_get_slot, ":peace_b", "qst_persuade_lords_to_make_peace", slot_quest_object_faction),
+      (assign, "$g_force_peace_faction_1", ":peace_a"),
+      (assign, "$g_force_peace_faction_2", ":peace_b"),
+    (try_end),
+    (add_xp_as_reward, 4000),
     (call_script, "script_end_quest", "qst_persuade_lords_to_make_peace"),
     (quest_get_slot, ":quest_reward", "qst_persuade_lords_to_make_peace", slot_quest_gold_reward),
     (assign, reg12, ":quest_reward")
@@ -45029,13 +45143,29 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     #SB : spelling of impossible
   [anyone ,"lord_persuade_lords_to_make_peace_no_pay", [],
    "You are indeed an extraordenary person, {sir/madame}, and it is an honour for me to have known you.\
- You not only did what was impossible and put an end to this terrible war, but you won't even accept a reward for it.\
+ You have cleared the way for peace, and yet you will not even accept a reward for it.\
  Very well, I will not insist on the matter, but please know that you will have our eternal respect and gratitude.", "close_window",
    [
     (call_script, "script_change_player_honor", 3),
     (call_script, "script_change_player_relation_with_center", "$current_town", 8),
+    (try_begin),
+      (eq, "$g_force_peace_faction_1", 0),
+      (eq, "$g_force_peace_faction_2", 0),
+      (quest_get_slot, ":peace_a", "qst_persuade_lords_to_make_peace", slot_quest_target_faction),
+      (quest_get_slot, ":peace_b", "qst_persuade_lords_to_make_peace", slot_quest_object_faction),
+      (assign, "$g_force_peace_faction_1", ":peace_a"),
+      (assign, "$g_force_peace_faction_2", ":peace_b"),
+    (try_end),
+    (add_xp_as_reward, 4000),
     (call_script, "script_end_quest", "qst_persuade_lords_to_make_peace"),
     ]],
+
+  [anyone, "mayor_begin", [(check_quest_active, "qst_persuade_lords_to_make_peace"),
+    (quest_slot_eq, "qst_persuade_lords_to_make_peace", slot_quest_giver_troop, "$g_talk_troop"),
+    (check_quest_succeeded, "qst_persuade_lords_to_make_peace"),
+    (this_or_next|neq, "$g_force_peace_faction_1", 0),
+    (neq, "$g_force_peace_faction_2", 0)],
+   "Other negotiations are already under way. Return once those have been settled; I have not forgotten our agreement.", "close_window", []],
 
   [anyone,"mayor_begin", [(check_quest_active, "qst_deal_with_night_bandits"),
                           (quest_slot_eq, "qst_deal_with_night_bandits", slot_quest_giver_troop, "$g_talk_troop"),
@@ -45242,6 +45372,20 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (call_script, "script_change_player_relation_with_center", "$current_town", 2),
     (call_script, "script_end_quest", "qst_kidnapped_girl"),
     ]],
+
+  [anyone,"mayor_begin", [
+    (check_quest_active, "qst_retaliate_for_border_incident"),
+    (check_quest_succeeded, "qst_retaliate_for_border_incident"),
+    (quest_slot_eq, "qst_retaliate_for_border_incident", slot_quest_giver_troop, "$g_talk_troop"),
+    (quest_get_slot, reg5, "qst_retaliate_for_border_incident", slot_quest_gold_reward),
+   ], "Word of your victory has reached us. You have done us a great service. Here is your reward of {reg5} siliquae.",
+   "mayor_friendly_pretalk", [
+    (quest_get_slot, ":gold", "qst_retaliate_for_border_incident", slot_quest_gold_reward),
+    (quest_get_slot, ":xp", "qst_retaliate_for_border_incident", slot_quest_xp_reward),
+    (call_script, "script_troop_add_gold", "trp_player", ":gold"),
+    (add_xp_as_reward, ":xp"),
+    (call_script, "script_end_quest", "qst_retaliate_for_border_incident"),
+   ]],
 
   [anyone,"mayor_begin", [(check_quest_active, "qst_track_down_bandits"),
                           (check_quest_succeeded, "qst_track_down_bandits"),
@@ -46007,24 +46151,31 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"merchant_quest_brief", [
   (eq,"$random_merchant_quest_no","qst_retaliate_for_border_incident"),
+  (quest_get_slot, ":target_faction", "qst_retaliate_for_border_incident", slot_quest_target_faction),
+  (call_script, "script_faction_get_adjective_to_s10", ":target_faction"),
   (quest_get_slot, ":target_troop", "qst_retaliate_for_border_incident", slot_quest_target_troop),
   (str_store_troop_name, s7, ":target_troop"),
   ],
   "We need you to attack and defeat {s7}. This will not be an easy task, and that outsider would damage {his/her} relationship with the {s10}s, but we would be very grateful. We could not acknowledge a connection with that outsider, but we could be sure that {he/she} would be handsomely rewarded... Could you do this?",
   "merchant_quest_retaliate_confirm",[]],
 
-  [anyone|plyr,"merchant_quest_retaliate_confirm", [], "Aye, I can do it.", "merchant_quest_track_bandits_brief", [
-#    (quest_set_slot, "qst_retaliate_for_border_incident", slot_quest_target_troop, "$g_target_leader"),
-#    (quest_set_slot, "qst_retaliate_for_border_incident", slot_quest_target_faction, "$g_target_faction"),
-
-	(str_store_faction_name, s11, "$g_encountered_party_faction"),
+  [anyone|plyr,"merchant_quest_retaliate_confirm", [], "Aye, I can do it.", "merchant_quest_retaliate_accepted", [
+    (quest_get_slot, ":target_lord", "qst_retaliate_for_border_incident", slot_quest_target_troop),
+    (str_store_troop_name_link, s7, ":target_lord"),
+    (str_store_faction_name, s11, "$g_encountered_party_faction"),
+    (quest_set_slot, "qst_retaliate_for_border_incident", slot_quest_object_faction, "$g_encountered_party_faction"),
     (setup_quest_text, "qst_retaliate_for_border_incident"),
-    (str_store_string, s2, "str_track_down_s7_and_defeat_him_defusing_calls_for_war_within_the_s11"),
+    (str_store_string, s2, "@Defeat {s7} in battle to defuse the calls for war within {s11}, then report back to the guildmaster."),
     (call_script, "script_start_quest", "qst_retaliate_for_border_incident", "$g_talk_troop"),
   ]],
 
+  [anyone,"merchant_quest_retaliate_accepted", [],
+   "Thank you. Defeat the lord in battle, then return to me for your reward. We must keep our involvement discreet.", "close_window", []],
+
   [anyone|plyr,"merchant_quest_retaliate_confirm", [], "I would prefer not to get mixed up in such things", "merchant_pretalk", [
 	(quest_set_slot, "qst_retaliate_for_border_incident", slot_quest_dont_give_again_remaining_days, 5),
+    (assign, "$merchant_quest_last_offerer", -1),
+    (assign, "$merchant_offered_quest", -1),
   ]],
 
 
@@ -46175,7 +46326,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	"We would like you to track these {s4} down. The merchants of the town were able to get a description of their leader, and have put together a bounty. If you can hunt them down and destroy them, we'll make it worth your while...", "merchant_quest_track_bandits_choice",
    []],
 
-  [anyone|plyr,"merchant_quest_track_bandits_choice", [], "Aye, I'll do it.", "merchant_quest_track_bandits_brief", [
+  [anyone|plyr,"merchant_quest_track_bandits_choice", [
+    (quest_get_slot, ":target", "qst_track_down_bandits", slot_quest_target_party),
+    (gt, ":target", 0), (party_is_active, ":target"),
+    (this_or_next|neq, "$freelancer_state", 1), (neq, ":target", "$enlisted_party"),
+  ], "Aye, I'll do it.", "merchant_quest_track_bandits_brief", [
     (assign, "$merchant_offered_quest", 0),
 	(assign,"$merchant_quest_last_offerer", "$g_talk_troop"),
 
@@ -46516,7 +46671,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_kidnapped_girl,"kidnapped_girl_liberated_map_2b", [], "Oh, please {sir/madam}, do not leave me here all alone!", "close_window",[(assign, "$g_leave_encounter",1)]],
 
 
-  [trp_kidnapped_girl,"start", [],
+  [trp_kidnapped_girl,"start", [(eq, "$g_talk_troop_met", 0)],
    "Oh {sir/madam}. Thank you so much for rescuing me. Will you take me to my family now?", "kidnapped_girl_liberated_map",[]],
 
   [trp_kidnapped_girl|plyr,"kidnapped_girl_liberated_battle", [], "Yes. Come with me. We are going home.", "kidnapped_girl_liberated_battle_2a",[]],
@@ -46757,7 +46912,20 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr,"merchant_quest_persuade_peace_9", [], "All right. I will do my best.", "merchant_quest_persuade_peace_10",[]],
   [anyone|plyr,"merchant_quest_persuade_peace_9", [], "Sorry. I can not do this.", "merchant_quest_persuade_peace_no",[]],
 
-  [anyone,"merchant_quest_persuade_peace_10", [], "Excellent. You will have our blessings.\
+  [anyone,"merchant_quest_persuade_peace_10", [
+     (eq, "$g_force_peace_faction_1", 0),
+     (eq, "$g_force_peace_faction_2", 0),
+     (neg|check_quest_active, "qst_persuade_lords_to_make_peace"),
+     (quest_get_slot, ":target", "qst_persuade_lords_to_make_peace", slot_quest_target_faction),
+     (quest_get_slot, ":object", "qst_persuade_lords_to_make_peace", slot_quest_object_faction),
+     (is_between, ":target", kingdoms_begin, kingdoms_end),
+     (is_between, ":object", kingdoms_begin, kingdoms_end),
+     (faction_slot_eq, ":target", slot_faction_state, sfs_active),
+     (faction_slot_eq, ":object", slot_faction_state, sfs_active),
+     (store_relation, ":relation", ":target", ":object"),
+     (lt, ":relation", 0),
+     (call_script, "script_cf_457_diplo_independent_peace", ":target", ":object"),
+   ], "Excellent. You will have our blessings.\
  I hope you can deal with those two old goats.\
  We will be waiting and hoping for the good news.", "close_window",[
      (str_store_party_name_link, s4, "$g_encountered_party"),
@@ -46780,6 +46948,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
      (call_script, "script_report_quest_troop_positions", "qst_persuade_lords_to_make_peace", ":quest_object_troop", 3),
      (call_script, "script_report_quest_troop_positions", "qst_persuade_lords_to_make_peace", ":quest_target_troop", 4),
      ]],
+
+  [anyone,"merchant_quest_persuade_peace_10", [], "The circumstances have changed. I cannot commission this negotiation just now.", "close_window", [(assign, "$merchant_offered_quest", -1), (assign, "$merchant_quest_last_offerer", -1)]],
 
   [anyone,"merchant_quest_persuade_peace_no", [], "Don't say no right away. Think about this for some time.\
  If there is a {man/lady} who can manage to do this, it is you.",
@@ -47615,8 +47785,10 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Ha! You can't even hold your promises. You don't have enough gold or the leadership to hire the available troops.", "village_elder_pretalk",[ #leadership = party capacity
 ]],
 [anyone,"village_elder_recruit_start_bribe", [
+    (call_script, "script_cf_457_player_can_recruit"),
 ],
    "Sure, but give me the coins first.", "village_elder_recruit_start",[
+    (call_script, "script_cf_457_player_can_recruit"),
     (troop_remove_gold, "trp_player", 50),
 ]],
 
@@ -47730,7 +47902,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ##       (party_set_slot, "$current_town", slot_center_volunteer_troop_amount, -1),
 ##     (try_end),]],
 
-  [anyone|plyr,"village_elder_recruit_decision", [(assign, ":num_volunteers", "$temp"),
+  [anyone|plyr,"village_elder_recruit_decision", [(call_script, "script_cf_457_player_can_recruit"), (assign, ":num_volunteers", "$temp"),
                                                   (ge, ":num_volunteers", 1),
                                                   (store_add, reg7, ":num_volunteers", -1)],
    "Tell {reg7?them:him} to make ready.", "village_elder_pretalk",[(call_script, "script_village_recruit_volunteers_recruit"),]],
@@ -48146,6 +48318,17 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"goods_merchant_pretalk", [], "Anything else?", "goods_merchant_talk",[]],
 
+  [trp_town_8_merchant|plyr, "goods_merchant_talk", [
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 2),
+  ], "Pope Leo awaits a consignment of grain. Have you heard what became of the merchant carrying it?", "457_bread_merchant", []],
+  [anyone, "457_bread_merchant", [(str_store_troop_name_link, s5, "trp_knight_1_7"),],
+    "He sent word that soldiers stopped his wagons on the road and took the grain for their garrison. He has turned back with the empty wagons, and fears he will not be paid. I was told the officers serve {s5}. Seek the commander himself. A good argument, or the trust of a man who knows your service, may carry more weight than an appeal from a stranger. If he cannot spare the grain, offer to help pay for other rations. Or buy six sacks of grain from the markets of Roma or other settlements and take them to Leo yourself. The poor will not ask where their bread came from.", "goods_merchant_talk", [
+(str_store_troop_name_link, s5, "trp_knight_1_7"),
+      (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_current_state, 8),
+      (add_quest_note_from_sreg, "qst_bread_for_the_faithful", 4, "@The goods merchant of Roma says soldiers under {s5} requisitioned the grain. Ask Burco to release it. He may be persuaded, especially if he trusts you, or you could offer to fund replacement rations. Alternatively, buy six sacks of grain at a market and deliver them to Pope Leo yourself.", 0),
+    ]],
+
   [anyone|plyr,"goods_merchant_talk", [ #diocletian quest
     (is_between,"$g_talk_troop",goods_merchants_begin,goods_merchants_end),
     (this_or_next|eq, "$g_talk_troop", "trp_town_8_merchant"),
@@ -48390,7 +48573,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
      (eq, "$g_arena_training_won", 0),
      (eq, "$g_arena_training_kills", 0)
      ],
-   "Ha-ha, that's quite the bruise you're sporting. But don't worry; everybody gets trounced once in awhile. The important thing is to pick yourself up, dust yourself off and keep fighting. That's what champions do.", "arena_master_pre_talk",[(assign, "$last_training_fight_town", -1)]],
+   "Ha-ha, that's quite the bruise you're sporting. But don't worry! Everybody gets trounced once in awhile. The important thing is to pick yourself up, dust yourself off and keep fighting. That's what champions do.", "arena_master_pre_talk",[(assign, "$last_training_fight_town", -1)]],
 
   [anyone ,"arena_master_fight_result",
    [
@@ -48984,30 +49167,30 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     "Anything else?", "minor_levies_talk",[]],
 
     [anyone|plyr, "minor_levies_talk",[],"I have come to bring you some share of the loot.", "minor_faction_king_loot_1",[]],
-    [anyone, "minor_levies_pretalk",[],"Great! What have you brought me?", "minor_levies_talk",[]],
+    
 
     [anyone, "minor_faction_king_loot_1",[],"Great! What have you brought me?", "minor_faction_king_loot_2",[
 (party_get_slot, "$temp", "$g_encountered_party", slot_minor_faction_levies_original_faction),
 ]],
     #list of gifts
     [anyone|plyr, "minor_faction_king_loot_2",[(store_troop_gold,":money","trp_player"),(ge,":money",1000),],
-    "Gold worth 1000 siliquae, for you and your people.", "minor_faction_king_gift_give",
+    "Gold worth 1000 siliquae, for you and your people.", "minor_levies_gift_received",
     [(call_script, "script_change_player_relation_with_troop", "$g_talk_troop",2),
     (call_script, "script_change_player_relation_with_faction", "$temp", 1),
     (troop_remove_gold,"trp_player",1000),]], #coins +5 relations
     [anyone|plyr, "minor_faction_king_loot_2",[(store_troop_gold,":money","trp_player"),(ge,":money",2500),],
-    "Gold worth 2500 siliquae, for you and your people.", "minor_faction_king_gift_give",
+    "Gold worth 2500 siliquae, for you and your people.", "minor_levies_gift_received",
     [(call_script, "script_change_player_relation_with_troop", "$g_talk_troop",4),
     (call_script, "script_change_player_relation_with_faction", "$temp", 3),
     (troop_remove_gold,"trp_player",2500),]], #coins +5 relations
     [anyone|plyr, "minor_faction_king_loot_2",[(store_troop_gold,":money","trp_player"),(ge,":money",5000),],
-    "Gold worth 5000 siliquae, for you and your people.", "minor_faction_king_gift_give",
+    "Gold worth 5000 siliquae, for you and your people.", "minor_levies_gift_received",
     [(call_script, "script_change_player_relation_with_troop", "$g_talk_troop",6),
     (call_script, "script_change_player_relation_with_faction", "$temp", 6),
     (troop_remove_gold,"trp_player",5000),]], #coins +5 relations
 
     [anyone|plyr, "minor_faction_king_loot_2",[],"Nevermind.", "minor_levies_pretalk",[]],
-    [anyone, "minor_faction_king_gift_give",[],"Splendid, {playername}. I will distribute it to my soldiers.", "minor_faction_king_pretalk",[]],
+    [anyone, "minor_levies_gift_received",[],"Splendid, {playername}. I will distribute it to my soldiers.", "minor_levies_pretalk",[]],
 
 
     [anyone|plyr,"minor_levies_talk", [],
@@ -49034,8 +49217,14 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	(eq, "$g_encountered_party_template", "pt_saxon_raiders"),
 	(this_or_next|encountered_party_is_attacker),
     	(eq, "$g_encountered_party_faction", "fac_outlaws"), #first stack should always be a bandit
+      (str_store_string, s12, "@I will drink from your skull!"),
+      (try_begin),
+        (call_script, "script_cf_457_outlaw_context"),
+        (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+        (ge, reg0, 3), (str_store_string, s12, "@{s11} Tell us your business before we draw steel."),
+      (try_end),
     ],
-   "I will drink from your skull!", "battle_reason_stated",[
+   "{s12}", "battle_reason_stated",[
    (play_sound, "snd_encounter_sea_raiders"),
    ]],
 
@@ -49049,6 +49238,16 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       #SB : store strings better
       (store_random_in_range, ":intro", "str_bandit_intro_1", "str_bandit_outro_1"),
       (str_store_string, s5, ":intro"),
+      (try_begin),
+        (call_script, "script_cf_457_outlaw_context"),
+        (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+        (try_begin),
+          (ge, reg0, 3),
+          (str_store_string, s5, "@{s11} We live by what we take on these roads, but we need not draw steel before we speak."),
+        (else_try),
+          (neq, reg0, 0), (str_store_string, s5, "@{s11} {s5}"),
+        (try_end),
+      (try_end),
     ], "{s5}", "bandit_talk",[
     #SB : reintroduce steppe bandit sounds
     (try_begin),
@@ -49082,9 +49281,18 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
          (try_end),
     (try_end),
     (store_div, "$bandit_tribute", ":total_value", 10), #10000 gold = excellent_target
+    (str_clear, s11),
+    (try_begin),
+      (call_script, "script_cf_457_outlaw_context"),
+      (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+      (store_mul, ":discount", reg0, 5),
+      (store_sub, ":price_factor", 100, ":discount"),
+      (val_clamp, ":price_factor", 75, 111),
+      (val_mul, "$bandit_tribute", ":price_factor"), (val_div, "$bandit_tribute", 100),
+    (try_end),
     (val_max, "$bandit_tribute", 10),
     (assign, reg5, "$bandit_tribute")
-    ], "Silver without blood, that's our favorite kind! Hmm, having a look at you, I reckon you could easily come up with {reg5} siliquae. Pay it, and we'll let you be on your way.", "bandit_barter_2",[]],
+    ], "{s11} Silver without blood, that's our favorite kind! Hmm, having a look at you, I reckon you could easily come up with {reg5} siliquae. Pay it, and we'll let you be on your way.", "bandit_barter_2",[]],
   [anyone|plyr,"bandit_barter_2", [(store_troop_gold,reg2, "trp_player"),(ge,reg2,"$bandit_tribute")], #SB: got rid of old format
    "Very well, take it.", "bandit_barter_3a",[
    (troop_remove_gold, "trp_player","$bandit_tribute"),
@@ -49118,8 +49326,14 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	(neg|encountered_party_is_attacker),
     (eq, "$g_talk_troop_faction", "fac_outlaws"), #first stack should always be a bandit
     #sea raiders have their own skull-drinking dialogue
-    (is_between, "$g_encountered_party_template", bandit_party_templates_begin, bandit_party_templates_end),],
-   "Eh? What is it?", "bandit_meet",[]],
+    (is_between, "$g_encountered_party_template", bandit_party_templates_begin, bandit_party_templates_end),
+    (str_store_string, s12, "@Eh? What is it?"),
+    (try_begin),
+      (call_script, "script_cf_457_outlaw_context"),
+      (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+      (neq, reg0, 0), (str_store_string, s12, "@{s11} What is it?"),
+    (try_end),],
+   "{s12}", "bandit_meet",[]],
 
   [anyone|plyr,"bandit_meet", [], "Your luck has run out, wretch. Prepare to die!", "bandit_attack",
    [(store_relation, ":bandit_relation", "fac_player_faction", "$g_encountered_party_faction"),
@@ -50031,6 +50245,47 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   ##OLD:
   #[anyone,"town_dweller_ask_rumor", [(neg|party_slot_ge, "$current_town", slot_center_player_relation, -5)], "I don't know anything that would be of interest to you.", "town_dweller_talk",[]],
   ##NEW:
+  [anyone,"town_dweller_ask_rumor", [
+  (this_or_next|eq, "$current_town", "p_village_23"),
+  (this_or_next|eq, "$current_town", "p_village_70"),
+  (eq, "$current_town", "p_town_15"), #lutetia
+  (check_quest_active,"qst_agrippinus_quest"),
+  (quest_slot_eq,"qst_agrippinus_quest",slot_quest_current_state, 2),
+  ], "I've heard that a very influential man around here, I think his name is... Agrippinus? Is currently hosting a lavish party at his private villa, east of Aurelianorum.", "town_dweller_talk",important_discovery([
+      (check_quest_active, "qst_agrippinus_quest"),
+      (quest_slot_eq, "qst_agrippinus_quest", slot_quest_current_state, 2),
+    ], [
+      (quest_set_slot,"qst_agrippinus_quest",slot_quest_current_state, 3),
+      (add_quest_note_from_sreg, "qst_agrippinus_quest", 2, "@Agrippinus is currently residing in his private villa.",0),
+      (enable_party, "p_agrippinus_quest_villa"),
+    ],
+    'Agrippinus is receiving guests at his private villa east of Aurelianorum.', journal_id=16, kind='lead')],
+  [anyone,"town_dweller_ask_rumor", [
+  (this_or_next|eq, "$current_town", "p_village_23"),
+  (this_or_next|eq, "$current_town", "p_village_70"),
+  (eq, "$current_town", "p_town_15"), #lutetia
+  (check_quest_active,"qst_agrippinus_quest"),
+  (quest_slot_eq,"qst_agrippinus_quest",slot_quest_current_state, 3),
+  ], "I've heard a rumor that Aegidius accused Agrippinus of treason. What a claim, I've heard that Agrippinus is rather angry about his demotion, but I'd doubt he would betray the empire.", "town_dweller_talk",important_discovery([
+      (check_quest_active, "qst_agrippinus_quest"),
+      (quest_slot_eq, "qst_agrippinus_quest", slot_quest_current_state, 3),
+    ], [
+      (quest_set_slot,"qst_agrippinus_quest",slot_quest_current_state, 4),
+      (add_quest_note_from_sreg, "qst_agrippinus_quest", 3, "@Agrippinus is rumored to be angry about his demotion by Majorian.",0),
+    ],
+    'Aegidius has accused Agrippinus of treason; his demotion is a subject of gossip.', journal_id=17, kind='lead')],
+  [anyone,"town_dweller_ask_rumor", [
+  (eq, "$current_town", "p_town_15"), #lutetia only
+  (check_quest_active,"qst_agrippinus_quest"),
+  (quest_slot_eq,"qst_agrippinus_quest",slot_quest_current_state, 4),
+  ], "There's been a man looking to hire former soldiers and mercenaries around here, but why should I care? I'm not a soldier or anything... You should talk to the domesticus about it, he may know more if you are interested.", "town_dweller_talk",important_discovery([
+      (check_quest_active, "qst_agrippinus_quest"),
+      (quest_slot_eq, "qst_agrippinus_quest", slot_quest_current_state, 4),
+    ], [
+      (quest_set_slot,"qst_agrippinus_quest",slot_quest_current_state, 5),
+      (add_quest_note_from_sreg, "qst_agrippinus_quest", 4, "@Someone has been sending couriers to recruit mercenaries. Speaking to the domesticus (guild master) may reveal more information.",0),
+    ],
+    'Someone is recruiting mercenaries in Lutetia; the domesticus may know more.', journal_id=18, kind='lead')],
   [anyone,"town_dweller_ask_rumor", [ #must be in noricum / raetia
   (this_or_next|eq, "$current_town", "p_village_6"),
   (this_or_next|eq, "$current_town", "p_village_11"),
@@ -50042,24 +50297,40 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (this_or_next|eq, "$current_town", "p_village_158"),
   (eq, "$current_town", "p_village_185"),
   (eq, "$g_severinus_quest" , 0),
-  ], "I've heard that a there is a monk named Severinus who is staying in the town of Asturis, along the Danube. Odd place for a monastic...", "town_dweller_talk",[(assign, "$g_severinus_quest", 1),(enable_party, "p_sq_asturis_1"),]], #will place him in castra regina, where the player can escort him through the region of noricum
+  ], "I've heard that a there is a monk named Severinus who is staying in the town of Asturis, along the Danube. Odd place for a monastic...", "town_dweller_talk",important_discovery([
+      (eq, '$g_severinus_quest', 0),
+    ], [
+      (assign, "$g_severinus_quest", 1),
+      (enable_party, "p_sq_asturis_1"),
+    ],
+    'Severinus: a wandering holy man is staying at Asturis.', journal_id=19, kind='rumour')], #will place him in castra regina, where the player can escort him through the region of noricum
 
   [anyone,"town_dweller_ask_rumor", [
   (eq, "$current_town", "p_village_150"),
   (eq, "$g_aurelian_hint" , 0),
-  ], "There's some crazy old man here in town that keeps rambling about some special armor he has.", "town_dweller_talk",[(assign, "$g_aurelian_hint", 1)]],
+  ], "There's some crazy old man here in town that keeps rambling about some special armor he has.", "town_dweller_talk",important_discovery([
+      (eq, '$g_aurelian_hint', 0),
+    ], [
+      (assign, "$g_aurelian_hint", 1),
+    ],
+    "Aurelian: an old man in Cularo speaks of an emperor's armour.", journal_id=20, kind='rumour')],
 
   [anyone,"town_dweller_ask_rumor", [ #settlement must be pagan
   (party_get_slot, ":religion_center", "$current_town", slot_center_religion),
   (eq, ":religion_center", slot_religion_paganism),
-  (le, "$g_wolf_quest" , 1),
+  (eq, "$g_wolf_quest" , 0),
   (faction_slot_eq, "fac_kingdom_17", slot_faction_state, sfs_active), #madsci this quest requires the langobards to be still be around
   ], "Ah, you've heard of the Cynocephali, have you? They're a mysterious lot. Fierce warriors, some say. They're said to possess the spirit of beasts, fighting like wild dogs on the battlefield. But mind you, these are just rumors, traveler. I wouldn't want to cross paths with such fierce fighters, that's for certain.", "town_dweller_talk_cynocephali_1",[]],
 
   [anyone|plyr,"town_dweller_talk_cynocephali_1", [], "Interesting, indeed. Do you know anyone who might have more information about them?", "town_dweller_talk_cynocephali_2",[]],
-  [anyone,"town_dweller_talk_cynocephali_2", [], "Well, if you're truly curious, you might want to seek out old Eadric, the priest who lives nearby. Folks say he has an ear for these sorts of tales and can spin a good yarn about the Cynocephali and their supposed abilities. Just be careful, though, some say delving too deep into their secrets might lead to more than you bargained for.", "town_dweller_talk_cynocephali_3",[]],
+  [anyone,"town_dweller_talk_cynocephali_2", [], "Well, if you're truly curious, you might want to seek out old Eadric, the priest who lives nearby. Folks say he has an ear for these sorts of tales and can spin a good yarn about the Cynocephali and their supposed abilities. Just be careful, though, some say delving too deep into their secrets might lead to more than you bargained for.", "town_dweller_talk_cynocephali_3",important_discovery([
+      (eq, "$g_wolf_quest", 0),
+    ], [
+      (assign, "$g_wolf_quest", 1),
+    ],
+    'Eadric may know more about the Cynocephali.', journal_id=21, kind='rumour')],
   [anyone|plyr,"town_dweller_talk_cynocephali_3", [], "Thank you for the advice. I'll look for this Eadric and see if he can shed some light on the matter.", "town_dweller_talk_cynocephali_4",[]],
-  [anyone,"town_dweller_talk_cynocephali_4", [], "Safe travels, traveler. And don't say I didn't warn you about them Cynocephali. May the gods protect you.", "town_dweller_talk",[(assign, "$g_wolf_quest", 1)]],
+  [anyone,"town_dweller_talk_cynocephali_4", [], "Safe travels, traveler. And don't say I didn't warn you about them Cynocephali. May the gods protect you.", "town_dweller_talk",[]],
 
   [anyone,"town_dweller_ask_rumor", [ #must be in greece
   (this_or_next|eq, "$current_town", "p_village_4"),
@@ -50070,7 +50341,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (this_or_next|eq, "$current_town", "p_village_250"),
   (eq, "$current_town", "p_town_7"),
   (eq, "$g_nero_quest" , 0),
-  ], "I've heard that there is some madman who is claiming to be Nero living out in Greece somewhere... What a crazy thing to hear!", "town_dweller_talk",[(assign, "$g_nero_quest", 1),(enable_party, "p_grove_of_nymphs")]],
+  ], "I've heard that there is some madman who is claiming to be Nero living out in Greece somewhere... What a crazy thing to hear!", "town_dweller_talk",important_discovery([
+      (eq, '$g_nero_quest', 0),
+    ], [
+      (assign, "$g_nero_quest", 1),
+      (enable_party, "p_grove_of_nymphs"),
+    ],
+    'A man claiming to be Nero has been seen in Greece.', journal_id=22, kind='rumour')],
 
   [anyone,"town_dweller_ask_rumor", [ #must be in n. egypt, palestine - new start for the holy lance quest
   (this_or_next|eq, "$current_town", "p_village_91"),
@@ -50082,42 +50359,20 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (this_or_next|eq, "$current_town", "p_town_21"),
   (eq, "$current_town", "p_town_22"),
   (eq, "$g_holy_lance_quest" , 0),
-  ], "There's a legend that the lance that pierced the side of Christ is hidden somewhere south of Jerusalem. What a tale!", "town_dweller_talk",[(assign, "$g_holy_lance_quest", 1),
-  (enable_party, "p_holy_lance_cave"),
-  ]],
+  ], "There's a legend that the lance that pierced the side of Christ is hidden somewhere south of Jerusalem. What a tale!", "town_dweller_talk",important_discovery([
+      (eq, '$g_holy_lance_quest', 0),
+    ], [
+      (assign, "$g_holy_lance_quest", 1),
+      (enable_party, "p_holy_lance_cave"),
+    ],
+    'The Holy Lance is said to be hidden south of Jerusalem.', journal_id=23, kind='rumour')],
 
   #agrippinus quest
-  [anyone,"town_dweller_ask_rumor", [
-  (this_or_next|eq, "$current_town", "p_village_23"),
-  (this_or_next|eq, "$current_town", "p_village_70"),
-  (eq, "$current_town", "p_town_15"), #lutetia
-  (check_quest_active,"qst_agrippinus_quest"),
-  (quest_slot_eq,"qst_agrippinus_quest",slot_quest_current_state, 2),
-  ], "I've heard that a very influential man around here, I think his name is... Agrippinus? Is currently hosting a lavish party at his private villa, east of Aurelianorum.", "town_dweller_talk",[
-  (quest_set_slot,"qst_agrippinus_quest",slot_quest_current_state, 3),
-  (add_quest_note_from_sreg, "qst_agrippinus_quest", 2, "@Agrippinus is currently residing in his private villa.",0),
-  (enable_party, "p_agrippinus_quest_villa"),
-  ]],
+  
 
-  [anyone,"town_dweller_ask_rumor", [
-  (this_or_next|eq, "$current_town", "p_village_23"),
-  (this_or_next|eq, "$current_town", "p_village_70"),
-  (eq, "$current_town", "p_town_15"), #lutetia
-  (check_quest_active,"qst_agrippinus_quest"),
-  (quest_slot_eq,"qst_agrippinus_quest",slot_quest_current_state, 3),
-  ], "I've heard a rumor that Aegidius accused Agrippinus of treason. What a claim, I've heard that Agrippinus is rather angry about his demotion, but I'd doubt he would betray the empire.", "town_dweller_talk",[
-  (quest_set_slot,"qst_agrippinus_quest",slot_quest_current_state, 4),
-  (add_quest_note_from_sreg, "qst_agrippinus_quest", 3, "@Agrippinus is rumored to be angry about his demotion by Majorian.",0),
-  ]],
+  
 
-  [anyone,"town_dweller_ask_rumor", [
-  (eq, "$current_town", "p_town_15"), #lutetia only
-  (check_quest_active,"qst_agrippinus_quest"),
-  (quest_slot_eq,"qst_agrippinus_quest",slot_quest_current_state, 4),
-  ], "There's been a man looking to hire former soldiers and mercenaries around here, but why should I care? I'm not a soldier or anything... You should talk to the domesticus about it, he may know more if you are interested.", "town_dweller_talk",[
-  (quest_set_slot,"qst_agrippinus_quest",slot_quest_current_state, 5),
-  (add_quest_note_from_sreg, "qst_agrippinus_quest", 4, "@Someone has been sending couriers to recruit mercenaries. Speaking to the domesticus (guild master) may reveal more information.",0),
-  ]],
+  
 
   [anyone,"town_dweller_ask_rumor", [
 (party_get_slot, ":culture", "$current_town", slot_center_culture),
@@ -50509,7 +50764,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_pagan_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_22_general_pagan", []],
   [trp_pagan_priest, "religion_explain_22_general_pagan", [], "We keep the customs of our ancestors, honour the sacred powers of our people and make offerings for protection and prosperity. The rites of one tribe are not necessarily those of another. It is best to speak with the priests of a particular people if you wish to learn their gods and stories.", "regular_member_talk", []],
   [trp_semitic_pagan_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_23_semitic", []],
-  [trp_semitic_pagan_priest, "religion_explain_23_semitic", [], "The tribes of Arabia honour the gods of their ancestors. Some seek the favour of Allat, al-Uzza or Manat; other peoples have different gods and sacred places. At sanctuaries we bring offerings, make vows and ask for protection on our journeys. Not every tribe follows the same rites, and many Arabs now follow the teachings of Christ or the God of Israel.", "regular_member_talk", []],
+  [trp_semitic_pagan_priest, "religion_explain_23_semitic", [], "The tribes of Arabia honour the gods of their ancestors. Some seek the favour of Allat, al-Uzza or Manat. "+"^^Other peoples have different gods and sacred places. At sanctuaries we bring offerings, make vows and ask for protection on our journeys. Not every tribe follows the same rites, and many Arabs now follow the teachings of Christ or the God of Israel.", "regular_member_talk", []],
   [trp_zoroastrian_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_24_zoroastrian", []],
   [trp_zoroastrian_priest, "religion_explain_24_zoroastrian", [], "We follow the teachings of Zarathustra and honour Ohrmazd, the Wise Lord. Truth and good order stand against the lies and destruction of Ahriman. Each person must choose good thoughts, good words and good deeds. We tend the sacred fire as a sign of purity and reverence, not as a god in itself, and seek to keep creation free from pollution.", "regular_member_talk", []],
   [trp_roman_pagan_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_25_general_roman", []],
@@ -50766,8 +51021,20 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone,"start", [(eq,"$talk_context",tc_party_encounter),
                     (gt,"$encountered_party_hostile",0),
                     (encountered_party_is_attacker),
+                    (str_store_string, s12, "@You have no chance against us. Surrender now or we will kill you all..."),
+                    (try_begin),
+                      (call_script, "script_cf_457_outlaw_context"),
+                      (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+                      (try_begin),
+                        (ge, reg0, 3),
+                        (str_store_string, s12, "@{s11} Speak your purpose before this comes to blows."),
+                      (else_try),
+                        (lt, reg0, 0),
+                        (str_store_string, s12, "@{s11} You are at our mercy. Speak quickly."),
+                      (try_end),
+                    (try_end),
                     ],
-   "You have no chance against us. Surrender now or we will kill you all...", "party_encounter_hostile_attacker",
+   "{s12}", "party_encounter_hostile_attacker",
    []],
    # [(try_begin),
       # (eq,"$g_encountered_party_template","pt_steppe_bandits"),
@@ -50785,8 +51052,14 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"start", [(eq,"$talk_context",tc_party_encounter),
                     (neg|encountered_party_is_attacker),
+                    (str_store_string, s12, "@What do you want?"),
+                    (try_begin),
+                      (call_script, "script_cf_457_outlaw_context"),
+                      (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+                      (neq, reg0, 0), (str_store_string, s12, "@{s11} What brings you here?"),
+                    (try_end),
                     ],
-   "What do you want?", "party_encounter_hostile_defender",
+   "{s12}", "party_encounter_hostile_defender",
    []],
 
   [anyone|plyr,"party_encounter_hostile_defender", [
@@ -51159,14 +51432,18 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_priscus, "priscus_talk_history_sword", [],
    "From what I learned, the story goes as is. A shepherd saw one of his heifers limping, and could not find a cause for the wound. He followed a trail of blood, and ran into a sword, which he figured had wounded his heifer. He dug it up, and brought it straight to Attila. Attila saw the sword, and believed it was a gift from Mars, giving him supremacy to conquer the world...", "priscus_talk_history_sword2", []],
   [trp_priscus, "priscus_talk_history_sword2", [],
-   "Other than that, I do not know much else about the whereabouts of the sword. You ought to ask someone else if the sword is what you are looking for. A former member of my embassy to Attila, Bigilas, our translator may know something about it. Unfortunately, due to a bad deal, he spent quite some time with the huns. Last I heard from him, he was in Thessalonika", "priscus_talk_history_sword3", [
-  (setup_quest_text, "qst_sword_of_mars"),
-  (str_store_string, s2, "@Attila's legendary sword was never buried with him. I ought to find more details about the sword so I can claim it for myself. Priscus claims his former member of the embassy to Attila, Bigilas may know about the whereabouts of the sword. He currently resides in Thessalonika."),
-  (assign, "$g_sword_of_mars", 1),
-  (call_script, "script_start_quest", "qst_sword_of_mars", "$g_talk_troop"),
-  (quest_set_slot,"qst_sword_of_mars", slot_quest_current_state, 1),
-  (add_troop_to_site, "trp_bigilas", "scn_town_7_tavern", 12),
-   ]],
+   "Other than that, I do not know much else about the whereabouts of the sword. You ought to ask someone else if the sword is what you are looking for. A former member of my embassy to Attila, Bigilas, our translator may know something about it. Unfortunately, due to a bad deal, he spent quite some time with the huns. Last I heard from him, he was in Thessalonika", "priscus_talk_history_sword3", important_discovery([
+      (eq, "$g_sword_of_mars", 0),
+      (neg|check_quest_active, "qst_sword_of_mars"),
+    ], [
+      (setup_quest_text, "qst_sword_of_mars"),
+      (str_store_string, s2, "@Attila's legendary sword was never buried with him. I ought to find more details about the sword so I can claim it for myself. Priscus claims his former member of the embassy to Attila, Bigilas may know about the whereabouts of the sword. He currently resides in Thessalonika."),
+      (assign, "$g_sword_of_mars", 1),
+      (call_script, "script_start_quest", "qst_sword_of_mars", "$g_talk_troop"),
+      (quest_set_slot,"qst_sword_of_mars", slot_quest_current_state, 1),
+      (add_troop_to_site, "trp_bigilas", "scn_town_7_tavern", 12),
+    ],
+    'Priscus suggests asking Bigilas in Thessalonika about the Sword of Mars.', journal_id=24, kind='lead')],
   [trp_priscus|plyr, "priscus_talk_history_sword3", [],
    "Thank you for the information.", "close_window", []],
 
@@ -51186,13 +51463,19 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_priscus, "priscus_talk_normal_song_3", [],
    "The various warriors that accompanied us chanted this beautiful song. Here, I'll write it down for you. Anything else you need?", "priscus_talk_normal_song_4", []],
   [trp_priscus|plyr, "priscus_talk_normal_song_4", [],
-   "Not right now. Thank you.", "close_window", [(quest_set_slot,"qst_song_of_attila", slot_quest_current_state, 2),]],
+   "Not right now. Thank you.", "close_window", important_discovery([
+      (check_quest_active, "qst_song_of_attila"),
+      (quest_slot_eq, "qst_song_of_attila", slot_quest_current_state, 1),
+    ], [
+      (quest_set_slot,"qst_song_of_attila", slot_quest_current_state, 2),
+    ],
+    'Priscus has provided the funeral song of Attila for Frumirus.', journal_id=25, kind='lead')],
 
   [trp_priscus|plyr, "priscus_talk_normal", [],
    "I didn't mean to bother you. Farewell.", "close_window", []],
 
   [trp_priscus, "priscus_talk_normal_history", [],
-   "Attila wielded a sword given to him by Mars. The story of how got it goes as; A shepherd saw one of his heifers limping, and could not find a cause for the wound. He followed a trail of blood, and ran into a sword, which he figured had wounded his heifer. He dug it up, and brought it straight to Attila. Attila saw the sword, and believed it was a gift from Mars, giving him supremacy to conquer the world...", "priscus_talk_normal_history2", []],
+   "Attila wielded a sword given to him by Mars. The story of how got it goes as; "+"^^A shepherd saw one of his heifers limping, and could not find a cause for the wound. He followed a trail of blood, and ran into a sword, which he figured had wounded his heifer. He dug it up, and brought it straight to Attila. Attila saw the sword, and believed it was a gift from Mars, giving him supremacy to conquer the world...", "priscus_talk_normal_history2", []],
   [trp_priscus, "priscus_talk_normal_history2", [],
    "He supposedly died of a nosebleed after the wedding to his final wife, Ildico. Some claim that she has killed him, while others stick with the claim that he died due to nosebleed. There is much more I can say about him, however I do not have the time.", "priscus_talk_normal_history3", []],
   [trp_priscus|plyr, "priscus_talk_normal_history3", [], #too lazy to do a full history lesson about attila lol
@@ -51230,19 +51513,23 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_bigilas, "start", [(check_quest_active,"qst_sword_of_mars"),
   (quest_slot_eq,"qst_sword_of_mars",slot_quest_current_state, 3),
   (main_party_has_troop, "trp_bigilas_son")],
-   "Ah, I see you have returned with my son, for that I am grateful. Now for your desired information.", "bigilas_talk_son_1", [
-   (remove_member_from_party, "trp_bigilas_son"),
-   ]],
+   "Ah, I see you have returned with my son, for that I am grateful. Now for your desired information.", "bigilas_talk_son_1", []],
   [trp_bigilas, "bigilas_talk_son_1", [],
    "I know the location of that bastard's court. Although it is abandoned now, there may be clues that could lead you to the sword. It is located between the lands of the Langobards and Gepids, in the plains.", "bigilas_talk_son_2", []],
   [trp_bigilas|plyr, "bigilas_talk_son_2", [],
-   "Thank you for the information, farewell", "close_window", [
-   (quest_set_slot,"qst_sword_of_mars", slot_quest_current_state, 4),
-   (remove_troop_from_site,"trp_bigilas","scn_town_7_tavern"),
-   (enable_party, "p_court_of_attila"),
-   (display_message, "str_quest_log_updated"),
-   (add_quest_note_from_sreg, "qst_sword_of_mars", 6, "@Although not knowing about the sword, Bigilas has shared the location of Attila's court. It is located between the lands of the Langobards and Gepids.",0),
-   ]],
+   "Thank you for the information, farewell", "close_window", important_discovery([
+      (check_quest_active, "qst_sword_of_mars"),
+      (quest_slot_eq, "qst_sword_of_mars", slot_quest_current_state, 3),
+      (main_party_has_troop, "trp_bigilas_son"),
+    ], [
+      (remove_member_from_party, "trp_bigilas_son"),
+      (quest_set_slot,"qst_sword_of_mars", slot_quest_current_state, 4),
+      (remove_troop_from_site,"trp_bigilas","scn_town_7_tavern"),
+      (enable_party, "p_court_of_attila"),
+      (display_message, "str_quest_log_updated"),
+      (add_quest_note_from_sreg, "qst_sword_of_mars", 6, "@Although not knowing about the sword, Bigilas has shared the location of Attila's court. It is located between the lands of the Langobards and Gepids.",0),
+    ],
+    "Bigilas has revealed the location of Attila's abandoned court.", journal_id=26, kind='lead')],
 
   [trp_bigilas, "start", [(check_quest_active,"qst_sword_of_mars"),(quest_slot_eq,"qst_sword_of_mars",slot_quest_current_state, 9),],
    "Ah yes, {playername}, fancy to see you here.", "bigilas_duel_talk_1", []],
@@ -51253,7 +51540,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_bigilas, "bigilas_duel_talk_3", [],
    "Years ago, I was greatly humiliated by Attila when I failed to give a bribe to Edeko, who was going to assassinate him. I was forced to live under Attila's watch while my son had to scrounge up the money to pay for my ransom.", "bigilas_duel_talk_4", []],
   [trp_bigilas, "bigilas_duel_talk_4", [],
-   "While I was stuck under that man's tyranny, I became infatuated by the idea of getting revenge against him, even after his pathetic death. When I heard that you were looking for it, I knew I must get my hands on it; both for its renown and for the symbolic purpose of my revenge against that bastard, the scourge of god.", "bigilas_duel_talk_5", []],
+   "While I was stuck under that man's tyranny, I became infatuated by the idea of getting revenge against him, even after his pathetic death. When I heard that you were looking for it, I knew I must get my hands on it! Both for its renown and for the symbolic purpose of my revenge against that bastard, the scourge of god.", "bigilas_duel_talk_5", []],
   [trp_bigilas, "bigilas_duel_talk_5", [],
    "Now nothing shall get in my way, including you. Prepare to die!", "close_window", [(assign,"$sword_found",1),]],
 
@@ -51273,12 +51560,15 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_greek_scythaboo, "greek_scythaboo_talk_intro_4", [],
    "Some say, at least from what I have heard, that she fled and is in hiding in lands that formerly were vassals of the huns, being the Langobards, Gepids, and the Goths lead by the Amali dynasty.", "greek_scythaboo_talk_intro_5", []],
   [trp_greek_scythaboo|plyr, "greek_scythaboo_talk_intro_5", [],
-   "Very well, I'll search around those areas for her. Thank you for the information.", "close_window", [
-   (quest_set_slot,"qst_sword_of_mars", slot_quest_current_state, 6),
-   #(add_troop_to_site, "trp_ildico", "scn_town_12_tavern", 12), #Napoca
-   (display_message, "str_quest_log_updated"),
-   (add_quest_note_from_sreg, "qst_sword_of_mars", 7, "@An old merchant living in the ruins of Attila's court has pointed to Ildico, the last wife of Attila, as having knowledge of the exact location of the sword. He claims she resides either in the lands of the Gepids, Langobards and Amali Goths.",0),
-   ]],
+   "Very well, I'll search around those areas for her. Thank you for the information.", "close_window", important_discovery([
+      (check_quest_active, "qst_sword_of_mars"),
+      (quest_slot_eq, "qst_sword_of_mars", slot_quest_current_state, 4),
+    ], [
+      (quest_set_slot,"qst_sword_of_mars", slot_quest_current_state, 6),
+      (display_message, "str_quest_log_updated"),
+      (add_quest_note_from_sreg, "qst_sword_of_mars", 7, "@An old merchant living in the ruins of Attila's court has pointed to Ildico, the last wife of Attila, as having knowledge of the exact location of the sword. He claims she resides either in the lands of the Gepids, Langobards and Amali Goths.",0),
+    ],
+    "A former merchant at Attila's court suggests seeking Ildico in the lands of the Gepids, Langobards or Amali Goths.", journal_id=27, kind='lead')],
 
   #not related to the quest
   #allows the player to learn a bunch of fun historical stuff, and complete a side quest (without quest markers)
@@ -51317,10 +51607,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_greek_scythaboo, "greek_scythaboo_talk_home_1", [],
    "The ruins of my home sit along the Danube, south of Singidunum. It was once quite the important city... If you're going there, could you find and return something for me?", "greek_scythaboo_talk_home_2", []],
   [trp_greek_scythaboo, "greek_scythaboo_talk_home_2", [],
-   "I am looking for an old ring of mine. It was my fathers, during the siege, fearing the worst I hid it. Last I remember, it was next to an old temple, in a box in some bushes. I wish to have it to remind me of my old home. If you can find it, I would be most grateful.", "greek_scythaboo_talk_start_1", [
-  (enable_party, "p_ruins_1"),
-  (assign, "$viminacium", 2),
-  ]],
+   "I am looking for an old ring of mine. It was my fathers, during the siege, fearing the worst I hid it. Last I remember, it was next to an old temple, in a box in some bushes. I wish to have it to remind me of my old home. If you can find it, I would be most grateful.", "greek_scythaboo_talk_start_1", important_discovery([
+      (eq, "$viminacium", 1),
+    ], [
+      (enable_party, "p_ruins_1"),
+      (assign, "$viminacium", 2),
+    ],
+    'The ruins of Viminacium lie along the Danube, south of Singidunum.', journal_id=28, kind='lead')],
 
   [trp_greek_scythaboo|plyr, "greek_scythaboo_talk_start_1", [(player_has_item,"itm_heirloom")],
    "I found the ring you asked me about.", "greek_scythaboo_talk_home_quest_1", []],
@@ -51375,15 +51668,17 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_ildico, "ildico_talk_sword2", [],
    "When I fled Attila's palace, I hid the sword in a grove not far from Sirmium. There, I hoped no one would find it. Since I have no use for it, as I am no warrior, take it. However, beware the sons of Attila may not like that a stranger now carries their father's legendary sword...", "ildico_talk_sword3", []],
   [trp_ildico|plyr, "ildico_talk_sword3", [],
-   "Thank you for telling me the location of the sword.", "close_window", [
-   (quest_set_slot,"qst_sword_of_mars", slot_quest_current_state, 9),
-   (add_xp_as_reward, 850),
-   (enable_party, "p_attila_sword_location"),
-   (display_message, "str_quest_log_updated"),
-   (str_store_party_name_link, s3, "p_town_10"),
-   (add_quest_note_from_sreg, "qst_sword_of_mars", 9, "@Ildico has given me the location of the sword. She claims that it is hidden in a grove outside of {s3}.",0),
-  #now for the good old conditions that I will do later
-   ]],
+   "Thank you for telling me the location of the sword.", "close_window", important_discovery([
+      (check_quest_active, "qst_sword_of_mars"),
+      (quest_slot_eq, "qst_sword_of_mars", slot_quest_current_state, 8),
+    ], [
+      (quest_set_slot,"qst_sword_of_mars", slot_quest_current_state, 9),
+      (enable_party, "p_attila_sword_location"),
+      (display_message, "str_quest_log_updated"),
+      (str_store_party_name_link, s3, "p_town_10"),
+      (add_quest_note_from_sreg, "qst_sword_of_mars", 9, "@Ildico has given me the location of the sword. She claims that it is hidden in a grove outside of {s3}.",0),
+    ],
+    'Ildico has revealed where she hid the Sword of Mars.', journal_id=29, kind='lead', xp=850)],
 
   [trp_ildico, "start", [],
    "Yes? What do you need?", "ildico_talk_normal", []],
@@ -51468,7 +51763,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
                     (quest_set_slot, "qst_sword_of_mars", slot_quest_current_state, 3),
                     (assign, "$g_leave_encounter",1)
                    ]],
-  [trp_bigilas_son,"start", [], "Can I join your party now?", "attilas_bastard_son_liberated_map",[]],
+  
 
   [trp_wayland, "start", [],
    "Greetings. I am Wayland, well known and legendary smith. What may I get you?", "wayland_1", []],
@@ -51671,7 +51966,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   #roman pagan quest npcs
-  [trp_roman_pagan_quest_npc_1, "start", [(eq, "$g_talk_troop_met", 0),(check_quest_active,"qst_roman_pagan_quest")],
+  [trp_roman_pagan_quest_npc_1, "start", [(check_quest_active,"qst_roman_pagan_quest"),(quest_slot_eq,"qst_roman_pagan_quest",slot_quest_current_state, 1)],
    "Hello there. What do you need?", "roman_pagan_quest_npc_1_talk", []],
 
   [trp_roman_pagan_quest_npc_1|plyr, "roman_pagan_quest_npc_1_talk", [],
@@ -51719,8 +52014,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (change_screen_mission),
    ]],
 
-  [trp_proclus, "start", [(eq, "$g_talk_troop_met", 0),
-  (check_quest_active,"qst_roman_pagan_quest"),
+  [trp_proclus, "start", [(check_quest_active,"qst_roman_pagan_quest"),
   (quest_slot_eq,"qst_roman_pagan_quest",slot_quest_current_state, 2), ],
    "Greetings, I am Proclus. You are?", "proclus_talk_quest", []],
 
@@ -51731,7 +52025,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Ah yes, my little dilemma...", "proclus_talk_quest3", []],
 
   [trp_proclus, "proclus_talk_quest3", [],
-   "Religious tension in Alexandria have been high, and it does not help that the empire is not so kind to us pagans anymore. Much of this religious tension between the two groups of Christians tends to spill over to us. Recently, myself and my students have been threatened by bands of zealots who wish to purge the city of us.", "proclus_talk_quest4", []],
+   "Religious tensions in Alexandria have been high, and it does not help that the empire is not so kind to us pagans anymore. Much of this religious tension between the two groups of Christians tends to spill over to us. Recently, my students and I have been threatened by bands of zealots who wish to purge the city of us.", "proclus_talk_quest4", []],
 
   [trp_proclus, "proclus_talk_quest4", [],
    "These groups of zealots tend to threaten us every few days, and quite frankly I have had enough of it.", "proclus_talk_quest5", []],
@@ -51760,10 +52054,10 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 15),
    ]],
 
-  [trp_proclus, "start", [(eq, "$g_talk_troop_met", 1),], #already has met the player
+  [trp_proclus, "start", [], # normal dialogue after quest-specific branches
    "Yes, {playername}?", "proclus_talk_met", []],
 
-  [trp_proclus|plyr, "proclus_talk_met", [(quest_slot_eq,"qst_roman_pagan_quest",slot_quest_current_state, 3),],
+  [trp_proclus|plyr, "proclus_talk_met", [(check_quest_active,"qst_roman_pagan_quest"),(quest_slot_eq,"qst_roman_pagan_quest",slot_quest_current_state, 3),],
    "I am ready.", "proclus_talk_quest_battle", []],
 
   [trp_proclus, "proclus_talk_quest_battle", [],
@@ -51868,7 +52162,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
 
   #mithraist cult
-  [trp_mithraist_iniate, "start", [(eq, "$g_talk_troop_met", 0),(check_quest_active,"qst_mithras_quest"),(quest_slot_eq,"qst_mithras_quest",slot_quest_current_state, 1)],
+  [trp_mithraist_iniate, "start", [(check_quest_active,"qst_mithras_quest"),(quest_slot_eq,"qst_mithras_quest",slot_quest_current_state, 1)],
    "Hello there. What do you need?", "mithraist_iniate_talk", []],
 
   [trp_mithraist_iniate|plyr, "mithraist_iniate_talk", [],
@@ -51920,7 +52214,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_mithras_cultist, "start", [(troop_is_hero, "$g_talk_troop")],
    "Yes?", "close_window", []],
 
-  [trp_mithraist_leader, "start", [(eq, "$g_talk_troop_met", 0),(check_quest_active,"qst_mithras_quest"),(quest_slot_eq,"qst_mithras_quest",slot_quest_current_state, 2)],
+  [trp_mithraist_leader, "start", [(check_quest_active,"qst_mithras_quest"),(quest_slot_eq,"qst_mithras_quest",slot_quest_current_state, 2)], # allow the player to resume an interrupted audience
    "Greetings, {playername}. I've been expecting you.", "mithraist_leader_intro", []],
 
   [trp_mithraist_leader|plyr, "mithraist_leader_intro", [],
@@ -51942,13 +52236,17 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Its just north of Mediolanum. If you do return with the relics, I have a special reward for you...", "mithraist_leader_intro7", []],
 
   [trp_mithraist_leader|plyr, "mithraist_leader_intro7", [],
-   "Very well, I will return with the relics.", "close_window", [
-  (quest_set_slot,"qst_mithras_quest", slot_quest_current_state, 3),
-  (display_message, "str_quest_log_updated"),
-  (str_store_party_name_link, s3, "p_castle_37"),
-  (add_quest_note_from_sreg, "qst_mithras_quest", 5, "@The Pater of the Mitharist cult in Rome has requested me to look for an abandoned antrum and look for any relics to be used in the mithraic mysteries. He said it should be north of {s3}.",0),
-  (enable_party, "p_abandoned_mithraic_temple"),
-   ]],
+   "Very well, I will return with the relics.", "close_window", important_discovery([
+      (check_quest_active, "qst_mithras_quest"),
+      (quest_slot_eq, "qst_mithras_quest", slot_quest_current_state, 2),
+    ], [
+      (quest_set_slot,"qst_mithras_quest", slot_quest_current_state, 3),
+      (display_message, "str_quest_log_updated"),
+      (str_store_party_name_link, s3, "p_castle_37"),
+      (add_quest_note_from_sreg, "qst_mithras_quest", 5, "@The Pater of the Mitharist cult in Rome has requested me to look for an abandoned antrum and look for any relics to be used in the mithraic mysteries. He said it should be north of {s3}.",0),
+      (enable_party, "p_abandoned_mithraic_temple"),
+    ],
+    'The Pater has revealed the abandoned Mithraic temple north of Mediolanum.', journal_id=30, kind='lead')],
 
   [trp_mithraist_leader, "start", [(eq, "$g_talk_troop_met", 1),], #already has met the player
    "Yes, {playername}?", "mithraist_leader_talk_met", []],
@@ -52182,15 +52480,108 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_pilos_cultist|plyr, "pilos_cultist_talk_1", [],
    "I do not need a man of faith right now, farewell.", "close_window", []],
 
+  # Bread for the Faithful - a summons and a voluntary relief errand.
+  [trp_chal_bishop_rome_1, "start", [
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 1),
+    (store_faction_of_party, ":owner", "p_town_8"),
+    (eq, ":owner", "fac_kingdom_1"),
+  ], "Ah, you received my letter. Thank you for coming. I have asked for you because the matter before me needs someone who can speak to soldiers as readily as to the people of this city.", "457_bread_audience", []],
+  [anyone, "457_bread_audience", [],
+    "Families have sought the protection of our churches after losing their homes. A merchant promised us grain for their bread, but neither the man nor his wagons has arrived. Ask the goods merchant here in Roma if he has heard word of the consignment. ^^If the grain cannot be recovered, six sacks purchased elsewhere would see us through. I cannot turn away the hungry who have come to us.", "457_bread_offer", []],
+  [anyone|plyr, "457_bread_offer", [], "I will see that the people receive their bread.", "457_bread_accept", []],
+  [anyone, "457_bread_accept", [],
+    "You have my thanks. Begin with the goods merchant. If the consignment cannot be recovered, any six sacks of grain will serve just as well. Ask the merchants of Roma or the villages and towns nearby. ^^There is no need to bring me the original grain. Come back to me when you have found a remedy.", "chalcedonian_bishop_talk", [
+      (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_current_state, 2),
+      (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_target_item, "itm_grain"),
+      (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_target_amount, 6),
+      (add_quest_note_from_sreg, "qst_bread_for_the_faithful", 4, "@Pope Leo needs grain for refugees in Roma. Speak to the goods merchant in Roma about the missing consignment, or buy six sacks of grain at a market in Roma or another settlement and bring them to Pope Leo yourself. You may ask Leo for advice again if needed.", 0),
+    ]],
+  [anyone|plyr, "457_bread_offer", [], "I must consider whether I can help.", "chalcedonian_bishop_talk", []],
+  [anyone|plyr, "457_bread_offer", [], "Forgive me, but I cannot undertake this errand.", "457_bread_decline", []],
+  [anyone, "457_bread_decline", [], "Then I shall seek help elsewhere. Go in peace.", "chalcedonian_bishop_talk", [
+    (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_current_state, 5),
+    (call_script, "script_cancel_quest", "qst_bread_for_the_faithful"),
+  ]],
+  [anyone|plyr, "chalcedonian_bishop_talk", [
+    (eq, "$g_talk_troop", "trp_chal_bishop_rome_1"),
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 1),
+  ], "About the letter you sent me...", "457_bread_audience", []],
+  [anyone|plyr, "chalcedonian_bishop_talk", [
+    (eq, "$g_talk_troop", "trp_chal_bishop_rome_1"),
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (this_or_next|quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 2),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 8),
+  ], "What would you advise me to do about the grain, Holy Father?", "457_bread_advice", []],
+  [anyone, "457_bread_advice", [
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 2),
+  ], "Speak to the goods merchant here in Roma. He may know what happened to the wagons. If you would rather not pursue the missing consignment, bring me six sacks of grain from any market. Either will feed the families entrusted to us.", "chalcedonian_bishop_talk", []],
+  [anyone, "457_bread_advice", [
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 8),
+  ], "Speak to Comes Burco if you can find him. Ask the other Roman lords where he is if you do not know. Appeal to his judgment, or offer to help provision his soldiers if you have the means. Should he be unwilling or beyond your reach, six sacks of grain from any market will suffice. Bring them to me here.", "chalcedonian_bishop_talk", []],
+  [anyone|plyr, "chalcedonian_bishop_talk", [
+    (eq, "$g_talk_troop", "trp_chal_bishop_rome_1"),
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (this_or_next|quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 2),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 8),
+    (store_item_kind_count, ":grain", "itm_grain", "trp_player"),
+    (ge, ":grain", 6),
+  ], "I have brought six sacks of grain for the refugees.", "457_bread_grain_delivered", [
+    (troop_remove_items, "trp_player", "itm_grain", 6),
+    (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_current_state, 7),
+    (add_quest_note_from_sreg, "qst_bread_for_the_faithful", 4, "@You delivered six sacks of grain to Pope Leo. Speak to him to conclude the errand.", 0),
+  ]],
+  [anyone, "457_bread_grain_delivered", [],
+    "My servants will see that it reaches the bakers. You have done a kindness to people who have little with which to repay you.", "457_bread_complete", []],
+  [anyone|plyr, "chalcedonian_bishop_talk", [
+    (eq, "$g_talk_troop", "trp_chal_bishop_rome_1"),
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 3),
+  ], "Burco has given his word that the grain will be released.", "457_bread_release_delivered", []],
+  [anyone, "457_bread_release_delivered", [],
+    "Then let us thank God that reason has prevailed. I shall send the deacons to receive the grain. It is a good thing when the army and the church remember that they serve the same people.", "457_bread_complete", []],
+  [anyone|plyr, "chalcedonian_bishop_talk", [
+    (eq, "$g_talk_troop", "trp_chal_bishop_rome_1"),
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 7),
+  ], "About the grain I delivered...", "457_bread_complete", []],
+  [anyone, "457_bread_complete", [
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (this_or_next|quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 3),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 7),
+  ], "Please accept this small sum for your expenses, and my thanks. The Empire needs people of good conscience who can deal with its officers. I commend you to the officers of the Augustus, should you wish to seek further service under Roman banners. May God keep you.", "chalcedonian_bishop_talk", [
+    # Mark terminal before rewards; the invitation cannot be sent again.
+    (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_current_state, 4),
+    (troop_add_gold, "trp_player", 600),
+    (add_xp_as_reward, 350),
+    (call_script, "script_change_troop_renown", "trp_player", 5),
+    (call_script, "script_change_player_honor", 2),
+    (troop_get_slot, ":faith", "trp_player", slot_troop_religion),
+    (try_begin),
+      (is_between, ":faith", slot_religion_christian_chalcedonian, slot_religion_paganism),
+      (call_script, "script_change_player_piety", 3),
+    (try_end),
+    (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 3),
+    (call_script, "script_succeed_quest", "qst_bread_for_the_faithful"),
+    (call_script, "script_end_quest", "qst_bread_for_the_faithful"),
+  ]],
+  [anyone|plyr, "chalcedonian_bishop_talk", [
+    (eq, "$g_talk_troop", "trp_chal_bishop_rome_1"),
+    (check_quest_active, "qst_bread_for_the_faithful"),
+    (this_or_next|quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 2),
+    (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 8),
+  ], "I am afraid I can no longer help with the grain.", "457_bread_decline", []],
+
   [anyone, "start", [(is_between, "$g_talk_troop", "trp_chal_bishop_jerusalem_1", "trp_chalcedonian_bishops_end"),],
    "Good day, {sir/madam}. What do you need?", "chalcedonian_bishop_talk", []], #opening
 
   [anyone|plyr, "chalcedonian_bishop_talk", [(eq, "$g_talk_troop", "trp_hydatius")],
    "Well met, who are you, man of God?", "hydatius_history_talk_1", []],
   [anyone, "hydatius_history_talk_1", [],
-   "My name is Hydatius and I am the Bishop of Aquae Flaviae, you see me here in the palace because I came to discuss with the local Suebi leader about the faithful of my church. Us, Romans, now suffer under the claws of these invaders from Germania and yet we have to learn to coexist with them.", "hydatius_history_talk_2", []],
+   "My name is Hydatius and I am the Bishop of Aquae Flaviae, you see me here in the palace because I came to discuss with the local Suebi leader about the faithful of my church. We Romans now suffer under the claws of these invaders from Germania and yet we have to learn to coexist with them.", "hydatius_history_talk_2", []],
   [anyone|plyr, "hydatius_history_talk_2", [],
-   "We are in the domains of the Suebi here, you'll better learn to respect your new masters.", "hydatius_history_talk_1_1", []],
+   "We are in the domains of the Suebi here. You had better learn to respect your new masters.", "hydatius_history_talk_1_1", []],
   [anyone|plyr, "hydatius_history_talk_2", [],
    "The Empire lost control of these lands time ago, I heard. However, I know the new Emperor, Majorian, is willing to restore it to its former glory.", "hydatius_history_talk_2_1", []],
 
@@ -52218,12 +52609,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr, "chalcedonian_bishop_talk", [(eq, "$g_talk_troop", "trp_hydatius"),(neg|check_quest_active,"qst_bagadua_quest"),(neq, "$basilius_talked_about", 1),],
    "Do you have any tasks for me?", "hydatius_bagadua_quest_1", []],
   [anyone, "hydatius_bagadua_quest_1", [],
-   "Yes, there has been a pesky bandit by the name of Basilius who is rumored to still be around here in Hispania. He was a self proclaimed 'king' of the bagaudae, and for years would pillage the countryside. However, he was defeated and eventually went into hiding. I fear he may be preparing to go out and pillage again, so I have been hiring mercenaries to hunt him down since he poses a threat to the... fragile stability here.", "hydatius_bagadua_quest_2", []],
+   "Yes, there has been a pesky bandit by the name of Basilius who is rumored to still be around here in Hispania. He was a self-proclaimed 'king' of the Bagaudae, and for years would pillage the countryside. However, he was defeated and eventually went into hiding. I fear he may be preparing to go out and pillage again, so I have been hiring mercenaries to hunt him down since he poses a threat to the... fragile stability here.", "hydatius_bagadua_quest_2", []],
 
   [anyone|plyr, "hydatius_bagadua_quest_2", [(neg|check_quest_active,"qst_bagadua_quest"),(eq, "$abandoned_silver_mine", 2)],
    "Oh, I know of the man you are hunting down. Luckily for you, I have killed him.", "hydatius_bagadua_c_1", []],
   [anyone, "hydatius_bagadua_c_1", [],
-   "You are quite the effective hire; I haven't even discussed payment and Basilius is already dead. For that, I'll throw in a few extra siliquae. Thank you and God bless. Now be off, I have important work to do.", "close_window", [
+   "You are quite the effective hire! I haven't even discussed payment and Basilius is already dead. For that, I'll throw in a few extra siliquae. Thank you and God bless. Now be off, I have important work to do.", "close_window", [
    (troop_add_gold, "trp_player", 1000),
    (call_script, "script_change_player_honor", 2),
    (call_script, "script_change_troop_renown", "trp_player", 10),
@@ -52239,12 +52630,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    (add_xp_as_reward, 300),
 (assign, "$basilius_talked_about", 1),
    ]],
-  [anyone|plyr, "hydatius_bagadua_quest_2", [],
-   "Ah, a so called 'king' of the bagaudae? Very well, I will help hunt down this brigand.", "hydatius_bagadua_quest_3", []],
+  [anyone|plyr, "hydatius_bagadua_quest_2", [(eq, "$abandoned_silver_mine", 0)],
+   "Ah, a so-called 'king' of the Bagaudae? Very well, I will help hunt down this brigand.", "hydatius_bagadua_quest_3", []],
   [anyone, "hydatius_bagadua_quest_3", [],
    "I figure Basilius is most likely hiding somewhere in northern Hispania. He is a strong warrior, so be prepared for a fight if you do encounter him. Once you dispose of him, return and I will give you your reward.", "close_window", [
    (setup_quest_text, "qst_bagadua_quest"),
-   (str_store_string, s2, "@Hydatius has hired you to hunt down a leader of the bagaudae, a certain Basilius. He is alleged to be hiding somewhere in northern Hispania."),
+   (str_store_string, s2, "@Hydatius has hired you to hunt down a leader of the Bagaudae, a certain Basilius. He is alleged to be hiding somewhere in northern Hispania."),
    (call_script, "script_start_quest", "qst_bagadua_quest", "$g_talk_troop"),
    (quest_set_slot,"qst_bagadua_quest", slot_quest_current_state, 1),
 (assign, "$basilius_talked_about", 1),
@@ -52253,7 +52644,21 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "I have no interest in tracking irrelevant bandits, farewell.", "close_window", []],
 
   [anyone|plyr, "chalcedonian_bishop_talk", [(eq, "$g_talk_troop", "trp_hydatius"),(check_quest_active,"qst_bagadua_quest")],
-   "About Basilius...", "hydatius_bagadua_1", []],
+   "About Basilius...", "hydatius_bagadua_1", [
+    # Old saves may have accepted the hunt after resolving the mine.
+    (try_begin),
+      (neg|check_quest_failed, "qst_bagadua_quest"),
+      (neg|check_quest_succeeded, "qst_bagadua_quest"),
+      (try_begin),
+        (eq, "$abandoned_silver_mine", 2),
+        (quest_set_slot, "qst_bagadua_quest", slot_quest_current_state, 3),
+        (call_script, "script_succeed_quest", "qst_bagadua_quest"),
+      (else_try),
+        (eq, "$abandoned_silver_mine", 1),
+        (call_script, "script_fail_quest", "qst_bagadua_quest"),
+      (try_end),
+    (try_end),
+   ]],
   [anyone, "hydatius_bagadua_1", [],
    "Do you have any news on your search for Basilius?", "hydatius_bagadua_2", []],
 
@@ -52292,7 +52697,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   [anyone|plyr, "chalcedonian_bishop_talk", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I accept the council of Chalcedon and wish to come in communion with your church.", "chalcedonian_bishop_talk_convert_1", [
+   "I accept the Council of Chalcedon. Receive me into your church.", "chalcedonian_bishop_talk_convert_1", [
           (assign, "$g_player_faith", 0),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_chalcedonian),
@@ -52389,7 +52794,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone, "start", [(is_between, "$g_talk_troop", "trp_mia_bishop_alexandria_1", "trp_mia_bishops_end"),],
    "Good day, {sir/madam}. What do you need?", "miaphysite_talk_1", []], #opening
   [anyone|plyr, "miaphysite_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I reject the council of Chalcedon, and wish to commune with your church.", "miaphysite_talk_convert_1", [
+   "I embrace the Miaphysite faith. Receive me into your church.", "miaphysite_talk_convert_1", [
           (assign, "$g_player_faith", 2),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_miaphysite),
@@ -52476,7 +52881,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr, "arian_bishop_talk_1", [], "Can you tell me about your religion?", "religion_explain_2_arian", []],
   [anyone, "religion_explain_2_arian", [], "We worship the Father, the one God without beginning, and honour his only-begotten Son, our Lord Jesus Christ, through whom all things were made. We confess the Son to be like the Father according to the Scriptures, but do not say that they are of one substance. In this we differ from the bishops who uphold Nicaea. We too baptise, pray and partake of the holy mysteries.", "arian_bishop_talk_1", []],
   [anyone|plyr, "arian_bishop_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I reject the council of Nicaea, and wish to commune with your church.", "arian_bishop_talk_convert_1", [
+   "I embrace the Arian faith. Receive me into your church.", "arian_bishop_talk_convert_1", [
           (assign, "$g_player_faith", 1),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_arian), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_arian),
@@ -52558,7 +52963,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone, "start", [(is_between, "$g_talk_troop", "trp_nes_bishop_ctesiphon_1", "trp_nes_bishops_end"),],
    "Good day, {sir/madam}. What do you need?", "nestorian_talk_1", []], #opening
   [anyone|plyr, "nestorian_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I reject the council of Ephesus, and uphold the teachings of Nestorius, and wish to commune with your church.", "nestorian_talk_convert_1", [
+   "I accept the teachings of Nestorius. Receive me into your church.", "nestorian_talk_convert_1", [
           (assign, "$g_player_faith", 3),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_nestorian), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_nestorian),
@@ -52735,7 +53140,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_diocletian|plyr, "diocletian_talk_normal", [],
    "I didn't mean to bother you. Farewell.", "close_window", []],
 
-  [trp_german_bard, "start", [(eq, "$g_talk_troop_met", 0),],
+  [trp_german_bard, "start", [(neg|check_quest_active,"qst_song_of_attila"),(neg|check_quest_concluded,"qst_song_of_attila"),(quest_slot_eq,"qst_song_of_attila",slot_quest_current_state, 0)],
    "Hello there. You seem like the travelling sort, can I ask you a question?", "german_bard_talk_1", []],
   [trp_german_bard|plyr, "german_bard_talk_1", [],
    "Yes, what do you need?", "german_bard_talk_2", []],
@@ -52760,7 +53165,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_german_bard, "german_bard_talk_finish_1", [],
    "Really? What is it?.", "german_bard_talk_finish_2", []],
   [trp_german_bard|plyr, "german_bard_talk_finish_2", [],
-   "It goes like this; The chief of the Huns, King Attila, born of his sire Mundiuch, lord of bravest tribes, sole possessor of the Scythian and German realms - powers unknown before - captured cities and terrified both empires of the Roman world and, appeased by their prayers, took annual tribute to save the rest from plunder. And when he had accomplished all this by the favor of fortune, he fell not by wound of the foe, nor by treachery of friends, but in the midst of his nation at peace, happy in his joy and without sense of pain. Who can rate this as death, when none believes it calls for vengeance?", "german_bard_talk_finish_3", []],
+   "It goes like this; "+"^^The chief of the Huns, King Attila, born of his sire Mundiuch, lord of bravest tribes, sole possessor of the Scythian and German realms - powers unknown before - captured cities and terrified both empires of the Roman world and, appeased by their prayers, took annual tribute to save the rest from plunder. And when he had accomplished all this by the favor of fortune, he fell not by wound of the foe, nor by treachery of friends, but in the midst of his nation at peace, happy in his joy and without sense of pain. Who can rate this as death, when none believes it calls for vengeance?", "german_bard_talk_finish_3", []],
   [trp_german_bard, "german_bard_talk_finish_3", [],
    "Oh, thank you so much. Here take this, for your troubles.", "close_window", [
    (add_xp_as_reward, 600),
@@ -52790,14 +53195,14 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Who the hell are you? If you're not here to join my band, then get the hell out of my face or I'll gut you like a fish...", "bagaudae_king_talk_1", []],
 
   [trp_bagaudae_king|plyr, "bagaudae_king_talk_1", [],
-   "Who and what are the bagaudae?", "bagaudae_king_talk_history_1", []],
+   "Who and what are the Bagaudae?", "bagaudae_king_talk_history_1", []],
   [trp_bagaudae_king, "bagaudae_king_talk_history_1", [],
-   "We are farmers, laborers and former soldiers who have rebelled against the grinding taxation and oppressive nature of the Romans and their subjects. The rich landowning class, with their harshness and greed, drive many of their subjects; slave or servant to my cause. How can the empire itself be so corrupt that simple farmers must turn to the sword as their only means of survival? For their sake, I lead them in rebellion so that they may gain their freedom.", "bagaudae_king_talk_history_2", []],
+   "We are farmers, laborers and former soldiers who have rebelled against the grinding taxation and oppressive nature of the Romans and their subjects. The rich landowning class, with their harshness and greed, drive many of their subjects -- slave or servant -- to my cause. "+"^^How can the empire itself be so corrupt that simple farmers must turn to the sword as their only means of survival? For their sake, I lead them in rebellion so that they may gain their freedom.", "bagaudae_king_talk_history_2", []],
   [trp_bagaudae_king, "bagaudae_king_talk_history_2", [],
-   "Although we, the bagaudae are not united under one common banner, we all share one common goal. I carry on the legacy of our leaders before me, in which we have had many successes in the past centuries, however the fight is not over.", "bagaudae_king_talk_history_2", []],
+   "Although we, the Bagaudae are not united under one common banner, we all share one common goal. I carry on the legacy of our leaders before me, in which we have had many successes in the past centuries, however the fight is not over.", "bagaudae_king_talk_history_2", []],
 
   [trp_bagaudae_king|plyr, "bagaudae_king_talk_history_2", [],
-   "You are nothing more than bandits and thieves, you claim to fight for freedom yet plunder the countryside; destroying the lands of wealth of those you claim to protect.", "bagaudae_king_talk_history_3", []],
+   "You are nothing more than bandits and thieves! You claim to fight for freedom yet plunder the countryside, destroying the lands of wealth of those you claim to protect.", "bagaudae_king_talk_history_3", []],
   [trp_bagaudae_king, "bagaudae_king_talk_history_3", [],
    "Watch your tongue stranger, or I'll cut it out. You have no sympathies or understanding of our struggles, you filthy pig.", "close_window", []],
   [trp_bagaudae_king|plyr, "bagaudae_king_talk_history_2", [],
@@ -52830,22 +53235,19 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Yes?", "close_window", []],
 
 #nero in rome?
-[trp_nero_larper, "start", [
-(neg|check_quest_active,"qst_nero_larper_quest"),
-(eq, "$talk_context", tc_town_talk),
-(this_or_next|eq, "$current_town", "p_town_8"),
-(eq, "$g_nero_quest", 3),
-        (try_begin),
-          (agent_get_item_slot, ":item_no", "$g_talk_agent", ek_item_1),
-          (neq, ":item_no", "itm_nero_lyre"),
-          (agent_equip_item, "$g_talk_agent", "itm_nero_lyre"),
-	  (agent_set_wielded_item, "$g_talk_agent", "itm_nero_lyre"),
+[trp_nero_larper, "nero_rome_song_request", [],
+   "Here, let me sing you a beautiful song!", "nero_in_rome_3", [(try_begin),
+          (ge, "$g_talk_agent", 0),
+          (try_begin),
+            (agent_get_item_slot, ":item_no", "$g_talk_agent", ek_item_1),
+            (neq, ":item_no", "itm_nero_lyre"),
+            (agent_equip_item, "$g_talk_agent", "itm_nero_lyre"),
+          (try_end),
+          (agent_set_wielded_item, "$g_talk_agent", "itm_nero_lyre"),
         (agent_set_stand_animation, "$g_talk_agent", "anim_lyre_standing"),
         (agent_set_animation, "$g_talk_agent", "anim_lyre_standing"),
         (agent_play_sound,"$g_talk_agent","snd_dedal_tavern_lyre"),
-        (try_end),
-],
-   "Here, let me sing you a beautiful song!", "nero_in_rome_3", []],
+        (try_end)]],
   [trp_nero_larper, "nero_in_rome_3", [],
     "O radiant son of Leto, Ruler of Tenedos, Chios, Chrysos,^"+
     "Are you, he who, having in his care^"+
@@ -52872,7 +53274,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     "As a flower is filled with dew,^"+
     "But who can raise from dust and ashes^"+
     "That day of fire, disaster, ruin?^"+
-    "O Smintheus, where were you then?" , "close_window", []],
+    "O Smintheus, where were you then?" , "nero_larper_talk_rome_1", []],
 
 
   [trp_nero_larper, "start", [(eq, "$g_talk_troop_met", 0),(neg|check_quest_active,"qst_nero_larper_quest"),(quest_slot_eq,"qst_nero_larper_quest",slot_quest_current_state, 0)],
@@ -52884,6 +53286,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_nero_larper, "nero_larper_intro_3", [],
    "Now what do you want with me?", "nero_larper_talk_normal_1", []],
 
+  [trp_nero_larper, "start", [(neg|check_quest_active,"qst_nero_larper_quest"),(eq, "$g_nero_quest", 3),(eq, "$current_town", "p_town_8"),(eq, "$talk_context", tc_town_talk),(neg|troop_slot_eq, "trp_nero_larper", slot_troop_occupation, dplmc_slto_dead)], #when in Rome
+   "Ah yes, my loyal servant, what do you need? Can you spare your Imperator a siliqua or two?", "nero_larper_talk_rome_1", []],
   [trp_nero_larper, "start", [],
    "Yes? What do you need?", "nero_larper_talk_normal_1", []],
 
@@ -52923,9 +53327,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_nero_larper|plyr, "nero_larper_talk_normal_1", [(player_has_item,"itm_nero_lyre"),(check_quest_active,"qst_nero_larper_quest"),(quest_slot_eq,"qst_nero_larper_quest",slot_quest_current_state, 1)],
    "Here, I found your lyre.", "nero_larper_talk_lyre_1", []],
   [trp_nero_larper, "nero_larper_talk_lyre_1", [],
-   "Oh, finally! My beautiful possession returns to the true Nero once more!", "nero_larper_talk_lyre_2", [
-  (troop_remove_item,"trp_player","itm_nero_lyre"),
-]],
+   "Oh, finally! My beautiful possession returns to the true Nero once more!", "nero_larper_talk_lyre_2", []], # consume only at a committed ending
   [trp_nero_larper, "nero_larper_talk_lyre_2", [
         (try_begin),
           (agent_get_item_slot, ":item_no", "$g_talk_agent", ek_item_1),
@@ -52973,6 +53375,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "You should go to the center of the city and sing to the people, so they recognize your rule!", "nero_larper_talk_rome_sing_1", []],
   [trp_nero_larper, "nero_larper_talk_rome_sing_1", [],
    "Yes, the people will instantly recognize my musical prowess, and will support my ascension to the throne! Thank you, my servant. You will be rewarded with much wealth when I ascend to the throne!", "close_window", [
+   (troop_remove_item,"trp_player","itm_nero_lyre"),
    (add_xp_as_reward, 1000),
    (call_script, "script_end_quest", "qst_nero_larper_quest"),
    (disable_party, "p_grove_of_nymphs"),
@@ -52982,6 +53385,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "You are the Imperator, of course! Storm the palace and demand to sit on your rightful throne!", "nero_larper_talk_rome_palace_1", []],
   [trp_nero_larper, "nero_larper_talk_rome_palace_1", [],
    "Ah yes, you are right! It is MY throne of course, the guards would understand. Thank you, my servant. When I return to the throne, I will reward you with a new villa and a great title in my new Empire!", "close_window", [
+   (troop_remove_item,"trp_player","itm_nero_lyre"),
    (add_xp_as_reward, 1000),
    (call_script, "script_end_quest", "qst_nero_larper_quest"),
    (disable_party, "p_grove_of_nymphs"),
@@ -52991,6 +53395,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "The Empire is lost, my Imperator. You must take it back by force!", "nero_larper_talk_rome_army_1", []],
   [trp_nero_larper, "nero_larper_talk_rome_army_1", [],
    "Ah yes, the empire is over-run by my greatest enemies... Those so called 'Christians'. I must hire an army and change this. Thank you, my loyal servant. I must get to this at once!", "close_window", [
+   (troop_remove_item,"trp_player","itm_nero_lyre"),
    (add_xp_as_reward, 1000),
    (call_script, "script_end_quest", "qst_nero_larper_quest"),
    (disable_party, "p_grove_of_nymphs"),
@@ -53012,8 +53417,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Nevermind, I will leave you be.", "close_window", []],
 
 
-  [trp_nero_larper, "start", [(neg|check_quest_active,"qst_nero_larper_quest"),(quest_slot_eq,"qst_nero_larper_quest",slot_quest_current_state, 6)], #when in Rome
-   "Ah yes, my loyal servant, what do you need? Can you spare your Imperator a siliquae or two?", "nero_larper_talk_rome_1", []],
+  
   [trp_nero_larper|plyr, "nero_larper_talk_rome_1", [],
    "Why are you begging on the street?", "nero_larper_talk_begging_1", []],
   [trp_nero_larper, "nero_larper_talk_begging_1", [],
@@ -53022,6 +53426,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "I thought with my entrance into Rome, I would be declared emperor, however the authorities threatened to haul me off to jail. How dare they do that to their rightful emperor?", "nero_larper_talk_begging_3", []],
   [trp_nero_larper, "nero_larper_talk_begging_3", [],
    "Now, here I am, playing my lyre in hopes the plebeians realize their Imperator has returned...", "nero_larper_talk_rome_1", []],
+  [trp_nero_larper|plyr, "nero_larper_talk_rome_1", [(ge, "$g_talk_agent", 0)],
+   "Would you sing for me, Imperator?", "nero_rome_song_request", []],
   [trp_nero_larper|plyr, "nero_larper_talk_rome_1", [],
    "Nevermind, I will leave you be.", "close_window", []],
 
@@ -53396,7 +53802,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_caius_cosades|plyr, "caius_cosades_talk_quest_5", [],
    "So you want me to get this 'item' of yours? Why don't you do it yourself?", "caius_cosades_talk_quest_6", []],
   [trp_caius_cosades, "caius_cosades_talk_quest_6", [],
-   "I'm the one giving orders around here. Is this too hard for you to understand? I can't get it myself, thats why I want you to get it for me. If you do, I'll pay you well...", "caius_cosades_talk_quest_7", []],
+   "I'm the one giving orders around here. Is this too hard for you to understand? I can't get it myself. That's why I want you to get it for me. If you do, I'll pay you well...", "caius_cosades_talk_quest_7", []],
   [trp_caius_cosades|plyr, "caius_cosades_talk_quest_7", [],
    "Very well, I'll get it for you. Now where should I go to find it?", "caius_cosades_talk_quest_8", []],
   [trp_caius_cosades|plyr, "caius_cosades_talk_quest_7", [],
@@ -53575,7 +53981,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   [trp_severinus, "severinus_asturis_rejection_1", [],
-   "You are just like the others; A heart hardened to the mercy that the Lord offers us all. I shall depart from this stubborn town; for it will swiftly perish to the enemy...", "close_window", [ #will end the scene, and deny the player the ability to visit asturis
+   "You are just like the others. A heart hardened to the mercy that the Lord offers us all. I shall depart from this stubborn town for it will swiftly perish to the enemy...", "close_window", [ #will end the scene, and deny the player the ability to visit asturis
    (disable_party, "p_sq_asturis_1"),
    (assign, "$g_severinus_quest", 3),
    (finish_mission),
@@ -53585,7 +53991,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   [trp_severinus, "severinus_asturis_7", [],
-   "My name is Severinus, humble servant of the Lord from the Eastern realm of the empire. I have come to this region because the empire has abandoned its people in Noricum and Raetia. They have been left to their own devices, without the help of the state. I am here to administer spiritual aid to a land covered by the darkness of the enemy; both the barbarians and the evil one.", "severinus_asturis_8", []],
+   "My name is Severinus, humble servant of the Lord from the Eastern realm of the empire. I have come to this region because the empire has abandoned its people in Noricum and Raetia. They have been left to their own devices, without the help of the state. I am here to administer spiritual aid to a land covered by the darkness of the enemy -- both the barbarians and the evil one.", "severinus_asturis_8", []],
   [trp_severinus, "severinus_asturis_8", [],
    "I have dwelt in this town for some time, mostly in solitude, in prayer and fasting. However, recently I have been plagued by nightmares. I believe these are warnings from God of the fate of this town. However, as you saw, the people of this town reject me, a fellow citizen, for their own desires.", "severinus_asturis_9", []],
 
@@ -53593,7 +53999,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "So, honorable Severinus, what are you planning on doing now?", "severinus_asturis_10", []],
 
   [trp_severinus, "severinus_asturis_10", [],
-   "I do hope that these dreams I had do not transpire; However we must leave this town at once, or we may lose our lives. There is another village nearby, by the name of Comagenis. We should be safe there, and I will continue my ministry as I had done here.", "severinus_asturis_11", []],
+   "I do hope that these dreams I had do not transpire! However we must leave this town at once, or we may lose our lives. There is another village nearby, by the name of Comagenis. We should be safe there, and I will continue my ministry as I had done here.", "severinus_asturis_11", []],
 
   [trp_severinus|plyr, "severinus_asturis_11", [],
    "I'd be overjoyed to accompany you to illuminate the lights of those who yet sleep and see only dark. I can provide you protection as we travel through Noricum.", "close_window", [ #sends player to new menu
@@ -53711,7 +54117,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_severinus, "start", [(check_quest_active, "qst_severinus_quest"),(quest_slot_eq, "qst_severinus_quest", slot_quest_current_state, 6)], #procula is found
    "Daughter of most noble parents, why do you make yourself the handmaiden of avarice and stand forth the slave of covetousness, which is, as the apostle teach, idolatry?", "severinus_favianis_procula_1", []],
   [trp_severinus, "severinus_favianis_procula_1", [],
-   "The Lord in his compassion has regard for his servants; and you shall not have any use for your ill-gotten wealth, except to cast into the stream of the Danube the grain too long withheld, and so to exhibit to fish the humanity which you have denied to men! Where you aid yourself rather than the poor from those things which you yet think to keep, while Christ hungers.", "severinus_favianis_procula_2", []],
+   "The Lord in his compassion has regard for his servants, and you shall not have any use for your ill-gotten wealth, except to cast into the stream of the Danube the grain too long withheld, and so to exhibit to fish the humanity which you have denied to men! Where you aid yourself rather than the poor from those things which you yet think to keep, while Christ hungers.", "severinus_favianis_procula_2", []],
 
   [anyone|other(trp_severinus_quest_npc_1), "severinus_favianis_procula_2", [], "Enough! Enough! I... will order the grain to be given to the poor and needy of the town... Forgive me, oh servant of the Most High!",
   "close_window", [
@@ -53737,7 +54143,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   ]],
 
   [trp_severinus, "severinus_favianis_mamertinus_4", [],
-  "Even if your soldiers are unarmed, they shall now be armed from the enemy. For neither numbers nor fleshly courage is required, when everything proves that God is our champion. Only in the name of the Lord advance swiftly, advance confidently. For when God in his compassion goes before, the weakest shall seem the bravest. The Lord shall fight for you, and you shall be silent. Then make haste; and this one thing observe above everything, to conduct unharmed into my presence those of the barbarians whom you shall take.",
+  "Even if your soldiers are unarmed, they shall now be armed from the enemy. For neither numbers nor fleshly courage is required, when everything proves that God is our champion. Only in the name of the Lord advance swiftly, advance confidently. For when God in his compassion goes before, the weakest shall seem the bravest. The Lord shall fight for you, and you shall be silent. Then make haste, and this one thing observe above everything, to conduct unharmed into my presence those of the barbarians whom you shall take.",
   "close_window", [
     (quest_set_slot,"qst_severinus_quest", slot_quest_current_state, 8),
     (finish_mission),
@@ -53752,7 +54158,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (call_script, "script_set_conversation_troop", "trp_severinus_quest_npc_8"),
   ]],
   [trp_severinus, "severinus_favianis_bandits_2", [],
-   "Rejoice! See, Mamertinus, how through faith you can conquer any adversary, either it be a demon, bandit or barbarian. Through Christ's compassion Favianis will have no further experience of hostile pillage; only let neither prosperity nor adversity withdraw the citizens from the work of God.", "severinus_favianis_bandits_3", []],
+   "Rejoice! See, Mamertinus, how through faith you can conquer any adversary, either it be a demon, bandit or barbarian. Through Christ's compassion Favianis will have no further experience of hostile pillage -- only let neither prosperity nor adversity withdraw the citizens from the work of God.", "severinus_favianis_bandits_3", []],
 
   [anyone|other(trp_severinus_quest_npc_2), "severinus_favianis_bandits_3", [], "Very well, Severinus. I will guide the people as you have told me.",
   "severinus_favianis_bandits_4", [
@@ -53807,7 +54213,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "I won't go back empty-handed. I may not be as young anymore, but I can learn. Prove my valour, let me fight your best champion.", "shaman_talk_intro_other_1", []],
   [trp_berserker_leader, "shaman_talk_intro_other_1", [],
    "Very well, we don't refuse a duel. Wido! Cut the impudent bug to pieces!", "close_window", [
-  (quest_set_slot,"qst_severinus_quest", slot_quest_current_state, 5),
+  (quest_set_slot,"qst_the_wolfmen", slot_quest_current_state, 5),
   (finish_mission),
   (assign, "$auto_menu", "mnu_wolfmen_duel"),
   #(jump_to_menu, "mnu_wolfmen_duel"),
@@ -53947,7 +54353,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Zercon!", "aurelian_quiz_10", []],
 
   [trp_aurelian_fanatic, "aurelian_quiz_10", [],
-   "Great job! During the reign of Honorius, Emperor of the west, this Goth invaded Italy and marched on Rome. As a devoted pagan, he wished to sacrifice the Roman senate to the gods. He was eventually was defeated and killed by Stilicho. What was his name?", "aurelian_quiz_11", []],
+   "Great job! During the reign of Honorius, Emperor of the west, this Goth invaded Italia and marched on Rome. As a devoted pagan, he wished to sacrifice the Roman senate to the gods. He was eventually was defeated and killed by Stilicho. What was his name?", "aurelian_quiz_11", []],
 
   [trp_aurelian_fanatic|plyr, "aurelian_quiz_11", [], #question 4
    "Radagaisus!", "aurelian_quiz_12", []],
@@ -54225,7 +54631,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_holy_lance_keeper|plyr, "holy_lance_keeper_intro_3", [],
    "I have heard of a legend that the lance of Longinus is hidden somewhere near by, do you know anything about how true this tale is?", "holy_lance_keeper_intro_4", []],
   [trp_holy_lance_keeper, "holy_lance_keeper_intro_4", [],
-   "Ah yes, the lance. That is the reason I live out here in these caves; I am the last keeper of the holy lance. I am a descendent of a family of holy men and women who protect holy relics from destruction.", "holy_lance_keeper_intro_5", []],
+   "Ah yes, the lance. That is the reason I live out here in these caves. I am the last keeper of the holy lance. I am a descendent of a family of holy men and women who protect holy relics from destruction.", "holy_lance_keeper_intro_5", []],
   [trp_holy_lance_keeper, "holy_lance_keeper_intro_5", [],
    "During the time of the persecutions against us, my ancestors would help transport and protect relics from being destroyed by the Roman authorities. Over time, we have returned many of these relics back to the church, however with the current religious turmoil in the region I have yet to return the lance, fearing it may fall into the hands of heretics or bandits.", "holy_lance_keeper_intro_6", []],
   [trp_holy_lance_keeper, "holy_lance_keeper_intro_6", [],
@@ -54400,7 +54806,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr, "hathus_intro_1", [],
    "The trespasser is you, a vagrant Goth squatting in the residence of a Roman senator!", "hathus_intro_2", []],
   [anyone, "hathus_intro_2", [],
-   "Ha! We are Langobards, the Goth is to us what the Roman was to him – a decadent coward primed to forfeit the riches of his forefathers. Our ancient enmity began even before we crossed the eastern sea, and it will conclude only when all children of the wolf are thralls to children of the hound – leaving no one to stand between us and the riches of Italy.", "hathus_intro_3", []],
+   "Ha! We are Langobards, the Goth is to us what the Roman was to him – a decadent coward primed to forfeit the riches of his forefathers. Our ancient enmity began even before we crossed the eastern sea, and it will conclude only when all children of the wolf are thralls to children of the hound – leaving no one to stand between us and the riches of Italia.", "hathus_intro_3", []],
   [anyone|plyr, "hathus_intro_3", [],
    "I care not which breed of bandit befouls the property of my patron. You do not belong here.", "hathus_intro_4", []],
   [anyone, "hathus_intro_4", [],
@@ -54528,13 +54934,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
    [anyone|plyr,"ordlaf_final_talk_3", [
   ],
-  " It seems you will be the next to begin a new dynasty.",
+  "It seems you will be the next to begin a new dynasty.",
   "ordlaf_final_talk_4",[
   ]],
 
    [anyone,"ordlaf_final_talk_4", [
   ],
-  " I am truly not interested; this gift will cause me more troubles than anything else. ",
+  "I am truly not interested. This gift will cause me more troubles than anything else. ",
   "ordlaf_final_talk_5",[
   ]],
 
@@ -55152,7 +55558,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone|plyr,"haddingrs_revenge_defense_guthlaf_3", [
 ],
-"Will thou follow, then? Heorot needs thee.",
+"Wilt thou follow, then? Heorot needs thee.",
 "haddingrs_revenge_defense_guthlaf_4",[
 ]],
 [anyone|plyr,"haddingrs_revenge_defense_guthlaf_3", [
@@ -55204,7 +55610,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone,"haddingrs_revenge_victory_of_heorot_2", [
 ],
-"-- Acknowledging with a nod. --^^Aye, his reckoning will come soon enough. But first, we prepare. These halls must be filled with men, and our banners raised high. {playername}, I shall need thy strength once more. Go forth and seek the counsel of Guthlaf and Ordlaf; bid them lend their strength to our cause. Then, rally more men to your banner, for the hour of battle draws near.",
+"-- Acknowledging with a nod. --^^Aye, his reckoning will come soon enough. But first, we prepare. These halls must be filled with men, and our banners raised high. {playername}, I shall need thy strength once more. Go forth and seek the counsel of Guthlaf and Ordlaf. Bid them lend their strength to our cause. Then, rally more men to your banner, for the hour of battle draws near.",
 "close_window",[
   (assign, "$g_battle_result", 1),
   (quest_set_slot, "qst_haddingrs_revenge", slot_quest_current_state, 29),
@@ -55375,7 +55781,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone,"haddingrs_revenge_final_final_aesti_rebel_after_3", [
 ],
-"Perhaps, but his grudges are his burden. We have what we came for-gold, trade, and a reputation that grows with each step. Let him stew in his bitterness; we have greater foes to face.",
+"Perhaps, but his grudges are his burden. We have what we came for-gold, trade, and a reputation that grows with each step. Let him stew in his bitterness -- we have greater foes to face.",
 "close_window",[
   (assign, "$g_battle_result", 1),
 ]],
@@ -55492,7 +55898,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone|other(trp_dani_haddingr),"haddingrs_revenge_final_final_aesti_aiwarikiar_knows_player_3", [
 ],
-"I seek gold and glory, Aiwarikiar. Thy lands are rich in both, and thy people offer little resistance. Yet, if thou dost wish for peace, we can strike a bargain. Thy amber flows westward; grant me a share, and I shall take my blade elsewhere.",
+"I seek gold and glory, Aiwarikiar. Thy lands are rich in both, and thy people offer little resistance. Yet, if thou dost wish for peace, we can strike a bargain. Thy amber flows westward. Grant me a share, and I shall take my blade elsewhere.",
 "haddingrs_revenge_final_final_aesti_aiwarikiar_knows_player_4",[
   (call_script, "script_set_conversation_troop", "trp_dani_haddingr"),
 ]],
@@ -55561,7 +55967,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone|other(trp_dani_haddingr),"haddingrs_revenge_final_final_aesti_aiwarikiar_3", [
 ],
-"-- Standing tall, his tone resolute. --^^I seek gold and glory, Aiwarikiar. Thy lands are rich in both, and thy people offer little resistance. Yet, if thou dost wish for peace, we can strike a bargain. Thy amber flows westward; grant me a share, and I shall take my blade elsewhere.",
+"-- Standing tall, his tone resolute. --^^I seek gold and glory, Aiwarikiar. Thy lands are rich in both, and thy people offer little resistance. Yet, if thou dost wish for peace, we can strike a bargain. Thy amber flows westward. Grant me a share, and I shall take my blade elsewhere.",
 "haddingrs_revenge_final_final_aesti_aiwarikiar_4",[
   (call_script, "script_set_conversation_troop", "trp_dani_haddingr"),
 ]],
@@ -56103,7 +56509,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 [anyone,"haddingrs_revenge_set_sail_8", [
 ],
 "-- Nods firmly. --^^With thy sword at my side and the blessings of Wagnofthus's teaching, I have no doubt."
-+" This is the path that will lead us to an army and the throne of Heorot. What say thee? Will thou stand with me?",
++" This is the path that will lead us to an army and the throne of Heorot. What sayest thou? Wilt thou stand with me?",
 "haddingrs_revenge_set_sail_9",[
 ]],
 [anyone|plyr,"haddingrs_revenge_set_sail_9", [
@@ -56461,12 +56867,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone,"haddingrs_revenge_training_haddingr_2", [
 ],
-"Faith, this I did expect. The sons of Woden carry their pride as a cloak, yet beneath it lies a blade ever unsheathed for the Danir. The tribes of Jutes and Danes have oft clashed like storm upon the sea; my father, Gramr, sought the old lands of the Cimbri, and in doing so, stirred their enmity. I hold no grudge for their absence - let their swords serve them well in Britannia.",
+"Faith, this I did expect. The sons of Woden carry their pride as a cloak, yet beneath it lies a blade ever unsheathed for the Danir. The tribes of Jutes and Danes have oft clashed like storm upon the sea. My father, Gramr, sought the old lands of the Cimbri, and in doing so, stirred their enmity. I hold no grudge for their absence - let their swords serve them well in Britannia.",
 "haddingrs_revenge_training_haddingr_3",[
 ]],
 [anyone|plyr,"haddingrs_revenge_training_haddingr_3", [
 ],
-"And thy brother, Guthormr? His blade was swift when last we met; where is he now?",
+"And thy brother, Guthormr? His blade was swift when last we met! Where is he now?",
 "haddingrs_revenge_training_haddingr_4",[
 ]],
 [anyone|plyr,"haddingrs_revenge_training_haddingr_3", [
@@ -56596,7 +57002,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone,"haddingrs_revenge_allies_guthlaf_8", [
 ],
-"I know his name; hatred burns his heart and soul. What do you require me to do? Remember, the Frisians lost many men during the last fight, I cannot provide a large host of trustworthy men, many of them are still loyal to old Finn and others are leaving for Britannia. However, we will do what we can, honour dictates it.",
+"I know his name! Hatred burns his heart and soul. What do you require me to do? Remember, the Frisians lost many men during the last fight, I cannot provide a large host of trustworthy men, many of them are still loyal to old Finn and others are leaving for Britannia. However, we will do what we can, honour dictates it.",
 "haddingrs_revenge_allies_guthlaf_9",[
 ]],
 [anyone|plyr,"haddingrs_revenge_allies_guthlaf_9", [
@@ -56695,7 +57101,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone,"haddingrs_revenge_allies_ordlaf_8", [
 ],
-"His brother Horsa is on his same page; he won't help us either. Gramr of the Skjoldungrs did aquire a few enemies during his life. Svipdagr, his cousin, is merely the most vengeful. I'm afraid we won't have many allies to reclaim the brothers lost throne. ",
+"His brother Horsa is on his same page. He won't help us either. Gramr of the Skjoldungrs did aquire a few enemies during his life. Svipdagr, his cousin, is merely the most vengeful. I'm afraid we won't have many allies to reclaim the brothers lost throne. ",
 "haddingrs_revenge_allies_ordlaf_9",[
 ]],
 [anyone|plyr,"haddingrs_revenge_allies_ordlaf_9", [
@@ -56951,11 +57357,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (check_quest_active, "qst_haddingrs_revenge"),
   (quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 1),
 ],
-"There is the man of my soul's hate, Svipdagr, braving our seas: then, valiant Guthormr, take convenient numbers to make good Heorot; Whilst I, with those that have the spirit, will haste to kill him.",
+"There is the man of my soul's hate, Svipdagr, braving our seas: then, valiant Guthormr, take convenient numbers to make good Heorot. Whilst I, with those that have the spirit, will haste to kill him.",
 "haddingrs_revenge_beach_battle_1_1", []],
 [anyone|other(trp_dani_haddingr),"haddingrs_revenge_beach_battle_1_1", [
 ],
-"Worthy king, please listen; Thy exercise will be too violent for a second course of fight. We will stay with you!",
+"Worthy king, please listen! Thy exercise will be too violent for a second course of fight. We will stay with you!",
 "haddingrs_revenge_beach_battle_1_2",[
   (call_script, "script_set_conversation_troop", "trp_dani_haddingr"),
 ]],
@@ -56998,7 +57404,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone,"haddingrs_revenge_beach_battle_1_7", [
 ],
-"I do beseech you, by all the battles wherein we have fought, by the blood we have shed together, by the vows we have made to endure friends, that you directly set me against Svipdagr and his Augandzi; and that you do not delay the present, but, filling the air with swords advanced and darts, we prove this very hour.",
+"I do beseech you, by all the battles wherein we have fought, by the blood we have shed together, by the vows we have made to endure friends, that you directly set me against Svipdagr and his Augandzi, and that you do not delay the present, but, filling the air with swords advanced and darts, we prove this very hour.",
 "close_window",[
   (assign, "$g_battle_result", 1),
 ]],
@@ -57121,7 +57527,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"haddingr_final_talk_2", [
   ],
-  "It is true; however, we will have to sail back home soon.",
+  "It is true, however, we will have to sail back home soon.",
   "haddingr_final_talk_3",[
   ]],
   [anyone|plyr,"haddingr_final_talk_3", [
@@ -57320,7 +57726,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone|plyr, "finn_quest_first_part_final_2", [
   ],
-   "He broke the law of hospitality; Finn has no honour.",
+   "He broke the law of hospitality. Finn has no honour.",
    "finn_quest_first_part_final_3", [
    ]],
 
@@ -57646,7 +58052,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   #intro dialogue for the danish king
   [trp_dani_king, "start", [(eq, "$g_talk_troop_met", 0),],
-   "I see that a giant, famous to many, has come, and darkens the highways with his stride. Or my eyes play me false; for it has oft befallen bold warriors to skulk behind the skin of a beast.", "danish_king_intro_1", []],
+   "I see that a giant, famous to many, has come, and darkens the highways with his stride. Or my eyes play me false, for it has oft befallen bold warriors to skulk behind the skin of a beast.", "danish_king_intro_1", []],
   [trp_dani_king|plyr, "danish_king_intro_1", [],
    "Flower of warriors, tell me, pouring forth in thy turn words of answer, what is thy name, and of what line art thou born?", "danish_king_intro_2", []],
   [trp_dani_king, "danish_king_intro_2", [],
@@ -58317,13 +58723,17 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (assign, "$temp", 0),
   (try_begin),
     (ge, "$temp2", 2000),
-    (str_store_string, s51,"@I have proud you a gift as a sign of my goodwill."),
+    (str_store_string, s51,"@I offer you a gift of 1,200 siliquae as a sign of my goodwill."),
     (assign, "$temp", 1200),
-    (troop_remove_gold, "trp_player", "$temp"),
   (try_end),
   ],
   "There was enough bloodshed in the past. We should settle our differences and make peace. {s51}", "minor_faction_king_talk_peace2",
-  []],
+  [
+    (try_begin),
+      (eq, "$temp", 1200),
+      (troop_remove_gold, "trp_player", "$temp"),
+    (try_end),
+  ]],
 
 
   [anyone|plyr, "minor_faction_king_talk_peace",
@@ -58450,7 +58860,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   []],
   [anyone|plyr, "minor_faction_king_talk_peace3",
   [(eq, "$temp",1),
-  (lt, "$temp2", "$temp3"),
+  (store_troop_gold, ":balance", "trp_player"),
+  (lt, ":balance", "$temp3"),
   ],
   "I don't have that much coins with me.", "peace_not_enough_money",
   []],
@@ -58461,7 +58872,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [(call_script, "script_change_player_relation_with_troop", "$g_talk_troop", -3),]],
   [anyone|plyr, "minor_faction_king_talk_peace3",
   [(eq, "$temp",1),
-  (ge, "$temp2", "$temp3"),
+  (store_troop_gold, ":balance", "trp_player"),
+  (ge, ":balance", "$temp3"),
 
   ],
   "We have an agreement.", "peace_agreement",
@@ -58512,6 +58924,20 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (this_or_next|eq,":current_scene","scn_christian_monastery_desert"),
 (eq,":current_scene","scn_arian_monastery"),
       ], "Glory to God! You should speak to our abbot.", "close_window",[]],
+
+  [trp_mamre_rabbi, "start", [(eq, "$g_encountered_party", "p_religious_site_21")],
+   "Peace be upon you, traveller. Welcome to Mamre, where we remember the hospitality of our father Abraham.", "mamre_rabbi_talk", []],
+  [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [], "Why is this place sacred?", "mamre_rabbi_history", []],
+  [trp_mamre_rabbi, "mamre_rabbi_history", [],
+   "Here, near Hebron, Abraham welcomed three messengers and offered them food and rest. They announced that Sarah would bear a son, Isaac. We remember the promise of the Lord and Abraham's hospitality, as recorded in Genesis.", "mamre_rabbi_talk", []],
+  [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [], "Tell me about your faith.", "mamre_rabbi_faith", []],
+  [trp_mamre_rabbi, "mamre_rabbi_faith", [],
+   "We worship the one God of Israel and strive to keep the covenant and the teachings of the Torah. Here we remember our ancestors and offer prayers.", "mamre_rabbi_talk", []],
+  [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [], "Peace be with you. Farewell.", "close_window", []],
+  [anyone, "start", [(eq, "$g_encountered_party", "p_religious_site_21"),
+      (store_current_scene, ":current_scene"), (eq, ":current_scene", "scn_pagan_grove"),
+      (store_conversation_troop, "$g_talk_troop"), (neq, "$g_talk_troop", "trp_mamre_rabbi")],
+   "Peace be upon you. Speak with the rabbi if you wish to learn about this place.", "close_window", []],
 
   [anyone,"start", [(store_conversation_troop, "$g_talk_troop"),(neq, "$g_talk_troop", "trp_pagan_high_priest"), #religious scene
       (store_current_scene,":current_scene"),(eq,":current_scene","scn_pagan_grove"),
@@ -58589,7 +59015,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_roman_abbot|plyr, "roman_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_4_chalcedonian", []],
   [trp_roman_abbot, "religion_explain_4_chalcedonian", [], "We confess one Lord, Jesus Christ, truly God and truly man. At Chalcedon, the bishops affirmed that his divinity and humanity remain distinct yet united in one person. Neither is diminished by the other. We hold to the faith of Nicaea, receive baptism and the Eucharist, and seek salvation through Christ. Not all Christians accept the council's words.", "roman_abbot_talk_1", []],
   [trp_roman_abbot|plyr, "roman_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I wish be converted to Chalcedonian Christianity.", "roman_abbot_talk_convert_1", [
+   "I embrace Chalcedonian Christianity.", "roman_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 0),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_chalcedonian),
@@ -58639,7 +59065,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_arian_abbot|plyr, "arian_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_5_arian", []],
   [trp_arian_abbot, "religion_explain_5_arian", [], "We worship the Father, the one God without beginning, and honour his only-begotten Son, our Lord Jesus Christ, through whom all things were made. We confess the Son to be like the Father according to the Scriptures, but do not say that they are of one substance. In this we differ from the bishops who uphold Nicaea. We too baptise, pray and partake of the holy mysteries.", "arian_abbot_talk_1", []],
   [trp_arian_abbot|plyr, "arian_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I wish be converted to Arian Christianity.", "arian_abbot_talk_convert_1", [
+   "I embrace Arian Christianity.", "arian_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 1),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_arian), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_arian),
@@ -58688,7 +59114,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_coptic_abbot|plyr, "coptic_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_6_miaphysite", []],
   [trp_coptic_abbot, "religion_explain_6_miaphysite", [], "We follow the teaching of Cyril of Alexandria. The Word of God became truly man, without ceasing to be God. We confess one incarnate nature of the Word, in whom divinity and humanity are united without confusion. We fear that the definition adopted at Chalcedon might divide what is one in Christ. Do not mistake us for those who deny his humanity.", "coptic_abbot_talk_1", []],
   [trp_coptic_abbot|plyr, "coptic_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I wish be converted to Miaphysite Christianity.", "coptic_abbot_talk_convert_1", [
+   "I embrace Miaphysite Christianity.", "coptic_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 2),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_miaphysite),
@@ -58739,7 +59165,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_nestorian_abbot|plyr, "nestorian_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_7_nestorian", []],
   [trp_nestorian_abbot, "religion_explain_7_nestorian", [], "In our churches we study the Scriptures, often in Syriac, and honour teachers such as Theodore of Mopsuestia. We insist that Christ is truly divine and truly human, and that neither is lost in their union. We are wary of words that seem to confuse the two. Our brethren in Persia have their own bishops and schools, though disputes over these teachings continue.", "nestorian_abbot_talk_1", []],
   [trp_nestorian_abbot|plyr, "nestorian_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I wish be converted to Nestorian Christianity.", "nestorian_abbot_talk_convert_1", [
+   "I embrace Nestorian Christianity.", "nestorian_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 3),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_nestorian), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_nestorian),
@@ -58789,7 +59215,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_donatist_abbot|plyr, "donatist_abbot_talk_1", [], "Can you tell me about your religion?", "religion_explain_8_donatist", []],
   [trp_donatist_abbot, "religion_explain_8_donatist", [], "Our fathers endured the persecutions in Africa. Some churchmen handed sacred books over to the authorities, and we would not accept bishops ordained through those who betrayed the faith. We believe the Church must remain faithful and holy, and do not recognise the baptism of those outside its communion. Other bishops contend that the grace of the sacrament does not depend on the worthiness of its minister.", "donatist_abbot_talk_1", []],
   [trp_donatist_abbot|plyr, "donatist_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_donatist),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I wish be converted to Donatist Christianity.", "donatist_abbot_talk_convert_1", [
+   "I embrace Donatist Christianity.", "donatist_abbot_talk_convert_1", [
           (assign, "$g_player_faith", 4),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_donatist), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_donatist),
@@ -58847,7 +59273,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_steppe_pagan_priest|plyr, "pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_11_steppe", []],
   [trp_steppe_pagan_priest, "religion_explain_11_steppe", [], "We look to the sky above us and to the powers of the earth, and honour the spirits of those who came before us. We seek favourable signs before journeys and battles and make offerings in times of need. The customs of the peoples of the steppe are not all alike. My task is to tend the rites of my own people.", "pagan_high_priest_talk_1", []],
   [anyone|plyr, "pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I wish be converted to Paganism.", "pagan_high_priest_talk_convert_1", [
+   "I will honour the gods and keep the rites of your people.", "pagan_high_priest_talk_convert_1", [
           (assign, "$g_player_faith", 5),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_paganism), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_paganism),
@@ -58903,9 +59329,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Peace upon you, traveller. Here we honour the gods of our ancestors. What brings you to our sanctuary?", "semitic_pagan_high_priest_talk_1", []],
   # Religion discussion (informational only).
   [trp_semitic_pagan_high_priest|plyr, "semitic_pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_14_semitic", []],
-  [trp_semitic_pagan_high_priest, "religion_explain_14_semitic", [], "The tribes of Arabia honour the gods of their ancestors. Some seek the favour of Allat, al-Uzza or Manat; other peoples have different gods and sacred places. At sanctuaries we bring offerings, make vows and ask for protection on our journeys. Not every tribe follows the same rites, and many Arabs now follow the teachings of Christ or the God of Israel.", "semitic_pagan_high_priest_talk_1", []],
+  [trp_semitic_pagan_high_priest, "religion_explain_14_semitic", [], "The tribes of Arabia honour the gods of their ancestors. Some seek the favour of Allat, al-Uzza or Manat while other peoples have different gods and sacred places. "+"^^At sanctuaries we bring offerings, make vows and ask for protection on our journeys. Not every tribe follows the same rites, and many Arabs now follow the teachings of Christ or the God of Israel.", "semitic_pagan_high_priest_talk_1", []],
   [anyone|plyr, "semitic_pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I wish to follow the traditional gods.", "semitic_pagan_high_priest_talk_convert_1", [
+   "I will honour the gods of Arabia and keep my vows to them.", "semitic_pagan_high_priest_talk_convert_1", [
           (assign, "$g_player_faith", slot_religion_semitic_paganism),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_semitic_paganism), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_semitic_paganism),
@@ -58965,7 +59391,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [], "What do you know of Zurvan and the origin of the two spirits?", "religion_explain_16_zurvan", []],
   [trp_zoroastrian_high_priest, "religion_explain_16_zurvan", [], "Some of our learned men say that Zurvan, boundless Time, preceded both Ohrmazd and Ahriman, and that their conflict will endure only for its appointed span. Others reject this account and hold that the good Lord and the destructive spirit have separate origins. These matters are disputed among the priests. We must still choose truth and righteous deeds.", "zoroastrian_high_priest_talk_1", []],
   [trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zoroastrianism),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I wish be converted to Zoroastrianism.", "zoroastrian_high_priest_talk_convert_1", [
+   "I will follow the teachings of Zarathustra.", "zoroastrian_high_priest_talk_convert_1", [
           (assign, "$g_player_faith", 7),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_zoroastrianism), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_zoroastrianism),
@@ -59037,7 +59463,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_egyptian_pagan_high_priest|plyr, "roman_pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_13_egyptian", []],
   [trp_egyptian_pagan_high_priest, "religion_explain_13_egyptian", [], "Our ancestors honoured the gods of Egypt for many generations. Isis protects and heals, Osiris is associated with the dead and their renewal, and Amun is honoured in ancient traditions. The temples, offerings and sacred images once gave order to our lives. Many temples are now silent, but some still keep the customs handed down by our fathers.", "roman_pagan_high_priest_talk_1", []],
   [anyone|plyr, "roman_pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_roman_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I wish be converted to Roman Paganism.", "roman_pagan_high_priest_talk_convert_1", [
+   "I will honour the old gods and keep the rites you have taught me.", "roman_pagan_high_priest_talk_convert_1", [
           (assign, "$g_player_faith", 6),
           (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_roman_paganism), # christian
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_roman_paganism),
@@ -59131,18 +59557,24 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_eadric, "eadric_talk_talk_hire", [],
    "Very well.", "eadric_talk_1", []],
   [trp_eadric|plyr, "eadric_talk_1", [(eq, "$g_wolf_quest", 1)],
-   "Greetings, good Eadric. I've been told you might have some knowledge about the Cynocephali?", "eadric_talk_wolf_1", [(assign, "$g_wolf_quest", 2),]],
+   "Greetings, good Eadric. I've been told you might have some knowledge about the Cynocephali?", "eadric_talk_wolf_1", []],
   [trp_eadric, "eadric_talk_wolf_1", [],
    "Ah, greetings to you as well, curious traveler. The Cynocephali, indeed a subject of intrigue. These warriors are said to be touched by the spirits of wild creatures and serve the great god Wodan, channeling their ferocity in battle. It is said they have the head of a dog and the body of a human, they fight like beasts and live as outcasts in the woods, where no one will be ever able to find them.", "eadric_talk_wolf_2", []],
   [trp_eadric|plyr, "eadric_talk_wolf_2", [],
    "Fascinating, but do you have any insights beyond these tales? How might one learn more or find them?", "eadric_talk_wolf_3", []],
 [trp_eadric, "eadric_talk_wolf_3", [
-(neg|faction_slot_eq, "fac_kingdom_17", slot_faction_state, sfs_active), #madsci this quest requires langobards to be around
-(assign, "$g_wolf_quest", -1),
-],
-   "Unfortunately I can't think of anyone who has knowledge that others may not possess...", "close_window", []],
+      (neg|faction_slot_eq, "fac_kingdom_17", slot_faction_state, sfs_active),
+    ],
+   "Unfortunately I can't think of anyone who has knowledge that others may not possess...", "close_window", [
+      (assign, "$g_wolf_quest", -1),
+    ]],
   [trp_eadric, "eadric_talk_wolf_3", [],
-   "If you wish to delve deeper into the mystery of the Cynocephali, you might consider seeking an audience with the king of the Langobards. He has knowledge that others may not possess as he holds great power over these warriors and can summon them to fight if needed. However, be cautious, for some secrets are better left undisturbed, and meddling with the affairs of such warriors might lead to unforeseen consequences.", "eadric_talk_wolf_4", []],
+   "If you wish to delve deeper into the mystery of the Cynocephali, you might consider seeking an audience with the king of the Langobards. He has knowledge that others may not possess as he holds great power over these warriors and can summon them to fight if needed. However, be cautious, for some secrets are better left undisturbed, and meddling with the affairs of such warriors might lead to unforeseen consequences.", "eadric_talk_wolf_4", important_discovery([
+      (eq, "$g_wolf_quest", 1),
+    ], [
+      (assign, "$g_wolf_quest", 2),
+    ],
+    'Eadric recommends seeking an audience with the king of the Langobards.', journal_id=31, kind='lead')],
   [trp_eadric|plyr, "eadric_talk_wolf_4", [],
    "I appreciate your guidance. I shall approach the Langobard king and seek the truth behind these tales.", "eadric_talk_wolf_5", []],
   [trp_eadric, "eadric_talk_wolf_5", [],
@@ -59655,7 +60087,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   "finnsburg_quest_start_16",[]],
 
   [anyone|other(trp_dani_sigeferth),"finnsburg_quest_start_16", [],
-  "More men will be welcome; we don't trust the Frisians.",
+  "More men will be welcome for we don't trust the Frisians.",
   "finnsburg_quest_start_17",[
     (call_script, "script_set_conversation_troop", "trp_dani_sigeferth"),
   ]],
@@ -59724,7 +60156,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone|other(trp_finn_aethelbald),"finn_quest_hildeburh_talk_intro_3", [
   ],
-  "Our family is finally reunited; may the Gods remember this day of joy! Hail!",
+  "Our family is finally reunited! May the Gods remember this day of joy! Hail!",
   "close_window",[
     (call_script, "script_set_conversation_troop", "trp_finn_aethelbald"),
     (assign, "$g_battle_result", 1),
@@ -59969,7 +60401,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (is_between, "$g_encountered_party", walled_centers_begin, walled_centers_end),
 (party_slot_eq, "$g_encountered_party", slot_town_lord, "$g_talk_troop"),
 (str_store_party_name, s9, "$g_encountered_party"),
-],"Lets talk about {s9}.", "generic_player_ask_about_center",[]],
+],"Let's talk about {s9}.", "generic_player_ask_about_center",[]],
 
 [anyone, "generic_player_ask_about_center",[],"What about {s9}?", "generic_player_ask_about_center2",[]],
 
@@ -60012,7 +60444,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 [anyone, "generic_player_ask_about_center3",[
 (neg|party_slot_eq, "$g_encountered_party", slot_center_is_besieged_by, -1),
-],"{s9} is currently under siege. Lets discuss politics at a later time.", "generic_player_introduce_c",[]],
+],"{s9} is currently under siege. Let's discuss politics at a later time.", "generic_player_introduce_c",[]],
 
 [anyone, "generic_player_ask_about_center3",[
 (neg|troop_slot_ge, "trp_player", slot_troop_renown, 300),
@@ -60325,14 +60757,17 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   [anyone,"mayor_wealth_comparison_4",[
-  (try_for_range, ":log_entry_iterator", 0, "$num_log_entries"),
-	(store_sub, ":log_entry_no", "$num_log_entries", ":log_entry_iterator"),
+    (store_current_hours, ":cur_hour"),
+    (store_sub, ":threshold", ":cur_hour", ai_log_recent_hours),
+    (val_add, ":threshold", 1),
+    (assign, ":saved_result", reg0),
+    (call_script, "script_457_log_lower_bound", ":threshold"),
+    (assign, ":first_report", reg0),
+    (assign, reg0, ":saved_result"),
+    (store_add, ":reports_end", "$num_log_entries", 1),
+    (try_for_range_backwards, ":log_entry_no", ":first_report", ":reports_end"),
     (troop_slot_eq, "trp_log_array_entry_type", ":log_entry_no", logent_party_traded),
 
-    (troop_get_slot, ":event_time",            "trp_log_array_entry_time",              ":log_entry_no"),
-	(store_current_hours, ":cur_hour"),
-	(store_sub, ":hours_ago", ":cur_hour", ":event_time"),
-	(lt, ":hours_ago", 1344),
 
     (troop_get_slot, ":origin",    "trp_log_array_center_object",          ":log_entry_no"),
 	(is_between, ":origin", towns_begin, towns_end), #exclude village trading here
@@ -60349,14 +60784,17 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"mayor_wealth_comparison_5",[
 
-  (try_for_range, ":log_entry_iterator", 0, "$num_log_entries"),
-    (store_sub, ":log_entry_no", "$num_log_entries", ":log_entry_iterator"),
+    (store_current_hours, ":cur_hour"),
+    (store_sub, ":threshold", ":cur_hour", ai_log_recent_hours),
+    (val_add, ":threshold", 1),
+    (assign, ":saved_result", reg0),
+    (call_script, "script_457_log_lower_bound", ":threshold"),
+    (assign, ":first_report", reg0),
+    (assign, reg0, ":saved_result"),
+    (store_add, ":reports_end", "$num_log_entries", 1),
+    (try_for_range_backwards, ":log_entry_no", ":first_report", ":reports_end"),
     (troop_slot_eq, "trp_log_array_entry_type", ":log_entry_no", logent_traveller_attacked),
 
-    (troop_get_slot, ":event_time",            "trp_log_array_entry_time",              ":log_entry_no"),
-    (store_current_hours, ":cur_hour"),
-    (store_sub, ":hours_ago", ":cur_hour", ":event_time"),
-    (lt, ":hours_ago", 1344),
 
     (troop_get_slot, ":origin",    "trp_log_array_center_object",          ":log_entry_no"),
     (troop_get_slot, ":destination",    "trp_log_array_troop_object",          ":log_entry_no"),
@@ -60641,6 +61079,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 (store_skill_level, ":persuasion", "skl_persuasion", "trp_player"), (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
       (store_random_in_range, ":rnd", 0, 19),
 (val_add, ":rnd", ":persuasion"),
+(try_begin),
+  (call_script, "script_cf_457_outlaw_context"),
+  (store_relation, ":relation", "fac_player_faction", "$g_encountered_party_faction"), (ge, ":relation", -50),
+  (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+  (val_add, ":rnd", reg0),
+(try_end),
 (le, ":rnd", 9),], "{s5}", "close_window",[
 (try_begin),
 (store_random_in_range, ":response", 0, 2),
@@ -60674,3 +61118,887 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
 ]
+
+# Regional, non-activating word-of-mouth hints; original dialogue rows stay intact.
+LEAD_COOLDOWN_DAYS = 4
+# Append new bits; never recycle these identifiers in released saves.
+SEEN = "$g_457_quest_leads_seen"
+NEXT_DAY = "$g_457_quest_leads_next_day"
+
+
+def unstarted(quest):
+    return [(neg|check_quest_active, quest),
+            (neg|check_quest_concluded, quest),
+            (quest_slot_eq, quest, slot_quest_current_state, 0)]
+
+
+def alive(troop):
+    return [(neg|troop_slot_eq, troop, slot_troop_occupation, dplmc_slto_dead)]
+
+
+def minor_home(party, faction):
+    return [(store_faction_of_party, ":lead_owner", party),
+            (eq, ":lead_owner", faction)]
+
+
+# (stable bit index, anchor party, distance, extra checks, spoken lead)
+# The anchor is an ORIGINAL entrance, never the hidden quest destination.
+LEADS = [
+    (0, "p_aestii_village", 110,
+     unstarted("qst_aestii_rebel_quest") + alive("trp_aestii_king") +
+     minor_home("p_aestii_village", "fac_minor_aestii") + [
+         (eq, "$g_aestii_quest", 0),
+         (party_slot_eq, "p_aestii_village", slot_town_lord, "trp_aestii_king")],
+     "Amber traders speak of Visavaldas at the Fort of the Bull, east of Truso. The local tribes seem divided. If you mean to recruit warriors, you might find it worthwhile to speak to their ruler."),
+    (1, "p_dani_village", 105,
+     unstarted("qst_finnsburh_quest") + alive("trp_dani_hocing") +
+     minor_home("p_dani_village", "fac_minor_dani") + [
+         (neg|check_quest_active, "qst_finnsburh_quest_2"),
+         (troop_slot_eq, "trp_dani_hengest", slot_troop_occupation, slto_inactive),
+         (store_faction_of_party, ":lead_frisians", "p_frisian_village"),
+         (eq, ":lead_frisians", "fac_minor_frisians"),
+         (troop_slot_ge, "trp_player", slot_troop_renown, 250),
+         (store_character_level, ":lead_level", "trp_player"),
+         (ge, ":lead_level", 15),
+         (store_party_size_wo_prisoners, ":lead_men", "p_main_party"),
+         (ge, ":lead_men", 15)],
+     "Sailors from the northern shores say Hnaef, son of Hoc, is preparing for a voyage. A warrior with a name of his own might find good company in the hall at Heorot, among the Dani."),
+    (2, "p_dani_village", 110,
+     unstarted("qst_haddingrs_revenge") + alive("trp_dani_guthormr") +
+     minor_home("p_dani_village", "fac_minor_dani") + [
+         (neg|check_quest_active, "qst_finnsburh_quest"),
+         (neg|check_quest_active, "qst_finnsburh_quest_2"),
+         (quest_slot_eq, "qst_finnsburh_quest_2", slot_quest_current_state, 12),
+         (troop_slot_ge, "trp_augundzi_king", slot_troop_met, 1),
+         (quest_get_slot, ":lead_due", "qst_finnsburh_quest_2", slot_quest_dont_give_again_period),
+         (ge, ":lead_due", 1), # actual Heorot entrance date, set at the final banquet
+         (store_current_day, ":lead_today"),
+         (ge, ":lead_today", ":lead_due")],
+     "There has been uneasy talk among the sailors returning from Heorot. If you count Guthormr among your friends, it might be a good time to pay him another visit."),
+    # Ernak moves with his warband. The dynamic anchor is resolved below.
+    (3, None, 90,
+     unstarted("qst_ernak_quest") + [
+         (neq, "$g_king_start", 9),
+         (faction_slot_eq, "fac_kingdom_23", slot_faction_state, sfs_active),
+         (troop_slot_eq, "trp_knight_23_8", slot_troop_occupation, slto_kingdom_hero),
+         (neg|troop_slot_ge, "trp_knight_23_8", slot_troop_prisoner_of_party, 0),
+         (store_faction_of_troop, ":lead_ernak_faction", "trp_knight_23_8"),
+         (eq, ":lead_ernak_faction", "fac_kingdom_23"),
+         (neg|faction_slot_eq, "fac_kingdom_23", slot_faction_leader, "trp_player"),
+         (troop_slot_ge, "trp_player", slot_troop_renown, 350)] +
+     sum([[(store_faction_of_party, ":lead_camp_faction", camp),
+           (neq, ":lead_camp_faction", "fac_neutral")] for camp in
+          ("p_onoguroi_village", "p_saraguroi_village", "p_kutriguroi_village", "p_sabiroi_village")], []),
+     "The riders of the Pontic steppe speak much of Ernak, son of Attila. They say he has ambitions worthy of his father and prizes warriors of proven reputation. Ask the Hunnic lords where he rides if you wish to seek his service."),
+    (4, "p_village_158", 80,
+     unstarted("qst_severinus_quest") + alive("trp_severinus") + [
+         (eq, "$g_severinus_quest", 0),
+         (party_slot_eq, "p_village_158", slot_village_state, svs_normal)],
+     "A boatman on the Danube told me that people around Vindobona have been speaking of a wandering holy man. Ask the villagers there about the latest rumours. ^^They will know more than I do."),
+    (5, "p_village_150", 70,
+     alive("trp_aurelian_fanatic") + [
+         (eq, "$g_aurelian_hint", 0),
+         (party_slot_eq, "p_village_150", slot_village_state, svs_normal)],
+     "A peddler from Cularo swears there is an eccentric old man there who talks endlessly about the emperors of old. If antiquities interest you, ask the villagers what they make of him."),
+    (6, "p_town_7", 75,
+     unstarted("qst_nero_larper_quest") + alive("trp_nero_larper") + [
+         (eq, "$g_nero_quest", 0)],
+     "I heard a rather extraordinary tale from a Greek trader. The people of Thessaloniki have been laughing about some man who fancies himself an emperor from long ago. Ask the townsfolk about it if your road takes you there."),
+    (7, "p_town_22", 95,
+     [(eq, "$g_holy_lance_quest", 0)],
+     "Pilgrims returning from Jerusalem tell strange stories about relics of the Passion. The townsfolk there have heard more of those tales than any merchant on the road. You might ask them what is being said."),
+    (8, "p_town_31", 75,
+     unstarted("qst_the_wolfmen") + alive("trp_eadric") + [
+         (eq, "$g_wolf_quest", 0),
+         (faction_slot_eq, "fac_kingdom_17", slot_faction_state, sfs_active),
+         (party_slot_eq, "p_town_31", slot_center_religion, slot_religion_paganism)],
+     "Merchants from Anthaib say the old pagan tales are still very much alive there. There is one about warriors with the spirit of beasts. Ask the townspeople what they have heard before putting much faith in travellers' stories."),
+    (9, "p_town_8", 85,
+     unstarted("qst_black_river") + alive("trp_br_amatus") + [(neq, "$amatus_left", 1)],
+     "In a tavern in Roma there is an old senator named Amatus. He speaks often of the lands he lost beyond the Danube. Most drinkers dismiss him, but a person with patience might learn something worth hearing."),
+    (10, "p_town_25", 85,
+     unstarted("qst_heretical_codex") + alive("trp_corrupt_priest") + [(neq, "$corrupt_priest_left", 1)],
+     "Travellers from Emerita Augusta mentioned a rather anxious priest in the tavern. He was asking after people accustomed to the roads. Whatever troubles him, he seems reluctant to involve the local authorities."),
+    (11, "p_town_23", 85,
+     unstarted("qst_bagadua_quest") + alive("trp_hydatius") + [(neq, "$basilius_talked_about", 1)],
+     "Bishop Hydatius is often found in the ruler's hall at Bracara. The people of Gallaecia speak well of him, and he is much concerned about the dangers on the roads. If you seek honest work, ask whether he has need of your services."),
+    (12, "p_town_36", 85,
+     unstarted("qst_caius_quest") + alive("trp_caius_cosades"),
+     "A merchant from Chersonesus spoke of an imperial officer named Caius who keeps to himself in the town. I hear he has little patience with idle company, but he might have use for someone willing to work."),
+    (13, "p_town_6", 85,
+     unstarted("qst_sword_of_mars") + alive("trp_priscus") + [(eq, "$g_sword_of_mars", 0)],
+     "If you pass through Constantinopolis, seek out Priscus in the palace. He once travelled to Attila's court, and his accounts of those days are worth more than a dozen tavern tales."),
+]
+
+
+# These are the five named offers before the random lord missions. Reuse
+# the actual conditions in dialogue order, even after an earlier tip was heard.
+RULER_LEADS = [
+    ("lord_tell_mission_garigliano_1", "qst_battle_of_garigliano",
+     "A drover from Campania came through with barely half his herd. He says the raiders come and go before the soldiers can catch them. Ask Majorian if he has a task for you."),
+    ("lord_tell_mission_agrippinus_1", "qst_agrippinus_quest",
+     "Two couriers from Gaul took rooms here last night. They fell silent the moment I mentioned Agrippinus. If you can keep a confidence, ask Majorian for a task."),
+    ("lord_tell_mission_excubitors", "qst_founding_the_excubitors",
+     "An Isaurian at the next table paid for a whole round in good imperial silver. He says Emperor Leo is looking for men he can trust. Ask the emperor for a task."),
+    ("lord_tell_mission_hunimund", "qst_battle_of_bolia",
+     "The horse traders say several kings are buying remounts at once. That bodes ill for the Amali. Seek out Valamir and ask if he has a task for you."),
+    ("lord_tell_mission_silingi_1", "qst_silingi_quest",
+     "A Vandal captain was asking sailors about the long road back to his people's old homeland. If you have a mind to travel, ask Gaiseric for a task."),
+]
+
+
+def add_ruler_leads():
+    earlier = {}
+    for offset, (state, quest, tale) in enumerate(RULER_LEADS):
+        offer, = [row for row in dialogs if row[1] == "lord_tell_mission" and row[4] == state]
+        identity = offer[2][0]
+        if identity[:2] != (eq, "$g_talk_troop"):
+            raise ValueError("Missing ruler condition for " + state)
+        ruler = identity[2]
+        faction = ruler.replace("trp_", "fac_").replace("_lord", "")
+        guards = [
+            (eq, "$freelancer_state", 0),
+            (faction_slot_eq, faction, slot_faction_state, sfs_active),
+            (faction_slot_eq, faction, slot_faction_leader, ruler),
+            (store_faction_of_troop, ":lead_owner", ruler),
+            (eq, ":lead_owner", faction),
+            (troop_slot_eq, ruler, slot_troop_occupation, slto_kingdom_hero),
+            (neg|troop_slot_ge, ruler, slot_troop_prisoner_of_party, 0),
+            (neg|troop_slot_eq, ruler, slot_troop_does_not_give_quest, 1),
+            (neg|troop_slot_eq, "trp_player", slot_troop_spouse, ruler),
+        ]
+        if ruler == "trp_kingdom_1_lord":
+            guards.append((eq, "$majorian_death", 0))
+        guards += unstarted(quest) + offer[2][1:]
+        for prior in earlier.setdefault(ruler, []):
+            guards += [(assign, ":prior_offer", 0), (try_begin,)] + prior + [
+                (assign, ":prior_offer", 1), (try_end,), (eq, ":prior_offer", 0)]
+        earlier[ruler].append(offer[2][1:])
+        # store_partner_quest would inspect the storyteller. Check the
+        # prospective giver instead, including story quests beyond quests_end.
+        guards += [
+            (assign, ":lead_busy", 0),
+            (try_for_range, ":lead_job", all_quests_begin, "qst_rumour_journal"),
+                (check_quest_active, ":lead_job"),
+                (quest_slot_eq, ":lead_job", slot_quest_giver_troop, ruler),
+                (assign, ":lead_busy", 1),
+            (try_end,),
+            (eq, ":lead_busy", 0),
+        ]
+        LEADS.append((14 + offset, ruler, 90, guards, tale))
+
+
+add_ruler_leads()
+
+
+def lead_conditions(entry):
+    bit, anchor, radius, guards, unused_text = entry
+    ops = [
+        (store_current_day, ":lead_day"),
+        (ge, ":lead_day", NEXT_DAY),
+        (store_and, ":lead_seen", SEEN, 1 << bit),
+        (eq, ":lead_seen", 0),
+        (neq, "$g_player_is_captive", 1),
+        (eq, "$freelancer_state", 0),
+    ] + guards
+    if anchor is None or anchor.startswith("trp_"):
+        ops += [(troop_get_slot, ":lead_target", anchor or "trp_knight_23_8", slot_troop_leaded_party),
+                (gt, ":lead_target", 0)]
+        anchor = ":lead_target"
+    ops += [(party_is_active, anchor),
+            (store_faction_of_party, ":lead_faction", anchor),
+            (neq, ":lead_faction", "fac_neutral"),
+            (store_relation, ":lead_relation", ":lead_faction", "fac_player_faction"),
+            (ge, ":lead_relation", 0),
+            (store_distance_to_party_from_party, ":lead_distance", "p_main_party", anchor),
+            (le, ":lead_distance", radius)]
+    if entry[1] and entry[1].startswith("p_town_"):
+        ops += [(party_slot_eq, anchor, slot_center_is_besieged_by, -1)]
+    return ops
+
+
+def lead_effects(bit):
+    # Brief log reminders, with no hidden quest objectives or rewards revealed.
+    lead_text = (
+        "Ask Visavaldas at the Fort of the Bull about local affairs.",
+        "Hnaef, son of Hoc, may have work at Heorot.",
+        "Visit Guthormr at Heorot to learn about recent troubles.",
+        "Ask the Hunnic lords where Ernak, son of Attila, rides.",
+        "Ask the villagers of Vindobona about a wandering holy man.",
+        "Ask the villagers of Cularo about the eccentric antiquarian.",
+        "Ask the people of Thessaloniki about a would-be emperor.",
+        "Ask the people of Jerusalem about the relics of the Passion.",
+        "Ask the inhabitants of Anthaib about warriors with the spirit of beasts.",
+        "Speak to Amatus in a tavern in Roma.",
+        "Seek the anxious priest in the tavern at Emerita Augusta.",
+        "Ask Bishop Hydatius in Bracara whether he needs assistance.",
+        "Speak to Caius in Chersonesus.",
+        "Seek Priscus in the palace at Constantinopolis.",
+        "Ask Majorian for a task concerning the raids in Campania.",
+        "Ask Majorian for a task concerning affairs in Gaul.",
+        "Ask Emperor Leo for a task concerning the Isaurians.",
+        "Ask Valamir for a task concerning threats to the Amali.",
+        "Ask Gaiseric for a task concerning his distant kin.",
+    )[bit]
+    # Bits 14..18 are new, but journal IDs 14..31 already belong to local discoveries.
+    journal_id = bit if bit < 14 else 32 + bit - 14
+    return important_discovery([
+        (store_and, ":lead_already_heard", SEEN, 1 << bit),
+        (eq, ":lead_already_heard", 0),
+    ], [
+        (val_or, SEEN, 1 << bit),
+        (store_current_day, NEXT_DAY),
+        (val_add, NEXT_DAY, LEAD_COOLDOWN_DAYS),
+    ], lead_text, journal_id, kind="regional")
+
+
+def _rows(base, prefix, channel_checks):
+    """Preserve every condition and consequence of the original response."""
+    return [[base[0], base[1], list(base[2]) + channel_checks + lead_conditions(entry),
+             prefix + entry[4], base[4], lead_effects(entry[0]) + list(base[5])] + list(base[6:])
+            for entry in LEADS]
+
+
+def tavern_rumour_replies():
+    # Let players finish delivery business before asking. Reuse the same
+    # discovery bits, journal IDs and cooldown as the other regional sources.
+    state = "tavernkeeper_ask_rumour"
+    checks = [(eq, "$talk_context", tc_tavern_talk), (ge, "$g_encountered_party_relation", 0)]
+    replies = [[anyone, state, checks + lead_conditions(entry), entry[4],
+                "tavernkeeper_pretalk", lead_effects(entry[0])] for entry in LEADS]
+
+    # Sample eligible tales uniformly, excluding the previous tale. Two
+    # unconditional tales guarantee a reply even when every other check fails.
+    tales = [
+        (1, [], "Hmmm... I can't think of anything right now."),
+        (2, [], "A potter here in {s51} sells a cup that tells you when you've had enough. The handle comes off."),
+        (3, [(is_currently_night,)], "The night watch in {s51} have a new secret word. Half of them are outside trying to remember it. The other half are in here asking me."),
+        (4, [(neg|is_currently_night,)], "Travellers say that the roads to {s51} are not safe these days."),
+        (5, [(ge, reg49, 10)], "My cook counted all {reg49} of you coming into {s51}. If you're staying for supper, I'll have to tell him to put another onion in the pot."),
+        (6, [(party_slot_ge, "$current_town", slot_town_prosperity, 60)], "Gold is so plentiful in {s51} that the beggars have started giving change."),
+        (7, [(party_slot_ge, "$current_town", slot_center_is_besieged_by, 0)], "Someone in {s51} shot a message over the walls asking what the besiegers wanted. They sent back my bill for last winter."),
+        (8, [(party_get_num_prisoners, ":captives", "p_main_party"), (gt, ":captives", 0)], "I heard you have captives. Perhaps we can do business."),
+    ]
+    ops = [(str_store_party_name, s51, "$current_town"),
+           (store_party_size_wo_prisoners, reg49, "p_main_party"),
+           (assign, ":count", 0)]
+    for number, conditions, line in tales:
+        ops += [(try_begin,), (neq, "$g_457_last_tavern_tale", number)] + conditions + [
+            (val_add, ":count", 1),
+            (store_random_in_range, ":roll", 0, ":count"),
+            (eq, ":roll", 0),
+            (assign, reg48, number),
+            (str_store_string, s52, "@" + line),
+            (try_end,)]
+    replies.append([anyone, state, ops, "{s52}", "tavernkeeper_pretalk",
+                    [(assign, "$g_457_last_tavern_tale", reg48)]])
+    return replies
+
+
+def add_quest_discovery_dialogues(dialogues):
+    question = next(i for i, row in enumerate(dialogues)
+                    if row[1] == "tavernkeeper_talk" and row[4] == "tavernkeeper_ask_rumour")
+    dialogues[question+1:question+1] = tavern_rumour_replies()
+    # Each anchor is the existing fallback or friendly greeting, not an offer.
+    # Fail at build time if a future dialogue rewrite invalidates an anchor.
+    channels = [
+        ("start", "merchant_talk", [(eq, "$talk_context", tc_party_encounter),
+         (eq, "$g_encountered_party_type", spt_kingdom_caravan),
+         (ge, "$g_encountered_party_relation", 0)], "Hail, friend. A word from the road. ", []),
+        ("merchant_gossip", "town_merchant_talk", [],
+         "There is one thing I have heard. ", [(eq, "$talk_context", tc_town_talk), (ge, "$g_encountered_party_relation", 0)]),
+        ("town_dweller_ask_rumor", "town_dweller_talk", [],
+         "Nothing certain, but a traveller told me this. ", [(ge, "$g_encountered_party_relation", 0)]),
+    ]
+    for state, destination, conditions, prefix, checks in channels:
+        matches = [i for i, row in enumerate(dialogues)
+                   if row[1] == state and row[4] == destination
+                   and (conditions is None or list(row[2]) == conditions)]
+        if len(matches) != 1:
+            raise ValueError("Quest discovery dialogue anchor missing or ambiguous: " + state + " -> " + destination)
+        index = matches[0]
+        base = dialogues[index]
+        if state == "town_dweller_ask_rumor":
+            # After local quests and the existing distrust check; before ordinary gossip.
+            index = next(i for i, row in enumerate(dialogues) if row[1] == state
+                         and any(isinstance(op, tuple) and len(op) > 1 and op[0] == call_script
+                                 and op[1] == "script_get_rumor_to_s61" for op in row[2]))
+        dialogues[index:index] = _rows(base, prefix, checks)
+    return dialogues
+
+# Dev 134: local investigation and quest entrances retain their own consequences.
+# Choose equally among applicable ambient lines instead of giving earlier lines more rolls.
+def _457_order_local_rumours(dialogues):
+    candidates = [row for row in dialogues if row[1] == "town_dweller_ask_rumor"
+                  and row[4] == "town_dweller_talk" and not row[5]
+                  and (eq, ":rnd", 1) in row[2]
+                  and row[3] != "A man with a spear eats better than a man with books these days."
+                  and any(op[0] == store_random_in_range and op[1] == ":rnd" for op in row[2])]
+    if not candidates:
+        raise ValueError("Missing local rumour candidates")
+    ops = [(assign, ":ambient_count", 0)]
+    for row in candidates:
+        guards = [op for op in row[2] if op != (eq, ":rnd", 1)
+                  and not (op[0] == store_random_in_range and op[1] == ":rnd")]
+        ops += [(try_begin)] + guards + [(val_add, ":ambient_count", 1),
+                 (store_random_in_range, ":ambient_pick", 0, ":ambient_count"),
+                 (eq, ":ambient_pick", 0), (str_store_string, s61, "@" + row[3]), (try_end)]
+    ops += [(gt, ":ambient_count", 0), (store_random_in_range, ":ambient_roll", 0, 3), (lt, ":ambient_roll", 2)]
+    dialogues = [row for row in dialogues if row not in candidates]
+    # Existing dynamic current-affairs rumour comes first, ambient fallback second.
+    fallback = next(i for i, row in enumerate(dialogues) if row[1] == "town_dweller_ask_rumor"
+                    and row[4] == "town_dweller_talk" and row[3] == "A man with a spear eats better than a man with books these days.")
+    dialogues.insert(fallback, [anyone, "town_dweller_ask_rumor", ops, "{s61}", "town_dweller_talk", []])
+    return dialogues
+
+dialogs = _457_order_local_rumours(dialogs)
+dialogs = add_quest_discovery_dialogues(dialogs)
+
+# 457 Freelancer: road service. No new game menu options or quest objects.
+_road_service_rows = [
+  # Dev 143: the actual attacker flag takes precedence over recruitment/trust.
+  # Keep quest-specific and named-hero conversations, and native response states.
+  # In particular, never require a successful enlistment check to greet an attacker.
+  [anyone, "start", [(eq, "$talk_context", tc_party_encounter),
+      (encountered_party_is_attacker), (lt, "$g_encountered_party_2", 0),
+      (gt, "$g_encountered_party", last_static_party), (party_is_active, "$g_encountered_party"),
+      (this_or_next|neq, "$freelancer_state", 1), (neq, "$g_encountered_party", "$enlisted_party"),
+      (neg|troop_is_hero, "$g_talk_troop"),
+      (eq, "$g_encountered_party_template", "pt_deserters"),
+      (call_script, "script_cf_457_camp_not_quest_target", "$g_encountered_party")],
+   "We are the free brothers now, and we take orders from no commander. Stop there and hand over your silver, or fight us.",
+   "deserter_talk", []],
+  [anyone, "start", [(eq, "$talk_context", tc_party_encounter),
+      (encountered_party_is_attacker), (lt, "$g_encountered_party_2", 0),
+      (gt, "$g_encountered_party", last_static_party), (party_is_active, "$g_encountered_party"),
+      (this_or_next|neq, "$freelancer_state", 1), (neq, "$g_encountered_party", "$enlisted_party"),
+      (neg|troop_is_hero, "$g_talk_troop"),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_armenian_rebels"),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_coptic_rebels"),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_bagaudae"),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_bagaudae_army_event"),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_gallaecian_rebels"),
+      (eq, "$g_encountered_party_template", "pt_foederati_rebels"),
+      (call_script, "script_cf_457_camp_not_quest_target", "$g_encountered_party"),
+      (str_store_string, s12, "@Halt! We have taken up arms against those who rule these lands. Lower your weapons and explain yourself, or we shall treat you as our enemy."),
+      (try_begin),
+        (this_or_next|eq, "$g_encountered_party_template", "pt_bagaudae"),
+        (eq, "$g_encountered_party_template", "pt_bagaudae_army_event"),
+        (str_store_string, s12, "@Stop there! We have had our fill of tax collectors and great landowners. We will not let armed travellers pass without answering to us. Speak, or prepare to fight."),
+      (else_try),
+        (eq, "$g_encountered_party_template", "pt_foederati_rebels"),
+        (str_store_string, s12, "@Halt! Our swords no longer serve the men who broke faith with us. Tell us whose cause you serve, or we shall reckon you among our enemies."),
+      (try_end)],
+   "{s12}", "bandit_talk", []],
+  [anyone, "start", [(eq, "$talk_context", tc_party_encounter),
+      (encountered_party_is_attacker), (lt, "$g_encountered_party_2", 0),
+      (gt, "$g_encountered_party", last_static_party), (party_is_active, "$g_encountered_party"),
+      (this_or_next|neq, "$freelancer_state", 1), (neq, "$g_encountered_party", "$enlisted_party"),
+      (neg|troop_is_hero, "$g_talk_troop"),
+      (call_script, "script_457_freelance_party_kind", "$g_encountered_party"),
+      (this_or_next|eq, reg0, freelance_457_rebel),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_samaritan_rebels"),
+      (eq, "$g_encountered_party_template", "pt_rebel_army"),
+      (call_script, "script_cf_457_camp_not_quest_target", "$g_encountered_party")],
+   "Halt! We have risen against the men who claim dominion over us. Lower your weapons and explain yourself, or prepare to fight.",
+   "party_encounter_hostile_attacker", []],
+  [anyone, "start", [(eq, "$talk_context", tc_party_encounter),
+      (encountered_party_is_attacker), (lt, "$g_encountered_party_2", 0),
+      (gt, "$g_encountered_party", last_static_party), (party_is_active, "$g_encountered_party"),
+      (this_or_next|neq, "$freelancer_state", 1), (neq, "$g_encountered_party", "$enlisted_party"),
+      (neg|troop_is_hero, "$g_talk_troop"),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_saxon_raiders"),
+      (eq, "$g_encountered_party_template", "pt_sea_raiders"),
+      (call_script, "script_cf_457_camp_not_quest_target", "$g_encountered_party")],
+   "Stand fast! We have come for plunder, and we are not leaving empty-handed. What have you to say before we draw steel?",
+   "battle_reason_stated", [(play_sound, "snd_encounter_sea_raiders")]],
+  [anyone, "start", [(eq, "$talk_context", tc_party_encounter),
+      (encountered_party_is_attacker), (lt, "$g_encountered_party_2", 0),
+      (gt, "$g_encountered_party", last_static_party), (party_is_active, "$g_encountered_party"),
+      (this_or_next|neq, "$freelancer_state", 1), (neq, "$g_encountered_party", "$enlisted_party"),
+      (neg|troop_is_hero, "$g_talk_troop"),
+      (eq, "$g_encountered_party_template", "pt_pirates_mediterranean"),
+      (call_script, "script_cf_457_camp_not_quest_target", "$g_encountered_party"),
+      (str_store_string, s12, "@Halt! Your silver and goods are ours unless you can give us good reason to spare you."),
+      (try_begin), (party_slot_eq, "$g_encountered_party", slot_party_on_water, 1),
+        (str_store_string, s12, "@Strike your colours! Your cargo and silver are ours unless you can give us good reason to spare you."),
+      (try_end)],
+   "{s12}", "party_encounter_hostile_attacker", []],
+  [anyone, "start", [(eq, "$talk_context", tc_party_encounter),
+      (encountered_party_is_attacker), (lt, "$g_encountered_party_2", 0),
+      (gt, "$g_encountered_party", last_static_party), (party_is_active, "$g_encountered_party"),
+      (this_or_next|neq, "$freelancer_state", 1), (neq, "$g_encountered_party", "$enlisted_party"),
+      (neg|troop_is_hero, "$g_talk_troop"),
+      (neq, "$g_encountered_party_template", "pt_looters"),
+      (neq, "$g_encountered_party_template", "pt_deserters"),
+      (neq, "$g_encountered_party_template", "pt_armenian_rebels"),
+      (neq, "$g_encountered_party_template", "pt_coptic_rebels"),
+      (neq, "$g_encountered_party_template", "pt_saxon_raiders"),
+      (neq, "$g_encountered_party_template", "pt_sea_raiders"),
+      (call_script, "script_457_freelance_party_kind", "$g_encountered_party"),
+      (eq, reg0, freelance_457_bandit),
+      (call_script, "script_cf_457_camp_not_quest_target", "$g_encountered_party"),
+      (str_store_string, s12, "@Stand where you are! Your purse or your life. Give us a reason to let you pass, or draw your steel."),
+      (try_begin),
+        (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+        (ge, reg0, 3),
+        (str_store_string, s12, "@{s11} But this is our road. Lower your weapons and tell us why we should let you pass."),
+      (try_end)],
+   "{s12}", "bandit_talk", [(try_begin),
+      (eq, "$g_encountered_party_template", "pt_steppe_bandits"), (play_sound, "snd_encounter_steppe_bandits"),
+      (else_try), (play_sound, "snd_encounter_bandits"), (try_end)]],
+  [anyone, "start", [(eq, "$talk_context", tc_party_encounter), (neg|encountered_party_is_attacker),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_armenian_rebels"),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_coptic_rebels"),
+      (this_or_next|eq, "$g_encountered_party_template", "pt_forest_bandits"),
+      (eq, "$g_encountered_party_template", "pt_desert_bandits"),
+      (call_script, "script_cf_457_freelance_employer", freelance_457_bandit),
+      (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party")],
+   "{s11} What brings you to our company? We have no love for the men who hunt us, but we will hear you out.", "bandit_meet", []],
+  [anyone, "start", [(eq, "$talk_context", tc_party_encounter),
+      (eq, "$freelancer_state", 1), (gt, "$g_457_freelance_kind", 0),
+      (eq, "$g_encountered_party", "$enlisted_party"),
+      (call_script, "script_cf_457_freelance_live_party")],
+   "Back from your watch? What is it?", "road_service_talk", []],
+  [anyone|plyr, "road_service_talk", [(eq, "$g_457_freelance_kind", freelance_457_caravan)],
+   "How fares the journey?", "road_service_report", []],
+  [anyone|plyr, "road_service_talk", [(neq, "$g_457_freelance_kind", freelance_457_caravan)],
+   "How are we faring?", "road_service_report", []],
+  [anyone, "road_service_report", [(call_script, "script_457_freelance_road_report")],
+   "{s3}", "road_service_talk", []],
+  [anyone|plyr, "road_service_talk", [(call_script, "script_cf_457_freelance_can_retire")],
+   "I would like to take my leave of your company.", "road_service_release", []],
+  [anyone, "road_service_release", [(call_script, "script_cf_457_freelance_can_retire"), (eq, "$g_457_freelance_kind", freelance_457_caravan)],
+   "Very well. You have done your watch, and I will not hold a free guard against their will. Safe roads to you.", "close_window",
+   [(call_script, "script_457_freelance_end_road"), (assign, "$g_leave_encounter", 1)]],
+  [anyone, "road_service_release", [(call_script, "script_cf_457_freelance_can_retire"), (ge, "$g_457_freelance_kind", freelance_457_warband)],
+   "Your service is at an end. Take your belongings and go safely.", "close_window",
+   [(call_script, "script_457_freelance_end_road"), (assign, "$g_leave_encounter", 1)]],
+  [anyone, "road_service_release", [(call_script, "script_cf_457_freelance_can_retire")],
+   "Fair enough. Take what is yours and go. Don't go telling the magistrates where we ride.", "close_window",
+   [(call_script, "script_457_freelance_end_road"), (assign, "$g_leave_encounter", 1)]],
+  [anyone, "road_service_release", [], "We still have work to do. Speak to me once we are free.", "road_service_talk", []],
+  [anyone|plyr, "road_service_talk", [
+      # Capture conditional-script success explicitly before testing for failure.
+      (assign, ":road_can_retire", 0),
+      (try_begin),
+        (call_script, "script_cf_457_freelance_can_retire"),
+        (assign, ":road_can_retire", 1),
+      (try_end),
+      (eq, ":road_can_retire", 0)],
+   "When may I leave the company?", "road_service_wait_shore", []],
+  [anyone, "road_service_wait_shore", [], "When we reach safe ground or a port, and there is no fight to be settled. I will not put you ashore in the middle of danger.", "road_service_talk", []],
+  [anyone|plyr, "road_service_talk", [], "Nothing else. I shall return to my duties.", "close_window",
+   [
+(assign, "$g_leave_encounter", 1), 
+(assign, "$g_infinite_camping", 1),
+(rest_for_hours_interactive, 24 * 365, 5, 1),
+]],
+ ]
+# Preserve the module's first start row: it initializes conversation globals
+# and deliberately fails so the real greeting can follow.
+dialogs[1:1] = _road_service_rows
+
+# Recognized companies expose a question even when a contract is not possible.
+# Full eligibility is evaluated by the responding NPC and again at acceptance.
+_road_recruit_rows = []
+_road_inquiry_states = ("merchant_talk", "bandit_talk", "bandit_meet", "looters_2",
+    "battle_reason_stated", "deserter_talk", "deserter_paid_talk", "free",
+    "garamanten_talk", "manhunter_talk_b", "village_farmer_talk", "reinforcements_intro",
+    "party_encounter_hostile_defender", "party_encounter_hostile_attacker",
+    "looter_leader_1", "generic_trader_talk")
+_road_reasons = [
+    (1, "You already have obligations to another company. Settle them before seeking service with us."),
+    (2, "You are bound to a realm already. We take free travellers, not another ruler's retainers."),
+    (3, "You must be free to make your own bargain before we can hire you."),
+    (4, "This is no time to take on a new hand. Seek us on the road when there is no battle or other obligation to settle."),
+    (5, "You must speak with the leader of the company. I cannot take you into service."),
+    (6, "We cannot take you aboard or put you on the road from here. Meet us when we are travelling as you are."),
+    (7, "There is too much ill will between us and your people. We cannot trust you with our lives yet."),
+    (8, "There are other affairs between us that must be settled first. I will not offer you a place in our company now."),
+    (9, "We cannot take your named companions or captives. Settle their affairs before seeking service with us."),
+    (10, "Our company is not taking anyone into service at present."),
+    (11, "We do not yet know whether we can trust you. Our people's customs and beliefs matter to us, but a stranger can earn our trust through their deeds or a convincing word."),
+    (12, "We ride with our own people. If you come from other lands, you must be an accomplished rider and bring a horse you can ride (Riding 4 or higher, with a usable horse equipped)."),
+]
+# Use the native generic encounter states as well as specialized ones. In
+# particular, the defender greeting matches ordinary parties before the
+# later "Surrender or die" fallback, so registering only the latter is not enough.
+for _state in _road_inquiry_states:
+    _offer = "road_inquiry_" + _state
+    _confirm = "road_terms_" + _state
+    _return = "road_return_" + _state
+    for _attack_check, _inquiry_text in (
+        (encountered_party_is_attacker, "Hold! Rather than fight, would you consider taking me into your company?"),
+        (neg|encountered_party_is_attacker, "Are you taking on new hands? I would like to travel with your company.")):
+        _road_recruit_rows.append([anyone|plyr, _state, [
+            (eq, "$talk_context", tc_party_encounter), (lt, "$g_encountered_party_2", 0),
+            (_attack_check,),
+            (call_script, "script_457_freelance_party_kind", "$g_encountered_party"),
+            (gt, reg0, freelance_457_lord)],
+            _inquiry_text, _offer,
+            [(call_script, "script_457_freelance_party_kind", "$g_encountered_party"),
+             (assign, "$g_457_freelance_offer_kind", reg0)]])
+    # Compute failure and its narrative in one block; do not rely on registers
+    # left by an earlier dialogue condition or a negated script call.
+    _offer_checks = [(assign, ":road_offer_ok", 0), (try_begin),
+        (call_script, "script_cf_457_freelance_offer", "$g_457_freelance_offer_kind"),
+        (assign, ":road_offer_ok", 1), (try_end), (eq, ":road_offer_ok", 1)]
+    _road_recruit_rows.append([anyone, _offer, [
+        (eq, "$g_457_freelance_offer_kind", freelance_457_bandit),
+        (this_or_next|eq, "$g_encountered_party_template", "pt_armenian_rebels"),
+        (this_or_next|eq, "$g_encountered_party_template", "pt_coptic_rebels"),
+        (this_or_next|eq, "$g_encountered_party_template", "pt_forest_bandits"),
+        (eq, "$g_encountered_party_template", "pt_desert_bandits")] + _offer_checks +
+        [(call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+         (call_script, "script_457_freelance_background", freelance_457_bandit), (call_script, "script_457_freelance_transfer_terms"), (call_script, "script_457_road_terms", freelance_457_bandit)],
+        "{s11} {s3} We fight because we have our own grievances, not because a governor commands it. Bring your own arms. You will have {s48} siliquae for a full day and food if you run short. The authorities will count you among their enemies. {s12} Are you willing?", _confirm, []])
+    for _kind, _text in (
+        (freelance_457_caravan, "{s3} I offer {s48} siliquae for each full day, and food when supplies run low. Bring your own arms and guard our wagons. {s12} Agreed?"),
+        (freelance_457_bandit, "{s11} {s3} Bring your own steel. You'll have {s48} siliquae for a full day and food if you run short. The authorities will not look kindly upon your service. {s12} What say you?")):
+        _road_recruit_rows.append([anyone, _offer, [(eq, "$g_457_freelance_offer_kind", _kind)] + _offer_checks +
+            ([(call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party")] if _kind == freelance_457_bandit else []) +
+            [(call_script, "script_457_freelance_background", _kind), (call_script, "script_457_freelance_transfer_terms"), (call_script, "script_457_road_terms", _kind)], _text, _confirm, []])
+    _road_recruit_rows.append([anyone, _offer, [(ge, "$g_457_freelance_offer_kind", freelance_457_warband)] + _offer_checks +
+        [(str_clear, s11), (try_begin),
+          (this_or_next|eq, "$g_457_freelance_offer_kind", freelance_457_pirate), (eq, "$g_457_freelance_offer_kind", freelance_457_rebel),
+          (call_script, "script_457_outlaw_affinity", "$g_encountered_party_template", "$g_encountered_party"),
+         (try_end), (call_script, "script_457_freelance_extended_background", "$g_457_freelance_offer_kind"), (call_script, "script_457_freelance_transfer_terms")],
+        "{s11} {s3} {s5} Bring your own arms. You will earn {s48} siliquae for {s6}. {s12} Will you take service as a {s4}?", _confirm, []])
+    _reason_ops = [(assign, ":road_reason", 10), (try_begin),
+        (call_script, "script_cf_457_freelance_offer", "$g_457_freelance_offer_kind"),
+        (assign, ":road_reason", 0),
+        (else_try), (assign, ":road_reason", reg1), (try_end),
+        (str_store_string, s3, "@Our company cannot take you into service just now."), (try_begin)]
+    for _i, (_code, _line) in enumerate(_road_reasons):
+        if _i: _reason_ops.append((else_try,))
+        _reason_ops += [(eq, ":road_reason", _code), (str_store_string, s3, "@" + _line)]
+    _reason_ops.append((try_end,))
+    _road_recruit_rows += [
+        [anyone, _offer, _reason_ops, "{s3}", _state, []],
+        [anyone|plyr, _confirm, [(call_script, "script_cf_457_freelance_offer", "$g_457_freelance_offer_kind"),
+         (call_script, "script_457_outlaw_terms", "$g_457_freelance_offer_kind", "$g_encountered_party_template")],
+         "I accept your terms. {s15}", "close_window", [(call_script, "script_457_freelance_start_road", "$g_457_freelance_offer_kind"),(call_script, "script_refresh_generic_party_trader"),]],
+        [anyone|plyr, _confirm, [], "On second thought, I shall continue independently.", _return, []],
+        [anyone, _return, [], "As you wish. Was there something else?", _state, []],
+    ]
+# Shared-identity peaceful passage is available only in ordinary safe encounters.
+# Retain the native attack, surrender, persuasion and tribute choices.
+for _state in ("bandit_talk", "bandit_meet", "battle_reason_stated", "deserter_talk", "deserter_paid_talk",
+               "party_encounter_hostile_attacker", "party_encounter_hostile_defender"):
+    _road_recruit_rows.append([anyone|plyr, _state, [(call_script, "script_cf_457_outlaw_parley")],
+        "We have something in common. Let us part without bloodshed.", "457_outlaw_parley_" + _state, []])
+    _road_recruit_rows.append([anyone, "457_outlaw_parley_" + _state, [(call_script, "script_cf_457_outlaw_parley")],
+        "{s11} Very well. Go your way, and do not give us cause to regret it.", "close_window", [
+          (store_current_hours, ":protected_until"), (val_add, ":protected_until", 12),
+          (party_set_slot, "$g_encountered_party", slot_party_ignore_player_until, ":protected_until"),
+          (party_ignore_player, "$g_encountered_party", 12), (assign, "$g_leave_encounter", 1)]])
+    _road_recruit_rows.append([anyone, "457_outlaw_parley_" + _state, [],
+        "I cannot give you my word on that.", _state, []])
+# Register player choices after conversation setup. Keep the existing NPC
+# greetings (including hostile encounters, quests, and ordinary farewells).
+dialogs[1:1] = _road_recruit_rows
+
+# Regional advice uses the same one-time lead flags and global cooldown.
+# While serving, eligibility is unchanged except for the service-state restriction.
+_service_advice_rows = [
+    [anyone|plyr, "road_service_talk", [(call_script, "script_cf_457_freelance_live_party")],
+     "Have you heard of any work or interesting affairs in these parts?", "road_service_regional_advice", []],
+]
+for _entry in LEADS:
+    if _entry[0] >= 14:  # Enlisted soldiers cannot ask a ruler for a task.
+        continue
+    _service_checks = [op for op in lead_conditions(_entry) if op != (eq, "$freelancer_state", 0)]
+    _service_advice_rows.append([anyone, "road_service_regional_advice", _service_checks,
+        _entry[4], "road_service_talk", lead_effects(_entry[0])])
+_service_advice_rows.extend([
+    [anyone, "road_service_regional_advice", [(eq, "$g_457_freelance_kind", freelance_457_warband),
+        (eq, "$enlisted_faction", "fac_minor_dani"),
+        (store_faction_of_party, ":home_faction", "p_dani_village"), (eq, ":home_faction", "$enlisted_faction"),
+        (party_slot_eq, "p_dani_village", slot_town_lord, "trp_dani_hocing"),
+        (neg|troop_slot_eq, "trp_dani_hocing", slot_troop_occupation, dplmc_slto_dead)],
+     "When you seek a company of your own, you might pay a visit to Hnaef at Heorot. A warrior with a good name and followers may find work there.", "road_service_talk", []],
+    [anyone, "road_service_regional_advice", [(eq, "$g_457_freelance_kind", freelance_457_patrol),
+        (party_get_slot, ":home", "$enlisted_party", slot_party_home_center),
+        (is_between, ":home", centers_begin, centers_end),
+        (store_faction_of_party, ":home_faction", ":home"), (eq, ":home_faction", "$enlisted_faction"),
+        (party_get_slot, ":lord", ":home", slot_town_lord), (gt, ":lord", 0),
+        (troop_slot_eq, ":lord", slot_troop_occupation, slto_kingdom_hero),
+        (str_store_party_name, s4, ":home"), (str_store_troop_name, s5, ":lord")],
+     "If you wish to enter a lord's service after leaving us, try asking {s5}, whose lands we patrol around {s4}. I cannot promise what employment is available.", "road_service_talk", []],
+    [anyone, "road_service_regional_advice", [],
+     "Nothing I can vouch for just now. Keep an ear open in the markets and halls when next you travel.", "road_service_talk", []],
+])
+dialogs[1:1] = _service_advice_rows
+
+# Dev 130: regional camp traders. No generic merchant dialogue is replaced.
+_camp_market_rows = [
+  [trp_457_camp_trader, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_trader"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, "@Grain and wine come from the roads of Italia. Now and then we have a soldier's cast-off equipment."),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_steppe, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_steppe"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@The riders bring hides, meat and gear from the grasslands. A spare horse is a rare thing.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_germanic, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_germanic"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Furs, hides and ironwork are what pass through our woods.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_baltic, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_baltic"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Amber and furs travel south from our shores, if the roads are clear.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_slavic, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_slavic"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@We have grain and woodland wares, and a little ironwork.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_mauri, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_mauri"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Dates, hides and oil keep our people supplied. Sometimes there is a mount or a bundle of throwing spears.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_bagaudae, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_bagaudae"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Most of us once worked the fields. We still have tools and food to spare when the harvest permits.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_isaurian, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_isaurian"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Our hills provide cheese, hides and wool. We trade the rest with passing travellers.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_saxon, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_saxon"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Fish, wool and the odd piece of equipment come ashore with our boats.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_saxon_east, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_saxon_east"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Our ships bring fish, pelts and whatever gear the crew no longer needs.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_sabir, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_sabir"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Hides, meat and riding gear are our livelihood. Good horses do not come cheaply.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_armenian, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_armenian"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@The mountain villages supply us with wool, wine and cheese. Our people have little else to spare.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_coptic, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_coptic"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Grain and flax are the wealth of the river. We sell what our households and fighters can spare.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_saraceni, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_saraceni"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Dates, salt and hides travel with us. A traveller may find useful gear here.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_persian, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_persian"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, '@Textiles, dates and the occasional Persian weapon make up our trade.'),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [anyone|plyr, "457_camp_trade_talk", [(call_script, "script_cf_457_camp_merchant_ready", "$g_talk_troop")],
+   "Let me see what you have to trade.", "457_camp_trade_open", []],
+  [anyone|plyr, "457_camp_trade_talk", [], "I must be on my way.", "close_window", [(assign, "$talk_context", 0)]],
+  [anyone, "457_camp_trade_open", [(call_script, "script_cf_457_camp_merchant_ready", "$g_talk_troop")],
+   "Here are my wares. We can settle the price between us.", "457_camp_trade_done",
+   [(try_begin),
+      (call_script, "script_cf_457_camp_merchant_ready", "$g_talk_troop"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (call_script, "script_457_camp_merchant_stock", "$g_talk_troop"),
+      (change_screen_trade, "$g_talk_troop"),
+    (else_try), (assign, "$talk_context", 0), (try_end)]],
+  [anyone, "457_camp_trade_open", [], "We cannot trade now. Come back when matters are settled.", "close_window", [(assign, "$talk_context", 0)]],
+  [anyone, "457_camp_trade_done", [], "Safe roads to you, traveller.", "close_window", [(assign, "$talk_context", 0)]],
+  [anyone, "start", [(ge, "$g_talk_troop", "trp_457_camp_trader"), (le, "$g_talk_troop", "trp_457_camp_persian")],
+   "There is no trade to be had just now.", "close_window", [(assign, "$talk_context", 0)]],
+]
+dialogs[1:1] = _camp_market_rows
+
+# Keep the optional discussions intact. The same teaching is also required
+# before a conversion, including the separate traditions sharing a menu.
+def add_conversion_choices(rows):
+    teachings = {}
+    for row in rows:
+        if row[1].startswith("religion_explain_") and row[1] != "religion_explain_16_zurvan":
+            teachings.setdefault(row[4], []).append(row)
+    choices = []
+    for row in rows:
+        if not row[4].endswith("_talk_convert_1") or not (row[0] & plyr):
+            continue
+        speaker, menu, checks, vow, welcome, effects = row[:6]
+        explain, decide = welcome + "_explain", welcome + "_decide"
+        row[3:6] = ["I am considering conversion. What would it mean to follow your faith?", explain, []]
+        for teacher in teachings[menu]:
+            choices.append([teacher[0], explain, list(teacher[2]),
+                            teacher[3] + "^^Knowing this, will you join us?", decide, []])
+        choices.extend([
+            [speaker, decide, list(checks), "Yes. " + vow + " (Permanent conversion, +5 controversy)", welcome, effects],
+            [speaker, decide, [], "I need time to think. I will keep my faith for now.", explain + "_wait", []],
+            [speaker & ~plyr, explain + "_wait", [], "Take your time, {playername}. Such a choice should be made freely.", menu, []],
+        ])
+    rows.extend(choices)
+
+
+add_conversion_choices(dialogs)

@@ -417,7 +417,7 @@ common_maritime_ui =(
     (try_end),
 ])
 common_maritime_reinforcements =(
-  1, 0, 0, [],[
+  1, 0, 0, [(neq, "$g_battle_won", 1)],[
 
     # ACCORDING REINFORCEMENT
     (try_begin),
@@ -444,6 +444,9 @@ common_maritime_reinforcements =(
     (try_end),
 
 ])
+# This legacy slot marks scripted overboard damage, not a combat wound.
+# Clear it on survivors so later boarding casualties use their own outcome.
+slot_agent_drowning = slot_agent_vc_wounded
 common_maritime_drowning =(
   1, 0, 0,
   [
@@ -468,8 +471,12 @@ common_maritime_drowning =(
           # (else_try),
           (agent_is_non_player, ":agent"),
           (agent_set_hit_points, ":agent", 0, 1),
-          (agent_set_slot, ":agent", slot_agent_vc_wounded, 1),
+          (agent_set_slot, ":agent", slot_agent_drowning, 1),
           (agent_deliver_damage_to_agent, ":agent", ":agent" ,1),
+          (try_begin),
+            (agent_is_alive, ":agent"),
+            (agent_set_slot, ":agent", slot_agent_drowning, 0),
+          (try_end),
         (else_try),
           (agent_set_hit_points, ":agent", 0, 1),
           (agent_deliver_damage_to_agent, ":agent", ":agent" ,1),
@@ -490,8 +497,12 @@ common_maritime_drowning =(
           (val_add, ":size", 100),
           (gt, ":distance", ":size"),
           # (agent_fade_out, ":agent"),
-          (agent_set_slot, ":agent", slot_agent_vc_wounded, 1),
+          (agent_set_slot, ":agent", slot_agent_drowning, 1),
           (agent_deliver_damage_to_agent,":agent" ,":agent" ,1000),
+          (try_begin),
+            (agent_is_alive, ":agent"),
+            (agent_set_slot, ":agent", slot_agent_drowning, 0),
+          (try_end),
         (else_try),
           (eq, "$coastal_battle", 0),	# means: sea battle
           (assign, ":life", 0),
@@ -508,8 +519,12 @@ common_maritime_drowning =(
           (try_begin),
             (neq, ":life", 1),
             # (agent_fade_out, ":agent"),
-           (agent_set_slot, ":agent", slot_agent_vc_wounded, 1),
-            (agent_deliver_damage_to_agent,":agent" ,":agent" ,1000),
+           (agent_set_slot, ":agent", slot_agent_drowning, 1),
+           (agent_deliver_damage_to_agent,":agent" ,":agent" ,1000),
+           (try_begin),
+             (agent_is_alive, ":agent"),
+             (agent_set_slot, ":agent", slot_agent_drowning, 0),
+           (try_end),
           (end_try),
         (end_try),
       (end_try),
@@ -1390,7 +1405,9 @@ common_disable_ai_crouching =(
     (agent_ai_set_can_crouch, ":agent_no", 0),	#for VC-1886
 ])
 common_battle_player_fallen = (
-  1, 4, ti_once, [(main_hero_fallen)], [
+  1, 4, ti_once, [(eq, "$g_457_mission_exit_recorded", 0), (neq, "$g_battle_won", 1), (mission_tpl_are_all_agents_spawned), (main_hero_fallen)], [
+    (eq, "$g_457_mission_exit_recorded", 0),
+    (neq, "$g_battle_won", 1),
     (assign, "$pin_player_fallen", 1),
     # (str_store_string, s5, "str_retreat"),  MOTO move these things to TAB out to allow death cam
     # (call_script, "script_simulate_retreat", 10, 20, 1),
@@ -2769,24 +2786,8 @@ coastal_defender_formation = [
       (assign, "$first_ship_landet", 2),
   ]),
 
-#madsci automated ships in freelancer
-(1, 0, ti_once, [(eq, "$freelancer_state", 1),], [
-(get_player_agent_no, ":player_agent"),
-(agent_get_team, ":player_team", ":player_agent"),
-(try_begin),
-(assign, ":has_friends", 0),
-	(try_for_agents, ":agent_no"),
-	(eq, ":has_friends", 0),
-	(agent_is_human, ":agent_no"),
-	(agent_is_alive, ":agent_no"),
-	(agent_get_team, ":team_no", ":agent_no"),
-	(neq, ":team_no", ":player_team"),
-	(neg|teams_are_enemies, ":team_no", ":player_team"),
-	(try_end),
-(eq, ":has_friends", 1),
-(assign, "$block_player_ship_control", 1),
-(try_end),
-]),
+# Enlisted ship control is initialized by the sea_battle mission itself.
+
 ]
 player_only_drowning =(	#VC-3182
   1, 0, 0, [],[
@@ -2874,7 +2875,10 @@ bean_common_start_deathcam = (
 
         (mission_cam_set_position, pos47),
 
-        (team_give_order, "$deathcam_player_team", grc_everyone, mordr_charge),
+        (try_begin),
+          (neq, "$freelancer_state", 1),
+          (team_give_order, "$deathcam_player_team", grc_everyone, mordr_charge),
+        (try_end),
    ]
 )
 
@@ -4832,6 +4836,7 @@ order_volley_triggers = [
 
             (agent_get_team, ":team", ":agent"),
             (agent_get_division, ":division", ":agent"),
+            (is_between, ":division", 0, 9), # valid division slot offset
             (store_add, ":slot", slot_team_d0_order_volley, ":division"),
             (team_get_slot, ":volley_counter", ":team", ":slot"),
 
@@ -5114,6 +5119,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_division_selection
   (0,0,.1, [
+      (neq, "$freelancer_state", 1),
       (this_or_next|game_key_clicked, gk_group0_hear),
       (this_or_next|game_key_clicked, gk_group1_hear),
       (this_or_next|game_key_clicked, gk_group2_hear),
@@ -5180,6 +5186,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_hold_F1
   (.1, 0, 0, [
+      (neq, "$freelancer_state", 1),
       (neq, "$when_f1_first_detected", 0),
       # (store_application_time, reg0), #real time for when game time is slowed for real deployment
       (store_mission_timer_c_msec, reg0),
@@ -5212,6 +5219,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_F1
   (0, 0, 0, [
+      (neq, "$freelancer_state", 1),
       (game_key_clicked, gk_order_1),
       (neg|main_hero_fallen)
       ], [
@@ -5245,6 +5253,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_F2
   (0, 0, 0, [
+      (neq, "$freelancer_state", 1),
       (game_key_clicked, gk_order_2),
       (neg|main_hero_fallen)
       ], [
@@ -5277,6 +5286,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_F3
   (0, 0, 0, [
+      (neq, "$freelancer_state", 1),
       (game_key_clicked, gk_order_3),
       (neg|main_hero_fallen)
       ], [
@@ -5308,6 +5318,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_F4
   (0, 0, 0, [
+      (neq, "$freelancer_state", 1),
       (game_key_clicked, gk_order_4),
       (neg|main_hero_fallen)
       ], [
@@ -5372,6 +5383,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_F5
   (0, 0, 0, [
+      (neq, "$freelancer_state", 1),
       (game_key_clicked, gk_order_5),
       (neg|main_hero_fallen)
       ], [
@@ -5411,6 +5423,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_F6
   (0, 0, 0, [
+      (neq, "$freelancer_state", 1),
       (game_key_clicked, gk_order_6),
       (neg|main_hero_fallen)
       ], [
@@ -5447,6 +5460,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_F7
   (0, 0, 0, [
+      (neq, "$freelancer_state", 1),
       (key_clicked, key_f7),
       (neg|main_hero_fallen)
       ], [
@@ -5482,6 +5496,7 @@ extended_battle_menu = [  #15 triggers
 
   # Trigger file: extended_battle_menu_F8
   (0, 0, 0, [
+      (neq, "$freelancer_state", 1),
       (key_clicked, key_f8),
       (neg|main_hero_fallen)
       ], [
@@ -6205,7 +6220,7 @@ dplmc_horse_cull = [
         (set_fixed_point_multiplier, 1000),
         (try_begin),
           (neg|game_in_multiplayer_mode),
-          (assign, ":horse_cull", 30),
+          (assign, ":horse_cull", 10), # seconds per check
         (else_try), #re-use some global
           (assign, ":horse_cull", "$g_horses_are_avaliable"),
         (try_end),
@@ -6215,6 +6230,11 @@ dplmc_horse_cull = [
           (agent_get_rider, ":rider_no", ":horse_no"),
           (lt, ":rider_no", 0),
           (agent_get_slot, ":horse_timer", ":horse_no", slot_agent_bought_horse),
+          (try_begin),
+            (neg|game_in_multiplayer_mode),
+            (val_sub, ":horse_timer", ":horse_cull"),
+            (val_max, ":horse_timer", -90),
+          (try_end),
           # (str_store_agent_name, s2, ":horse_no"),
           # (assign, reg2, ":horse_timer"),
           # (display_message, "@{s2} at {reg2} seconds"),
@@ -6237,7 +6257,10 @@ dplmc_horse_cull = [
             (eq, ":player_agent", -1), #nobody (important) nearby
             (agent_fade_out, ":horse_no"),
           (else_try),
-            (val_sub, ":horse_timer", ":horse_cull"),
+            (try_begin),
+              (game_in_multiplayer_mode),
+              (val_sub, ":horse_timer", ":horse_cull"),
+            (try_end),
             (agent_set_slot, ":horse_no", slot_agent_bought_horse, ":horse_timer"),
             (try_begin), #force runaway half-way through
               (le, ":horse_timer", -60),
@@ -6259,15 +6282,10 @@ dplmc_horse_speed = (
       (ge, ":horse_agent", 0),
       (store_agent_hit_points, ":horse_hp",":horse_agent"),
       (store_sub, ":lost_hp", 100, ":horse_hp"),
-      (try_begin),
-        (le, ":lost_hp", 15),
-        (val_div, ":lost_hp", 2),
-        (store_add, ":speed_factor", 100, ":lost_hp"),
-      (else_try),
-        (val_mul, ":lost_hp", 2),
-        (val_div, ":lost_hp", 3),
-        (store_sub, ":speed_factor", 115, ":lost_hp"),
-      (try_end),
+      # Linear damage penalty, 100% healthy and 50% at zero HP.
+      (val_clamp, ":lost_hp", 0, 101),
+      (val_div, ":lost_hp", 2),
+      (store_sub, ":speed_factor", 100, ":lost_hp"),
       (agent_get_troop_id, ":agent_troop", ":agent_no"),
       (store_skill_level, ":skl_level", skl_riding, ":agent_troop"),
       (val_clamp, ":skl_level", 0, skill_effective_cap_457 + 1),
@@ -7405,11 +7423,18 @@ freelancer_siege_triggers = [
   common_battle_mission_start, #+Freelancer addition of native field battle trigger to sieges
 ]
 
+# 457: per-mission latch, prevents competing exit paths from counting casualties twice.
+common_457_battle_exit_reset = (ti_before_mission_start, 0, 0, [], [
+    (assign, "$g_457_mission_exit_recorded", 0),
+])
+
 common_battle_tab_press = (
   ti_tab_pressed, 0, 0, [],
   [
+    (eq, "$g_457_mission_exit_recorded", 0),
     (try_begin),
       (eq, "$g_battle_won", 1),
+      (assign, "$g_457_mission_exit_recorded", 1),
       (call_script, "script_count_mission_casualties_from_agents"),
       (finish_mission,0),
     ##diplomacy begin
@@ -7511,11 +7536,8 @@ common_battle_victory_display = (
     (display_message,"str_msg_battle_won"),
     ])
 
-common_siege_question_answered = (
-  ti_question_answered, 0, 0, [],
-   [
-     (store_trigger_param_1,":answer"),
-     (eq,":answer",0),
+# Shared retreat body, kept separate from the exit guard for campaign siege reuse.
+common_siege_retreat_body = [
      (assign, "$pin_player_fallen", 0),
      (get_player_agent_no, ":player_agent"),
      (agent_get_team, ":agent_team", ":player_agent"),
@@ -7528,9 +7550,60 @@ common_siege_question_answered = (
        (str_store_string, s5, "str_retreat"),
        (call_script, "script_simulate_retreat", 5, 20, 0),
      (try_end),
-     (call_script, "script_count_mission_casualties_from_agents"),
-     (finish_mission,0),
-     ])
+]
+common_siege_answer_prefix = [(store_trigger_param_1,":answer"), (eq,":answer",0)]
+common_siege_answer_finish = [(call_script, "script_count_mission_casualties_from_agents"), (finish_mission,0)]
+common_siege_question_answered = (ti_question_answered, 0, 0, [],
+    common_siege_answer_prefix + [
+      (eq, "$g_457_mission_exit_recorded", 0),
+      (assign, "$g_457_mission_exit_recorded", 1),
+      (try_begin),
+        (neq, "$g_battle_won", 1),
+    ] + common_siege_retreat_body + [(try_end)] + common_siege_answer_finish)
+
+# 457: a personal withdrawal from a campaign siege is not an army retreat.
+# Only the five normal siege missions below use these wrappers. The original
+# shared triggers remain available to story battles and other mission types.
+campaign_siege_withdraw_conditions = [
+    (eq, "$g_457_mission_exit_recorded", 0),
+    (neq, "$g_battle_won", 1),
+    (this_or_next|main_hero_fallen),
+    (this_or_next|eq, "$pin_player_fallen", 1),
+    (this_or_next|eq, "$freelancer_state", 1),
+    (eq, "$g_ally_party", "$g_encountered_party"),
+    (call_script, "script_cf_457_siege_withdraw_context"),
+]
+campaign_siege_withdraw_finish = [
+    (assign, "$g_457_mission_exit_recorded", 1),
+    (assign, "$pin_player_fallen", 0),
+    (assign, "$g_battle_result", 0),
+    (set_mission_result, 0),
+    (assign, "$g_next_menu", "mnu_457_siege_autoresolve"),
+    # The mission engine has already applied real casualties. Do not invent
+    # additional retreat losses or set an army retreat flag.
+    (call_script, "script_count_mission_casualties_from_agents"),
+    (finish_mission, 0),
+]
+campaign_siege_tab_press = (ti_tab_pressed, 0, 0, [],
+    [(try_begin)] + campaign_siege_withdraw_conditions + [
+      (question_box, "@Withdraw from the fighting and let the remaining assault be resolved without you?"),
+    (else_try)] + common_battle_tab_press[4] + [(try_end)])
+
+def campaign_siege_answer(original):
+    return (ti_question_answered, 0, 0, [], original[:2] + [
+      (eq, "$g_457_mission_exit_recorded", 0),
+      (try_begin),
+        (eq, "$g_battle_won", 1),
+        (assign, "$g_457_mission_exit_recorded", 1),
+        (call_script, "script_count_mission_casualties_from_agents"),
+        (finish_mission, 0),
+      (else_try)] + campaign_siege_withdraw_conditions + campaign_siege_withdraw_finish + [
+      (else_try),
+        (assign, "$g_457_mission_exit_recorded", 1),
+      ] + original[2:] + [(try_end)])
+
+campaign_siege_question_answered = campaign_siege_answer(
+    common_siege_answer_prefix + common_siege_retreat_body + common_siege_answer_finish)
 
 common_custom_battle_question_answered = (
    ti_question_answered, 0, 0, [],
@@ -7579,8 +7652,9 @@ common_siege_ai_trigger_init_2 = (
   [
     #SB : horse archer fix
     (try_begin),
-      (eq, "$g_dplmc_horse_speed", 0),
+        # Defender deployment is independent of the horse options.
       (try_for_agents, ":agent_no"),
+        (agent_is_human, ":agent_no"),
         (agent_is_active, ":agent_no"),
         (agent_get_team, ":team_no", ":agent_no"),
         (this_or_next|eq, ":team_no", "$defender_team"),
@@ -7639,7 +7713,7 @@ common_siege_ai_trigger_init_after_2_secs = (
     ])
 
 common_siege_defender_reinforcement_check = (
-  3, 0, 5, [],
+  3, 0, 5, [(neq, "$g_battle_won", 1)],
   [(lt, "$defender_reinforcement_stage", 7),
    (store_mission_timer_a,":mission_time"),
    (ge,":mission_time",10),
@@ -7680,6 +7754,7 @@ common_siege_defender_reinforcement_archer_reposition = (
 common_siege_attacker_reinforcement_check = (
   1, 0, 5,
   [
+    (neq, "$g_battle_won", 1),
     (lt,"$attacker_reinforcement_stage",5),
     (store_mission_timer_a,":mission_time"),
     (ge,":mission_time",10),
@@ -7713,6 +7788,12 @@ common_battle_check_friendly_kills = (
 common_battle_check_victory_condition = (
   1, 60, ti_once,
   [
+    (eq, "$g_457_mission_exit_recorded", 0),
+    (neq, "$g_battle_won", 1),
+    (mission_tpl_are_all_agents_spawned),
+    (get_player_agent_no, ":player_agent"),
+    (this_or_next|main_hero_fallen),
+    (ge, ":player_agent", 0),
     (store_mission_timer_a,reg(1)),
     (ge,reg(1),10),
     (all_enemies_defeated, 5),
@@ -7729,6 +7810,8 @@ common_battle_check_victory_condition = (
     (call_script, "script_play_victorious_sound"),
     ],
   [
+    (eq, "$g_457_mission_exit_recorded", 0),
+    (assign, "$g_457_mission_exit_recorded", 1),
     (call_script, "script_count_mission_casualties_from_agents"),
     (finish_mission, 1),
     ])
@@ -7754,6 +7837,17 @@ common_siege_refill_ammo = (
       (agent_refill_ammo, ":cur_agent"),
     (try_end),
     ])
+
+# Quest settlements use their own destination for both automatic and Tab victory exits.
+quest_minor_village_victory_finish = [
+    (eq, "$g_457_mission_exit_recorded", 0),
+    (assign, "$g_457_mission_exit_recorded", 1),
+    (call_script, "script_count_mission_casualties_from_agents"),
+    (jump_to_menu, "$g_next_menu"),
+    (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
+    (finish_mission, 3),
+]
+quest_minor_village_victory = common_battle_check_victory_condition[:4] + (quest_minor_village_victory_finish,)
 
 #common_siege_check_defeat_condition = (
 #  1, 4,
@@ -7797,16 +7891,25 @@ common_siege_check_defeat_condition = (
 0,
 ##diplomacy end
   [
-    (main_hero_fallen)
+    (eq, "$g_457_mission_exit_recorded", 0),
+    (neq, "$g_battle_won", 1),
+    (mission_tpl_are_all_agents_spawned),
+    (main_hero_fallen),
     ],
   [
+    (eq, "$g_457_mission_exit_recorded", 0),
+    (neq, "$g_battle_won", 1),
     ##diplomacy begin
     (try_begin),
       (eq, "$g_dplmc_battle_continuation", 0),
       (assign, ":num_allies", 0),
       (try_for_agents, ":agent"),
        (agent_is_ally, ":agent"),
+       (agent_is_human, ":agent"),
+       (agent_is_non_player, ":agent"),
        (agent_is_alive, ":agent"),
+       (neg|agent_is_routed, ":agent"),
+       (agent_slot_eq, ":agent", slot_agent_is_running_away, 0),
        (val_add, ":num_allies", 1),
       (try_end),
       (gt, ":num_allies", 0),
@@ -7818,6 +7921,7 @@ common_siege_check_defeat_condition = (
     (else_try),
     ##diplomacy end
     (assign, "$pin_player_fallen", 1),
+    (assign, "$g_457_mission_exit_recorded", 1),
     (get_player_agent_no, ":player_agent"),
     (agent_get_team, ":agent_team", ":player_agent"),
     (try_begin),
@@ -7837,6 +7941,20 @@ common_siege_check_defeat_condition = (
     (try_end),
     ##diplomacy end
     ])
+
+# Retain the original watch-your-troops behavior; if that is no longer
+# possible, route campaign sieges through the same safe withdrawal handoff.
+def campaign_siege_defeat(original):
+    fallback = original[4].index((assign, "$pin_player_fallen", 1))
+    fallback_ops = original[4][fallback:]
+    if (assign, "$g_457_mission_exit_recorded", 1) not in fallback_ops:
+        fallback_ops = [(assign, "$g_457_mission_exit_recorded", 1)] + fallback_ops
+    return (original[0], original[1], original[2],
+      original[3] + [(neq, "$g_battle_won", 1), (mission_tpl_are_all_agents_spawned)],
+      [(eq, "$g_457_mission_exit_recorded", 0), (neq, "$g_battle_won", 1)] + original[4][:fallback] + campaign_siege_withdraw_conditions +
+      campaign_siege_withdraw_finish + [(else_try)] + fallback_ops)
+
+campaign_siege_check_defeat_condition = campaign_siege_defeat(common_siege_check_defeat_condition)
 
 common_battle_order_panel = (
   0, 0, 0, [
@@ -9970,6 +10088,7 @@ convert_horse_props_to_living_horses,
      (4,mtef_attackers|mtef_team_1,0,aif_start_alarmed,0,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
     small_battle_check,
     (ti_after_mission_start, 0, ti_once, [], [
       (mission_cam_set_screen_color, 0xFF000000),
@@ -10034,12 +10153,17 @@ convert_horse_props_to_living_horses,
       (ti_question_answered, 0, 0, [],[
         (store_trigger_param_1,":answer"),
         (eq,":answer",0),
+        (eq, "$g_457_mission_exit_recorded", 0),
+        (assign, "$g_457_mission_exit_recorded", 1),
+        (try_begin),
+          (neq, "$g_battle_won", 1),
         (assign, "$pin_player_fallen", 0),
         (try_begin),
           (store_mission_timer_a, ":elapsed_time"),
           (gt, ":elapsed_time", 20),
           (str_store_string, s5, "str_retreat"),
           (call_script, "script_simulate_retreat", 10, 20, 1),
+        (try_end),
         (try_end),
         (call_script, "script_count_mission_casualties_from_agents"),
         (finish_mission,0),
@@ -10125,15 +10249,21 @@ convert_horse_props_to_living_horses,
       ##diplomacy begin
       0,
       ##diplomacy end
-      [(main_hero_fallen)],
+      [(eq, "$g_457_mission_exit_recorded", 0), (neq, "$g_battle_won", 1), (mission_tpl_are_all_agents_spawned), (main_hero_fallen)],
           [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
               ##diplomacy begin
               (try_begin),
                 (eq, "$g_dplmc_battle_continuation", 0),
                 (assign, ":num_allies", 0),
                 (try_for_agents, ":agent"),
                  (agent_is_ally, ":agent"),
+                 (agent_is_human, ":agent"),
+                 (agent_is_non_player, ":agent"),
                  (agent_is_alive, ":agent"),
+                 (neg|agent_is_routed, ":agent"),
+                 (agent_slot_eq, ":agent", slot_agent_is_running_away, 0),
                  (val_add, ":num_allies", 1),
                 (try_end),
                 (gt, ":num_allies", 0),
@@ -10144,6 +10274,9 @@ convert_horse_props_to_living_horses,
                 (try_end),
               (else_try),
               ##diplomacy end
+              (eq, "$g_457_mission_exit_recorded", 0),
+              (neq, "$g_battle_won", 1),
+              (assign, "$g_457_mission_exit_recorded", 1),
               (assign, "$pin_player_fallen", 1),
               (str_store_string, s5, "str_retreat"),
               (call_script, "script_simulate_retreat", 10, 20, 1),
@@ -10221,6 +10354,7 @@ convert_horse_props_to_living_horses,
      (1,mtef_visitor_source|mtef_team_0,0,aif_start_alarmed,1,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       common_battle_tab_press,
       #theoris_decapitation, #decapitation
       common_battle_init_banner,
@@ -10228,10 +10362,15 @@ convert_horse_props_to_living_horses,
       (ti_question_answered, 0, 0, [],
        [(store_trigger_param_1,":answer"),
         (eq,":answer",0),
+        (eq, "$g_457_mission_exit_recorded", 0),
+        (assign, "$g_457_mission_exit_recorded", 1),
+        (try_begin),
+          (neq, "$g_battle_won", 1),
         (assign, "$pin_player_fallen", 0),
         (str_store_string, s5, "str_retreat"),
         (call_script, "script_simulate_retreat", 10, 20, 1),
         (assign, "$g_battle_result", -1),
+        (try_end),
         (call_script, "script_count_mission_casualties_from_agents"),
         (finish_mission,0),]),
 
@@ -10259,15 +10398,21 @@ convert_horse_props_to_living_horses,
       ##diplomacy begin
       0,
       ##diplomacy end
-      [(main_hero_fallen)],
+      [(eq, "$g_457_mission_exit_recorded", 0), (neq, "$g_battle_won", 1), (mission_tpl_are_all_agents_spawned), (main_hero_fallen)],
           [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
               ##diplomacy begin
               (try_begin),
                 (eq, "$g_dplmc_battle_continuation", 0),
                 (assign, ":num_allies", 0),
                 (try_for_agents, ":agent"),
                  (agent_is_ally, ":agent"),
+                 (agent_is_human, ":agent"),
+                 (agent_is_non_player, ":agent"),
                  (agent_is_alive, ":agent"),
+                 (neg|agent_is_routed, ":agent"),
+                 (agent_slot_eq, ":agent", slot_agent_is_running_away, 0),
                  (val_add, ":num_allies", 1),
                 (try_end),
                 (gt, ":num_allies", 0),
@@ -10278,6 +10423,9 @@ convert_horse_props_to_living_horses,
                 (try_end),
               (else_try),
               ##diplomacy end
+              (eq, "$g_457_mission_exit_recorded", 0),
+              (neq, "$g_battle_won", 1),
+              (assign, "$g_457_mission_exit_recorded", 1),
               (assign, "$pin_player_fallen", 1),
               (str_store_string, s5, "str_retreat"),
               (call_script, "script_simulate_retreat", 10, 20, 1),
@@ -10331,6 +10479,7 @@ convert_horse_props_to_living_horses,
       (1,mtef_attackers|mtef_team_1,0,aif_start_alarmed,0,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       common_battle_tab_press,
       immersive_troops,
       common_battle_init_banner,
@@ -10338,9 +10487,14 @@ convert_horse_props_to_living_horses,
       (ti_question_answered, 0, 0, [],
        [(store_trigger_param_1,":answer"),
         (eq,":answer",0),
+        (eq, "$g_457_mission_exit_recorded", 0),
+        (assign, "$g_457_mission_exit_recorded", 1),
+        (try_begin),
+          (neq, "$g_battle_won", 1),
         (assign, "$pin_player_fallen", 0),
         (str_store_string, s5, "str_retreat"),
         (call_script, "script_simulate_retreat", 10, 20, 1),
+        (try_end),
         (call_script, "script_count_mission_casualties_from_agents"),
         (finish_mission,0),]),
 
@@ -10373,6 +10527,9 @@ convert_horse_props_to_living_horses,
        [
          (store_mission_timer_a,reg(1)),
          (ge,reg(1),10),
+         (eq, "$g_457_mission_exit_recorded", 0),
+         (neq, "$g_battle_won", 1),
+         (mission_tpl_are_all_agents_spawned),
          (all_enemies_defeated, 5),
          ##diplomacy begin
          (this_or_next|eq, "$g_dplmc_battle_continuation", 0),
@@ -10390,6 +10547,8 @@ convert_horse_props_to_living_horses,
          (try_end),
          ],
        [
+         (eq, "$g_457_mission_exit_recorded", 0),
+         (assign, "$g_457_mission_exit_recorded", 1),
          (call_script, "script_count_mission_casualties_from_agents"),
          (finish_mission, 1),
          ]),
@@ -10414,42 +10573,25 @@ convert_horse_props_to_living_horses,
 
       common_battle_victory_display,
 
-#      (1, 4,
-#      ##diplomacy begin
-#      0,
-#      ##diplomacy end
-#      [(main_hero_fallen)],
-#          [
-#              ##diplomacy begin
-#              (try_begin),
-#                (call_script, "script_cf_dplmc_battle_continuation"),
-#              (else_try),
-#                ##diplomacy end
-#                (assign, "$pin_player_fallen", 1),
-#                (str_store_string, s5, "str_retreat"),
-#                (call_script, "script_simulate_retreat", 10, 20, 1),
-#                (assign, "$g_battle_result", -1),
-#                (set_mission_result,-1),
-#                (call_script, "script_count_mission_casualties_from_agents"),
-#                (finish_mission,0),
-#                ##diplomacy begin
-#              (try_end),
-#              ##diplomacy end
-#          ]),
-
       (1, 4,
       ##diplomacy begin
       0,
       ##diplomacy end
-      [(main_hero_fallen)],
+      [(eq, "$g_457_mission_exit_recorded", 0), (neq, "$g_battle_won", 1), (mission_tpl_are_all_agents_spawned), (main_hero_fallen)],
           [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
               ##diplomacy begin
               (try_begin),
                 (eq, "$g_dplmc_battle_continuation", 0),
                 (assign, ":num_allies", 0),
                 (try_for_agents, ":agent"),
                  (agent_is_ally, ":agent"),
+                 (agent_is_human, ":agent"),
+                 (agent_is_non_player, ":agent"),
                  (agent_is_alive, ":agent"),
+                 (neg|agent_is_routed, ":agent"),
+                 (agent_slot_eq, ":agent", slot_agent_is_running_away, 0),
                  (val_add, ":num_allies", 1),
                 (try_end),
                 (gt, ":num_allies", 0),
@@ -10460,6 +10602,9 @@ convert_horse_props_to_living_horses,
                 (try_end),
               (else_try),
               ##diplomacy end
+              (eq, "$g_457_mission_exit_recorded", 0),
+              (neq, "$g_battle_won", 1),
+              (assign, "$g_457_mission_exit_recorded", 1),
               (assign, "$pin_player_fallen", 1),
               (str_store_string, s5, "str_retreat"),
               (call_script, "script_simulate_retreat", 10, 20, 1),
@@ -10506,17 +10651,6 @@ convert_horse_props_to_living_horses,
       common_battle_order_panel,
       common_battle_order_panel_tick,
       #theoris_decapitation, #decapitation
-
-##      #AI Tiggers
-##      (0, 0, ti_once, [
-##          (store_mission_timer_a,reg(1)),(ge,reg(1),4),
-##          (call_script, "script_select_battle_tactic"),
-##          (call_script, "script_battle_tactic_init"),
-##          ], []),
-##      (1, 0, 0, [
-##          (store_mission_timer_a,reg(1)),(ge,reg(1),4),
-##          (call_script, "script_battle_tactic_apply"),
-##          ], []),
     ]
     ##diplomacy begin
     + dplmc_battle_mode_triggers + dplmc_horse_cull + utility_triggers + battle_panel_triggers + extended_battle_menu + common_division_data + division_order_processing + real_deployment + formations_triggers + AI_triggers + jacobhinds_morale_triggers + enhanced_common_battle_triggers + battle_notifications, #SB : horse cull
@@ -10538,15 +10672,15 @@ convert_horse_props_to_living_horses,
      (20, mtef_defenders|mtef_use_exact_number|mtef_team_0,af_override_horse,aif_start_alarmed,1,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       (ti_before_mission_start, 0, 0, [], [(call_script, "script_change_banners_and_chest")]),
 
-      common_battle_tab_press,
+      campaign_siege_tab_press,
       immersive_troops,
       #theoris_decapitation, #decapitation
       common_battle_init_banner,
 
-      (ti_question_answered, 0, 0, [],
-       [(store_trigger_param_1,":answer"),
+      campaign_siege_answer([(store_trigger_param_1,":answer"),
         (eq,":answer",0),
         (assign, "$pin_player_fallen", 0),
         (str_store_string, s5, "str_retreat"),
@@ -10598,7 +10732,7 @@ convert_horse_props_to_living_horses,
 #            ##diplomacy end
 #              ]),
 
-      (1, 4,
+      campaign_siege_defeat((1, 4,
       ##diplomacy begin
       0,
       ##diplomacy end
@@ -10610,7 +10744,11 @@ convert_horse_props_to_living_horses,
                 (assign, ":num_allies", 0),
                 (try_for_agents, ":agent"),
                  (agent_is_ally, ":agent"),
+                 (agent_is_human, ":agent"),
+                 (agent_is_non_player, ":agent"),
                  (agent_is_alive, ":agent"),
+                 (neg|agent_is_routed, ":agent"),
+                 (agent_slot_eq, ":agent", slot_agent_is_running_away, 0),
                  (val_add, ":num_allies", 1),
                 (try_end),
                 (gt, ":num_allies", 0),
@@ -10631,7 +10769,7 @@ convert_horse_props_to_living_horses,
               ##diplomacy begin
               (try_end),
               ##diplomacy end
-              ]),
+              ])),
 
       common_battle_order_panel,
       common_battle_order_panel_tick,
@@ -10656,15 +10794,15 @@ convert_horse_props_to_living_horses,
      (28, mtef_defenders|mtef_use_exact_number|mtef_team_0,af_override_horse,aif_start_alarmed,1,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       (ti_before_mission_start, 0, 0, [], [(call_script, "script_change_banners_and_chest")]),
 
-      common_battle_tab_press,
+      campaign_siege_tab_press,
       immersive_troops,
       #theoris_decapitation, #decapitation
       common_battle_init_banner,
 
-      (ti_question_answered, 0, 0, [],
-       [(store_trigger_param_1,":answer"),
+      campaign_siege_answer([(store_trigger_param_1,":answer"),
         (eq,":answer",0),
         (assign, "$pin_player_fallen", 0),
         (str_store_string, s5, "str_retreat"),
@@ -10718,7 +10856,7 @@ convert_horse_props_to_living_horses,
 #          ##diplomacy end
 #              ]),
 
-      (1, 4,
+      campaign_siege_defeat((1, 4,
       ##diplomacy begin
       0,
       ##diplomacy end
@@ -10727,11 +10865,14 @@ convert_horse_props_to_living_horses,
               ##diplomacy begin
               (try_begin),
                 (eq, "$g_dplmc_battle_continuation", 0),
-                (eq, "$g_dplmc_cam_activated", 0),
                 (assign, ":num_allies", 0),
                 (try_for_agents, ":agent"),
                  (agent_is_ally, ":agent"),
+                 (agent_is_human, ":agent"),
+                 (agent_is_non_player, ":agent"),
                  (agent_is_alive, ":agent"),
+                 (neg|agent_is_routed, ":agent"),
+                 (agent_slot_eq, ":agent", slot_agent_is_running_away, 0),
                  (val_add, ":num_allies", 1),
                 (try_end),
                 (gt, ":num_allies", 0),
@@ -10753,7 +10894,7 @@ convert_horse_props_to_living_horses,
               (try_end),
               ##diplomacy end
 
-              ]),
+              ])),
 
       common_battle_order_panel,
       common_battle_order_panel_tick,
@@ -10774,6 +10915,7 @@ convert_horse_props_to_living_horses,
      (3,mtef_defenders|mtef_team_0,af_override_horse,aif_start_alarmed,0,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       (ti_on_agent_spawn, 0, 0, [],
        [
          (store_trigger_param_1, ":agent_no"),
@@ -10788,7 +10930,7 @@ convert_horse_props_to_living_horses,
          (call_script, "script_remove_siege_objects"),
          ]),
 
-      common_battle_tab_press,
+      campaign_siege_tab_press,
       immersive_troops,
       #theoris_decapitation, #decapitation
       common_battle_init_banner,
@@ -10816,8 +10958,7 @@ convert_horse_props_to_living_horses,
         (try_end),
        ]),
 
-      (ti_question_answered, 0, 0, [],
-       [(store_trigger_param_1,":answer"),
+      campaign_siege_answer([(store_trigger_param_1,":answer"),
         (eq,":answer",0),
         (assign, "$pin_player_fallen", 0),
         (str_store_string, s5, "str_retreat"),
@@ -10836,7 +10977,10 @@ convert_horse_props_to_living_horses,
       common_music_situation_update,
       common_battle_check_friendly_kills,
 
-      (1, 60, ti_once, [(store_mission_timer_a, reg(1)),
+      (1, 60, ti_once, [(eq, "$g_457_mission_exit_recorded", 0),
+                        (neq, "$g_battle_won", 1),
+                        (mission_tpl_are_all_agents_spawned),
+                        (store_mission_timer_a, reg(1)),
                         (ge, reg(1), 10),
                         (all_enemies_defeated, 2),
                         (neg|main_hero_fallen,0),
@@ -10851,7 +10995,9 @@ convert_horse_props_to_living_horses,
                         (try_end),
                         (call_script, "script_play_victorious_sound"),
                         ],
-           [(call_script, "script_count_mission_casualties_from_agents"),
+           [(eq, "$g_457_mission_exit_recorded", 0),
+            (assign, "$g_457_mission_exit_recorded", 1),
+            (call_script, "script_count_mission_casualties_from_agents"),
             (finish_mission,1)]),
 
       common_battle_victory_display,
@@ -10879,7 +11025,7 @@ convert_horse_props_to_living_horses,
 #              ##diplomacy end
 #]),
 
-      (1, 4,
+      campaign_siege_defeat((1, 4,
       ##diplomacy begin
       0,
       ##diplomacy end
@@ -10891,7 +11037,11 @@ convert_horse_props_to_living_horses,
               (assign, ":num_allies", 0),
               (try_for_agents, ":agent"),
                (agent_is_ally, ":agent"),
+               (agent_is_human, ":agent"),
+               (agent_is_non_player, ":agent"),
                (agent_is_alive, ":agent"),
+               (neg|agent_is_routed, ":agent"),
+               (agent_slot_eq, ":agent", slot_agent_is_running_away, 0),
                (val_add, ":num_allies", 1),
               (try_end),
               (gt, ":num_allies", 0),
@@ -10912,7 +11062,7 @@ convert_horse_props_to_living_horses,
               ##diplomacy begin
               (try_end),
               ##diplomacy end
-]),
+])),
 
       common_battle_order_panel,
       common_battle_order_panel_tick,
@@ -10943,12 +11093,13 @@ convert_horse_props_to_living_horses,
      (47,mtef_defenders|mtef_team_0|mtef_archers_first,af_override_horse,aif_start_alarmed,1,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       common_battle_mission_start,
-      common_battle_tab_press,
+      campaign_siege_tab_press,
       immersive_troops,
       #theoris_decapitation, #decapitation
       common_battle_init_banner,
-      common_siege_question_answered,
+      campaign_siege_question_answered,
       common_siege_init,
       common_music_situation_update,
       common_siege_ai_trigger_init,
@@ -10995,7 +11146,7 @@ convert_horse_props_to_living_horses,
       common_battle_check_victory_condition,
       common_battle_victory_display,
       common_siege_refill_ammo,
-      common_siege_check_defeat_condition,
+      campaign_siege_check_defeat_condition,
       common_battle_order_panel,
       common_battle_order_panel_tick,
       common_inventory_not_available,
@@ -11028,12 +11179,13 @@ convert_horse_props_to_living_horses,
       (46,mtef_defenders|mtef_team_0|mtef_archers_first,af_override_horse,aif_start_alarmed,3,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       common_battle_mission_start,
-      common_battle_tab_press,
+      campaign_siege_tab_press,
       immersive_troops,
       #theoris_decapitation, #decapitation
       common_battle_init_banner,
-      common_siege_question_answered,
+      campaign_siege_question_answered,
       common_siege_init,
       common_music_situation_update,
       common_siege_ai_trigger_init,
@@ -11047,7 +11199,7 @@ convert_horse_props_to_living_horses,
       common_battle_check_victory_condition,
       common_battle_victory_display,
       common_siege_refill_ammo,
-      common_siege_check_defeat_condition,
+      campaign_siege_check_defeat_condition,
       common_battle_order_panel,
       common_battle_order_panel_tick,
       common_inventory_not_available,
@@ -11794,8 +11946,8 @@ convert_horse_props_to_living_horses,
              (eq, ":team_no", 1),
              (val_add, ":alive_enemies", 1),
            (try_end),
-           (store_sub, ":dead_enemies", "$g_training_ground_training_num_enemies", ":alive_enemies"),
-           (store_mul, "$g_training_ground_training_success_ratio", ":dead_enemies", 100),
+           (store_sub, ":training_dead_enemy_count", "$g_training_ground_training_num_enemies", ":alive_enemies"),
+           (store_mul, "$g_training_ground_training_success_ratio", ":training_dead_enemy_count", 100),
            (val_div, "$g_training_ground_training_success_ratio", "$g_training_ground_training_num_enemies"),
          (try_end),
          #SB : calculate hero wounded status
@@ -23209,7 +23361,7 @@ convert_horse_props_to_living_horses,
 
                         (0.1, 0, ti_once, [
             (store_skill_level,":player_sneaking_skill","skl_athletics","trp_player"),
-            (val_clamp, ":player_sneaking_skill", 0, skill_effective_cap_457 + 1),
+            (val_clamp, ":player_sneaking_skill", 0, 11), # Original distance table covers 0..10.
 
 
                        (try_begin),
@@ -24077,9 +24229,7 @@ convert_horse_props_to_living_horses,
           (team_set_relation, 2, 1, 0),
       ]),
 
-      (ti_escape_pressed, 0, 0, [
-          (lt,"$g_bagadua_quest",5),
-      ], [
+      (ti_escape_pressed, 0, 0, [], [
           (assign,"$nero_interaction",0),
           (jump_to_menu, "mnu_nero_grove"),
           (finish_mission),
@@ -24143,6 +24293,7 @@ convert_horse_props_to_living_horses,
             (call_script, "script_change_troop_renown", "trp_player", -5),
             (display_message, "@You have lost your fight against Nero... He thinks you're dead",color_good_news),
             (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
+            (troop_remove_item, "trp_player", "itm_nero_lyre"),
             (call_script, "script_fail_quest", "qst_nero_larper_quest"),
             (call_script, "script_cancel_quest", "qst_nero_larper_quest"), #madsci
             (disable_party, "p_grove_of_nymphs"),
@@ -24152,10 +24303,11 @@ convert_horse_props_to_living_horses,
             #(tutorial_message,"@Your fight against Nero was hard, but you've emerged victorious. You should visit Longinus with the lyre..."),
             (tutorial_message,"@Your fight against Nero was hard, but you've emerged victorious."),
             (call_script, "script_troop_add_gold", "trp_player", 1000),
+            (troop_remove_item, "trp_player", "itm_nero_lyre"),
             (troop_add_item, "trp_player", "itm_nero_lyre_final",0),
             (call_script, "script_change_troop_renown", "trp_player", 5),
             (quest_set_slot,"qst_nero_larper_quest", slot_quest_current_state, 5),
-            (call_script, "script_cancel_quest", "qst_nero_larper_quest"), #madsci I assume this quest is over now?
+            (call_script, "script_end_quest", "qst_nero_larper_quest"), # victory is a successful ending
             (assign,"$nero_interaction",3),
             (disable_party, "p_grove_of_nymphs"),
             (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
@@ -24374,7 +24526,7 @@ convert_horse_props_to_living_horses,
             (change_screen_return),
           (else_try),
             (tutorial_message_set_background, 1),
-            (tutorial_message,"@You have killed the so called 'king' of the bagadua, Basilius, ending his banditry once and for all..."),
+            (tutorial_message,"@You have killed the so-called 'king' of the Bagaudae, Basilius, ending his banditry once and for all..."),
             (call_script, "script_troop_add_gold", "trp_player", 675),
             (call_script, "script_change_troop_renown", "trp_player", 15),
 		(troop_set_slot, "trp_knight_bagadua_1", slot_troop_occupation, dplmc_slto_dead), #madsci make sure the game knows this guy is dead as well
@@ -24706,7 +24858,7 @@ convert_horse_props_to_living_horses,
 
                         (0.1, 0, ti_once, [
             (store_skill_level,":player_sneaking_skill","skl_athletics","trp_player"),
-            (val_clamp, ":player_sneaking_skill", 0, skill_effective_cap_457 + 1),
+            (val_clamp, ":player_sneaking_skill", 0, 11), # Original distance table covers 0..10.
 
 
                        (try_begin),
@@ -24826,6 +24978,7 @@ convert_horse_props_to_living_horses,
      (4,mtef_attackers|mtef_team_1,0,aif_start_alarmed,0,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       (ti_on_agent_spawn, 0, 0, [],
        [
          (store_trigger_param_1, ":agent_no"),
@@ -24960,63 +25113,31 @@ convert_horse_props_to_living_horses,
 
       (1, 4, ti_once,
         [
-          (store_mission_timer_a,":cur_time"),
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (mission_tpl_are_all_agents_spawned),
+          (store_mission_timer_a, ":cur_time"),
           (ge, ":cur_time", 5),
           (this_or_next|main_hero_fallen),
           (all_enemies_defeated, 5),
-          #(eq, "$cam_mode", 0), #madsci what is this even for?
         ],
         [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (assign, "$g_457_mission_exit_recorded", 1),
+          (call_script, "script_count_mission_casualties_from_agents"),
           (try_begin),
             (main_hero_fallen),
-            (assign, "$g_battle_result", 1),
-            (call_script, "script_count_mission_casualties_from_agents"),
+            (assign, "$g_battle_result", -1),
+            (set_mission_result, -1),
             (jump_to_menu, "mnu_sinuessa_battle_lost"),
           (else_try),
-            (assign,"$g_battle_won",1),
+            (assign, "$g_battle_won", 1),
             (assign, "$g_battle_result", 1),
-            (call_script, "script_count_mission_casualties_from_agents"),
+            (set_mission_result, 1),
             (jump_to_menu, "mnu_sinuessa_battle_won"),
           (try_end),
           (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
           (finish_mission, 4),
       ]),
-
-#madsci
-      (1, 4,
-      ##diplomacy begin
-      0,
-      ##diplomacy end
-      [(main_hero_fallen)],
-          [
-              ##diplomacy begin
-              (try_begin),
-                (eq, "$g_dplmc_battle_continuation", 0),
-                (assign, ":num_allies", 0),
-                (try_for_agents, ":agent"),
-                 (agent_is_ally, ":agent"),
-                 (agent_is_alive, ":agent"),
-                 (val_add, ":num_allies", 1),
-                (try_end),
-                (gt, ":num_allies", 0),
-                (try_begin),
-                  (eq, "$g_dplmc_cam_activated", 0),
-                  (assign, "$g_dplmc_cam_activated", 1),
-                  (display_message, "@You have been knocked out by the enemy. Watch your men continue the fight without you or press Tab to retreat."),
-                (try_end),
-              (else_try),
-              ##diplomacy end
-              (assign, "$pin_player_fallen", 1),
-              (str_store_string, s5, "str_retreat"),
-              (call_script, "script_simulate_retreat", 10, 20, 1),
-              (assign, "$g_battle_result", -1),
-              (set_mission_result,-1),
-              (call_script, "script_count_mission_casualties_from_agents"),
-              (finish_mission,0),
-              ##diplomacy begin
-              (try_end),
-              ##diplomacy end
-            ]),
 
       common_battle_inventory,
 
@@ -25062,6 +25183,7 @@ convert_horse_props_to_living_horses,
 
     ], vc_weather +
     [
+      common_457_battle_exit_reset,
       (ti_tab_pressed, 0, 0, [(display_message,"str_cannot_leave_now")], []),
       common_music_situation_update,
       common_battle_init_banner,
@@ -25069,6 +25191,8 @@ convert_horse_props_to_living_horses,
 
 
       (0, 0, ti_once, [], [
+          (assign, "$g_battle_won", 0),
+          (call_script, "script_init_death_cam"),
           (call_script, "script_combat_music_set_situation_with_culture"),
       ]),
 
@@ -25078,13 +25202,19 @@ convert_horse_props_to_living_horses,
 
       (1, 4, ti_once,
         [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (mission_tpl_are_all_agents_spawned),
           (store_mission_timer_a,":cur_time"),
           (ge, ":cur_time", 5),
           (all_enemies_defeated, 5),
+          (assign, "$g_battle_won", 1),
           #(eq, "$cam_mode", 0),
         ],
         [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (assign, "$g_457_mission_exit_recorded", 1),
           (assign,"$g_battle_won",1),
+          (set_mission_result, 1),
           (assign, "$g_battle_result", 1),
           (call_script, "script_count_mission_casualties_from_agents"),
           (jump_to_menu, "mnu_venedi_battle_won"),
@@ -25096,13 +25226,18 @@ convert_horse_props_to_living_horses,
       ##diplomacy begin
       0,
       ##diplomacy end
-      [(main_hero_fallen)],
+      [(eq, "$g_457_mission_exit_recorded", 0), (neq, "$g_battle_won", 1), (mission_tpl_are_all_agents_spawned), (main_hero_fallen)],
           [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
               ##diplomacy begin
               (try_begin),
                 (call_script, "script_cf_dplmc_battle_continuation"),
               (else_try),
                 ##diplomacy end
+                (eq, "$g_457_mission_exit_recorded", 0),
+                (neq, "$g_battle_won", 1),
+                (assign, "$g_457_mission_exit_recorded", 1),
                 (assign, "$pin_player_fallen", 1),
                 (str_store_string, s5, "str_retreat"),
                 (call_script, "script_simulate_retreat", 10, 20, 1),
@@ -26060,6 +26195,7 @@ convert_horse_props_to_living_horses,
       (56,mtef_defenders|mtef_team_0|mtef_archers_first,af_override_horse,aif_start_alarmed,10,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       (ti_before_mission_start, 0, 0, [],[
         (try_begin),#remove longboat for quest
             (neg|check_quest_active, "qst_finnsburh_quest"),
@@ -26072,7 +26208,6 @@ convert_horse_props_to_living_horses,
       # common_battle_tab_press,
       immersive_troops,
       common_battle_init_banner,
-      common_siege_question_answered,
       common_siege_init,
       common_music_situation_update,
       common_siege_ai_trigger_init,
@@ -26080,10 +26215,9 @@ convert_horse_props_to_living_horses,
       common_siege_ai_trigger_init_after_2_secs,
       common_siege_defender_reinforcement_archer_reposition,
       common_battle_check_friendly_kills,
-      common_battle_check_victory_condition,
+      quest_minor_village_victory,
       common_battle_victory_display,
       common_siege_refill_ammo,
-      common_siege_check_defeat_condition,
       common_battle_order_panel,
       common_battle_order_panel_tick,
       common_inventory_not_available,
@@ -26093,18 +26227,19 @@ convert_horse_props_to_living_horses,
           (store_mission_timer_a,":mission_time"),
           (ge,":mission_time",10),
           (eq, "$g_battle_won", 1),
-          (call_script, "script_count_mission_casualties_from_agents"),
-          (jump_to_menu, "$g_next_menu"),
-          (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
-          (finish_mission, 3),
+          ] + quest_minor_village_victory_finish + [
         (else_try),
           (display_message,"str_cannot_leave_now"),
         (try_end),
       ]),
-      (1, 4, 0,[(main_hero_fallen)],[
+      (1, 4, 0,[(eq, "$g_457_mission_exit_recorded", 0),
+        (neq, "$g_battle_won", 1), (mission_tpl_are_all_agents_spawned), (main_hero_fallen)],[
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1), 
         (try_begin),
             (call_script, "script_cf_dplmc_battle_continuation"),
         (else_try),
+            (assign, "$g_457_mission_exit_recorded", 1),
             (assign, "$pin_player_fallen", 1),
             (str_store_string, s5, "str_retreat"),
             (call_script, "script_simulate_retreat", 10, 20, 1),
@@ -26127,16 +26262,20 @@ convert_horse_props_to_living_horses,
       ]),
 
       (1, 0, 0, [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
           (store_mission_timer_a,":mission_time"),
           (ge,":mission_time",10),
-          (store_normalized_team_count,":num_defenders", 1),
+          (store_normalized_team_count,":num_defenders", 0),
           (lt,":num_defenders",40)],
           [(add_reinforcements_to_entry,15,15),]),
 
       (1, 0, 5, [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
           (store_mission_timer_a,":mission_time"),
           (ge,":mission_time",10),
-          (store_normalized_team_count,":num_attackers", 0),
+          (store_normalized_team_count,":num_attackers", 1),
           (lt,":num_attackers",30)],
           [(add_reinforcements_to_entry,0,19),]),
 
@@ -26221,6 +26360,7 @@ convert_horse_props_to_living_horses,
       (56,mtef_defenders|mtef_team_0|mtef_archers_first,af_override_horse,aif_start_alarmed,10,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
       (ti_before_mission_start, 0, 0, [],
       [
         (try_begin),#remove longboat for quest
@@ -26264,16 +26404,20 @@ convert_horse_props_to_living_horses,
       ),
 
       (1, 0, 0, [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
           (store_mission_timer_a,":mission_time"),
           (ge,":mission_time",10),
-          (store_normalized_team_count,":num_defenders", 1),
+          (store_normalized_team_count,":num_defenders", 0),
           (lt,":num_defenders",40)],
           [(add_reinforcements_to_entry,15,15),]),
 
       (1, 0, 5, [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
           (store_mission_timer_a,":mission_time"),
           (ge,":mission_time",10),
-          (store_normalized_team_count,":num_attackers", 0),
+          (store_normalized_team_count,":num_attackers", 1),
           (lt,":num_attackers",30)],
           [(add_reinforcements_to_entry,0,19),]),
 
@@ -26320,6 +26464,7 @@ convert_horse_props_to_living_horses,
 
     (ti_after_mission_start, 0, ti_once, [], [
     (mission_cam_set_screen_color, 0xFF000000),
+    (assign, "$g_457_build_pending", 0),
     # (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
     ]),
 
@@ -26342,140 +26487,36 @@ convert_horse_props_to_living_horses,
         [
         (store_trigger_param_1, ":answer"),
         (try_begin),
+          (gt, "$g_457_build_pending", 0),
+          (assign, ":action", "$g_457_build_pending"),
+          (assign, "$g_457_build_pending", 0),
+          (try_begin),
             (eq, ":answer", 0),
-            (try_begin),#extort
-                (eq, "$g_presentation_next_presentation", 3),
-                (jump_to_menu, "mnu_center_extort_reaction"),
-                (finish_mission),
-            # (else_try), #decrees
-                # (eq, "$g_presentation_next_presentation", 2),
-                # (try_begin),
-                    # (eq, "$temp", 1),#revoke decree
-                    # (try_begin),
-                        # (gt, "$g_player_chamberlain", 0),
-                        # (store_troop_gold, ":cur_gold", "trp_household_possessions"),
-                        # (ge, ":cur_gold", decree_cost),
-                        # (call_script, "script_dplmc_withdraw_from_treasury", decree_cost),
-                        # (party_set_slot, "$g_encountered_party", "$g_improvement_type", 0),
-                    # (else_try),
-                        # (store_troop_gold, ":cur_gold", "trp_player"),
-                        # (ge, ":cur_gold", decree_cost),
-                        # (troop_remove_gold, "trp_player", decree_cost),
-                        # (party_set_slot, "$g_encountered_party", "$g_improvement_type", 0),
-                    # (else_try),
-                        # (display_message, "@Insufficient funds", message_alert),
-                    # (try_end),
-                    # #clear variables
-                    # (assign, "$g_improvement_type", -1),
-                    # (assign, "$temp", 0),
-                # (else_try),
-                    # (eq, "$temp", 2),#issue it!
-                    # (try_begin),
-                        # (gt, "$g_player_chamberlain", 0),
-                        # (store_troop_gold, ":cur_gold", "trp_household_possessions"),
-                        # (ge, ":cur_gold", decree_cost),
-                        # (call_script, "script_dplmc_withdraw_from_treasury", decree_cost),
-                        # (party_set_slot, "$g_encountered_party", "$g_improvement_type", 1),
-                    # (else_try),
-                        # (store_troop_gold, ":cur_gold", "trp_player"),
-                        # (ge, ":cur_gold", decree_cost),
-                        # (troop_remove_gold, "trp_player", decree_cost),
-                        # (party_set_slot, "$g_encountered_party", "$g_improvement_type", 1),
-                    # (else_try),
-                        # (display_message, "@Insufficient funds", message_alert),
-                    # (try_end),
-                    # #clear variables
-                    # (assign, "$g_improvement_type", -1),
-                    # (assign, "$temp", 0),
-                # (try_end),
-            (else_try), #buildings
-                (eq, "$g_presentation_next_presentation", 1),
-                (try_begin),
-                    (eq, "$temp", 1),#destroy a building
-                    (call_script, "script_get_improvement_details", "$g_improvement_type", "$g_encountered_party"),
-                    (val_mul, reg0, 3),
-                    (val_div, reg0, 5),
-                    (display_message, "@{s0} has been destroyed. You gained {reg0} of denars.", message_alert),
-                    (troop_add_gold, "trp_player", reg0),
-                    (party_set_slot, "$g_encountered_party", "$g_improvement_type", 0),
-
-                    (try_begin),#clear also for temple god
-                        (eq, "$g_improvement_type", slot_center_has_temple),
-                        (party_set_slot, "$g_encountered_party", slot_center_has_temple_god, 0),
-                    (try_end),
-                    #clear variables
-                    (assign, "$g_improvement_type", -1),
-                    (assign, "$temp", 0),
-                    (call_script, "script_change_center_prosperity", "$current_town", -4),
-                    (call_script, "script_change_player_relation_with_center", "$current_town", -2),
-                (else_try),
-                    (eq, "$temp", 3),#cancle a building
-                    (party_set_slot, "$current_town", slot_center_current_improvement, 0),
-                    (party_get_slot, ":hours_left", "$current_town", slot_center_improvement_end_hour),
-                    #player gets some money back
-                    (store_current_hours, ":cur_hours"),
-                    (val_sub, ":hours_left", ":cur_hours"),
-                    (val_mul, ":hours_left", 10), #a paltry sum
-                    (troop_add_gold, "trp_player", ":hours_left"),
-
-                    #clear variables
-                    (try_begin),#clear also for temple god
-                        (eq, "$g_improvement_type", slot_center_has_temple),
-                        (party_set_slot, "$g_encountered_party", slot_center_has_temple_god, 0),
-                    (try_end),
-                    (assign, "$g_improvement_type", -1),
-                    (assign, "$temp", 0),
-                    (call_script, "script_change_center_prosperity", "$current_town", -4),
-                    (call_script, "script_change_player_relation_with_center", "$current_town", -2),
-                (else_try),
-                    (eq, "$temp", 4),#cancle a building
-                    (party_set_slot, "$current_town", slot_center_current_improvement_2, 0),
-                    (party_get_slot, ":hours_left", "$current_town", slot_center_improvement_2_end_hour),
-                    #player gets some money back
-                    (store_current_hours, ":cur_hours"),
-                    (val_sub, ":hours_left", ":cur_hours"),
-                    (val_mul, ":hours_left", 10), #a paltry sum
-                    (troop_add_gold, "trp_player", ":hours_left"),
-                    #clear variables
-                    (try_begin),#clear also for temple god
-                        (eq, "$g_improvement_type", slot_center_has_temple),
-                        (party_set_slot, "$g_encountered_party", slot_center_has_temple_god, 0),
-                    (try_end),
-                    (assign, "$g_improvement_type", -1),
-                    (assign, "$temp", 0),
-                    (call_script, "script_change_center_prosperity", "$current_town", -4),
-                    (call_script, "script_change_player_relation_with_center", "$current_town", -2),
-                (else_try),
-                    (eq, "$temp", 2),#build it!
-                    (try_begin), #fast build
-                        (ge, "$cheat_mode", 1),
-                        (assign, "$diplomacy_var2", 0),
-                        (call_script, "script_improve_center", "$g_encountered_party", "$lord_selected", "$diplomacy_var2"),
-                    (else_try),
-                        (try_begin),
-                            (gt, "$g_player_chamberlain", 0),
-                            (store_troop_gold, ":cur_gold", "trp_household_possessions"),
-                            (ge, ":cur_gold", "$diplomacy_var"),
-                            (call_script, "script_dplmc_withdraw_from_treasury", "$diplomacy_var"),
-                            (call_script, "script_improve_center", "$g_encountered_party", "$lord_selected", "$diplomacy_var2"),
-                        (else_try),
-                            (store_troop_gold, ":cur_gold", "trp_player"),
-                            (ge, ":cur_gold", "$diplomacy_var"),
-                            (troop_remove_gold, "trp_player", "$diplomacy_var"),
-                            (call_script, "script_improve_center", "$g_encountered_party", "$lord_selected", "$diplomacy_var2"),
-                        (else_try),
-                            (display_message, "@Insufficient funds", message_alert),
-                        (try_end),
-                    (try_end),
-                    #clear variables
-                    (assign, "$g_improvement_type", -1),
-                    (assign, "$temp", 0),
-                (try_end),
-            (try_end),
+            (call_script, "script_457_center_build_confirm", ":action"),
+          (try_end),
+          (assign, "$g_improvement_type", -1),
+          (assign, "$temp", 0),
+          (start_presentation, "prsnt_center_management"),
         (else_try),
-            (assign, "$g_improvement_type", -1),
-            (assign, "$temp", 0),
-            # (start_presentation, "prsnt_center_management"),
+          (eq, ":answer", 0),
+          (eq, "$g_presentation_next_presentation", 3),
+          (call_script, "script_cf_457_player_can_act_independently"),
+          (assign, ":authorized", 0),
+          (try_begin),
+            (party_slot_eq, "$g_encountered_party", slot_town_lord, "trp_player"),
+            (assign, ":authorized", 1),
+          (else_try),
+            (store_faction_of_party, ":faction", "$g_encountered_party"),
+            (faction_slot_eq, ":faction", slot_faction_leader, "trp_player"),
+            (faction_slot_ge, ":faction", dplmc_slot_faction_centralization, 3),
+            (assign, ":authorized", 1),
+          (try_end),
+          (eq, ":authorized", 1),
+          (jump_to_menu, "mnu_center_extort_reaction"),
+          (finish_mission),
+        (else_try),
+          (assign, "$g_improvement_type", -1),
+          (assign, "$temp", 0),
         (try_end),
       ]),
     ],
@@ -28251,6 +28292,7 @@ common_battle_init_banner,
       (4,mtef_attackers|mtef_team_1,0,aif_start_alarmed,0,[]),
     ], vc_weather +
     [
+      common_457_battle_exit_reset,
       (0, 6.5, ti_once,[
         (neg|conversation_screen_is_active),
         (check_quest_active, "qst_haddingrs_revenge"),
@@ -28376,6 +28418,8 @@ common_battle_init_banner,
             (store_mission_timer_a,":mission_time"),
             (ge,":mission_time",10),
             (eq, "$g_battle_won", 1),
+            (eq, "$g_457_mission_exit_recorded", 0),
+            (assign, "$g_457_mission_exit_recorded", 1),
             (call_script, "script_count_mission_casualties_from_agents"),
             (jump_to_menu, "$g_next_menu"),
             (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
@@ -28386,13 +28430,18 @@ common_battle_init_banner,
       ]),
       (1, 4, 0,
       ##diplomacy end
-      [(main_hero_fallen)],
+      [(eq, "$g_457_mission_exit_recorded", 0), (neq, "$g_battle_won", 1), (mission_tpl_are_all_agents_spawned), (main_hero_fallen)],
         [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
           ##diplomacy begin
           (try_begin),
               (call_script, "script_cf_dplmc_battle_continuation"),
           (else_try),
               ##diplomacy end
+              (eq, "$g_457_mission_exit_recorded", 0),
+              (neq, "$g_battle_won", 1),
+              (assign, "$g_457_mission_exit_recorded", 1),
               (assign, "$pin_player_fallen", 1),
               (str_store_string, s5, "str_retreat"),
               (call_script, "script_simulate_retreat", 10, 20, 1),
@@ -28484,6 +28533,9 @@ common_battle_init_banner,
       (1, 60, ti_once,[
         (store_mission_timer_a,":mission_time"),
         (ge,":mission_time",10),
+        (eq, "$g_457_mission_exit_recorded", 0),
+        (neq, "$g_battle_won", 1),
+        (mission_tpl_are_all_agents_spawned),
         (all_enemies_defeated, 5),
         (this_or_next|eq, "$g_dplmc_battle_continuation", 0),
         (neg|main_hero_fallen),
@@ -28494,6 +28546,8 @@ common_battle_init_banner,
         (assign, "$g_battle_result", 1),
         (call_script, "script_play_victorious_sound"),
       ],[
+        (eq, "$g_457_mission_exit_recorded", 0),
+        (assign, "$g_457_mission_exit_recorded", 1),
         (call_script, "script_count_mission_casualties_from_agents"),
         (jump_to_menu, "$g_next_menu"),
         (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
@@ -29015,6 +29069,7 @@ common_battle_init_banner,
      (20,mtef_attackers|mtef_team_1,0,aif_start_alarmed,3,[]),
      ], vc_weather +
     [
+      common_457_battle_exit_reset,
 
       (ti_after_mission_start, 0, ti_once, [], [
         (mission_cam_set_screen_color, 0xFF000000),
@@ -29071,6 +29126,8 @@ common_battle_init_banner,
             (store_mission_timer_a,":mission_time"),
             (ge,":mission_time",10),
             (eq, "$g_battle_won", 1),
+            (eq, "$g_457_mission_exit_recorded", 0),
+            (assign, "$g_457_mission_exit_recorded", 1),
             (call_script, "script_count_mission_casualties_from_agents"),
             (jump_to_menu, "$g_next_menu"),
             (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
@@ -29161,6 +29218,9 @@ common_battle_init_banner,
       (1, 60, ti_once,[
         (store_mission_timer_a,":mission_time"),
         (ge,":mission_time",10),
+        (eq, "$g_457_mission_exit_recorded", 0),
+        (neq, "$g_battle_won", 1),
+        (mission_tpl_are_all_agents_spawned),
         (all_enemies_defeated, 5),
         (this_or_next|eq, "$g_dplmc_battle_continuation", 0),
         (neg|main_hero_fallen),
@@ -29171,6 +29231,8 @@ common_battle_init_banner,
         (assign, "$g_battle_result", 1),
         (call_script, "script_play_victorious_sound"),
       ],[
+        (eq, "$g_457_mission_exit_recorded", 0),
+        (assign, "$g_457_mission_exit_recorded", 1),
         (call_script, "script_count_mission_casualties_from_agents"),
         (jump_to_menu, "$g_next_menu"),
         (mission_cam_animate_to_screen_color, 0xFF000000, 3000),
@@ -29184,13 +29246,18 @@ common_battle_init_banner,
 
       (1, 4, 0,
       ##diplomacy end
-      [(main_hero_fallen)],
+      [(eq, "$g_457_mission_exit_recorded", 0), (neq, "$g_battle_won", 1), (mission_tpl_are_all_agents_spawned), (main_hero_fallen)],
         [
+          (eq, "$g_457_mission_exit_recorded", 0),
+          (neq, "$g_battle_won", 1),
           ##diplomacy begin
           (try_begin),
               (call_script, "script_cf_dplmc_battle_continuation"),
           (else_try),
               ##diplomacy end
+              (eq, "$g_457_mission_exit_recorded", 0),
+              (neq, "$g_battle_won", 1),
+              (assign, "$g_457_mission_exit_recorded", 1),
               (assign, "$pin_player_fallen", 1),
               (str_store_string, s5, "str_retreat"),
               (call_script, "script_simulate_retreat", 10, 20, 1),
@@ -29322,7 +29389,7 @@ common_battle_init_banner,
 
       (0.1, 0, ti_once, [
           (store_skill_level,":player_sneaking_skill","skl_athletics","trp_player"),
-          (val_clamp, ":player_sneaking_skill", 0, skill_effective_cap_457 + 1),
+          (val_clamp, ":player_sneaking_skill", 0, 11), # Original distance table covers 0..10.
         #  (val_min, ":player_sneaking_skill", 0),
 
           (try_begin),
@@ -29512,7 +29579,7 @@ common_battle_init_banner,
 
                         (0.1, 0, ti_once, [
             (store_skill_level,":player_sneaking_skill","skl_athletics","trp_player"),
-            (val_clamp, ":player_sneaking_skill", 0, skill_effective_cap_457 + 1),
+            (val_clamp, ":player_sneaking_skill", 0, 11), # Original distance table covers 0..10.
 
 
                        (try_begin),
@@ -29695,6 +29762,7 @@ common_battle_init_banner,
       (4,mtef_attackers|mtef_team_1,af_override_horse,0,0,[]),
     ], vc_weather + core_ship_system +
     [
+      common_457_battle_exit_reset,
       cannot_spawn_commoners,
       common_disable_ai_crouching,
       common_controller_keys_end,
@@ -29704,6 +29772,11 @@ common_battle_init_banner,
 
       (ti_before_mission_start, 0, 0, [],[
         (assign, "$coastal_battle", 0),
+        # A soldier is a passenger/combatant, not the ship's captain.
+        (try_begin),
+          (eq, "$freelancer_state", 1),
+          (assign, "$block_player_ship_control", 1),
+        (try_end),
         #(assign, "$player_functions", player_func_trait),
       ]),
 
@@ -29734,6 +29807,10 @@ common_battle_init_banner,
       (ti_question_answered, 0, 0, [],
         [(store_trigger_param_1,":answer"),
           (eq,":answer",0),
+        (eq, "$g_457_mission_exit_recorded", 0),
+        (assign, "$g_457_mission_exit_recorded", 1),
+        (try_begin),
+          (neq, "$g_battle_won", 1),
           (assign, "$pin_player_fallen", 0),
           (try_begin),
             (store_mission_timer_a, ":elapsed_time"),
@@ -29741,7 +29818,8 @@ common_battle_init_banner,
             (str_store_string, s5, "str_retreat"),
             (call_script, "script_simulate_retreat", 10, 20, 1),
           (try_end),
-          (call_script, "script_count_mission_casualties_from_agents"),
+          (try_end),
+        (call_script, "script_count_mission_casualties_from_agents"),
           (stop_all_sounds),  #ambient_end_sound
           (finish_mission,0),]),
 
@@ -29771,17 +29849,24 @@ common_battle_init_banner,
         [
           (store_trigger_param_1, ":dead_agent_no"),
           (store_trigger_param_2, ":killer_agent_no"),
+          (store_trigger_param_3, ":is_wounded"),
+          (call_script, "script_apply_death_effect_on_courage_scores_vc", ":dead_agent_no", ":killer_agent_no"),
           (try_begin),
             (ge, ":dead_agent_no", 0),
-            (neg|agent_is_ally, ":dead_agent_no"),
             (agent_is_human, ":dead_agent_no"),
             (agent_get_troop_id, ":dead_agent_troop_id", ":dead_agent_no"),
-            (party_add_members, "p_total_enemy_casualties", ":dead_agent_troop_id", 1), #addition_to_p_total_enemy_casualties
-            (agent_slot_eq, ":dead_agent_no", slot_agent_vc_wounded, 1),	#new
+            # Drowning kills regular troops on both sides. Preserve hero rules.
+            (try_begin),
+              (agent_slot_eq, ":dead_agent_no", slot_agent_drowning, 1),
+              (neg|troop_is_hero, ":dead_agent_troop_id"),
+              (assign, ":is_wounded", 0),
+              (set_trigger_result, 1), # Force death in the engine's casualty report.
+            (try_end),
+            (neg|agent_is_ally, ":dead_agent_no"),
+            (party_add_members, "p_total_enemy_casualties", ":dead_agent_troop_id", 1),
+            (eq, ":is_wounded", 1),
             (party_wound_members, "p_total_enemy_casualties", ":dead_agent_troop_id", 1),
           (try_end),
-          #(call_script, "script_apply_death_effect_on_courage_scores", ":dead_agent_no", ":killer_agent_no"),
-        (call_script, "script_apply_death_effect_on_courage_scores_vc", ":dead_agent_no", ":killer_agent_no"), #madsci
       ]),
 
     ] + camera_controls #+ battle_mode_triggers		#Lets not add this now. I think it will cause bugs
@@ -30229,11 +30314,22 @@ common_battle_init_banner,
       (0,mtef_leader_only, 0, 0, 1,[]),
     ],
     [ 
+      (ti_before_mission_start, 0, 0, [], [
+        (assign, "$alpha_animal", -1),
+        (assign, "$battle_won", 0), # 1 = actual slave casualty, not a missing agent
+      ]),
       #1. Spawn the slave
       (0, 0, ti_once, #[(mission_tpl_are_all_agents_spawned),],
         [
+          (check_quest_active, "qst_return_slave"),
+          (neg|check_quest_failed, "qst_return_slave"),
+          (neg|check_quest_succeeded, "qst_return_slave"),
+          (quest_slot_eq, "qst_return_slave", slot_quest_current_state, 2),
+          (quest_slot_eq, "qst_return_slave", slot_quest_target_party, "$g_encountered_party"),
           (get_player_agent_no, ":player_agent"),
+          (ge, ":player_agent", 0),
           (agent_is_active, ":player_agent"),
+          (agent_is_alive, ":player_agent"),
         ],
         [
           (mission_enable_talk),
@@ -30249,8 +30345,16 @@ common_battle_init_banner,
           (position_rotate_z, pos1, ":rand"),
           
           (set_spawn_position, pos1),
+          (assign, reg0, -1),
           (spawn_agent, "trp_slave"),
-          (assign, "$alpha_animal", reg0),
+          (assign, ":spawned_slave", reg0),
+          (try_begin),
+          (ge, ":spawned_slave", 0),
+          (agent_is_active, ":spawned_slave"),
+          (agent_get_troop_id, ":spawned_troop", ":spawned_slave"),
+          (eq, ":spawned_troop", "trp_slave"),
+          (agent_is_alive, ":spawned_slave"),
+          (assign, "$alpha_animal", ":spawned_slave"),
           (agent_get_position, pos1, "$alpha_animal"),
 	(display_message, "@You smell smoke in the air. There is someone nearby."),
           
@@ -30266,13 +30370,40 @@ common_battle_init_banner,
             (agent_set_position, "$alpha_animal", pos1),
           (end_try),
           (agent_add_relation_with_agent, ":agent_no", "$alpha_animal", 0),
+          (else_try),
+            (display_message, "@You cannot find anyone at the camp. You can return and search again."),
+            (set_mission_result, 0),
+            (finish_mission, 0),
+          (try_end),
       ]),
       
+      (ti_on_agent_killed_or_wounded, 0, 0, [], [
+        (store_trigger_param_1, ":casualty"),
+        (ge, "$alpha_animal", 0),
+        (eq, ":casualty", "$alpha_animal"),
+        (assign, "$battle_won", 1),
+      ]),
+      # A missing player or invalid quest context cannot leave a broken scene running.
+      (1, 0, ti_once, [
+        (lt, "$alpha_animal", 0),
+        (store_mission_timer_a, ":elapsed"),
+        (ge, ":elapsed", 15),
+      ], [
+        (display_message, "@You cannot find anyone at the camp. You can return and search again."),
+        (set_mission_result, 0),
+        (finish_mission, 0),
+      ]),
       # End
       (3, 0, ti_once,
         [
+          (ge, "$alpha_animal", 0),
+          (check_quest_active, "qst_return_slave"),
+          (neg|check_quest_failed, "qst_return_slave"),
+          (neg|check_quest_succeeded, "qst_return_slave"),
+          (quest_slot_eq, "qst_return_slave", slot_quest_current_state, 2),
+          (quest_slot_eq, "qst_return_slave", slot_quest_target_party, "$g_encountered_party"),
           (this_or_next|main_hero_fallen),
-          (neg|agent_is_alive, "$alpha_animal"),
+          (eq, "$battle_won", 1),
         ],
         [
           (finish_mission, 10),
@@ -30300,7 +30431,6 @@ common_battle_init_banner,
       
       (0, 0, ti_once, [],
         [
-          (assign,"$battle_won",0),
           (call_script, "script_music_set_situation_with_culture", mtf_sit_travel),
       ]),
       
@@ -30314,4 +30444,276 @@ common_battle_init_banner,
 
 
 
+  ("457_service_village_raid", mtf_battle_mode|mtf_synch_inventory, charge,
+    "You enter the village with your company.",
+    # Scene points for this mission: 1 for defenders, 3 for the player and raiders.
+    # The spawn script queues visitors by list index.
+    # Indices: 0, 3..25 defenders; 1 native player; 2, 26..48 raiders.
+    [
+      (1,mtef_visitor_source|mtef_team_1,0,aif_start_alarmed,1,[]),
+      (3,mtef_team_0|mtef_use_exact_number,0,aif_start_alarmed,1,[]),
+      (3,mtef_visitor_source|mtef_team_0,0,aif_start_alarmed,1,[]),
+    ] + [(1,mtef_visitor_source|mtef_team_1,0,aif_start_alarmed,1,[]) for unused_entry in range(23)]
+      + [(3,mtef_visitor_source|mtef_team_0,0,aif_start_alarmed,1,[]) for unused_entry in range(23)],
+    vc_weather + [
+      common_457_battle_exit_reset,
+      common_battle_init_banner,
+      (ti_before_mission_start, 0, 0, [], [
+        (assign, "$g_battle_won", 0),
+        (team_set_relation, 0, 1, -1), (team_set_relation, 1, 0, -1),
+        (team_set_relation, 0, 2, 1), (team_set_relation, 2, 0, 1),
+        (team_set_relation, 1, 2, -1), (team_set_relation, 2, 1, -1),
+      ]),
+      # Both detachments have already been queued by the menu, before the
+      # scene was entered. No late spawn_agent/add_visitors calls are needed.
+      # Do not interpret a partial or empty scene as a battle result.
+      (0.5, 0, 0, [
+        (eq, "$g_457_service_raid_active", 1),
+        (eq, "$g_457_service_raid_result", 0),
+        (get_player_agent_no, ":player"), (ge, ":player", 0),
+        (agent_is_active, ":player"), (agent_is_human, ":player"),
+        (agent_get_troop_id, ":player_troop", ":player"), (eq, ":player_troop", "trp_player"),
+      ], [
+        (assign, ":friends", 0), (assign, ":enemies", 0),
+        (try_for_agents, ":agent"),
+          (agent_is_human, ":agent"), (agent_is_non_player, ":agent"),
+          (agent_get_team, ":team", ":agent"),
+          (try_begin), (eq, ":team", 0), (val_add, ":friends", 1),
+          (else_try), (eq, ":team", 1), (val_add, ":enemies", 1), (try_end),
+        (try_end),
+        (try_begin),
+          (eq, ":friends", "$g_457_service_raid_expected_friends"),
+          (eq, ":enemies", "$g_457_service_raid_expected_enemies"),
+          (get_player_agent_no, ":player"),
+          # Same separation of the soldier from the command team as the
+          # existing Freelancer siege missions. AI commands the raiders.
+          (team_set_order_listener, 0, -1),
+          (agent_set_team, ":player", 2),
+          (agent_get_team, ":actual_team", ":player"), (eq, ":actual_team", 2),
+          (assign, "$g_457_service_raid_active", 2),
+          (team_give_order, 0, grc_everyone, mordr_charge),
+          (team_give_order, 1, grc_everyone, mordr_charge),
+          (call_script, "script_combat_music_set_situation_with_culture"),
+        (try_end),
+      ]),
+      # Visitors are not native party agents. Apply actual casualties once
+      # to their respective source roster, not to the player's own party.
+      # If the engine ever identifies a visitor as a native source-party
+      # agent, leave that casualty to native battle accounting instead.
+      (ti_on_agent_killed_or_wounded, 0, 0, [
+        (this_or_next|eq, "$g_457_service_raid_active", 1),
+        (eq, "$g_457_service_raid_active", 2),
+        (eq, "$g_457_service_raid_result", 0),
+      ], [
+        (store_trigger_param_1, ":agent"), (store_trigger_param_3, ":wounded"),
+        (agent_is_human, ":agent"), (agent_is_non_player, ":agent"),
+        (agent_get_troop_id, ":troop", ":agent"), (neg|troop_is_hero, ":troop"),
+        (assign, ":source_party", -1),
+        (agent_get_team, ":team", ":agent"),
+        (try_begin), (eq, ":team", 0), (assign, ":source_party", "$g_457_service_raid_party"),
+        (else_try), (eq, ":team", 1), (assign, ":source_party", "$g_457_service_raid_village"), (try_end),
+        (gt, ":source_party", 0), (party_is_active, ":source_party"),
+        (agent_get_party_id, ":native_party", ":agent"), (neq, ":native_party", ":source_party"),
+        (assign, ":healthy", 0),
+        (party_get_num_companion_stacks, ":stacks", ":source_party"),
+        (try_for_range, ":stack", 0, ":stacks"),
+          (party_stack_get_troop_id, ":stack_troop", ":source_party", ":stack"), (eq, ":stack_troop", ":troop"),
+          (party_stack_get_size, ":size", ":source_party", ":stack"),
+          (party_stack_get_num_wounded, ":wounded_count", ":source_party", ":stack"),
+          (val_sub, ":size", ":wounded_count"), (val_add, ":healthy", ":size"),
+        (try_end), (gt, ":healthy", 0),
+        (try_begin), (eq, ":wounded", 1), (party_wound_members, ":source_party", ":troop", 1),
+        (else_try), (party_remove_members, ":source_party", ":troop", 1), (try_end),
+      ]),
+      # Independent watchdog, even if the native spawn-complete condition
+      # never succeeds. The mission result stays neutral: this is a section
+      # action during an NPC raid, not a player-led campaign conquest.
+      (1, 0, 0, [
+        (eq, "$g_457_service_raid_active", 1), (eq, "$g_457_service_raid_result", 0),
+        (store_mission_timer_a, ":elapsed"), (ge, ":elapsed", 15),
+      ], [
+        (assign, "$g_457_service_raid_result", 4),
+        (assign, "$g_457_mission_exit_recorded", 1),
+        (set_mission_result, 0), (finish_mission, 0),
+      ]),
+      # Normal village battles wait for spawn completion and at least ten
+      # seconds before deciding the result. A wounded soldier may withdraw
+      # without declaring the entire company's raid a defeat.
+      (1, 0, 0, [
+        (eq, "$g_457_service_raid_active", 2), (eq, "$g_457_service_raid_result", 0),
+        (store_mission_timer_a, ":elapsed"), (ge, ":elapsed", 10),
+      ], [
+        (assign, ":friends", 0), (assign, ":enemies", 0),
+        (try_for_agents, ":agent"),
+          (agent_is_human, ":agent"), (agent_is_non_player, ":agent"), (agent_is_alive, ":agent"),
+          (neg|agent_is_routed, ":agent"),
+          (agent_get_team, ":team", ":agent"),
+          (try_begin), (eq, ":team", 0), (val_add, ":friends", 1),
+          (else_try), (eq, ":team", 1), (val_add, ":enemies", 1), (try_end),
+        (try_end),
+        (assign, ":player_alive", 0), (assign, ":player_fallen", 0),
+        (get_player_agent_no, ":player"),
+        (try_begin),
+          (ge, ":player", 0), (agent_is_active, ":player"),
+          (try_begin),
+            (agent_is_alive, ":player"), (assign, ":player_alive", 1),
+          (else_try), (assign, ":player_fallen", 1), (try_end),
+        (else_try), (main_hero_fallen), (assign, ":player_fallen", 1), (try_end),
+        (try_begin),
+          (eq, ":player_alive", 0), (eq, ":player_fallen", 0),
+          (assign, "$g_457_service_raid_result", 4),
+        (else_try),
+          (eq, ":enemies", 0),
+          (this_or_next|gt, ":friends", 0), (eq, ":player_alive", 1),
+          (assign, "$g_457_service_raid_result", 1),
+          (assign, "$g_battle_won", 1),
+          (display_message, "str_msg_battle_won"),
+          (play_track, "track_victorious_evil", 1),
+        (else_try),
+          (eq, ":player_fallen", 1), (eq, ":friends", 0), (gt, ":enemies", 0),
+          (assign, "$g_457_service_raid_result", -1),
+        (else_try),
+          (eq, ":player_fallen", 1),
+          (assign, "$g_457_service_raid_result", 2),
+        (try_end),
+        (try_begin),
+          (neq, "$g_457_service_raid_result", 0),
+          (assign, "$g_457_mission_exit_recorded", 1),
+          (set_mission_result, 0), (finish_mission, 0),
+        (try_end),
+      ]),
+      # A missing player must NEVER be trapped by the normal retreat block.
+      # Fit soldiers in a correctly initialized fight still cannot walk away.
+      (ti_tab_pressed, 0, 0, [], [
+        (try_begin),
+          (eq, "$g_457_service_raid_result", 0),
+          (eq, "$g_457_service_raid_active", 1),
+          # Missing/partial initialization must be escapable even if the
+          # engine incorrectly reports main_hero_fallen with no player.
+          (get_player_agent_no, ":player"),
+          (store_mission_timer_a, ":elapsed"),
+          (this_or_next|lt, ":player", 0),
+          (this_or_next|neg|agent_is_active, ":player"),
+          (ge, ":elapsed", 15),
+          (assign, "$g_457_service_raid_result", 4),
+          (assign, "$g_457_mission_exit_recorded", 1),
+          (set_mission_result, 0), (finish_mission, 0),
+        (else_try),
+          (eq, "$g_457_service_raid_result", 0),
+          (get_player_agent_no, ":player"),
+          (this_or_next|lt, ":player", 0), (neg|agent_is_active, ":player"),
+          (neg|main_hero_fallen),
+          (assign, "$g_457_service_raid_result", 4),
+          (assign, "$g_457_mission_exit_recorded", 1),
+          (set_mission_result, 0), (finish_mission, 0),
+        (else_try),
+          (eq, "$g_457_service_raid_result", 0),
+          (eq, "$g_457_service_raid_active", 1),
+          (display_message, "@Your detachment is still assembling."),
+        (else_try),
+          (eq, "$g_457_service_raid_result", 0),
+          (display_message, "str_can_not_retreat"),
+        (else_try),
+          (finish_mission, 0),
+        (try_end),
+      ]),
+      common_inventory_not_available,
+    ]),
+
+
 ]#end of file
+
+
+# 457 AD: one damage callback per mission. Warband can lose a damage override
+# when several ti_on_agent_hit triggers run for the same blow. Keep each mission's
+# existing handlers (and their original conditions), but share one final result.
+# Standard human skeleton: abdomen 0, spine 7, thorax 8. Head/limbs are excluded.
+# Armour is the equipped chest item's base body protection, not troop inventory.
+arrow_chest_protection = [
+    (try_begin),
+        (gt, ":hit_damage_457", 0),
+        (store_trigger_param, ":hit_missile_457", 5),
+        (ge, ":hit_missile_457", 0),
+        (item_get_type, ":hit_type_457", ":hit_missile_457"),
+        (eq, ":hit_type_457", itp_type_arrows),
+        (store_trigger_param, ":hit_bone_457", 4),
+        (this_or_next|eq, ":hit_bone_457", 0),
+        (this_or_next|eq, ":hit_bone_457", 7),
+        (eq, ":hit_bone_457", 8),
+        (store_trigger_param_1, ":hit_victim_457"),
+        (ge, ":hit_victim_457", 0),
+        (agent_is_active, ":hit_victim_457"),
+        (agent_is_human, ":hit_victim_457"),
+        (agent_get_item_slot, ":hit_chest_457", ":hit_victim_457", ek_body),
+        (ge, ":hit_chest_457", 0),
+        (neq, ":hit_chest_457", "itm_empty_body"), # special invisible quest equipment
+        (item_get_type, ":hit_chest_type_457", ":hit_chest_457"),
+        (eq, ":hit_chest_type_457", itp_type_body_armor),
+        (item_get_body_armor, ":hit_armor_457", ":hit_chest_457"),
+        (ge, ":hit_armor_457", 45),
+        (try_begin),
+            (ge, ":hit_armor_457", 55),
+            (val_mul, ":hit_damage_457", 40),
+        (else_try),
+            (val_mul, ":hit_damage_457", 60),
+        (try_end),
+        (val_div, ":hit_damage_457", 100),
+        (val_max, ":hit_damage_457", 1),
+    (try_end),
+]
+
+def _457_combined_hit_trigger(handlers):
+  operations = [
+    (store_trigger_param_3, ":hit_original_457"),
+    (assign, ":hit_damage_457", ":hit_original_457"),
+    (assign, ":hit_weapon_457", reg0),
+  ]
+  for handler in handlers:
+    # Original hit handlers are immediate, with no delay/rearm. Failures in
+    # one must not skip the following handler. Restore the engine's weapon ID
+    # before each block, since a called script can overwrite reg0.
+    assert handler[1:3] == (0, 0) or list(handler[1:3]) == [0, 0]
+    operations += [(assign, reg0, ":hit_weapon_457"), (try_begin)]
+    for op in list(handler[3]) + list(handler[4]):
+      opcode = op[0] if isinstance(op, (tuple, list)) else op
+      if opcode == set_trigger_result:
+        # Critical strikes already apply extra HP loss directly. Their old
+        # result writes (-1 and original damage) must not undo formation damage.
+        if handler is custom_commander_critical_strike:
+          continue
+        operations.append((assign, ":hit_damage_457", op[1]))
+      elif opcode == store_trigger_param_3 and handler is unarmed_agent_damage:
+        operations.append((assign, op[1], ":hit_damage_457"))
+      elif opcode == store_trigger_param and op[2] == 3 and handler is formations_triggers[1]:
+        operations.append((assign, op[1], ":hit_damage_457"))
+      else:
+        operations.append(op)
+    operations.append((try_end))
+  operations += arrow_chest_protection
+  operations += [
+    (assign, reg0, ":hit_weapon_457"),
+    (try_begin),
+        (neq, ":hit_damage_457", ":hit_original_457"),
+        (ge, ":hit_damage_457", 0),
+        (set_trigger_result, ":hit_damage_457"),
+    (try_end),
+  ]
+  return (ti_on_agent_hit, 0, 0, [], operations)
+
+# Expand shared trigger collections first, then replace only hit callbacks.
+# Missions without legacy hit logic get the same lightweight armour callback.
+# No mission IDs, periodic triggers or individual mission definitions change.
+for _mission_index, _mission in enumerate(mission_templates):
+  _hit_handlers = [_trigger for _trigger in _mission[5] if _trigger[0] == ti_on_agent_hit]
+  _merged_triggers = []
+  _hit_inserted = False
+  for _trigger in _mission[5]:
+    if _trigger[0] == ti_on_agent_hit:
+      if not _hit_inserted:
+        _merged_triggers.append(_457_combined_hit_trigger(_hit_handlers))
+        _hit_inserted = True
+    else:
+      _merged_triggers.append(_trigger)
+  if not _hit_inserted:
+    _merged_triggers.append(_457_combined_hit_trigger([]))
+  mission_templates[_mission_index] = _mission[:5] + ([_merged_triggers] if isinstance(_mission, list) else (_merged_triggers,)) + _mission[6:]

@@ -62,6 +62,9 @@ imodbits_horse_good = imodbit_spirited|imodbit_heavy
 imodbits_good   = imodbit_sturdy | imodbit_thick | imodbit_hardened | imodbit_reinforced
 imodbits_bad    = imodbit_rusty | imodbit_chipped | imodbit_tattered | imodbit_ragged | imodbit_cracked | imodbit_bent
 
+imodbits_cheap_bow = imodbit_cracked | imodbit_bent
+imodbits_cheap_sword   = imodbit_rusty | imodbit_chipped
+
 #culture groups
 culture_roman = [fac_culture_3,fac_culture_empire,fac_culture_11] #Romans, Britons, Mauri
 culture_germanic = [fac_culture_2,fac_culture_4,fac_culture_7,fac_culture_minor_4,fac_culture_minor_7] #Northern, Western, Eastern
@@ -2238,6 +2241,9 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["sword_medieval_c_small", "Short Pictish Spatha", [("pict_sword_2",0),("pict_sword_2_scab", ixmesh_carry)], itp_type_one_handed_wpn|itp_merchandise|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  950 , weight(1)|abundance(60)|difficulty(0)|spd_rtng(94) | weapon_length(60)|swing_damage(25, cut) | thrust_damage(21 ,  pierce),imodbits_sword_high, [], culture_celtic ], #celtic/pictish
 
+["romano_iranian_fighting_knife", "Fighting Knife", [("romano_iranian_fighting_knife",0),("romano_iranian_fighting_knife_scab", ixmesh_carry)], itp_type_one_handed_wpn|itp_merchandise|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
+ 650 , weight(1)|abundance(60)|difficulty(0)|spd_rtng(101) | weapon_length(35)|swing_damage(25, cut) | thrust_damage(21 ,  pierce),imodbits_cheap_sword, [], culture_sassanid+culture_roman ],
+
 ["sword_medieval_c_long", "Spatha", [("kragenhul_spatha",0),("kragenhul_spatha_scabbard", ixmesh_carry),("kragenhul_spatha_rusty",imodbits_bad)], itp_type_one_handed_wpn|itp_merchandise|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  950 , weight(1.7)|abundance(60)|difficulty(0)|spd_rtng(90) | weapon_length(85)|swing_damage(27 , cut) | thrust_damage(19 ,  pierce),imodbits_sword_high, [], culture_germanic+culture_gothic ], #germanic
 
@@ -2381,7 +2387,16 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
  2500 , weight(2.35)|difficulty(10)|spd_rtng(86) | weapon_length(101)|swing_damage(37 , cut) | thrust_damage(17 ,  pierce),imodbits_sword_high, [],  culture_sassanid ],
 
 ["elite_spatha", "Elite Spatha", [("Pouan2",0),("Pouan2_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
-4000 , weight(1.5)|abundance(10)|difficulty(9)|spd_rtng(99) | weapon_length(89)|swing_damage(32 , cut) | thrust_damage(25 ,  pierce),imodbits_sword_high, [], culture_germanic+culture_gothic ],
+4000 , weight(1.5)|abundance(10)|difficulty(9)|spd_rtng(97) | weapon_length(89)|swing_damage(32 , cut) | thrust_damage(25 ,  pierce),imodbits_sword_high, [], culture_germanic+culture_gothic ],
+
+["elite_spatha2", "Noble Spatha", [("palash_tugozvonovo_simple",0),("palash_tugozvonovo_simple_scab", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
+1800 , weight(1)|abundance(10)|difficulty(7)|spd_rtng(99) | weapon_length(81)|swing_damage(29 , cut) | thrust_damage(23 ,  pierce),imodbits_sword_high, [], culture_hunnic ],
+
+["scramaseax", "Scramaseax", [("dzhurga_oba_scramaseax",0),("dzhurga_oba_scramaseax_scab", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
+1000 , weight(1)|abundance(50)|difficulty(6)|spd_rtng(97) | weapon_length(74)|swing_damage(26 , cut) | thrust_damage(20 ,  pierce),imodbits_sword_high, [], culture_hunnic+culture_gothic ],
+
+["elite_spatha3", "Decorated Noble Spatha", [("palash_tugozvonovo",0),("palash_tugozvonovo_simple_scab", ixmesh_carry)], itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
+3000 , weight(1)|abundance(10)|difficulty(8)|spd_rtng(96) | weapon_length(84)|swing_damage(31 , cut) | thrust_damage(24 ,  pierce),imodbits_sword_high, [], culture_hunnic ],
 
 ["gothic_semispatha_b", "Semispatha", [("gothic_semispatha_b",0),("gothic_semispatha_c_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  850 , weight(1)|abundance(10)|difficulty(0)|spd_rtng(97) | weapon_length(55)|swing_damage(27 , cut)| thrust_damage(22 ,  pierce),imodbits_sword_high, [], culture_gothic ],
@@ -2467,10 +2482,10 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 #TODO: Light Trowing axe, Heavy Throwing Axe
 
 ["hunting_bow",         "Hunting Bow", [("grim_hunting_bow_1",0),("grim_hunting_bow_1_carry",ixmesh_carry)],itp_type_bow |itp_merchandise|itp_primary|itp_two_handed,itcf_shoot_bow|itcf_carry_bow_back,
-200 , weight(1)|difficulty(0)|spd_rtng(100) | shoot_speed(52) | thrust_damage(5 ,  cut),imodbits_bow ],
+200 , weight(1)|difficulty(0)|spd_rtng(100) | shoot_speed(52) | thrust_damage(5 ,  cut),imodbits_cheap_bow ],
 
 ["short_bow",         "Short Bow", [("grim_shortbow_1",0),("grim_shortbow_1_carry",ixmesh_carry)], itp_type_bow |itp_merchandise|itp_primary|itp_two_handed ,itcf_shoot_bow|itcf_carry_bow_back,
-300 , weight(1)|difficulty(1)|spd_rtng(97) | shoot_speed(55) | thrust_damage(6 ,  cut  ),imodbits_bow ],
+300 , weight(1)|difficulty(1)|spd_rtng(97) | shoot_speed(55) | thrust_damage(6 ,  cut  ),imodbits_cheap_bow ],
 
 ["long_bow",         "Long Bow", [("long_bow_a",0),("long_bow_a_carry",ixmesh_carry)], itp_type_bow |itp_merchandise|itp_primary|itp_cant_use_on_horseback|itp_two_handed ,itcf_shoot_bow|itcf_carry_bow_back,
 545 , weight(1.75)|difficulty(3)|spd_rtng(79) | shoot_speed(56) | thrust_damage(11 ,  cut),imodbits_bow ],
@@ -2504,7 +2519,7 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["heavy_crossbow", "Heavy Crossbow", [("roman_crossbow_1",0)], itp_type_crossbow|itp_primary|itp_two_handed|itp_cant_reload_on_horseback ,itcf_shoot_crossbow|itcf_carry_crossbow_back,
 1000 , weight(3.5)|abundance(10)|difficulty(9)|spd_rtng(41) | shoot_speed(68) | thrust_damage(45 ,pierce)|max_ammo(1),imodbits_crossbow ],
 ["sniper_crossbow", "Manuballistae", [("roman_crossbow_1",0)], itp_type_crossbow |itp_primary|itp_two_handed|itp_cant_reload_on_horseback|itp_merchandise ,itcf_shoot_crossbow|itcf_carry_crossbow_back,
-1200 , weight(5)|abundance(5)|difficulty(10)|spd_rtng(37) | shoot_speed(70) | thrust_damage(51 ,pierce)|max_ammo(1),imodbits_crossbow, [], [fac_culture_empire] ],
+1200 , weight(5)|abundance(5)|difficulty(10)|spd_rtng(35) | shoot_speed(70) | thrust_damage(51 ,pierce)|max_ammo(1),imodbits_crossbow, [], [fac_culture_empire] ],
 ["flintlock_pistol", "Sling", [("Sling",0)], itp_type_pistol |itp_merchandise|itp_cant_use_on_horseback|itp_cant_reload_on_horseback|itp_primary ,itcf_shoot_pistol|itcf_reload_pistol, 60 , weight(0.5)|difficulty(0)|spd_rtng(100) | shoot_speed(65) | thrust_damage(18 ,pierce)|max_ammo(1)|accuracy(90),imodbits_none,
  [(ti_on_weapon_attack, [(play_sound,"snd_throw_stone")])]],
 
@@ -2574,11 +2589,11 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 360, weight(1)|difficulty(1)|spd_rtng(99) | shoot_speed(18) | thrust_damage(32,cut)|max_ammo(1)|weapon_length(53),imodbits_axe, [], culture_germanic ],
 ["light_throwing_axes_melee", "Light Francisca", [("francisca",0)], itp_type_one_handed_wpn |itp_primary|itp_bonus_against_shield,itc_scimitar,
 360, weight(1)|difficulty(1)|spd_rtng(92)|weapon_length(53)| swing_damage(27,cut),imodbits_axe, [], culture_germanic ],
-["throwing_axes", "Francisca", [("francisca2",0)], itp_type_thrown |itp_merchandise|itp_primary|itp_next_item_as_melee,itcf_throw_axe,
+["throwing_axes", "Francisca", [("francisca2",0)], itp_type_thrown |itp_merchandise|itp_primary|itp_bonus_against_shield|itp_next_item_as_melee,itcf_throw_axe,
 490, weight(1)|difficulty(2)|spd_rtng(98) | shoot_speed(18) | thrust_damage(34,cut)|max_ammo(1)|weapon_length(43),imodbits_axe ],
 ["throwing_axes_melee", "Francisca", [("francisca2",0)], itp_type_one_handed_wpn |itp_primary|itp_bonus_against_shield,itc_scimitar,
 490, weight(1)|difficulty(2)|spd_rtng(91) | swing_damage(29,cut)|weapon_length(43),imodbits_axe, [], culture_germanic ],
-["heavy_throwing_axes", "Heavy Francisca", [("gallic_axe_2",0)], itp_type_thrown |itp_merchandise|itp_primary|itp_next_item_as_melee,itcf_throw_axe,
+["heavy_throwing_axes", "Heavy Francisca", [("gallic_axe_2",0)], itp_type_thrown |itp_merchandise|itp_primary|itp_bonus_against_shield|itp_next_item_as_melee,itcf_throw_axe,
 620, weight(2)|difficulty(3)|spd_rtng(97) | shoot_speed(18) | thrust_damage(36,cut)|max_ammo(1)|weapon_length(65),imodbits_axe ],
 ["heavy_throwing_axes_melee", "Heavy Francisca", [("gallic_axe_2",0)], itp_type_one_handed_wpn |itp_primary|itp_bonus_against_shield,itc_scimitar,
 620, weight(2)|difficulty(3)|spd_rtng(90) | swing_damage(31,cut)|weapon_length(65),imodbits_axe, [], culture_germanic ],
@@ -3617,6 +3632,31 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
     itp_type_animal|itp_disable_agent_sounds, 0, 10,abundance(10)|hit_points(25)|body_armor(0)|difficulty(10)|horse_speed(5)|horse_maneuver(5)|horse_charge(0)|horse_scale(50),0],
 
 ]
+
+# 457 AD: arrows wear down shields much less than melee weapons or thrown spears.
+# Only override positive arrow hits; keep the engine's result for everything else.
+arrow_shield_protection = (ti_on_shield_hit, [
+    (try_begin),
+        (store_trigger_param, ":arrow_shield_missile", 5),
+        (ge, ":arrow_shield_missile", 0),
+        (item_get_type, ":arrow_shield_type", ":arrow_shield_missile"),
+        (eq, ":arrow_shield_type", itp_type_arrows),
+        (store_trigger_param_3, ":arrow_shield_damage"),
+        (gt, ":arrow_shield_damage", 0),
+        (val_mul, ":arrow_shield_damage", 35),
+        (val_div, ":arrow_shield_damage", 100),
+        (val_max, ":arrow_shield_damage", 1),
+        (set_trigger_result, ":arrow_shield_damage"),
+    (try_end),
+])
+
+# Preserve existing item triggers, faction availability and item order.
+for _shield_item in items:
+  if _shield_item[3] & 0xff == itp_type_shield:
+    if len(_shield_item) == 8:
+      _shield_item.append([])
+    if not any(_trigger[0] == ti_on_shield_hit for _trigger in _shield_item[8]):
+      _shield_item[8] = list(_shield_item[8]) + [arrow_shield_protection]
 
 from copy import deepcopy
 

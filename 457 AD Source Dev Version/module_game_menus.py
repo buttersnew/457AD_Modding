@@ -1882,8 +1882,7 @@ game_menus = [
 
 	#lord recruitment changes begin
 
-    (assign, reg3, "$player_honor"),
-    (troop_get_slot, reg2, "trp_player", slot_troop_renown),
+    (call_script, "script_457_player_character_sketch"),
 
     (str_store_string, s9, "str_renown_reg2_honour_rating_reg3s12_friends_s8_enemies_s6_s9"),
 
@@ -2247,7 +2246,7 @@ TOTAL:  {reg5}"),
 
 
   ("camp",mnf_scale_picture|mnf_enable_hot_keys,
-   "You set up camp. What do you want to do?",
+   "{s20}",
    "none",
    [
     (try_begin),
@@ -2261,7 +2260,13 @@ TOTAL:  {reg5}"),
       (display_message, "@{s60}"),
     (try_end),
 
-    (assign, "$g_player_icon_state", pis_normal),
+    (str_store_string, s20, "@You set up camp. What do you want to do?"),
+    (try_begin),
+      (eq, "$freelancer_state", 1),
+      (str_store_string, s20, "@You are with your company. Attend to your personal affairs and return to your duties."),
+    (else_try),
+      (assign, "$g_player_icon_state", pis_normal),
+    (try_end),
     (set_background_mesh, "mesh_pic_camp"),
 
     ##diplomacy start+
@@ -2386,9 +2391,13 @@ TOTAL:  {reg5}"),
       #   ]
       #  ),
       ("camp_wait_here",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+
 (neg|party_slot_eq, "p_main_party", slot_party_on_water, 1), #madsci we're not camping in water
 ],"Wait here for some time.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
            (assign,"$g_camp_mode", 1),
            (assign, "$g_infinite_camping", 0),
            (assign, "$g_player_icon_state", pis_camping),
@@ -2414,12 +2423,18 @@ TOTAL:  {reg5}"),
        [(jump_to_menu, "mnu_camp_cheat"),
         ],
        ),
-      ("resume_travelling",[],"Resume travelling.",
+      ("resume_travelling",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Resume travelling.",
        [
            (change_screen_return),
         ]
        ),
-      ]
+      
+    ("457_resume_service", [(eq, "$freelancer_state", 1)], "Return to your duties.", [
+      (jump_to_menu, "mnu_world_map_soldier"),
+    ]),
+]
   ),
   ("camp_cheat",0,
    "Select a cheat:",
@@ -2879,7 +2894,9 @@ TOTAL:  {reg5}"),
 
 
       ("camp_recruit_prisoners",
-       [(troops_can_join, 1),
+       [
+        (call_script, "script_cf_457_player_can_recruit"),
+(troops_can_join, 1),
         (store_current_hours, ":cur_time"),
         (val_sub, ":cur_time", 24),
         (gt, ":cur_time", "$g_prisoner_recruit_last_time"),
@@ -2890,7 +2907,9 @@ TOTAL:  {reg5}"),
           (assign, "$g_prisoner_recruit_last_time", 0),
         (try_end),
         ], "Recruit some of your prisoners to your party.",
-       [(jump_to_menu, "mnu_camp_recruit_prisoners"),
+       [
+        (call_script, "script_cf_457_player_can_recruit"),
+(jump_to_menu, "mnu_camp_recruit_prisoners"),
         ],
        ),
 
@@ -2900,8 +2919,12 @@ TOTAL:  {reg5}"),
        ),
 
       #SB : rename changes
-      ("camp_change_name",[],"Change the name of your party.",
-       [(assign, "$g_presentation_state", rename_party),
+      ("camp_change_name",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Change the name of your party.",
+       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+(assign, "$g_presentation_state", rename_party),
        (assign, "$g_encountered_party", "p_main_party"),
        (start_presentation, "prsnt_name_kingdom"),
        ]
@@ -2922,6 +2945,8 @@ TOTAL:  {reg5}"),
        # ),
       ("action_rename_kingdom",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
          (assign, ":continue", 0),
          #SB : use bits
          (try_begin),
@@ -2938,6 +2963,8 @@ TOTAL:  {reg5}"),
          ],
          "Rename your kingdom.",
          [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
            #SB : explicitly state kingdom
            (assign, "$g_presentation_state", rename_kingdom),
            (start_presentation, "prsnt_name_kingdom"),
@@ -2987,6 +3014,8 @@ TOTAL:  {reg5}"),
 
        ("action_change_policies",
         [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
           (gt, "$cheat_mode", 0),
           #SB : name set bits
           (store_and, ":name_set", "$players_kingdom_name_set", rename_kingdom),
@@ -2996,6 +3025,8 @@ TOTAL:  {reg5}"),
         ],
         "{!}Cheat: Change kingdom policies",
         [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
         (assign, "$g_faction_selected", "$players_kingdom"),
         (start_presentation, "prsnt_dplmc_policy_management"),]
        ),
@@ -3019,7 +3050,11 @@ TOTAL:  {reg5}"),
         ]
        ),
 
-      ("action_retire",[],"Retire from adventuring.", [(jump_to_menu, "mnu_retirement_verify"),]),
+      ("action_retire",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Retire from adventuring.", [
+        (call_script, "script_cf_457_player_can_act_independently"),
+(jump_to_menu, "mnu_retirement_verify"),]),
       ("camp_action_4",[],"Back to camp menu.", [(jump_to_menu, "mnu_camp"),]),
       ]
   ),
@@ -3095,8 +3130,12 @@ TOTAL:  {reg5}"),
     (try_end),
     ],
     [
-      ("camp_recruit_prisoners_accept",[(gt, "$g_prisoner_recruit_troop_id", 0)],"Take them.",
-       [(remove_troops_from_prisoners, "$g_prisoner_recruit_troop_id", "$g_prisoner_recruit_size"),
+      ("camp_recruit_prisoners_accept",[
+        (call_script, "script_cf_457_player_can_recruit"),
+(gt, "$g_prisoner_recruit_troop_id", 0)],"Take them.",
+       [
+        (call_script, "script_cf_457_player_can_recruit"),
+(remove_troops_from_prisoners, "$g_prisoner_recruit_troop_id", "$g_prisoner_recruit_size"),
         (party_add_members, "p_main_party", "$g_prisoner_recruit_troop_id", "$g_prisoner_recruit_size"),
         #SB : change base morale reduction by difficulty
         (game_get_reduce_campaign_ai, ":reduce"), #0 to 2
@@ -3455,6 +3494,7 @@ TOTAL:  {reg5}"),
         (eq, ":leader_troop_faction", fac_kingdom_21),
         (set_background_mesh, "mesh_pic_vaegir"),
       (else_try),
+        (this_or_next|eq, ":leader_troop_faction", fac_kingdom_40),
         (this_or_next|eq, ":leader_troop_faction", fac_kingdom_23), #steppe
         (eq, ":leader_troop_faction", fac_kingdom_27),
         (set_background_mesh, "mesh_pic_khergit"),
@@ -3467,6 +3507,7 @@ TOTAL:  {reg5}"),
         (set_background_mesh, "mesh_pic_rhodock"),
       (else_try),
         (this_or_next|eq, ":leader_troop_faction", fac_kingdom_31),
+        (this_or_next|eq, ":leader_troop_faction", fac_kingdom_41),
         (this_or_next|eq, ":leader_troop_faction", fac_kingdom_6),
         (this_or_next|eq, ":leader_troop_faction", fac_kingdom_16),
         (eq, ":leader_troop_faction", fac_kingdom_24),
@@ -3554,11 +3595,13 @@ TOTAL:  {reg5}"),
           (assign, ":weapon", "itm_sword_medieval_a"),
         (else_try),
           (this_or_next|eq, ":faction", fac_kingdom_31),
+          (this_or_next|eq, ":faction", fac_kingdom_41),
           (this_or_next|eq, ":faction", fac_kingdom_6), #sassanid/caucasian
           (this_or_next|eq, ":faction", fac_kingdom_16),
           (eq, ":faction", fac_kingdom_24),
           (assign, ":weapon", "itm_samad_sword"),
         (else_try),
+          (this_or_next|eq, ":faction", fac_kingdom_40),
           (this_or_next|eq, ":faction", fac_kingdom_23), #steppe
           (eq, ":faction", fac_kingdom_27),
           (assign, ":weapon", "itm_hunnic_spatha"),
@@ -3633,7 +3676,7 @@ TOTAL:  {reg5}"),
         (assign, "$talk_context", tc_after_duel),
         (try_begin), #SB : use the appropriate script calls
           (is_between, "$g_encountered_party", centers_begin, centers_end),
-          (call_script, "script_start_court_conversation", "$g_duel_troop", "$g_encountered_party"), #SB : script call
+          (call_script, "script_start_court_conversation", "$g_duel_troop", "$g_encountered_party", 0), #SB : script call
         (else_try),
           (call_script, "script_setup_troop_meeting", "$g_duel_troop", -1), #SB : script call
         (try_end),
@@ -4632,6 +4675,50 @@ TOTAL:  {reg5}"),
 			(call_script, "script_succeed_quest", "qst_track_down_bandits"),
 		(try_end),
 
+        # Retaliation: the pre-battle enemy roster survives capture, escape and party cleanup.
+        (try_begin),
+          (check_quest_active, "qst_retaliate_for_border_incident"),
+          (neg|check_quest_concluded, "qst_retaliate_for_border_incident"),
+          (quest_get_slot, ":retaliation_lord", "qst_retaliate_for_border_incident", slot_quest_target_troop),
+          (is_between, ":retaliation_lord", heroes_begin, heroes_end),
+          (party_count_companions_of_type, ":retaliation_present", "p_encountered_party_backup", ":retaliation_lord"),
+          (gt, ":retaliation_present", 0),
+          # Clear only the original grievance, never force peace or erase the reverse grievance.
+          (quest_get_slot, ":retaliation_giver_faction", "qst_retaliate_for_border_incident", slot_quest_object_faction),
+          (try_begin), # compatibility with quests accepted before this fix
+            (neg|is_between, ":retaliation_giver_faction", kingdoms_begin, kingdoms_end),
+            (quest_get_slot, ":retaliation_giver", "qst_retaliate_for_border_incident", slot_quest_giver_troop),
+            (store_troop_faction, ":retaliation_giver_faction", ":retaliation_giver"),
+          (try_end),
+          (quest_get_slot, ":retaliation_target_faction", "qst_retaliate_for_border_incident", slot_quest_target_faction),
+          (try_begin),
+            (is_between, ":retaliation_giver_faction", kingdoms_begin, kingdoms_end),
+            (is_between, ":retaliation_target_faction", kingdoms_begin, kingdoms_end),
+            (neq, ":retaliation_giver_faction", ":retaliation_target_faction"),
+            (store_add, ":retaliation_slot", ":retaliation_target_faction", slot_faction_provocation_days_with_factions_begin),
+            (val_sub, ":retaliation_slot", kingdoms_begin),
+            (faction_set_slot, ":retaliation_giver_faction", ":retaliation_slot", 0),
+          (try_end),
+          (call_script, "script_succeed_quest", "qst_retaliate_for_border_incident"),
+        (try_end),
+
+        # Credit the exact Foederati event army only after a real player-side victory.
+        (try_begin),
+          (check_quest_active, "qst_ricimer_tuldila"),
+          (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 3),
+          (quest_get_slot, ":tuldila_target", "qst_ricimer_tuldila", slot_quest_target_party),
+          (gt, ":tuldila_target", last_static_party),
+          (party_is_active, ":tuldila_target"),
+          (party_get_template_id, ":tuldila_template", ":tuldila_target"),
+          (eq, ":tuldila_template", "pt_tuldila_rebels"),
+          (party_get_attached_to, ":tuldila_parent", ":tuldila_target"),
+          (this_or_next|eq, ":tuldila_target", "$g_enemy_party"),
+          (eq, ":tuldila_parent", "$g_enemy_party"),
+          (quest_set_slot, "qst_ricimer_tuldila", slot_quest_current_state, 4),
+          (add_quest_note_from_sreg, "qst_ricimer_tuldila", 4, "@You defeated Tuldila's Rebels. Return to Ricimer to report your victory and claim the promised reward.", 0),
+          (call_script, "script_succeed_quest", "qst_ricimer_tuldila"),
+        (try_end),
+
         #SB : pt_bandits_awaiting_ransom bandits_awaiting_remeet, give money back
         (try_begin),
             (check_quest_active, "qst_kidnapped_girl"),
@@ -5009,7 +5096,7 @@ TOTAL:  {reg5}"),
                 (change_screen_return),
                 # (start_map_conversation, ":faction_leader", -1), #SB : script call
                 (assign, "$talk_context", tc_give_center_to_fief),
-                (call_script, "script_start_court_conversation", ":faction_leader", "$current_town"),
+                (call_script, "script_start_court_conversation", ":faction_leader", "$current_town", 0),
               (else_try), #player took a walled center for player's kingdom
 			    ##diplomacy start+ Handle player is co-ruler of faction
 				(this_or_next|eq, ":is_coruler", 1),
@@ -5272,27 +5359,38 @@ TOTAL:  {reg5}"),
     [
         (str_store_party_name, 1,"$g_encountered_party"),
         (str_store_party_name, 2,"$g_encountered_party_2"),
-    #+Freelancer chief
-      (eq, "$freelancer_state", 1),
+    # Dev 143: select only the side actually containing the employer.
       (try_begin),
+        (eq, "$freelancer_state", 1),
+        (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+        (gt, "$g_encountered_party", 0), (gt, "$g_encountered_party_2", 0),
         (party_get_attached_to, ":attached", "$enlisted_party"),
-        (this_or_next|eq, "$enlisted_party", "$g_encountered_party_2"), #added in order to automatically skip this menu
-        (eq, ":attached", "$g_encountered_party_2"),
-        (select_enemy, 0),
-        (assign,"$g_enemy_party","$g_encountered_party"),
-        (assign,"$g_ally_party","$g_encountered_party_2"),
-      (else_try),
-        (select_enemy, 1),
-        (assign,"$g_enemy_party","$g_encountered_party_2"),
-        (assign,"$g_ally_party","$g_encountered_party"),
+        (party_get_battle_opponent, ":opponent", "$enlisted_party"),
+        (try_begin),
+          (this_or_next|eq, "$enlisted_party", "$g_encountered_party_2"),
+          (this_or_next|eq, ":attached", "$g_encountered_party_2"),
+          (eq, ":opponent", "$g_encountered_party"),
+          (select_enemy, 0),
+          (assign, "$g_enemy_party", "$g_encountered_party"),
+          (assign, "$g_ally_party", "$g_encountered_party_2"),
+          (jump_to_menu, "mnu_join_battle"),
+        (else_try),
+          (this_or_next|eq, "$enlisted_party", "$g_encountered_party"),
+          (this_or_next|eq, ":attached", "$g_encountered_party"),
+          (eq, ":opponent", "$g_encountered_party_2"),
+          (select_enemy, 1),
+          (assign, "$g_enemy_party", "$g_encountered_party_2"),
+          (assign, "$g_ally_party", "$g_encountered_party"),
+          (jump_to_menu, "mnu_join_battle"),
+        (try_end),
       (try_end),
-      (jump_to_menu,"mnu_join_battle"),
     #+Freelancer
       ],
 
 
     [
       ("pre_join_help_attackers",[
+          (neq, "$freelancer_state", 1),
           (store_faction_of_party, ":attacker_faction", "$g_encountered_party_2"),
           (store_relation, ":attacker_relation", ":attacker_faction", "fac_player_supporters_faction"),
           (store_faction_of_party, ":defender_faction", "$g_encountered_party"),
@@ -5306,6 +5404,7 @@ TOTAL:  {reg5}"),
               (assign,"$g_ally_party","$g_encountered_party_2"),
               (jump_to_menu,"mnu_join_battle")]),
       ("pre_join_help_defenders",[
+          (neq, "$freelancer_state", 1),
           (store_faction_of_party, ":attacker_faction", "$g_encountered_party_2"), #chief puesto fuera
           (store_relation, ":attacker_relation", ":attacker_faction", "fac_player_supporters_faction"),
           (store_faction_of_party, ":defender_faction", "$g_encountered_party"),
@@ -5318,13 +5417,30 @@ TOTAL:  {reg5}"),
               (assign,"$g_enemy_party","$g_encountered_party_2"),
               (assign,"$g_ally_party","$g_encountered_party"),
               (jump_to_menu,"mnu_join_battle")]),
-      ("pre_join_leave",[],"Don't get involved.",[(leave_encounter),(change_screen_return)]),
+      ("pre_join_leave",[(neq, "$freelancer_state", 1)],"Don't get involved.",[(leave_encounter),(change_screen_return)]),
+      ("457_service_unrelated_field", [(eq, "$freelancer_state", 1),
+        (assign, ":service_involved", 0),
+        (try_begin),
+          (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+          (party_get_attached_to, ":service_parent", "$enlisted_party"),
+          (party_get_battle_opponent, ":service_enemy", "$enlisted_party"),
+          (this_or_next|eq, "$enlisted_party", "$g_encountered_party"),
+          (this_or_next|eq, "$enlisted_party", "$g_encountered_party_2"),
+          (this_or_next|eq, ":service_parent", "$g_encountered_party"),
+          (this_or_next|eq, ":service_parent", "$g_encountered_party_2"),
+          (this_or_next|eq, ":service_enemy", "$g_encountered_party"),
+          (eq, ":service_enemy", "$g_encountered_party_2"),
+          (assign, ":service_involved", 1),
+        (try_end), (eq, ":service_involved", 0)], "Return to your company. This is not your battle.", [
+        (leave_encounter), (change_screen_map),
+        (assign, "$g_infinite_camping", 1), (rest_for_hours_interactive, 24 * 365, 5, 1),
+      ]),
     ]
   ),
 
   (#SB : pic hotkeys
     "join_battle",mnf_enable_hot_keys,
-    "You are helping the {s2} against the {s1}. You have {reg10} troops fit for battle against the enemy's {reg11}.",
+    "{s20}",
     "none",
     [
         #SB : this needs to be called again at bottom
@@ -5392,6 +5508,11 @@ TOTAL:  {reg5}"),
         #SB : re-do strings at bottom, hopefully globals aren't clobbered
         (str_store_party_name, s1, "$g_enemy_party"),
         (str_store_party_name, s2, "$g_ally_party"),
+        (str_store_string, s20, "@You are helping the {s2} against the {s1}. You have {reg10} troops fit for battle against the enemy's {reg11}."),
+        (try_begin),
+          (eq, "$freelancer_state", 1),
+          (str_store_string, s20, "@Your company has joined the fight against {s1}. {s2} and their allies have {reg10} troops fit for battle against the enemy's {reg11}. You are expected to fight alongside them if you are fit."),
+        (try_end),
       ],
     [
       ("join_attack",
@@ -5426,6 +5547,34 @@ TOTAL:  {reg5}"),
       ],
       "{s7} the enemy.",
       [
+        (try_begin),
+          (this_or_next|eq, "$g_457_freelance_kind", freelance_457_bandit),
+          (this_or_next|eq, "$g_457_freelance_kind", freelance_457_pirate),
+          (eq, "$g_457_freelance_kind", freelance_457_rebel),
+          (call_script, "script_cf_457_freelance_live_party"),
+          (party_get_attached_to, ":employer_parent", "$enlisted_party"),
+          (this_or_next|eq, "$enlisted_party", "$g_ally_party"),
+          (eq, ":employer_parent", "$g_ally_party"),
+          (neq, "$g_457_freelance_penalized_enemy", "$g_enemy_party"),
+          (gt, "$g_enemy_party", 0), (party_is_active, "$g_enemy_party"),
+          (store_faction_of_party, ":victim_faction", "$g_enemy_party"),
+          (neq, ":victim_faction", "$enlisted_faction"),
+          (call_script, "script_change_player_relation_with_faction", ":victim_faction", -3),
+          (call_script, "script_change_player_honor", -1),
+          (assign, "$g_457_freelance_penalized_enemy", "$g_enemy_party"),
+        (try_end),
+        (try_begin),
+          (eq, "$g_457_freelance_kind", freelance_457_hunter),
+          (call_script, "script_cf_457_freelance_live_party"),
+          (party_get_attached_to, ":hunter_parent", "$enlisted_party"),
+          (this_or_next|eq, "$enlisted_party", "$g_ally_party"), (eq, ":hunter_parent", "$g_ally_party"),
+          (neq, "$g_457_freelance_penalized_enemy", "$g_enemy_party"),
+          (gt, "$g_enemy_party", 0), (party_is_active, "$g_enemy_party"),
+          (party_get_template_id, ":victim_template", "$g_enemy_party"),
+          (eq, ":victim_template", "pt_runaway_serfs"),
+          (call_script, "script_change_player_honor", -1),
+          (assign, "$g_457_freelance_penalized_enemy", "$g_enemy_party"),
+        (try_end),
         (assign, "$g_joined_battle_to_help", 1),
         (party_set_next_battle_simulation_time, "$g_encountered_party", -1),
         (assign, "$g_battle_result", 0),
@@ -5480,15 +5629,18 @@ TOTAL:  {reg5}"),
 		(assign, ":num_allies", reg0),
             (val_add, "$startup_battle_size", reg0),
             (try_begin),
-		(eq, "$freelancer_state", 1),
-              (eq,"$g_enemy_party","$g_encountered_party"),
-              (eq,"$g_ally_party","$g_encountered_party_2"),
-              (assign, "$player_team_in_sea_battle", 1),
-		(assign, "$checked_ship_party", "$g_encountered_party"),
-              (call_script, ":prepare_party_ships_for_team_script", 0, ":num_enemy"),
-		(val_add, ":num_allies", 1),
-		(assign, "$checked_ship_party", "$g_encountered_party_2"),
-              (call_script, "script_randomize_ships_for_team_war_party", 1, ":num_allies"),
+              (eq, "$freelancer_state", 1),
+              (assign, "$player_team_in_sea_battle", 0),
+              (try_begin),
+                (eq, "$g_ally_party", "$g_encountered_party_2"),
+                (assign, "$player_team_in_sea_battle", 1),
+              (try_end),
+              (store_sub, ":enemy_team", 1, "$player_team_in_sea_battle"),
+              (assign, "$checked_ship_party", "$g_enemy_party"),
+              (call_script, ":prepare_party_ships_for_team_script", ":enemy_team", ":num_enemy"),
+              (val_add, ":num_allies", 1),
+              (assign, "$checked_ship_party", "$g_ally_party"),
+              (call_script, "script_randomize_ships_for_team_war_party", "$player_team_in_sea_battle", ":num_allies"),
             (else_try),
               (eq,"$g_enemy_party","$g_encountered_party"),
               (eq,"$g_ally_party","$g_encountered_party_2"),
@@ -5506,6 +5658,21 @@ TOTAL:  {reg5}"),
             (end_try),
             (set_jump_mission,"mt_sea_battle"),					#Somebody had outcommented this. Why????
             (call_script, "script_setup_random_sea_scene"),
+          (else_try),
+            (eq, "$freelancer_state", 1),
+            (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+            (eq, "$enlisted_party", "$g_ally_party"),
+            (party_get_slot, ":raid_village", "$enlisted_party", slot_party_ai_object),
+            (is_between, ":raid_village", villages_begin, villages_end),
+            (party_slot_eq, ":raid_village", slot_village_state, svs_being_raided),
+            (party_slot_eq, ":raid_village", slot_village_raided_by, "$enlisted_party"),
+            (store_distance_to_party_from_party, ":raid_dist", ":raid_village", "$enlisted_party"),
+            (lt, ":raid_dist", raid_distance),
+            (party_get_slot, ":raid_scene", ":raid_village", slot_castle_exterior), (gt, ":raid_scene", 0),
+            (assign, "$g_encounter_is_in_village", ":raid_village"),
+            (assign, "$g_village_raid_evil", 1),
+            (set_jump_mission, "mt_village_raid"),
+            (jump_to_scene, ":raid_scene"),
           (else_try),
             (set_jump_mission,"mt_lead_charge"),			# native
             (call_script, "script_setup_random_scene"),	# native
@@ -5529,7 +5696,37 @@ TOTAL:  {reg5}"),
         (jump_to_menu,"mnu_join_order_attack"),
       ]),
 
-      ("join_leave",[],"Leave.",
+      ("457_service_wounded_field", [(eq, "$freelancer_state", 1), (troop_is_wounded, "trp_player")],
+       "You are too wounded to fight. Remain with the company and await the outcome.", [
+        (try_begin),
+          (gt, "$g_encountered_party", 0), (party_is_active, "$g_encountered_party"),
+          (party_set_next_battle_simulation_time, "$g_encountered_party", 0),
+        (try_end),
+        (leave_encounter), (change_screen_map),
+        (assign, "$g_infinite_camping", 1), (rest_for_hours_interactive, 24 * 365, 5, 1),
+      ]),
+("457_reserve", [(eq, "$freelancer_state", 1), (neg|troop_is_wounded, "trp_player"),
+(gt, "$g_enemy_party", last_static_party),
+(party_is_active, "$g_enemy_party"),
+(gt, "$enlisted_party", 0),
+(party_is_active, "$enlisted_party"),
+(call_script, "script_party_count_fit_regulars", "$enlisted_party"),
+(assign, ":team", reg0),
+(ge, ":team", 1),
+(call_script, "script_party_count_fit_regulars", "$g_enemy_party"),
+(assign, ":enemy", reg0),
+(val_mul, ":enemy", 5), #madsci only skip if lords party is atleast 5 times larger
+(gt, ":team", ":enemy"),
+],
+       "Stay in the reserve and await the outcome.", [
+        (try_begin),
+          (gt, "$g_encountered_party", 0), (party_is_active, "$g_encountered_party"),
+          (party_set_next_battle_simulation_time, "$g_encountered_party", 0),
+        (try_end),
+        (leave_encounter),
+	(jump_to_menu, "mnu_auto_return_to_map_freelancer"),
+      ]),
+      ("join_leave",[(neq, "$freelancer_state", 1)],"Leave.",
       [
       #(neq, "$freelancer_state", 1),  #+freelancer chief
         (try_begin),
@@ -5855,25 +6052,32 @@ TOTAL:  {reg5}"),
         (str_store_party_name, s2, "$g_encountered_party_2"),
 		  ##diplomacy start+ Get gender from script
         #(troop_get_type, ":is_female", "trp_player"),#<- replaced
+        (set_background_mesh, "mesh_pic_siege_sighted"),
         (try_begin),
-       #+freelancer chief
           (eq, "$freelancer_state", 1),
+          (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+          (party_get_battle_opponent, ":commander_opponent", "$enlisted_party"),
+          (party_get_attached_to, ":commander_parent", "$enlisted_party"),
+          (call_script, "script_cf_457_siege_npc_pair", "$g_encountered_party"),
+          (eq, reg0, "$g_encountered_party_2"),
           (try_begin),
-            (store_troop_faction, ":commanders_faction", "$enlisted_lord"),
-            (store_relation, ":relation", ":commanders_faction", "$g_encountered_party_faction"),
-            (this_or_next|eq, ":commanders_faction", "$g_encountered_party_faction"), #encountered party is always the castle/town sieged
-            (ge, ":relation", 0),
-            (jump_to_menu, "mnu_siege_started_defender"),
-          (else_try),
+            (this_or_next|eq, "$enlisted_party", "$g_encountered_party_2"),
+            (this_or_next|eq, ":commander_opponent", "$g_encountered_party"),
+            (eq, ":commander_parent", "$g_encountered_party_2"),
+            (assign, "$g_defending_against_siege", 0),
             (jump_to_menu, "mnu_besiegers_camp_with_allies"),
+          (else_try),
+            (this_or_next|eq, ":commander_opponent", "$g_encountered_party_2"),
+            (eq, ":commander_parent", "$g_encountered_party"),
+            (assign, "$g_defending_against_siege", 1),
+            (assign, "$g_siege_first_encounter", 1),
+            (jump_to_menu, "mnu_siege_started_defender"),
           (try_end),
-        (else_try),
-          (set_background_mesh, "mesh_pic_siege_sighted"),
         (try_end),
 		  ##diplomacy end+
     ],
     [
-      ("approach_besiegers",[(store_faction_of_party, ":faction_no", "$g_encountered_party_2"),
+      ("approach_besiegers",[(neq, "$freelancer_state", 1), (store_faction_of_party, ":faction_no", "$g_encountered_party_2"),
                              (store_relation, ":relation", ":faction_no", "fac_player_supporters_faction"),
                              (ge, ":relation", 0),
                              (store_faction_of_party, ":faction_no", "$g_encountered_party"),
@@ -5882,15 +6086,55 @@ TOTAL:  {reg5}"),
                              ],"Approach the siege camp.",[
           (jump_to_menu, "mnu_besiegers_camp_with_allies"),
                                 ]),
-      ("pass_through_siege",[(store_faction_of_party, ":faction_no", "$g_encountered_party"),
+      ("pass_through_siege",[(neq, "$freelancer_state", 1), (store_faction_of_party, ":faction_no", "$g_encountered_party"),
                              (store_relation, ":relation", ":faction_no", "fac_player_supporters_faction"),
                              (ge, ":relation", 0),
                              ],"Pass through the siege lines and enter {s1}.",
        [
             (jump_to_menu,"mnu_cut_siege_without_fight"),
           ]),
-      ("leave",[],"Leave.",[(leave_encounter),
-                            (change_screen_return)]),
+      ("leave",[(neq, "$freelancer_state", 1)],"Leave.",[(leave_encounter), (change_screen_return)]),
+      ("457_service_unrelated_siege", [(eq, "$freelancer_state", 1),
+        (assign, ":service_involved", 0),
+        (try_begin),
+          (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+          (call_script, "script_cf_457_siege_npc_pair", "$g_encountered_party"),
+          (eq, reg0, "$g_encountered_party_2"),
+          (party_get_attached_to, ":service_parent", "$enlisted_party"),
+          (party_get_battle_opponent, ":service_enemy", "$enlisted_party"),
+          (this_or_next|eq, "$enlisted_party", "$g_encountered_party"),
+          (this_or_next|eq, "$enlisted_party", "$g_encountered_party_2"),
+          (this_or_next|eq, ":service_parent", "$g_encountered_party"),
+          (this_or_next|eq, ":service_parent", "$g_encountered_party_2"),
+          (this_or_next|eq, ":service_enemy", "$g_encountered_party"),
+          (eq, ":service_enemy", "$g_encountered_party_2"),
+          (assign, ":service_involved", 1),
+        (try_end), (eq, ":service_involved", 0)], "Return to your company as you have not been ordered into this assault.", [
+		(try_begin),
+		(is_between, "$g_encountered_party_2", walled_centers_begin, walled_centers_end),
+       		(store_faction_of_party, ":player_enlisted_faction","$enlisted_party"),
+       		(store_faction_of_party, ":target_faction","$g_encountered_party_2"),
+       		(store_relation, ":party_relation", ":player_enlisted_faction", ":target_faction"),
+		(this_or_next|eq, ":target_faction", ":player_enlisted_faction"),
+		(ge, ":party_relation", 0),
+		(party_leave_cur_battle, "$enlisted_party"),
+		(call_script, "script_party_set_ai_state", "$enlisted_party", spai_holding_center, "$g_encountered_party_2"),
+		(else_try),
+      		(party_get_slot, ":state", "$enlisted_party", slot_party_ai_state),
+		(eq, ":state", spai_besieging_center),
+      		(party_get_slot, ":object", "$enlisted_party", slot_party_ai_object),
+		(is_between, ":object", walled_centers_begin, walled_centers_end),
+       		(store_faction_of_party, ":player_enlisted_faction","$enlisted_party"),
+       		(store_faction_of_party, ":target_faction",":object"),
+       		(store_relation, ":party_relation", ":player_enlisted_faction", ":target_faction"),
+		(this_or_next|eq, ":target_faction", ":player_enlisted_faction"),
+		(ge, ":party_relation", 0),
+		(party_leave_cur_battle, "$enlisted_party"),
+		(call_script, "script_party_set_ai_state", "$enlisted_party", spai_holding_center, ":object"),
+		(try_end),
+        (leave_encounter), (change_screen_map),
+        (assign, "$g_infinite_camping", 1), (rest_for_hours_interactive, 24 * 365, 5, 1),
+      ]),
     ]
   ),
   (
@@ -5910,8 +6154,8 @@ TOTAL:  {reg5}"),
   ),
   ( #SB : pic hotkeys
     "besiegers_camp_with_allies",mnf_enable_hot_keys,
-    "{s1} remains under siege. The banners of {s2} fly above the camp of the besiegers,\
- where you and your men are welcomed.",
+    "{s1} remains under siege. The banners of {s2} fly above the camp of the besiegers, "+
+ "where you and your men are welcomed.",
     "none",
     [
         (str_store_party_name, s1, "$g_encountered_party"),
@@ -5920,6 +6164,7 @@ TOTAL:  {reg5}"),
         (assign, "$g_ally_party", "$g_encountered_party_2"),
         (select_enemy, 0),
         (call_script, "script_encounter_calculate_fit"),
+	(set_background_mesh, "mesh_pic_camp"),
         (try_begin),
           (eq, "$new_encounter", 1),
           (assign, "$new_encounter", 0),
@@ -6021,7 +6266,7 @@ TOTAL:  {reg5}"),
         (try_end),
         ],
     [
-      ("talk_to_siege_commander",[]," Request a meeting with the commander.",[
+      ("talk_to_siege_commander",[(neq, "$freelancer_state", 1)]," Request a meeting with the commander.",[
                                 (call_script, "script_get_meeting_scene"), (assign, ":meeting_scene", reg0),
                                 (modify_visitors_at_site,":meeting_scene"),(reset_visitors),
                                 (set_visitor,0,"trp_player"),
@@ -6032,7 +6277,14 @@ TOTAL:  {reg5}"),
                                 (jump_to_scene,":meeting_scene"),
                                 (assign, "$talk_context", tc_siege_commander),
                                 (change_screen_map_conversation, ":siege_leader_id")]),
-      ("join_siege_with_allies",[(neg|troop_is_wounded, "trp_player")], "Join the next assault.",
+      ("join_siege_with_allies",[(neg|troop_is_wounded, "trp_player"),
+         (assign, ":assault_available", 1),
+         (try_begin),
+           (eq, "$freelancer_state", 1), (assign, ":assault_available", 0),
+           (call_script, "script_cf_457_siege_npc_pair", "$g_encountered_party"),
+           (eq, reg0, "$g_ally_party"), (assign, ":assault_available", 1),
+         (try_end), (eq, ":assault_available", 1),
+         ], "Join the next assault.",
        [
            (assign, "$g_joined_battle_to_help", 1),
            (party_set_next_battle_simulation_time, "$g_encountered_party", -1),
@@ -6080,7 +6332,7 @@ TOTAL:  {reg5}"),
            (change_screen_mission),
           ]),
       ("join_siege_stay_back", [
-      #(neq, "$freelancer_state", 1),  #+freelancer chief
+      (neq, "$freelancer_state", 1),  # enlisted soldiers do not command troops
         (call_script, "script_party_count_members_with_full_health", "p_main_party"),
                                 (ge, reg0, 3),
                                 ],
@@ -6105,7 +6357,22 @@ TOTAL:  {reg5}"),
            (assign, "$g_player_follow_army_warnings", 0),
          (try_end),
          (jump_to_menu,"mnu_castle_attack_walls_with_allies_simulate")]),
-      ("leave",[],"Leave.",[(leave_encounter),(change_screen_return)]),
+      ("457_withdraw_allied_assault", [
+        (troop_is_wounded, "trp_player"),
+        (call_script, "script_cf_457_siege_npc_pair", "$g_encountered_party"),
+        (eq, reg0, "$g_ally_party"),
+      ], "Withdraw from the fighting and let the assault be resolved.", [
+        (jump_to_menu, "mnu_457_siege_autoresolve"),
+      ]),
+      ("leave",[(neq, "$freelancer_state", 1)],"Leave.",[(leave_encounter), (change_screen_return)]),
+      ("457_service_finished_assault", [(eq, "$freelancer_state", 1),
+        (assign, ":pair_valid", 0), (try_begin),
+          (call_script, "script_cf_457_siege_npc_pair", "$g_encountered_party"), (eq, reg0, "$g_ally_party"),
+          (assign, ":pair_valid", 1), (try_end), (eq, ":pair_valid", 0)],
+        "The assault is no longer active. Return to your company.", [
+          (leave_encounter), (change_screen_map), (assign, "$g_infinite_camping", 1),
+          (rest_for_hours_interactive, 24 * 365, 5, 1),
+      ]),
     ]
   ),
 
@@ -6567,6 +6834,8 @@ TOTAL:  {reg5}"),
 
       ("town_sneak",
         [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
           (try_begin),
             (party_slot_eq, "$g_encountered_party", slot_party_type,spt_town),
             (str_store_string, s7, "str_town"),
@@ -6581,6 +6850,8 @@ TOTAL:  {reg5}"),
         ],
        "Disguise yourself and try to sneak into the {s7}.", #SB : period added since we removed it from module_strings
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
 
          #SB : apply different disguises in new system, with outcomes
         (try_begin),
@@ -6622,6 +6893,8 @@ TOTAL:  {reg5}"),
       ##diplomacy begin
       ("dplmc_riot_start_siege",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
            (party_slot_eq, "$g_encountered_party", slot_center_is_besieged_by, -1),
            (party_slot_eq, "$g_encountered_party", slot_village_infested_by_bandits, "trp_peasant_woman"),
            (lt, "$g_encountered_party_2", 1),
@@ -6636,6 +6909,8 @@ TOTAL:  {reg5}"),
            ],
        "Besiege the {reg6?town:fortress} to counter the insurgency.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
           #siege warfare chief We repit this here for advoid issues.
           (assign, "$g_empieza_asedio", 1), #variable to begin siege
           (party_set_slot,"$g_encountered_party",slot_center_blockaded,0),
@@ -6662,6 +6937,8 @@ TOTAL:  {reg5}"),
          ]),
        ("dplmc_riot_negotiate",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
            (party_slot_eq, "$g_encountered_party", slot_center_is_besieged_by, -1),
            (party_slot_eq, "$g_encountered_party", slot_village_infested_by_bandits, "trp_peasant_woman"),
            (lt, "$g_encountered_party_2", 1),
@@ -6676,12 +6953,16 @@ TOTAL:  {reg5}"),
            ],
        "Begin negotiations.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
           (jump_to_menu, "mnu_dplmc_riot_negotiate"),
         ]),
 
      ##diplomacy end
       ("castle_start_siege",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
            ##diplomacy begin
            (neg|party_slot_eq, "$g_encountered_party", slot_village_infested_by_bandits, "trp_peasant_woman"),
            ##diplomacy end
@@ -6703,6 +6984,8 @@ TOTAL:  {reg5}"),
            ],
        "Besiege the {reg6?town:fortress}.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
 
           #siege warfare chief We repit this here for advoid issues.
           (assign, "$g_empieza_asedio", 1), #variable to begin siege
@@ -6778,7 +7061,9 @@ TOTAL:  {reg5}"),
            (jump_to_menu, "mnu_castle_besiege"),
            ]),
 
-      ("castle_leave",[],"Leave.",[(change_screen_return,0)]),
+      ("castle_leave",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Leave.",[(change_screen_return,0)]),
       #SB : the three options below are covered in cheats
       ("castle_cheat", [(ge, "$cheat_mode", 1)], "{!}Use Cheats", [
         # (assign, "$sneaked_into_town", disguise_pilgrim),
@@ -6804,7 +7089,9 @@ TOTAL:  {reg5}"),
          # (jump_to_scene,":scene"),
          # (change_screen_mission)]),
 
-    ]
+    
+    ("457_service_return_company", [(eq, "$freelancer_state", 1)], "Return to your company.", [(leave_encounter), (jump_to_menu, "mnu_world_map_soldier")]),
+]
   ),
    (
     "castle_guard",mnf_scale_picture,
@@ -7052,6 +7339,7 @@ TOTAL:  {reg5}"),
           (val_div, "$g_days_spent_starving", 24),
         (try_end),
         (try_begin),
+          (eq, ai_siege_trace, 1),
           (ge, "$cheat_mode", 1),
           (assign, reg9, "$g_days_spent_starving"),
           (display_message, "@SIEGE DEBUG: food units {reg8}; daily consumption {reg7}; full days starving {reg9}."),
@@ -9165,7 +9453,11 @@ TOTAL:  {reg5}"),
         (try_end),
     ],
     [
-      ("continue",[],
+      ("457_service_wounded_inner", [(eq, "$freelancer_state", 1), (troop_is_wounded, "trp_player")],
+       "You are too wounded to continue fighting. Await the outcome.", [
+         (jump_to_menu, "mnu_457_siege_autoresolve"),
+       ]),
+      ("continue",[(this_or_next|neq, "$freelancer_state", 1), (neg|troop_is_wounded, "trp_player")],
        "Continue...",
        [
            (try_begin),
@@ -9243,10 +9535,8 @@ TOTAL:  {reg5}"),
      (assign, ":max_skill_owner", reg1),
      (assign, reg2, ":max_skill"),
 
-     (store_sub, reg4, 14, ":max_skill"),
-     (val_mul, reg4, 2),
-     (val_div, reg4, 3),
-	(val_mul, reg4, 2), #madsci increase siege time so that events have more time to trigger
+     (call_script, "script_457_player_siege_hours", ":max_skill"),
+     (assign, reg4, reg0),
 
      (try_begin),
        (eq, ":max_skill_owner", "trp_player"),
@@ -9270,10 +9560,8 @@ TOTAL:  {reg5}"),
            (assign, "$g_listos_para_asalto", 0),
            (store_current_hours, ":cur_hours"),
            (call_script, "script_get_max_skill_of_player_party", "skl_engineer"),
-           (store_sub, ":hours_takes", 14, reg0),
-           (val_mul, ":hours_takes", 2),
-           (val_div, ":hours_takes", 3),
-		(val_mul, ":hours_takes", 2), #madsci
+           (call_script, "script_457_player_siege_hours", reg0),
+           (assign, ":hours_takes", reg0),
            (store_add, "$g_siege_method_finish_hours",":cur_hours", ":hours_takes"),
            (assign,"$auto_besiege_town","$current_town"),
            (rest_for_hours_interactive, 96, 5, 1), #rest while attackable. A trigger will divert control when attack is ready.
@@ -10625,7 +10913,7 @@ TOTAL:  {reg5}"),
      ##diplomacy begin
       ("dplmc_negotiate_with_besieger",
       [
-      #(neq, "$freelancer_state", 1),  #+freelancer chief
+      (neq, "$freelancer_state", 1),  # enlisted soldiers do not command troops
         (party_slot_eq, "$current_town", slot_town_lord, "trp_player"),
         (party_slot_ge, "$current_town", slot_center_is_besieged_by, 1),
       ]
@@ -10634,9 +10922,31 @@ TOTAL:  {reg5}"),
         (jump_to_menu, "mnu_dplmc_negotiate_besieger"),
         ]),
      ##diplomacy end
+      ("457_withdraw_defense", [
+        (this_or_next|neq, "$freelancer_state", 1), (troop_is_wounded, "trp_player"),
+        (call_script, "script_cf_457_siege_npc_pair", "$g_encountered_party"),
+        (eq, reg0, "$g_enemy_party"),
+      ], "Withdraw from the fighting and let the assault be resolved.", [
+        (jump_to_menu, "mnu_457_siege_autoresolve"),
+      ]),
+      ("457_service_finished_defense", [(eq, "$freelancer_state", 1),
+        (assign, ":pair_valid", 0), (try_begin),
+          (call_script, "script_cf_457_siege_npc_pair", "$g_encountered_party"), (eq, reg0, "$g_enemy_party"),
+          (assign, ":pair_valid", 1), (try_end), (eq, ":pair_valid", 0)],
+        "The assault is no longer active. Return to your company.", [
+          (leave_encounter), (change_screen_map), (assign, "$g_infinite_camping", 1),
+          (rest_for_hours_interactive, 24 * 365, 5, 1),
+      ]),
       ("siege_defender_join_battle",
        [
          (neg|troop_is_wounded, "trp_player"),
+         
+         (assign, ":assault_available", 1),
+         (try_begin),
+           (eq, "$freelancer_state", 1), (assign, ":assault_available", 0),
+           (call_script, "script_cf_457_siege_npc_pair", "$g_encountered_party"),
+           (eq, reg0, "$g_enemy_party"), (assign, ":assault_available", 1),
+         (try_end), (eq, ":assault_available", 1),
          ],
           "Join the battle.",[
               (party_set_next_battle_simulation_time, "$g_encountered_party", -1),
@@ -10666,7 +10976,7 @@ TOTAL:  {reg5}"),
               (jump_to_menu, "mnu_battle_debrief"),
               (change_screen_mission)]),
       ("siege_defender_troops_join_battle",[
-      #(neq, "$freelancer_state", 1),  #+freelancer chief
+      (neq, "$freelancer_state", 1),  # enlisted soldiers do not command troops
         (call_script, "script_party_count_members_with_full_health", "p_main_party"),
                                             (this_or_next|troop_is_wounded,  "trp_player"),
                                             (ge, reg0, 3)],
@@ -10680,6 +10990,7 @@ TOTAL:  {reg5}"),
 
       #SB : add garrison management, maybe penalties if player disbands prisoners
       ("siege_defender_manage_troops",[
+        (neq, "$freelancer_state", 1),
         (assign, ":player_can_draw_from_garrison", 0),
         (str_clear, s10),
         (party_get_slot, ":town_lord", "$g_encountered_party", slot_town_lord),
@@ -11231,10 +11542,22 @@ TOTAL:  {reg5}"),
         (else_try),
           (assign, "$town_nighttime", 1),
         (try_end),
+    
+    (try_begin),
+      (eq, "$freelancer_state", 1),
+      (assign, ":service_visit_valid", 0),
+      (try_begin), (call_script, "script_cf_457_service_can_visit_center", "$current_town"), (assign, ":service_visit_valid", 1), (try_end),
+      (eq, ":service_visit_valid", 0),
+      (display_message, "@Your company has assembled. Return to your duties."),
+      (assign, "$auto_enter_town", -1), (assign, "$g_last_rest_center", -1), (assign, "$g_town_visit_after_rest", 0),
+      (leave_encounter), (jump_to_menu, "mnu_world_map_soldier"),
+    (try_end),
     ],
     [
       ("village_manage",
       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
         (call_script, "script_cf_village_normal_cond", "$current_town"), #SB : script condition
         (assign, reg0, 0),
         (try_begin),
@@ -11249,6 +11572,8 @@ TOTAL:  {reg5}"),
         (eq, reg0, 1),        ]
        ,"Manage this village.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
         (assign, "$g_next_menu", "mnu_village"),
         (assign, reg63, 1),
         (jump_to_menu, "mnu_center_manage_2"),
@@ -11459,11 +11784,15 @@ TOTAL:  {reg5}"),
         ]),
 
       ("village_wait",
-       [(party_slot_eq, "$current_town", slot_center_has_manor, 1),
+       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+(party_slot_eq, "$current_town", slot_center_has_manor, 1),
         (party_slot_eq, "$current_town", slot_town_lord, "trp_player"),
         ],
          "Wait here for some time.",
          [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
            (assign,"$auto_enter_town","$current_town"),
            (assign, "$g_last_rest_center", "$current_town"),
 
@@ -11483,10 +11812,14 @@ TOTAL:  {reg5}"),
 
        ##diplomacy begin
       ("dplmc_village_counter_insurgency",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+
         (party_slot_eq, "$current_town", slot_village_infested_by_bandits, "trp_peasant_woman"),
         ],
        "Counter the insurgency.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
           (store_random_in_range, ":enmity", -10, -5),
           (call_script, "script_change_player_relation_with_center", "$current_town", ":enmity"),
           (call_script, "script_calculate_battle_advantage"),
@@ -11507,15 +11840,22 @@ TOTAL:  {reg5}"),
         ]),
 
       ("dplmc_village_negotiate",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+
         (party_slot_eq, "$current_town", slot_village_infested_by_bandits, "trp_peasant_woman"),
         ],
        "Begin negotiations.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
           (jump_to_menu, "mnu_dplmc_riot_negotiate"),
         ]),
         ##diplomacy end
 
-      ("collect_taxes_qst",[(party_slot_eq, "$current_town", slot_village_state, svs_normal),
+      ("collect_taxes_qst",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+        (call_script, "script_cf_457_tax_quest_authority", "$current_town"),
+(party_slot_eq, "$current_town", slot_village_state, svs_normal),
                             (neg|party_slot_ge, "$current_town", slot_village_infested_by_bandits, 1),
                             (check_quest_active, "qst_collect_taxes"),
                             (quest_get_slot, ":quest_giver_troop", "qst_collect_taxes", slot_quest_giver_troop),
@@ -11526,7 +11866,10 @@ TOTAL:  {reg5}"),
                             (str_store_troop_name, s1, ":quest_giver_troop"),
                             (quest_get_slot, reg5, "qst_collect_taxes", slot_quest_current_state),
                             ], "{reg5?Continue collecting taxes:Collect taxes} due to {s1}.",
-       [(jump_to_menu, "mnu_collect_taxes"),]),
+       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+        (call_script, "script_cf_457_tax_quest_authority", "$current_town"),
+(jump_to_menu, "mnu_collect_taxes"),]),
 
 ("village_scavenge",
  [
@@ -11584,7 +11927,9 @@ TOTAL:  {reg5}"),
          ], "Train the peasants.",
        [(jump_to_menu, "mnu_train_peasants_against_bandits"),]),
 
-      ("village_hostile_action",[(party_slot_eq, "$current_town", slot_village_state, svs_normal),
+      ("village_hostile_action",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+(party_slot_eq, "$current_town", slot_village_state, svs_normal),
                                  (neg|party_slot_ge, "$current_town", slot_village_infested_by_bandits, 1),
                                  (party_slot_ge, "$current_town", slot_center_player_relation, -1), #relationship check, non-negative
                                  (check_quest_active, "qst_hunt_down_fugitive"),
@@ -11596,6 +11941,8 @@ TOTAL:  {reg5}"),
                                  (call_script, "script_get_name_from_dna_to_s50", ":quest_target_dna"),
 								 ], "Demand to meet the family of {s50}.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
        (call_script, "script_get_max_skill_of_player_party", "skl_persuasion"),
        (store_random_in_range, ":random_no", reg0, 100),
        #persuasion instead of straight out murdering everyone
@@ -11612,17 +11959,23 @@ TOTAL:  {reg5}"),
        (try_end),
            ]),
 
-      ("village_hostile_action",[(party_slot_eq, "$current_town", slot_village_state, svs_normal),
+      ("village_hostile_action",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+(party_slot_eq, "$current_town", slot_village_state, svs_normal),
                                  (neg|party_slot_ge, "$current_town", slot_village_infested_by_bandits, 1),
 								 (neq, "$players_kingdom", "$g_encountered_party_faction"),
 								 ], "Take a hostile action.",
-       [(jump_to_menu,"mnu_village_hostile_action"),
+       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+(jump_to_menu,"mnu_village_hostile_action"),
            ]),
 
       # ("village_reports",[(eq, "$cheat_mode", 1),], "{!}CHEAT! Show reports.",
        # [(jump_to_menu,"mnu_center_reports"),
            # ]),
-      ("village_leave",[],"Leave...",[(change_screen_return,0),
+      ("village_leave",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Leave...",[(change_screen_return,0),
 	  ##diplomacy start+
 	  ##Importing auto-purchase of food from rubik's Custom Commander
 	  (try_begin),
@@ -11647,7 +12000,12 @@ TOTAL:  {reg5}"),
       "Use cheats.",
       [(jump_to_menu, "mnu_town_cheats"),
       ]),
-    ],
+    
+    ("457_service_return_company", [(eq, "$freelancer_state", 1)], "Return to your company.", [
+      (assign, "$auto_enter_town", -1), (assign, "$g_last_rest_center", -1), (assign, "$g_town_visit_after_rest", 0),
+      (leave_encounter), (jump_to_menu, "mnu_world_map_soldier"),
+    ]),
+],
   ),
 
   (
@@ -11657,6 +12015,8 @@ TOTAL:  {reg5}"),
     [],
     [
       ("village_take_food",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+
           (party_slot_eq, "$current_town", slot_village_state, svs_normal),
           (neg|party_slot_ge, "$current_town", slot_village_infested_by_bandits, 1),
           (party_get_slot, ":merchant_troop", "$current_town", slot_town_elder),
@@ -11671,10 +12031,14 @@ TOTAL:  {reg5}"),
           (eq, ":town_stores_not_empty", -1),
           ],"Force the peasants to give you supplies.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
            (jump_to_menu, "mnu_village_take_food_confirm")
         ]),
       ("village_steal_cattle",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
           (party_slot_eq, "$current_town", slot_village_state, svs_normal),
           (party_slot_eq, "$current_town", slot_village_player_can_not_steal_cattle, 0),
           (neg|party_slot_ge, "$current_town", slot_village_infested_by_bandits, 1),
@@ -11683,9 +12047,13 @@ TOTAL:  {reg5}"),
           (gt, ":num_cattle", 0),
           ],"Steal cattle.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
            (jump_to_menu, "mnu_village_steal_cattle_confirm")
         ]),
-      ("village_loot",[(party_slot_eq, "$current_town", slot_village_state, svs_normal),
+      ("village_loot",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+(party_slot_eq, "$current_town", slot_village_state, svs_normal),
                        (neg|party_slot_ge, "$current_town", slot_village_infested_by_bandits, 1),
                        (store_faction_of_party, ":center_faction", "$current_town"),
                        (store_relation, ":reln", "fac_player_supporters_faction", ":center_faction"),
@@ -11693,6 +12061,8 @@ TOTAL:  {reg5}"),
                        ],
        "Loot and burn this village.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
 #           (party_clear, "$current_town"),
 #           (party_add_template, "$current_town", "pt_villagers_in_raid"),
            (jump_to_menu, "mnu_village_start_attack"),
@@ -11748,22 +12118,30 @@ TOTAL:  {reg5}"),
 
       ("continue",
       [
+        (call_script, "script_cf_457_player_can_recruit"),
+
         (eq, reg7, 0),
         (eq, reg5, 0),
       ], #noone willing to join
       "Continue...",
       [
+        (call_script, "script_cf_457_player_can_recruit"),
+
         (party_set_slot, "$current_town", slot_center_volunteer_troop_amount, -1),
         (jump_to_menu,"mnu_village"),
       ]),
 
       ("recruit_them",
       [
+        (call_script, "script_cf_457_player_can_recruit"),
+
         (eq, reg7, 0),
         (gt, reg5, 0),
       ],
       "Recruit them ({reg6} siliquae).",
       [
+        (call_script, "script_cf_457_player_can_recruit"),
+
         (call_script, "script_village_recruit_volunteers_recruit"),
 
         (jump_to_menu,"mnu_village"),
@@ -11790,14 +12168,16 @@ TOTAL:  {reg5}"),
       [
         (jump_to_menu,"mnu_village"),
       ]),
-    ],
+    
+    ("457_service_recruit_back", [(eq, "$freelancer_state", 1)], "Return to your company.", [(jump_to_menu, "mnu_world_map_soldier")]),
+],
   ),
 
   (
     "village_hunt_down_fugitive_defeated",0,
-    "A heavy blow from the fugitive sends you to the ground, and your vision spins and goes dark.\
- Time passes. When you open your eyes again you find yourself battered and bloody,\
- but luckily none of the wounds appear to be lethal.",
+    "A heavy blow from the fugitive sends you to the ground, and your vision spins and goes dark. "+
+ "Time passes. When you open your eyes again you find yourself battered and bloody, "+
+ "but luckily none of the wounds appear to be lethal.",
     "none",
     [
       (call_script, "script_fail_quest", "qst_hunt_down_fugitive"),
@@ -11813,8 +12193,8 @@ TOTAL:  {reg5}"),
 
   (
     "village_hunt_down_fugitive_persuaded",0,
- "As the party member with the highest persuasion, {reg3?you:{s3}} managed to cajole the location of {s50} from his tight-lipped relatives. Backed with superior force of arms, your just argument seemed to take effect and the villagers grudgingly participate in the manhunt for the fugitive.\
- {reg4?But word of you arrival has reached the fugitive and he appears to have taken his own life:Within the hour, you've secured the fugitive on behalf of {s4}}.",
+ "As the party member with the highest persuasion, {reg3?you:{s3}} managed to cajole the location of {s50} from his tight-lipped relatives. Backed with superior force of arms, your just argument seemed to take effect and the villagers grudgingly participate in the manhunt for the fugitive. ^^"+
+ "{reg4?But word of you arrival has reached the fugitive and he appears to have taken his own life:Within the hour, you've secured the fugitive on behalf of {s4}}.",
     "none",
     [   (call_script, "script_get_max_skill_of_player_party", "skl_persuasion"),
         (assign, ":max_skill_owner", reg1),
@@ -12709,8 +13089,12 @@ TOTAL:  {reg5}"),
       (assign, reg4, reg0),
       ],
     [
-      ("village_steal_cattle_confirm",[],"Go on.",
+      ("village_steal_cattle_confirm",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Go on.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
          (rest_for_hours_interactive, 3, 5, 1), #rest while attackable
          (assign, "$auto_menu", "mnu_village_steal_cattle"),
          (change_screen_return),
@@ -12784,8 +13168,12 @@ TOTAL:  {reg5}"),
     "none",
     [],
     [
-      ("village_take_food_confirm",[],"Go ahead.",
+      ("village_take_food_confirm",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Go ahead.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
          (rest_for_hours_interactive, 1, 5, 0), #rest while not attackable
          (assign, "$auto_enter_town", "$current_town"),
          (assign, "$g_town_visit_after_rest", 1),
@@ -12813,8 +13201,12 @@ TOTAL:  {reg5}"),
        (try_end),
     ],
     [
-      ("take_supplies",[],"Take the supplies.",
+      ("take_supplies",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Take the supplies.",
        [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
          (try_begin),
            (party_slot_ge, "$current_town", slot_center_player_relation, -55),
            (try_begin),
@@ -12925,7 +13317,11 @@ TOTAL:  {reg5}"),
       (try_end),
     ],
     [
-      ("village_raid_attack",[],"Charge them.",[
+      ("village_raid_attack",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Charge them.",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+
           (store_random_in_range, ":enmity", -10, -5),
           (call_script, "script_change_player_relation_with_center", "$current_town", ":enmity"),
           (try_begin),
@@ -13380,7 +13776,7 @@ TOTAL:  {reg5}"),
           (call_script, "script_music_set_situation_with_culture", mtf_sit_travel),
         (try_end),
         (store_encountered_party, "$current_town"),
-	(assign, "$g_player_is_captive", 0), #freelancer fix where this can be untrue
+	# Dev 144: captivity ends only through the actual release/escape paths.
 
         #Who's in the hall? {s16} + Dj_FRedy
         (call_script, "script_whos_in_the_hall", "$current_town"),
@@ -13788,7 +14184,17 @@ TOTAL:  {reg5}"),
 #			(try_end),
 #			(assign, "$last_town_log_entry_checked", "$num_log_entries"),
 #		(try_end),
-        ],
+        
+    (try_begin),
+      (eq, "$freelancer_state", 1),
+      (assign, ":service_visit_valid", 0),
+      (try_begin), (call_script, "script_cf_457_service_can_visit_center", "$current_town"), (assign, ":service_visit_valid", 1), (try_end),
+      (eq, ":service_visit_valid", 0),
+      (display_message, "@Your company has assembled. Return to your duties."),
+      (assign, "$auto_enter_town", -1), (assign, "$g_last_rest_center", -1), (assign, "$g_town_visit_after_rest", 0),
+      (leave_encounter), (jump_to_menu, "mnu_world_map_soldier"),
+    (try_end),
+    ],
     [
       ("castle_castle",
       [
@@ -14492,18 +14898,15 @@ TOTAL:  {reg5}"),
              (assign,":bard",0),#dedal
              (try_begin),
                (party_get_slot, ":tavern_minstrel", "$current_town", slot_center_tavern_minstrel),
-               (gt, ":tavern_minstrel", 0),
+               (is_between, ":tavern_minstrel", tavern_minstrels_begin, tavern_minstrels_end),
                (assign,":bard",1),#dedal
                (set_visitor, ":cur_entry", ":tavern_minstrel"),
                (val_add, ":cur_entry", 1),
-           (else_try),
-            (store_add, ":alternative_town", "$current_town", 9),
-            (try_begin),
-           (ge, ":alternative_town", towns_end),
-           (val_sub, ":alternative_town", 22),
-             (try_end),
+             (else_try),
+               (call_script, "script_cf_find_alternative_town_for_taverngoers", "$current_town", 9),
+               (assign, ":alternative_town", reg0),
                (party_get_slot, ":tavern_minstrel", ":alternative_town", slot_center_tavern_minstrel),
-               (gt, ":tavern_minstrel", 0),
+               (is_between, ":tavern_minstrel", tavern_minstrels_begin, tavern_minstrels_end),
               (assign,":bard",1),#dedal
                (set_visitor, ":cur_entry", ":tavern_minstrel"),
                (val_add, ":cur_entry", 1),
@@ -15153,6 +15556,8 @@ TOTAL:  {reg5}"),
 	  #Other option to add troops to garrison
       ("dplmc_castle_give_troops",
       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
         (party_get_slot, ":town_lord", "$current_town", slot_town_lord),
         (is_between, "$g_encountered_party_faction", kingdoms_begin, kingdoms_end),
 
@@ -15177,12 +15582,16 @@ TOTAL:  {reg5}"),
       ],
       "Give troops to the garrison (cannot remove)",
       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
         (change_screen_give_members, "$current_town"),
       ]),
       ##diplomacy end+
 
       ("castle_wait",
       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
         #(party_slot_eq,"$current_town",slot_party_type, spt_castle),
         (this_or_next|ge, "$g_encountered_party_relation", 0),
         (eq,"$castle_undefended",1),
@@ -15208,6 +15617,8 @@ TOTAL:  {reg5}"),
       ],
       "Wait here for some time{s1}.",
       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
         (assign, "$auto_enter_town", "$current_town"),
         (assign, "$g_town_visit_after_rest", 1),
         (assign, "$g_last_rest_center", "$current_town"),
@@ -15285,6 +15696,9 @@ TOTAL:  {reg5}"),
 
       ("collect_taxes_qst",
       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+        (call_script, "script_cf_457_tax_quest_authority", "$current_town"),
+
         (check_quest_active, "qst_collect_taxes"),
         (quest_slot_eq, "qst_collect_taxes", slot_quest_target_center, "$current_town"),
         (neg|quest_slot_eq, "qst_collect_taxes", slot_quest_current_state, 4),
@@ -15294,6 +15708,9 @@ TOTAL:  {reg5}"),
       ],
       "{reg5?Continue collecting taxes:Collect taxes} due to {s1}.",
       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+        (call_script, "script_cf_457_tax_quest_authority", "$current_town"),
+
         (jump_to_menu, "mnu_collect_taxes"),
       ]),
 
@@ -15444,7 +15861,8 @@ TOTAL:  {reg5}"),
 		(call_script, "script_cf_enter_center_location_bandit_check"),
 		(else_try),
 		(assign, "$temp_troop", -1),
-		(assign, reg43, 1),
+        (assign, "$g_457_barracks_quantity", 0),
+		(assign, reg43, 0),
 		(assign, "$temp4", 1),
 		(start_presentation, "prsnt_barracks"),
 		(try_end),
@@ -15496,7 +15914,9 @@ TOTAL:  {reg5}"),
       ]),
 
 	  ##diplomacy end
-      ("town_leave",[],"Leave...",
+      ("town_leave",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Leave...",
       [
         (assign, "$g_permitted_to_center",0),
         (change_screen_return,0),
@@ -15627,7 +16047,12 @@ TOTAL:  {reg5}"),
         # (change_screen_return),
       # ]),
 
-    ]
+    
+    ("457_service_return_company", [(eq, "$freelancer_state", 1)], "Return to your company.", [
+      (assign, "$auto_enter_town", -1), (assign, "$g_last_rest_center", -1), (assign, "$g_town_visit_after_rest", 0),
+      (leave_encounter), (jump_to_menu, "mnu_world_map_soldier"),
+    ]),
+]
    ),
 
 
@@ -17021,8 +17446,14 @@ TOTAL:  {reg5}"),
      (assign, reg4, ":target_days"),
      ],
     [
-      ("start_collecting", [], "Start collecting.",
-       [(assign, "$qst_collect_taxes_currently_collecting", 1),
+      ("start_collecting", [
+        (call_script, "script_cf_457_player_can_act_independently"),
+        (call_script, "script_cf_457_tax_quest_authority", "$current_town"),
+], "Start collecting.",
+       [
+        (call_script, "script_cf_457_player_can_act_independently"),
+        (call_script, "script_cf_457_tax_quest_authority", "$current_town"),
+(assign, "$qst_collect_taxes_currently_collecting", 1),
         (try_begin),
           (quest_slot_eq, "qst_collect_taxes", slot_quest_current_state, 0),
           (quest_set_slot, "qst_collect_taxes", slot_quest_current_state, 1),
@@ -18604,14 +19035,14 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "none",
     [
       (try_begin), #SB : track slot
-        (party_get_slot, ":scene_no", slot_grounds_track, "$g_encountered_party"),
+        (party_get_slot, ":scene_no", "$g_encountered_party", slot_grounds_track),
         (le, ":scene_no", 0),
         (store_add, ":scene_no", "scn_training_ground_horse_track_1", "$g_encountered_party"),
         (val_sub, ":scene_no", training_grounds_begin),
         (party_set_slot, "$g_encountered_party", slot_grounds_track, ":scene_no"),
       (try_end),
       (try_begin), #SB : melee/ranged slot
-        (party_get_slot, ":scene_no", slot_grounds_melee, "$g_encountered_party"),
+        (party_get_slot, ":scene_no", "$g_encountered_party", slot_grounds_melee),
         (le, ":scene_no", 0),
         (store_add, ":scene_no", "scn_training_ground_ranged_melee_1", "$g_encountered_party"),
         (val_sub, ":scene_no", training_grounds_begin),
@@ -18689,7 +19120,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
        [
          (set_jump_mission, "mt_ai_training"),
          (try_begin), #SB : slots
-           (party_get_slot, ":scene_no", slot_grounds_track, "$g_encountered_party"),
+           (party_get_slot, ":scene_no", "$g_encountered_party", slot_grounds_track),
            (le, ":scene_no", 0),
            (store_add, ":scene_no", "scn_training_ground_horse_track_1", "$g_encountered_party"),
            (val_sub, ":scene_no", training_grounds_begin),
@@ -19096,6 +19527,10 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "Stub",
     "none",
     [
+          (try_begin),
+            (gt, "$g_457_freelance_kind", 0),
+            (call_script, "script_457_freelance_end_road"),
+          (try_end),
           (try_begin), #siege warfare
               (eq, "$g_empieza_asedio", 1),
               (call_script, "script_lift_siege", "$g_player_besiege_town", 0),
@@ -19845,9 +20280,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
   (
     "question_peace_offer",0,
-    "You Receive a Peace Offer^^The {s1} offers you a peace agreement. What is your answer?",
+    "You Receive a Peace Offer^^The {s1} offers you a peace agreement. {s57}^^What is your answer?",
     "none",
     [
+      (call_script, "script_457_diplo_offer_narrative", "$g_notification_menu_var1"),
+      (try_begin),
+        (call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0),
+      (else_try),
+        (change_screen_return),
+      (try_end),
       (str_store_faction_name, s1, "$g_notification_menu_var1"),
       (set_fixed_point_multiplier, 100),
       (position_set_x, pos0, 65),
@@ -19855,27 +20296,20 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (position_set_z, pos0, 170),
       (set_game_menu_tableau_mesh, "tableau_faction_note_mesh_banner", "$g_notification_menu_var1", pos0),
 
-      ##diplomacy begin
-      (store_relation,  ":relation", "fac_player_supporters_faction", "$g_notification_menu_var1"),
-      (try_begin),
-        (ge, ":relation", 0),
-        (change_screen_return),
-      (try_end),
-      ##diplomacy end
       ],
     [
-      ("peace_offer_accept",[],"Accept",
+      ("peace_offer_accept",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0)],"Accept",
        [
-         (call_script, "script_diplomacy_start_peace_between_kingdoms", "fac_player_supporters_faction", "$g_notification_menu_var1", 1),
+         (call_script, "script_diplomacy_start_peace_between_kingdoms", "$players_kingdom", "$g_notification_menu_var1", 1),
          (change_screen_return),
         ]),
         ##diplomacy begin
-      ("dplmc_peace_offer_terms",[],"Dictate the peace terms",
+      ("dplmc_peace_offer_terms",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0)],"Dictate the peace terms",
        [
         (start_presentation, "prsnt_dplmc_peace_terms"),
         ]),
         ##diplomacy end
-      ("peace_offer_reject",[],"Reject",
+      ("peace_offer_reject",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0)],"Reject",
        [
          (call_script, "script_change_player_relation_with_faction", "$g_notification_menu_var1", -5),
          (change_screen_return),
@@ -20682,18 +21116,12 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "Declaration of War^^{s1} has declared war against {s2}!^{s57}^The sword has been drawn from the sheath, and the shield taken down from the wall. War has been declared!",
     "none",
     [
-	  #MOTO salvage explanation (when multiple explanations needed, only last one valid)
-	  (try_begin),
-      (eq, "$g_last_acting_faction", "$g_notification_menu_var1"),
-      (eq, "$g_last_target_faction", "$g_notification_menu_var2"),
-      (str_store_string, s57, "@^{s64}^"),
-      (assign, "$g_last_acting_faction", -1),
-      (assign, "$g_last_target_faction", -1),
-	  (else_try),
-	    (str_clear, s57),
-	  (try_end),
-	  #MOTO salvage explanation end
-
+      (store_relation, ":relation", "$g_notification_menu_var1", "$g_notification_menu_var2"),
+      (try_begin),
+        (ge, ":relation", 0),
+        (change_screen_return),
+      (try_end),
+      (call_script, "script_457_diplo_war_narrative", "$g_notification_menu_var1", "$g_notification_menu_var2"),
       (str_store_faction_name, s1, "$g_notification_menu_var1"),
       (str_store_faction_name, s2, "$g_notification_menu_var2"),
 
@@ -21304,6 +21732,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "{s3}",
     "none",
     [
+      (assign, "$talk_context", 0),
       (try_begin),
         (eq, "$loot_screen_shown", 1),
 
@@ -21374,6 +21803,76 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (try_begin),
           (party_slot_eq, "$g_encountered_party", slot_party_ai_substate, 0), #used in place of global variable
           (str_store_string, s3, "str_bandit_hideout_preattack"),
+          (try_begin),
+            (call_script, "script_cf_457_camp_access"),
+            (assign, ":camp_template", reg0),
+            (str_store_string, s6, "@You approach the hideout by a difficult path -- {s5}. Only a handful of your troops could join an attack, and they would have to leave their horses behind. If an attack fails, the inhabitants could disperse."),
+            (call_script, "script_457_freelance_background", freelance_457_bandit),
+            (str_store_string, s7, s3),
+            (try_begin),
+              (this_or_next|eq, ":camp_template", "pt_armenian_rebels"),
+              (this_or_next|eq, ":camp_template", "pt_coptic_rebels"),
+              (this_or_next|eq, ":camp_template", "pt_desert_bandits"),
+              (eq, ":camp_template", "pt_forest_bandits"),
+              (str_store_string, s8, "@A sentry steps out to meet you. '{s11} The taxmen and their soldiers call us rebels. We have our reasons. We need provisions as much as we need hands to bear arms.'"),
+            (else_try),
+              (str_store_string, s8, "@A watchman appears at the edge of the camp. '{s11} We have a few wares to spare, if you have silver. We have no quarrel with a traveller who comes in peace.'"),
+            (try_end),
+            (try_begin),
+              (call_script, "script_cf_457_camp_company"),
+              (call_script, "script_457_freelance_transfer_terms"),
+              (call_script, "script_457_road_terms", freelance_457_bandit),
+              (str_store_string, s10, "@'If you want work, one of our companies is gathering here before setting out. You can march with them. {s7} Bring your own steel. Your share is {s48} siliquae for a full day, and food when you run short. The authorities will not look kindly on such service. {s12}'"),
+            (else_try),
+              (eq, reg1, 12),
+              (str_store_string, s10, "@'We ride with our own people. If you come from other lands, prove yourself a skilled rider and bring a horse you can ride (Riding 4 or higher, with a usable horse equipped). We may still trade with you.'"),
+            (else_try),
+              (eq, reg1, 9),
+              (str_store_string, s10, "@'We may trade with you, but we do not yet trust you enough to share our campfires. Give our people reason to think better of you, or learn to speak more convincingly.'"),
+            (else_try),
+              # Capture conditional-script success explicitly before testing for failure.
+              (assign, ":camp_followers_ok", 0),
+              (try_begin),
+                (call_script, "script_cf_457_freelance_road_followers"),
+                (assign, ":camp_followers_ok", 1),
+              (try_end),
+              (eq, ":camp_followers_ok", 0),
+              (str_store_string, s10, "@'We cannot take your named companions or captives. Settle their affairs first.'"),
+            (else_try),
+              (str_store_string, s10, "@'We cannot muster a company for you just now. Trade if you wish; come back another day if you seek a place among us.'"),
+            (try_end),
+            (str_store_string, s3, "@{s6}^^{s8}^^{s10}"),
+          (else_try),
+            # Keep special quest hideouts and unregistered sites on their original path.
+            (assign, ":camp_access_reason", reg1),
+            (party_get_template_id, ":camp_lair_template", "$g_encountered_party"),
+            (is_between, ":camp_lair_template", "pt_steppe_bandit_lair", "pt_looter_lair"),
+            (neq, ":camp_access_reason", 5),
+            (str_store_string, s10, "@The camp is on its guard. No one comes forward to trade or discuss employment."),
+            (try_begin),
+              (eq, ":camp_access_reason", 1),
+              (str_store_string, s10, "@The watchman says, 'You have sworn yourself to another company. Settle that business before seeking ours.'"),
+            (else_try),
+              (eq, ":camp_access_reason", 2),
+              (str_store_string, s10, "@The watchman says, 'We deal with free travellers, not the sworn servants of a ruler.'"),
+            (else_try),
+              (eq, ":camp_access_reason", 3),
+              (str_store_string, s10, "@The watchman says, 'Come back when you are free to make your own bargain.'"),
+            (else_try),
+              (eq, ":camp_access_reason", 6),
+              (str_store_string, s10, "@The sentry bars your way. 'There is unsettled business between us. You will find neither work nor wares here.'"),
+            (else_try),
+              (eq, ":camp_access_reason", 7),
+              (str_store_string, s10, "@The watchman says, 'We will not admit a large warband or a company bringing captives. Return with fewer followers and no prisoners if you wish to trade or enlist.'"),
+            (else_try),
+              (eq, ":camp_access_reason", 8),
+              (str_store_string, s10, "@The watchman says, 'Too much ill blood lies between us. We will not trade with you or take you into our company.'"),
+            (else_try),
+              (eq, ":camp_access_reason", 9),
+              (str_store_string, s10, "@The sentry says, 'We do not know enough of your loyalties to deal with you. Earn our people's trust before you return.'"),
+            (try_end),
+            (str_store_string, s3, "@{s3}^^{s10}"),
+          (try_end),
         (else_try),
           (party_get_template_id, ":template", "$g_encountered_party"),
           (eq, ":template", "pt_looter_lair"),
@@ -21489,6 +21988,56 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
         (jump_to_scene, ":scene_to_use"),
         (change_screen_mission),
+      ]),
+
+      ("457_camp_trade",
+      [(call_script, "script_cf_457_camp_access")],
+      "Trade with the people of the camp.",
+      [(call_script, "script_457_camp_market")]),
+
+      ("457_camp_enlist",
+      [(call_script, "script_cf_457_camp_company"),
+       (call_script, "script_457_outlaw_terms", freelance_457_bandit, reg0),
+       (call_script, "script_457_road_terms", freelance_457_bandit)],
+      "Join the departing company for {s48} siliquae per day. {s15}",
+      [
+        (try_begin),
+          # Recheck on confirmation. Spawn only here, never during menu evaluation.
+          (call_script, "script_cf_457_camp_company"),
+          (assign, ":template", reg0),
+          (assign, ":camp", "$g_encountered_party"),
+          (set_spawn_radius, 0),
+          (assign, reg0, -1),
+          (spawn_around_party, ":camp", ":template"),
+          (assign, ":employer", reg0),
+          (gt, ":employer", last_static_party),
+          (party_is_active, ":employer"),
+          (neq, ":employer", ":camp"),
+          (party_get_template_id, ":actual_template", ":employer"),
+          (eq, ":actual_template", ":template"),
+          (try_begin),
+            # A fresh ordinary template has no quest flags, named heroes or prisoners.
+            (call_script, "script_cf_457_camp_not_quest_target", ":employer"),
+            (party_get_num_companion_stacks, ":stacks", ":employer"), (gt, ":stacks", 0),
+            (party_stack_get_troop_id, ":leader", ":employer", 0),
+            (gt, ":leader", 0), (neg|troop_is_hero, ":leader"),
+            (call_script, "script_457_freelance_begin_contract", freelance_457_bandit, ":employer"),
+          (try_end),
+          (try_begin),
+            (eq, "$freelancer_state", 1),
+            (eq, "$enlisted_party", ":employer"),
+            (call_script, "script_457_service_depart_bandit_camp", ":camp"),
+            (change_screen_map),
+          (else_try),
+            # Only the new instance is discarded. Existing campaign parties are untouched.
+            (remove_party, ":employer"),
+            (display_message, "@The company could not take you into service."),
+            (jump_to_menu, "mnu_bandit_lair"),
+          (try_end),
+        (else_try),
+          (display_message, "@The company could not be mustered."),
+          (jump_to_menu, "mnu_bandit_lair"),
+        (try_end),
       ]),
 
       ("leave_no_attack",
@@ -22560,90 +23109,13 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "The {s1} has suffered provocations from {s2}. {s3} demand reparations and tributes from {s2}.^{s4}",
     "none",
     [
-
-
-        (store_random_in_range, ":rand_normal", -50, 50),
-        (store_random_in_range, ":rand", -50, 50),
-        (val_add, ":rand_normal", ":rand"),
-        (val_abs, ":rand_normal"),
-        #should be normal distributed with expectation value at 50
-
-        (assign, reg40, 0),
-
-        (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "$g_notification_menu_var2", -1),
-        (assign, ":faction_1_to_2", reg0),
-
-        (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var2", "$g_notification_menu_var1", -1),
-        (assign, ":faction_2_to_1", reg0),
-
-        (faction_get_slot, ":leader_1", "$g_notification_menu_var1", slot_faction_leader),
-        (try_begin),
-            (this_or_next|troop_slot_eq, ":leader_1", slot_lord_reputation_type, lrep_martial),
-            (this_or_next|troop_slot_eq, ":leader_1", slot_lord_reputation_type, lrep_debauched),
-            (troop_slot_eq, ":leader_1", slot_lord_reputation_type, lrep_cunning),
-            (val_sub, ":faction_1_to_2", 1),
-        (try_end),
-        (str_store_troop_name, s3, ":leader_1"),
-
-        (assign, ":explain_string", "str_none"),
-        (try_begin),
-            (lt,  ":faction_1_to_2", 0),
-            (le, ":rand_normal", 50),
-            (call_script, "script_diplomacy_start_war_between_kingdoms", "$g_notification_menu_var1", "$g_notification_menu_var2", 1),
-            (jump_to_menu, "mnu_auto_return_to_map"),
-        (else_try),
-            (le,  ":faction_1_to_2", 0),
-            (le, ":rand_normal", 80),
-            (try_begin),
-                (faction_get_slot, ":leader_2", "$g_notification_menu_var2", slot_faction_leader),
-                (eq, ":leader_2", "trp_player"),
-                (jump_to_menu, "mnu_notification_tribute_demanded"),
-            (else_try),
-                (try_begin),
-                    (this_or_next|troop_slot_eq, ":leader_2", slot_lord_reputation_type, lrep_martial),
-                    (this_or_next|troop_slot_eq, ":leader_2", slot_lord_reputation_type, lrep_debauched),
-                    (troop_slot_eq, ":leader_2", slot_lord_reputation_type, lrep_cunning),
-                    (val_sub, ":faction_2_to_1", 1),
-                (try_end),
-                (ge, ":faction_2_to_1", 0),
-                (call_script, "script_count_parties_of_faction_and_party_type", "$g_notification_menu_var2", spt_town),
-                (store_mul, reg40, reg0, 8000),
-                (call_script, "script_count_parties_of_faction_and_party_type", "$g_notification_menu_var2", spt_castle),
-                (val_mul, reg0, 4000),
-                (val_add, reg40, reg0),
-                (call_script, "script_add_to_troop_wealth", ":leader_1", reg40),
-                (assign, ":explain_string", "str_diplo_casus_expired_reparations_accepted"),
-            (else_try),
-                (assign, ":explain_string", "str_diplo_casus_expired_reparations_refused_war"),
-                (call_script, "script_diplomacy_start_war_between_kingdoms", "$g_notification_menu_var1", "$g_notification_menu_var2", 0),
-            (try_end),
-        (else_try),
-		(try_begin),
-		(this_or_next|eq, "$g_notification_menu_var1", "$players_kingdom"), #madsci only jump to the menu if one of these is the players kingdom
-		(eq, "$g_notification_menu_var2", "$players_kingdom"),
-            	(jump_to_menu, "mnu_notification_casus_belli_expired"),
-		(else_try),
-		(call_script, "script_faction_follows_controversial_policy", "$g_notification_menu_var1", logent_policy_ruler_ignores_provocation),
-		(jump_to_menu, "mnu_auto_return_to_map"),
-		(try_end),
-        (try_end),
-
-        (str_store_string, s4, ":explain_string"),
-
+        # Dev 108: old saved queues must not bypass the new diplomacy policy.
+        (jump_to_menu, "mnu_auto_return_to_map"),
         (str_store_faction_name, s1, "$g_notification_menu_var1"),
         (str_store_faction_name, s2, "$g_notification_menu_var2"),
-
-        (set_fixed_point_multiplier, 100),
-        (position_set_x, pos0, 65),
-        (position_set_y, pos0, 30),
-        (position_set_z, pos0, 170),
-        (store_sub, ":faction_1", "$g_notification_menu_var1", kingdoms_begin),
-        (store_sub, ":faction_2", "$g_notification_menu_var2", kingdoms_begin),
-        (val_mul, ":faction_1", 128),
-        (val_add, ":faction_1", ":faction_2"),
-        (set_game_menu_tableau_mesh, "tableau_2_factions_mesh", ":faction_1", pos0),
-
-      ],
+        (str_clear, s3),
+        (str_clear, s4),
+    ],
     [
         ("continue",[],"Continue",
         [
@@ -22653,12 +23125,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 ),
 
 ("notification_decide_tributary_war_decleration",0,
-    "Your tributary vassal {s1} wants to declared war against {s2}.^^{s57}^^How do you wish to react? As they are your vassals you can force them to hold off from such plans. Or you use this opportunity to declare war without penalities.",
+    "Your tributary vassal {s1} wants to declare war against {s2}.^^{s57}^^How do you wish to react? As they are your vassals you can force them to hold off from such plans. Or you use this opportunity to declare war without penalities.",
     "none",
     [
-        (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "$g_notification_menu_var2", -1),
-        #(str_store_string, s57, reg1),
-        (str_store_string_reg, s57, s14), #madsci
+        (try_begin),
+          (call_script, "script_cf_457_diplo_tributary_valid", "$g_notification_menu_var1", "$g_notification_menu_var2"),
+        (else_try),
+          (change_screen_return),
+        (try_end),
+        (call_script, "script_457_diplo_offer_narrative", "$g_notification_menu_var1"),
 
         (str_store_faction_name, s1, "$g_notification_menu_var1"),
         (str_store_faction_name, s2, "$g_notification_menu_var2"),
@@ -22674,19 +23149,26 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (set_game_menu_tableau_mesh, "tableau_2_factions_mesh", ":faction_1", pos0),
       ],
     [
-      ("continue",[],"Force them to hold off from such plans!",
+      ("continue",[(call_script, "script_cf_457_diplo_tributary_valid", "$g_notification_menu_var1", "$g_notification_menu_var2")],"Force them to hold off from such plans!",
        [
         (faction_get_slot, ":leader", "$g_notification_menu_var1", slot_faction_leader),
         (call_script, "script_change_player_relation_with_troop", ":leader", -25),
         (change_screen_return),
        ]),
-      ("continue",[],"Follow {s1} in the war.",
+      ("continue",[(call_script, "script_cf_457_diplo_tributary_valid", "$g_notification_menu_var1", "$g_notification_menu_var2")],"Follow {s1} in the war.",
        [
         (faction_get_slot, ":leader", "$g_notification_menu_var1", slot_faction_leader),
         (call_script, "script_change_player_relation_with_troop", ":leader", 10),
 
-        (call_script, "script_diplomacy_start_war_between_kingdoms", "$players_kingdom", "$g_notification_menu_var2", logent_faction_declares_war_to_fulfil_pact),
+        (faction_get_slot, "$g_457_diplo_pending_motive", "$g_notification_menu_var1", slot_faction_457_diplo_offer_motive),
+        (faction_get_slot, "$g_457_diplo_pending_object", "$g_notification_menu_var1", slot_faction_457_diplo_offer_object),
+        (faction_get_slot, "$g_457_diplo_pending_flags", "$g_notification_menu_var1", slot_faction_457_diplo_offer_flags),
         (call_script, "script_diplomacy_start_war_between_kingdoms", "$g_notification_menu_var1", "$g_notification_menu_var2", 1),
+        (try_begin),
+          (store_relation, ":relation", "$players_kingdom", "$g_notification_menu_var2"),
+          (ge, ":relation", 0),
+          (call_script, "script_diplomacy_start_war_between_kingdoms", "$players_kingdom", "$g_notification_menu_var2", logent_faction_declares_war_to_fulfil_pact),
+        (try_end),
         (change_screen_return),
        ]),
     ]
@@ -22697,15 +23179,18 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "none",
     [
         (try_begin),
+          (call_script, "script_cf_457_diplo_obligation_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0),
+        (else_try),
+          (change_screen_return),
+        (try_end),
+        (try_begin),
             (faction_slot_eq, "$g_notification_menu_var2", slot_faction_tributary_of, "$players_kingdom"),
             (str_store_string, s22, "@tributary vassal"),
         (else_try),
             (str_store_string, s22, "@ally"),
         (try_end),
 
-        (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "$g_notification_menu_var2", -1),
-        #(str_store_string, s57, reg1),
-        (str_store_string_reg, s57, s14), #madsci
+        (call_script, "script_457_diplo_war_narrative", "$g_notification_menu_var1", "$g_notification_menu_var2"),
 
         (str_store_faction_name, s1, "$g_notification_menu_var1"),
         (str_store_faction_name, s2, "$g_notification_menu_var2"),
@@ -22721,12 +23206,12 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (set_game_menu_tableau_mesh, "tableau_2_factions_mesh", ":faction_1", pos0),
       ],
     [
-      ("continue",[],"Try to enforce peace by threatening {s1} with joining the war. [costs 1,000 siliquae to send message]",
+      ("continue",[(call_script, "script_cf_457_diplo_obligation_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0)],"Try to enforce peace by threatening {s1} with joining the war. [costs 1,000 siliquae to send message]",
        [
         (try_begin),
             (store_troop_gold, reg0, "trp_player"),
             (lt, reg0, 1000),
-            (display_message, "@You have not enough money!", color_bad_news),
+            (display_message, "@You do not have enough money!", color_bad_news),
         (else_try),
             (store_add, ":slot_provocation_days", "$players_kingdom", slot_faction_provocation_days_with_factions_begin),
             (val_sub, ":slot_provocation_days", kingdoms_begin),
@@ -22739,7 +23224,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
             (troop_remove_gold, "trp_player", 1000),
         (try_end),
        ]),
-      ("continue",[],"Follow {s2} in the war.",
+      ("continue",[(call_script, "script_cf_457_diplo_obligation_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0)],"Follow {s2} in the war.",
        [
         (faction_get_slot, ":leader", "$g_notification_menu_var2", slot_faction_leader),
         (call_script, "script_change_player_relation_with_troop", ":leader", 10),
@@ -22747,7 +23232,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (call_script, "script_diplomacy_start_war_between_kingdoms", "$players_kingdom", "$g_notification_menu_var1", logent_faction_declares_war_to_fulfil_pact),
         (change_screen_return),
        ]),
-      ("continue",[],"Break your agreement with {s2}.",
+      ("continue",[(call_script, "script_cf_457_diplo_obligation_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0)],"Break your agreement with {s2}.",
        [
         (call_script, "script_change_player_honor", -25),
         (call_script, "script_change_troop_renown", "trp_player", -50),
@@ -22784,9 +23269,12 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "Your ally {s1} has declared war against {s2}.^^{s57}^^How do you wish to react?",
     "none",
     [
-        (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "$g_notification_menu_var2", -1),
-        #(str_store_string, s57, reg1),
-        (str_store_string_reg, s57, s14), #madsci
+        (try_begin),
+          (call_script, "script_cf_457_diplo_obligation_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 1),
+        (else_try),
+          (change_screen_return),
+        (try_end),
+        (call_script, "script_457_diplo_war_narrative", "$g_notification_menu_var1", "$g_notification_menu_var2"),
 
         (str_store_faction_name, s1, "$g_notification_menu_var1"),
         (str_store_faction_name, s2, "$g_notification_menu_var2"),
@@ -22802,7 +23290,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (set_game_menu_tableau_mesh, "tableau_2_factions_mesh", ":faction_1", pos0),
       ],
     [
-      ("continue",[],"Try to persuade {s1} to stop the war. [costs 1,000 siliquae to send message]",
+      ("continue",[(call_script, "script_cf_457_diplo_obligation_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 1)],"Try to persuade {s1} to stop the war. [costs 1,000 siliquae to send message]",
        [
         (try_begin),
             (store_troop_gold, reg0, "trp_player"),
@@ -22818,7 +23306,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
             (troop_remove_gold, "trp_player", 1000),
         (try_end),
        ]),
-      ("continue",[],"Follow {s1} in the war.",
+      ("continue",[(call_script, "script_cf_457_diplo_obligation_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 1)],"Follow {s1} in the war.",
        [
         (faction_get_slot, ":leader", "$g_notification_menu_var1", slot_faction_leader),
         (call_script, "script_change_player_relation_with_troop", ":leader", 10),
@@ -22826,7 +23314,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (call_script, "script_diplomacy_start_war_between_kingdoms", "$players_kingdom", "$g_notification_menu_var2", logent_faction_declares_war_to_fulfil_pact),
         (change_screen_return),
        ]),
-      ("continue",[],"Break your alliance with {s1}.",
+      ("continue",[(call_script, "script_cf_457_diplo_obligation_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 1)],"Break your alliance with {s1}.",
        [
         (call_script, "script_change_player_honor", -25),
         (call_script, "script_change_troop_renown", "trp_player", -50),
@@ -23144,9 +23632,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
   (
     "dplmc_question_alliance_offer",0,
-    "You Receive an Alliance Offer^^The {s1} wants to form an alliance with you. What is your answer?",
+    "You Receive an Alliance Offer^^The {s1} wants to form an alliance with you. {s57}^^An alliance calls upon both realms to support one another in offensive and defensive wars.^^What is your answer?",
     "none",
     [
+      (call_script, "script_457_diplo_offer_narrative", "$g_notification_menu_var1"),
+      (try_begin),
+        (call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 4),
+      (else_try),
+        (change_screen_return),
+      (try_end),
       (str_store_faction_name, s1, "$g_notification_menu_var1"),
       (set_fixed_point_multiplier, 100),
       (position_set_x, pos0, 65),
@@ -23155,12 +23649,12 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (set_game_menu_tableau_mesh, "tableau_faction_note_mesh_banner", "$g_notification_menu_var1", pos0),
       ],
     [
-      ("dplmc_alliance_offer_accept",[],"Accept",
+      ("dplmc_alliance_offer_accept",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 4)],"Accept",
        [
-         (call_script, "script_dplmc_start_alliance_between_kingdoms", "fac_player_supporters_faction", "$g_notification_menu_var1", 1),
+         (call_script, "script_dplmc_start_alliance_between_kingdoms", "$players_kingdom", "$g_notification_menu_var1", 1),
          (change_screen_return),
         ]),
-      ("dplmc_alliance_offer_reject",[],"Reject",
+      ("dplmc_alliance_offer_reject",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 4)],"Reject",
        [
          (call_script, "script_change_player_relation_with_faction", "$g_notification_menu_var1", -2),
          (change_screen_return),
@@ -23170,9 +23664,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
   (
     "dplmc_question_defensive_offer",0,
-    "You Receive a Pact Offer^^The {s1} offers you a defensive pact. What is your answer?",
+    "You Receive a Pact Offer^^The {s1} offers you a defensive pact. {s57}^^This pact calls for mutual defence if either realm is attacked.^^What is your answer?",
     "none",
     [
+      (call_script, "script_457_diplo_offer_narrative", "$g_notification_menu_var1"),
+      (try_begin),
+        (call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 3),
+      (else_try),
+        (change_screen_return),
+      (try_end),
       (str_store_faction_name, s1, "$g_notification_menu_var1"),
       (set_fixed_point_multiplier, 100),
       (position_set_x, pos0, 65),
@@ -23181,12 +23681,12 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (set_game_menu_tableau_mesh, "tableau_faction_note_mesh_banner", "$g_notification_menu_var1", pos0),
       ],
     [
-      ("dplmc_defensive_offer_accept",[],"Accept",
+      ("dplmc_defensive_offer_accept",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 3)],"Accept",
        [
-         (call_script, "script_dplmc_start_defensive_between_kingdoms", "fac_player_supporters_faction", "$g_notification_menu_var1", 1),
+         (call_script, "script_dplmc_start_defensive_between_kingdoms", "$players_kingdom", "$g_notification_menu_var1", 1),
          (change_screen_return),
         ]),
-      ("dplmc_defensive_offer_reject",[],"Reject",
+      ("dplmc_defensive_offer_reject",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 3)],"Reject",
        [
          (call_script, "script_change_player_relation_with_faction", "$g_notification_menu_var1", -2),
          (change_screen_return),
@@ -23196,9 +23696,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
   (
     "dplmc_question_trade_offer",0,
-    "You Receive a Pact Offer^^The {s1} offers you a trade pact. What is your answer?",
+    "You Receive a Pact Offer^^The {s1} offers you a trade pact. {s57}^^What is your answer?",
     "none",
     [
+      (call_script, "script_457_diplo_offer_narrative", "$g_notification_menu_var1"),
+      (try_begin),
+        (call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 2),
+      (else_try),
+        (change_screen_return),
+      (try_end),
       (str_store_faction_name, s1, "$g_notification_menu_var1"),
       (set_fixed_point_multiplier, 100),
       (position_set_x, pos0, 65),
@@ -23207,12 +23713,12 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (set_game_menu_tableau_mesh, "tableau_faction_note_mesh_banner", "$g_notification_menu_var1", pos0),
       ],
     [
-      ("dplmc_trade_offer_accept",[],"Accept",
+      ("dplmc_trade_offer_accept",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 2)],"Accept",
        [
-         (call_script, "script_dplmc_start_trade_between_kingdoms", "fac_player_supporters_faction", "$g_notification_menu_var1", 1),
+         (call_script, "script_dplmc_start_trade_between_kingdoms", "$players_kingdom", "$g_notification_menu_var1", 1),
          (change_screen_return),
         ]),
-      ("dplmc_trade_offer_reject",[],"Reject",
+      ("dplmc_trade_offer_reject",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 2)],"Reject",
        [
          (call_script, "script_change_player_relation_with_faction", "$g_notification_menu_var1", -2),
          (change_screen_return),
@@ -23222,9 +23728,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
   (
     "dplmc_question_nonaggression_offer",0,
-    "You Receive a Pact Offer^^The {s1} offers you a non-aggression treaty. What is your answer?",
+    "You Receive a Pact Offer^^The {s1} offers you a non-aggression treaty. {s57}^^What is your answer?",
     "none",
     [
+      (call_script, "script_457_diplo_offer_narrative", "$g_notification_menu_var1"),
+      (try_begin),
+        (call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 1),
+      (else_try),
+        (change_screen_return),
+      (try_end),
       (str_store_faction_name, s1, "$g_notification_menu_var1"),
       (set_fixed_point_multiplier, 100),
       (position_set_x, pos0, 65),
@@ -23233,12 +23745,12 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (set_game_menu_tableau_mesh, "tableau_faction_note_mesh_banner", "$g_notification_menu_var1", pos0),
       ],
     [
-      ("dplmc_nonaggression_offer_accept",[],"Accept",
+      ("dplmc_nonaggression_offer_accept",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 1)],"Accept",
        [
-         (call_script, "script_dplmc_start_nonaggression_between_kingdoms", "fac_player_supporters_faction", "$g_notification_menu_var1", 1),
+         (call_script, "script_dplmc_start_nonaggression_between_kingdoms", "$players_kingdom", "$g_notification_menu_var1", 1),
          (change_screen_return),
         ]),
-      ("dplmc_nonaggression_offer_reject",[],"Reject",
+      ("dplmc_nonaggression_offer_reject",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 1)],"Reject",
        [
          (call_script, "script_change_player_relation_with_faction", "$g_notification_menu_var1", -2),
          (change_screen_return),
@@ -23362,9 +23874,9 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "none",
     [(set_game_menu_tableau_mesh, "tableau_faction_note_mesh_banner", "$g_notification_menu_var1", pos0),],
     [
-      ("dplmc_demand_4000",[(gt, "$g_player_chamberlain", 0),],"Demand 4000 siliquae",
+      ("dplmc_demand_4000",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0), (gt, "$g_player_chamberlain", 0),],"Demand 4000 siliquae",
       [
-        (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "fac_player_supporters_faction", -1),
+        (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "$players_kingdom", -1),
         (assign, ":goodwill", reg0),
         (store_random_in_range, ":random", 0, 4),
 
@@ -23372,15 +23884,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (try_begin),
           (le, ":random", ":goodwill"),
           (call_script, "script_dplmc_pay_into_treasury", 4000),
-          (call_script, "script_diplomacy_start_peace_between_kingdoms", "$g_notification_menu_var1", "fac_player_supporters_faction", 1),
+          (call_script, "script_diplomacy_start_peace_between_kingdoms", "$g_notification_menu_var1", "$players_kingdom", 1),
           (change_screen_return),
         (else_try),
           (jump_to_menu,"mnu_dplmc_deny_terms"),
         (try_end),
       ]),
-      ("dplmc_demand_8000",[(gt, "$g_player_chamberlain", 0),],"Demand 8000 siliquae",
+      ("dplmc_demand_8000",[(call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0), (gt, "$g_player_chamberlain", 0),],"Demand 8000 siliquae",
        [
-         (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "fac_player_supporters_faction", -1),
+         (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "$players_kingdom", -1),
          (assign, ":goodwill", reg0),
          (val_mul, ":goodwill", 2),
 				 (store_random_in_range, ":random", 0, 10),
@@ -23389,33 +23901,28 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 				 (try_begin),
 				   (le, ":random", ":goodwill"),
            (call_script, "script_dplmc_pay_into_treasury", 8000),
-           (call_script, "script_diplomacy_start_peace_between_kingdoms", "$g_notification_menu_var1", "fac_player_supporters_faction", 1),
+           (call_script, "script_diplomacy_start_peace_between_kingdoms", "$g_notification_menu_var1", "$players_kingdom", 1),
            (change_screen_return),
          (else_try),
              (jump_to_menu,"mnu_dplmc_deny_terms"),
          (try_end),
        ]),
       ("dplmc_demand_castle",[
+        (call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0),
         (assign, ":distance", 100),
         (assign, "$demanded_castle", -1),
         ##diplomacy start+ Handle player is co-ruler of NPC kingdom
-        (assign, ":alt_faction", "fac_player_supporters_faction"),
-        (try_begin),
-            (is_between, "$players_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
-            (call_script, "script_dplmc_get_troop_standing_in_faction", "trp_player", "$players_kingdom"),
-            (ge, reg0, DPLMC_FACTION_STANDING_LEADER_SPOUSE),
-            (assign, ":alt_faction", "$players_kingdom"),
-        (try_end),
         ##diplomacy end+
         (try_for_range, ":castle", castles_begin, castles_end),
+          (party_is_active, ":castle"),
           (store_faction_of_party, ":castle_faction", ":castle"),
           (eq, ":castle_faction", "$g_notification_menu_var1"),
           (try_for_range, ":center", centers_begin, centers_end),
+            (party_is_active, ":center"),
             (store_faction_of_party, ":center_faction", ":center"),
             ##diplomacy start+
-            (this_or_next|eq, ":alt_faction", ":center_faction"),
             ##diplomacy end+
-            (eq, ":center_faction", "fac_player_supporters_faction"),
+            (eq, ":center_faction", "$players_kingdom"),
             (store_distance_to_party_from_party, ":tmp_distance", ":center", ":castle"),
 
             (lt, ":tmp_distance", ":distance"),
@@ -23427,7 +23934,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (is_between, "$demanded_castle", castles_begin,castles_end),
       ],"Demand {s2}.",
        [
-        (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "fac_player_supporters_faction", -1),
+        (call_script, "script_npc_decision_checklist_peace_or_war", "$g_notification_menu_var1", "$players_kingdom", -1),
         (assign, ":goodwill", reg0),
         (val_mul, ":goodwill", 2),
         (store_random_in_range, ":random", 0, 12),
@@ -23461,17 +23968,10 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 			 (eq, ":did_veto", 0),
 		  ##Handle player is co-ruler of NPC kingdom
           ##OLD:
-          #(call_script, "script_give_center_to_faction", "$demanded_castle", "fac_player_supporters_faction"),
-          #(call_script, "script_diplomacy_start_peace_between_kingdoms", "$g_notification_menu_var1", "fac_player_supporters_faction", 1),
+          #(call_script, "script_give_center_to_faction", "$demanded_castle", "$players_kingdom"),
+          #(call_script, "script_diplomacy_start_peace_between_kingdoms", "$g_notification_menu_var1", "$players_kingdom", 1),
 		  ##NEW:
-		  (assign, ":player_kingdom", "fac_player_supporters_faction"),
-		  (try_begin),
-		        (neg|faction_slot_eq, "fac_player_supporters_faction", slot_faction_state, sfs_active),
-				(is_between, "$players_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
-				(call_script, "script_dplmc_get_troop_standing_in_faction", "trp_player", "$players_kingdom"),
-				(ge, reg0, DPLMC_FACTION_STANDING_LEADER_SPOUSE),
-				(assign, ":player_kingdom", "$players_kingdom"),
-		  (try_end),
+		  (assign, ":player_kingdom", "$players_kingdom"),
 		  (call_script, "script_give_center_to_faction", "$demanded_castle", ":player_kingdom"),
           (call_script, "script_diplomacy_start_peace_between_kingdoms", "$g_notification_menu_var1", ":player_kingdom", 1),
 		  ##diplomacy end+
@@ -26236,6 +26736,13 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (str_store_string, s52, "@You are friendly towards the {s51}."),
     (try_end),
 
+    (str_store_string, s59, "@Offer a sacrifice (+1 piety, +1 religious relation, 1 hour)."),
+    (try_begin),
+      (eq, "$g_encountered_party", "p_religious_site_21"),
+      (str_store_string, s52, "@{s52}^At Mamre, north of Hebron, Abraham received three divine messengers who announced the birth of Isaac, as told in Genesis 18:1-15. The oak is remembered as a place of hospitality and divine promise."),
+      (str_store_string, s59, "@Offer prayers (+1 piety, +1 religious relation, 1 hour)."),
+    (try_end),
+
     # Religious services: display the institution's actual denomination and global eligibility.
     (troop_get_slot, ":worship_faith", "trp_player", slot_troop_religion),
     (faction_get_slot, ":site_faith", ":fac", slot_faction_religion),
@@ -26476,7 +26983,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (ge, ":religious_relation", 0),
         (store_current_hours, ":service_now"),
         (ge, ":service_now", "$g_457_prayer_ready_hour"),
-        ],"Offer a sacrifice (+1 piety, +1 religious relation, 1 hour).",
+        ],"{s59}",
     [
       (store_current_hours, ":service_now"),
       (store_add, "$g_457_prayer_ready_hour", ":service_now", 72),
@@ -27167,11 +27674,14 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "Your quick action and strong arm have successfully defeated the zealots. " +
     "Surely, anyone with a mind to harass Proclus you will think better of it after this.",
     "none",
-    [],
+    [(try_begin),
+       (check_quest_active, "qst_roman_pagan_quest"),
+       (quest_slot_eq, "qst_roman_pagan_quest", slot_quest_current_state, 3),
+       (quest_set_slot, "qst_roman_pagan_quest", slot_quest_current_state, 4),
+     (try_end)],
     [
       ("continue", [], "Continue...",
-        [(quest_set_slot,"qst_roman_pagan_quest", slot_quest_current_state, 4), #quest state moved forwards to advance the quest
-          (modify_visitors_at_site,"scn_roman_villa"),
+        [(modify_visitors_at_site,"scn_roman_villa"),
           (reset_visitors),
           (assign, "$g_mt_mode", tcm_default),
           (set_jump_entry, 1),
@@ -29137,6 +29647,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
   ]),
 
   ("attack_town",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+
     (neg|faction_slot_eq, "$g_encountered_party_faction", slot_faction_player_tributary, 1),
     (assign, reg50, 0),
     (try_begin),
@@ -29174,6 +29686,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (str_store_string, s11, "@{s11}. (you are wounded)"),
     (try_end),
   ],"Attack the {s11}.",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+
     (try_begin), #madsci if this is a moving camp it will stop when attacked
       (party_get_icon, ":icon", "$g_encountered_party"),
       (eq, ":icon", "icon_steppe_lord"), #the camp is on the move
@@ -29220,7 +29734,9 @@ goods, and books will never be sold. ^^You can change some settings here freely.
   ]),
 
 
-  ("recruit_minor_town",[(is_between, "$g_encountered_party",minor_towns_begin, minor_towns_end),
+  ("recruit_minor_town",[
+        (call_script, "script_cf_457_player_can_recruit"),
+(is_between, "$g_encountered_party",minor_towns_begin, minor_towns_end),
     (store_faction_of_party, ":encountered_faction", "$g_encountered_party"),
     (store_relation, ":faction_relation", ":encountered_faction", "fac_player_supporters_faction"),
     (this_or_next|ge, ":faction_relation", 30),
@@ -29228,8 +29744,11 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     ]
     ,"Recruit Volunteers.",
     [
+        (call_script, "script_cf_457_player_can_recruit"),
+
       (assign, "$temp_troop", -1),
-      (assign, reg43, 1),
+      (assign, "$g_457_barracks_quantity", 0),
+      (assign, reg43, 0),
       (assign, "$temp4", 1),
       (start_presentation, "prsnt_barracks"),
     ]),
@@ -29421,6 +29940,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
     ("castle_wait",
     [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
       (ge, "$g_encountered_party_relation", 0),
       (assign, ":can_rest", 1),
       (str_clear, s1),
@@ -29444,6 +29965,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     ],
     "Wait here for some time{s1}.",
     [
+        (call_script, "script_cf_457_player_can_act_independently"),
+
       (assign, "$auto_enter_town", "$current_town"),
       (assign, "$g_town_visit_after_rest", 1),
       (assign, "$g_last_rest_center", "$current_town"),
@@ -29452,8 +29975,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (change_screen_return),
     ]),
 
-      ("leave",[],"Leave.",[(change_screen_map),]),
+      ("leave",[
+        (call_script, "script_cf_457_player_can_act_independently"),
+],"Leave.",[(change_screen_map),]),
+    
+    ("457_service_return_company", [(eq, "$freelancer_state", 1)], "Return to your company.", [
+      (assign, "$auto_enter_town", -1), (assign, "$g_last_rest_center", -1), (assign, "$g_town_visit_after_rest", 0),
+      (leave_encounter), (jump_to_menu, "mnu_world_map_soldier"),
     ]),
+]),
 
 
   ( "attack_minor_town",menu_text_color(0xFF000000)|mnf_disable_all_keys,
@@ -32735,13 +33265,28 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 #+freelancer start
 #menu_world_map_soldier
     ("world_map_soldier",0,
-    "You are in the service of {s6}.",
+    "You are in the service of {s6}.{s49}",
     "none",
     [
    #(set_background_mesh, "mesh_pic_soldier_world_map"), #madsci this blocks text
-   (troop_get_slot, "$enlisted_party", "$enlisted_lord", slot_troop_leaded_party), #CABA - to refresh it? maybe not necessessary
-   (str_store_troop_name, s6, "$enlisted_lord"),
+   (str_clear, s49),
+   (try_begin),
+     (gt, "$g_457_freelance_kind", 0),
+     (str_store_string, s6, "@a travelling company"),
+     (try_begin),
+       (call_script, "script_cf_457_freelance_live_party"),
+       (str_store_party_name, s6, "$enlisted_party"),
+       (call_script, "script_457_road_standing", 0),
+     (try_end),
+   (else_try),
+     (gt, "$enlisted_lord", 0),
+     (str_store_troop_name, s6, "$enlisted_lord"),
+   (else_try),
+     (str_store_string, s6, "@your former commander"),
+   (try_end),
         (try_begin),
+          (eq, "$g_457_freelance_kind", freelance_457_lord),
+          (gt, "$enlisted_lord", 0),
           (set_fixed_point_multiplier, 100),
           (position_set_x, pos0, 70),
           (position_set_y, pos0, 5),
@@ -32751,14 +33296,18 @@ goods, and books will never be sold. ^^You can change some settings here freely.
   ],
   [
     ("join_commander_battle",[
-	(gt, "$enlisted_party", 0),
-	(party_is_active, "$enlisted_party"),
-      (party_get_battle_opponent, ":commander_opponent", "$enlisted_party"),
-      (gt, ":commander_opponent", 0),
+        (neg|troop_is_wounded, "trp_player"),
+        (eq, "$g_457_siege_auto_mode", 0),
+	(call_script, "script_cf_457_service_in_battle"),
     ],"Follow the commander into battle.",[
+        (eq, "$g_457_siege_auto_mode", 0),
+        (neg|troop_is_wounded, "trp_player"),
+        (call_script, "script_cf_457_service_in_battle"),
+
         (party_set_slot, "p_freelancer_party_backup", slot_party_last_in_combat, 1), #needed to catch post-battle and detach any attached parties
 
       (try_begin),
+        (eq, "$g_457_freelance_kind", freelance_457_lord),
         (neg|troop_is_guarantee_horse, "$player_cur_troop"),
         (troop_get_inventory_slot, ":horse", "trp_player", ek_horse),
         (gt, ":horse", 0),
@@ -32768,115 +33317,128 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (troop_set_inventory_slot, "trp_player", ek_horse, -1),
         (set_show_messages, 1),
       (try_end),
-      (start_encounter, "$enlisted_party"),
+      (call_script, "script_cf_457_service_in_battle"),
+      (start_encounter, reg0),
       (change_screen_map),
     ]),
 
-        ("enter_town",[
-	(gt, "$enlisted_party", 0),
-	(party_is_active, "$enlisted_party"),
-      (party_get_attached_to, reg5, "$enlisted_party"),
-      (gt, reg5, 0),
-      (this_or_next|party_slot_eq, reg5, slot_party_type, spt_town),
-      (party_slot_eq, reg5, slot_party_type, spt_castle),
-    ] ,"Enter stationed town.",
-        [(start_encounter, reg5),(change_screen_map),]),
+        ("enter_town", [
+        (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+        (party_get_attached_to, ":center", "$enlisted_party"),
+        (call_script, "script_cf_457_service_can_visit_center", ":center"),
+      ], "Visit the settlement where your company is stationed.", [
+        (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+        (party_get_attached_to, ":center", "$enlisted_party"),
+        (call_script, "script_cf_457_service_can_visit_center", ":center"),
+        (start_encounter, ":center"), (change_screen_map),
+      ]),
 
     ("commander",[
 	(gt, "$enlisted_party", 0),
 	(party_is_active, "$enlisted_party"),
-	(party_get_battle_opponent, ":commander_opponent", "$enlisted_party"),
-	(lt, ":commander_opponent", 0),],
-       "Request audience with your commander.",
-        [(jump_to_menu, "mnu_commander_aud"),]),
+	(call_script, "script_cf_457_service_at_peace"),
+        (str_store_string, s24, "@Request an audience with your commanding officer."),
+        (try_begin), (eq, "$g_457_freelance_kind", freelance_457_caravan), (str_store_string, s24, "@Speak with the caravan master."),
+        (else_try), (eq, "$g_457_freelance_kind", freelance_457_bandit), (str_store_string, s24, "@Speak with the band's leader."),
+        (else_try), (eq, "$g_457_freelance_kind", freelance_457_pirate), (str_store_string, s24, "@Speak with the captain."),
+        (else_try), (eq, "$g_457_freelance_kind", freelance_457_rebel), (str_store_string, s24, "@Speak with the leader of the uprising."),
+        (else_try), (eq, "$g_457_freelance_kind", freelance_457_warband), (str_store_string, s24, "@Speak with your warband's leader."),
+        (else_try), (eq, "$g_457_freelance_kind", freelance_457_hunter), (str_store_string, s24, "@Speak with the leader of the hunting party."),
+        (else_try), (eq, "$g_457_freelance_kind", freelance_457_rural), (str_store_string, s24, "@Speak with your employer."),
+        (else_try), (eq, "$g_457_freelance_kind", freelance_457_navy), (str_store_string, s24, "@Speak with your captain."),
+        (try_end),],
+       "{s24}",
+        [
+        (call_script, "script_cf_457_service_at_peace"),
+(assign, "$g_leave_encounter", -1), 
+(jump_to_menu, "mnu_commander_aud"),]),
 
-    ("revolt",[
+    ("trade",[
+    (neq, "$g_457_freelance_kind", freelance_457_lord),
 	(gt, "$enlisted_party", 0),
 	(party_is_active, "$enlisted_party"),
+	(call_script, "script_party_count_fit_regulars", "$enlisted_party"),
+	(gt, reg0, 0),
+],"Barter with your comrades.",
+        [
+              (play_sound, "snd_distant_blacksmith"),
+              (troop_set_slot, "trp_generic_party_trader", slot_troop_met, 1),
+              (change_screen_trade, "trp_generic_party_trader"),
+]),
+
+    ("revolt",[
+    (eq, "$g_457_freelance_kind", freelance_457_lord),
+	(gt, "$enlisted_party", 0),
+	(party_is_active, "$enlisted_party"),
+        (call_script, "script_cf_457_service_at_peace"),
 	(neg|party_slot_eq, "$enlisted_party", slot_party_on_water, 1), #madsci not if in water
 	(party_get_attached_to, reg0, "$enlisted_party"),
         (lt, reg0, 0)],"Revolt against the commander!",
-        [(jump_to_menu, "mnu_ask_revolt"),]),
+        [
+        (call_script, "script_cf_457_service_at_peace"),
+(jump_to_menu, "mnu_ask_revolt"),]),
 
     ("revolt_disabled",[
+    (eq, "$g_457_freelance_kind", freelance_457_lord),
 	(gt, "$enlisted_party", 0),
 	(party_is_active, "$enlisted_party"),
+        (call_script, "script_cf_457_service_at_peace"),
 	(party_get_attached_to, reg0, "$enlisted_party"),
 	(this_or_next|party_slot_eq, "$enlisted_party", slot_party_on_water, 1), #madsci not if in water
     	(gt, reg0, 0),
     	(disable_menu_option)],"You cannot revolt now. Bide your time.", []),
 
     ("desert",[
+    (eq, "$g_457_freelance_kind", freelance_457_lord),
 	(gt, "$enlisted_party", 0),
 	(party_is_active, "$enlisted_party"),
+        (call_script, "script_cf_457_service_at_peace"),
 	(neg|party_slot_eq, "$enlisted_party", slot_party_on_water, 1), #madsci not if in water
 ],"Desert the army. (keep equipment but lose relations)",
-        [(jump_to_menu, "mnu_ask_desert"),]),
+        [
+        (call_script, "script_cf_457_service_at_peace"),
+(jump_to_menu, "mnu_ask_desert"),]),
 
-	  ("regiment_destroyed", [
-			(this_or_next|le, "$enlisted_party", 0),
-			(neg|party_is_active, "$enlisted_party"),
-			(str_store_troop_name, s4, "$enlisted_lord"),
-	], "{s4}'s party has been destroyed.",
-	   [
-	        (call_script, "script_freelancer_event_player_captured"),
-			(try_begin),
-			(gt, "$g_enemy_party", 0),
-			(party_is_active,"$g_enemy_party"),
-	       	 	(assign, "$g_encountered_party", "$g_enemy_party"),
-			(else_try),
-			(call_script, "script_get_closest_hostile_party", "p_main_party"),
-			(gt, reg0, 0),
-			(assign, "$g_encountered_party", reg0),
-			(else_try),
-			(store_random_in_range, "$g_encountered_party", towns_begin, towns_end),
-			(try_end),
-	        (jump_to_menu, "mnu_captivity_start_wilderness"),
-		]),
+    ("regiment_destroyed", [
+      (this_or_next|le, "$enlisted_party", 0), (neg|party_is_active, "$enlisted_party"),
+    ], "Your company is no longer in the field.", [
+      (call_script, "script_457_freelance_lost_party"),
+      (try_begin),
+        (eq, reg0, 0), (change_screen_map),
+      (try_end),
+    ]),
 
     ("report",[
+    (eq, "$g_457_freelance_kind", freelance_457_lord),
 	(gt, "$enlisted_party", 0),
 	(party_is_active, "$enlisted_party"),
+        (call_script, "script_cf_457_service_at_peace"),
 ],"Commander's Report",
-    [(start_presentation, "prsnt_taragoth_lords_report"),]),
+    [
+        (call_script, "script_cf_457_service_at_peace"),
+(start_presentation, "prsnt_taragoth_lords_report"),]),
 
-    ("return_to_duty",[
-			(gt, "$enlisted_party", 0),
-			(party_is_active, "$enlisted_party"),
-			(party_get_battle_opponent, ":commander_opponent", "$enlisted_party"),
-			(assign, ":opp", 0),
-				(try_begin),
-				(gt, ":commander_opponent", 0),
-				(store_faction_of_party, ":opp_faction", ":commander_opponent"),
-				(store_faction_of_party, ":en_faction", "$enlisted_party"),
-				(eq, ":opp_faction", ":en_faction"),
-				(assign, ":opp", 1),
-				(try_end),
-			(this_or_next|eq, ":opp", 1),
-			(this_or_next|lt, ":commander_opponent", 0),
-		        (troop_is_wounded, "trp_player"),
-    ],"Return to duty.",
-        [
-(try_begin),
-(party_get_battle_opponent, ":commander_opponent", "$enlisted_party"),
-(gt, ":commander_opponent", 0),
-(store_faction_of_party, ":opp_faction", ":commander_opponent"),
-(store_faction_of_party, ":en_faction", "$enlisted_party"),
-(eq, ":opp_faction", ":en_faction"),
-(party_leave_cur_battle, "$enlisted_party"), #madsci bugfix
-	(try_begin),
-	(party_get_attached_to, ":player_town", "$enlisted_party"),
-	(gt, ":player_town", 0),
-	(is_between, ":player_town", walled_centers_begin, walled_centers_end),
-	(party_detach, "$enlisted_party"),
-	(call_script, "script_party_set_ai_state", "$enlisted_party",  spai_patrolling_around_center, ":player_town"),
-	(try_end),
-(try_end),
-(change_screen_map),
-(assign, "$g_infinite_camping", 1),
-(rest_for_hours_interactive, 24 * 365, 5, 1),
-    ]),
-    ]),
+    ("457_service_wait_wounded", [
+        (call_script, "script_cf_457_service_in_battle"),
+        (troop_is_wounded, "trp_player"),
+      ], "You are too wounded to fight. Stay with your company and await the outcome.", [
+        (call_script, "script_cf_457_service_in_battle"), (troop_is_wounded, "trp_player"),
+        (change_screen_map), (assign, "$g_infinite_camping", 1),
+        (rest_for_hours_interactive, 24 * 365, 5, 1),
+      ]),
+    ("return_to_duty", [
+        (call_script, "script_cf_457_service_at_peace"),
+      ], "Return to duty.", [
+        (call_script, "script_cf_457_service_at_peace"),
+        (change_screen_map), (assign, "$g_infinite_camping", 1),
+        (rest_for_hours_interactive, 24 * 365, 5, 1),
+      ]),
+    
+    ("457_service_continue_withdrawal", [(eq, "$freelancer_state", 1), (eq, "$g_457_siege_auto_mode", 2)],
+      "Remain with your company while the assault is resolved.", [
+        (change_screen_map), (assign, "$g_infinite_camping", 1), (rest_for_hours_interactive, 24 * 365, 5, 1),
+      ]),
+]),
 
  ("fruhling",menu_text_color(0xFF000000)|mnf_disable_all_keys,
     "The snow is melting, the flowers prosper, it is spring",
@@ -32915,31 +33477,80 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 #menu_aud_with_commander
   (
     "commander_aud",0,
-    "Your request for a meeting is relayed to your commander's camp, and finally {s6} appears from his tent to speak with you.",
+    "{s6}",
     "none",
-    [(set_background_mesh, "mesh_pic_soldier_world_map"),(str_store_troop_name, s6, "$enlisted_lord")],
+    [(set_background_mesh, "mesh_pic_soldier_world_map"),
+(try_begin),
+(eq, "$g_leave_encounter", 1),
+(assign, "$g_leave_encounter", -1),
+(assign, "$g_encountered_party", -1),
+(jump_to_menu, "mnu_auto_return_to_map"),
+(try_end),
+      (try_begin),
+        (gt, "$g_457_freelance_kind", 0),
+        (str_store_string, s6, "@You make your way to the head of the company to speak to its leader."),
+      (else_try),
+        (gt, "$enlisted_lord", 0),
+        (troop_get_slot, ":lord_party", "$enlisted_lord", slot_troop_leaded_party),
+        (gt, ":lord_party", 0),
+	(party_is_active, ":lord_party"), #madsci
+	(party_get_attached_to, ":attached_to_party", ":lord_party"),
+        (is_between, ":attached_to_party", walled_centers_begin, walled_centers_end),
+        (str_store_troop_name, s7, "$enlisted_lord"),
+        (str_store_string, s6, "@Your request for a meeting is relayed to your commander's quarters, and finally {s7} appears from his quarters to speak with you."),
+      (else_try),
+        (gt, "$enlisted_lord", 0),
+        (str_store_troop_name, s7, "$enlisted_lord"),
+        (str_store_string, s6, "@Your request for a meeting is relayed to your commander's camp, and finally {s7} appears from his tent to speak with you."),
+      (else_try),
+        (str_store_string, s6, "@Your commander is no longer available."),
+      (try_end),
+      # Keep the audience menu open so the player can actually begin the meeting.
+],
     [
-      ("continue",[],
+      ("continue",[
+        (call_script, "script_cf_457_service_at_peace"),
+],
        "Continue...",
        [
+        (call_script, "script_cf_457_service_at_peace"),
+        (assign, "$g_leave_encounter", 0),
+
     (try_begin),
+      (call_script, "script_cf_457_freelance_live_party"),
+      (assign, "$g_encountered_party", "$enlisted_party"),
+      (assign, "$g_encountered_party_2", -1),
+      (store_faction_of_party, "$g_encountered_party_faction", "$enlisted_party"),
+      (store_relation, "$g_encountered_party_relation", "$g_encountered_party_faction", "fac_player_faction"),
+      (party_get_slot, "$g_encountered_party_type", "$enlisted_party", slot_party_type),
+      (party_get_template_id, "$g_encountered_party_template", "$enlisted_party"),
+      (assign, "$talk_context", tc_party_encounter),
+      (call_script, "script_setup_party_meeting", "$enlisted_party"),
+    (else_try),
+      (eq, "$g_457_freelance_kind", freelance_457_lord),
+      (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
       (party_get_attached_to, reg0, "$enlisted_party"),
         (lt, reg0, 0),
       (start_encounter, "$enlisted_party"),
       (change_screen_map),
     (else_try),
+      (eq, "$g_457_freelance_kind", freelance_457_lord),
+      (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
       #Fake that it is a party encounter when enlisted party in a town (lines taken from script_game_event_party_encounter)
       (assign, "$g_encountered_party", "$enlisted_party"),
+      (assign, "$g_encountered_party_2", -1),
       (store_faction_of_party, "$g_encountered_party_faction","$g_encountered_party"),
       (store_relation, "$g_encountered_party_relation", "$g_encountered_party_faction", "fac_player_faction"),
       (party_get_slot, "$g_encountered_party_type", "$g_encountered_party", slot_party_type),
       (party_get_template_id,"$g_encountered_party_template","$g_encountered_party"),
       (assign, "$talk_context", tc_party_encounter),
       (call_script, "script_setup_party_meeting", "$g_encountered_party"),
+    (else_try),
+      (change_screen_map),
     (try_end),
         ]),
     ("reject_talk_lord",[],"No, nevermind.",
-        [(change_screen_map),]),
+        [(jump_to_menu, "mnu_world_map_soldier"),]),
     ]
   ),
 
@@ -32948,11 +33559,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "Are you sure you want to revolt?",
     "none",
     [(set_background_mesh, "mesh_pic_soldier_rebel"),(str_store_troop_name, s6, "$enlisted_lord")],[
-    ("confirm_revolt",[],"Yes, {s6} will be the death of us all, it is time to act!",
-        [(jump_to_menu, "mnu_revolt"),]),
+    ("confirm_revolt",[
+        (call_script, "script_cf_457_service_at_peace"),
+],"Yes, {s6} will be the death of us all, it is time to act!",
+        [
+        (call_script, "script_cf_457_service_at_peace"),
+(jump_to_menu, "mnu_revolt"),]),
 
     ("reject_revolt",[],"No, I am loyal to {s6}.",
-        [(change_screen_return),]),
+        [(jump_to_menu, "mnu_world_map_soldier"),]),
     ]),
 
     #menu_revolt
@@ -33000,11 +33615,15 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     "Do you want to desert?",
     "none",
     [(set_background_mesh, "mesh_pic_soldier_desert"),],[
-        ("confirm_desert",[],"Yes, this is pointless.",
-        [(jump_to_menu, "mnu_desert"),]),
+        ("confirm_desert",[
+        (call_script, "script_cf_457_service_at_peace"),
+],"Yes, this is pointless.",
+        [
+        (call_script, "script_cf_457_service_at_peace"),
+(jump_to_menu, "mnu_desert"),]),
 
         ("reject_desert",[],"No, I am loyal to my commander.",
-        [(change_screen_return),]),
+        [(jump_to_menu, "mnu_world_map_soldier"),]),
     ]),
 
     #menu_desert
@@ -36785,16 +37404,41 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     ),
 
 ("barbarian_attacks",mnf_disable_all_keys|mnf_scale_picture,
-    "Trouble in the West! ^^The empire trembles on the edge of chaos. {s11} feels the weight of history on his shoulders, as centuries of Roman authority falter before the relentless tide of barbarian ambition.",
+    "Trouble in the West! ^^The empire trembles on the edge of chaos. {s11} feels the weight of history on his shoulders, as centuries of Roman authority falter before the relentless tide of barbarian ambition. ^^{s14}",
     "none",
     [
 (set_fixed_point_multiplier, 100),
 (position_set_x, pos0, 70),
 (position_set_y, pos0, 5),
 (position_set_z, pos0, 75),
+(str_store_string, s14, "@Reports of fresh hostilities have reached the imperial court."),
+(try_begin),
+  (is_between, "$g_notification_menu_var1", "fac_kingdom_3", "fac_rebel_kingdom_1"),
+  (is_between, "$g_notification_menu_var2", "fac_kingdom_3", "fac_rebel_kingdom_1"),
+  (neq, "$g_notification_menu_var1", "$g_notification_menu_var2"),
+  (call_script, "script_457_diplo_war_narrative", "$g_notification_menu_var1", "fac_kingdom_1"),
+  (str_store_string_reg, s54, s57),
+  (call_script, "script_457_diplo_war_narrative", "$g_notification_menu_var2", "fac_kingdom_1"),
+  (str_store_string_reg, s55, s57),
+  (str_store_faction_name_link, s12, "$g_notification_menu_var1"),
+  (str_store_faction_name_link, s13, "$g_notification_menu_var2"),
+  (str_store_string, s14, "@{s12} and {s13} have plotted to declare war and the imperial armies cannot concentrate against a single foe. Provinces in different quarters of the realm are desperate for protection.^^Word from {s12} is that {s54}^^Meanwhile rumour from {s13} has it that {s55}"),
+(else_try),
+  # Compatibility with a Dev 137 single-war event already in the notification queue.
+  (is_between, "$g_notification_menu_var1", npc_kingdoms_begin, npc_kingdoms_end),
+  (eq, "$g_notification_menu_var2", "fac_kingdom_1"),
+  (str_store_faction_name_link, s12, "$g_notification_menu_var1"),
+  (str_store_string, s14, "@Word reaches the imperial court that {s12} has declared war on the Western Roman Empire."),
+(try_end),
 (faction_get_slot, ":faction_1_leader", "fac_kingdom_1", slot_faction_leader),
-(set_game_menu_tableau_mesh, "tableau_troop_note_mesh", ":faction_1_leader", pos0),
+(try_begin),
+  (this_or_next|eq, ":faction_1_leader", "trp_player"),
+  (is_between, ":faction_1_leader", heroes_begin, heroes_end),
+  (set_game_menu_tableau_mesh, "tableau_troop_note_mesh", ":faction_1_leader", pos0),
 (str_store_troop_name_link, s11, ":faction_1_leader"),
+	(else_try),
+(str_store_string, s11, "@The emperor"),
+(try_end),
 ],
     [
       ("continue",[],"Continue...",[
@@ -36804,16 +37448,41 @@ goods, and books will never be sold. ^^You can change some settings here freely.
   ),
 
 ("barbarian_attacks_ere",mnf_disable_all_keys|mnf_scale_picture,
-    "Trouble in the East! ^^As {s11} consolidates his rule, whispers of instability spread beyond the Empire's borders and its enemies grow bold. Sensing weakness, they seize the moment, launching their own offensives in hopes of gaining land, tribute, or glory. Pressure mounts along the frontiers as the Empire is forced to respond on multiple fronts, proving whether Leo's rule can withstand a sudden surge of external threats.",
+    "Trouble in the East! ^^As {s11} consolidates his rule, whispers of instability spread beyond the Empire's borders and its enemies grow bold. Sensing weakness, they seize the moment, launching their own offensives in hopes of gaining land, tribute, or glory. Pressure mounts along the frontiers as the Empire is forced to respond on multiple fronts, proving whether the Emperor's rule can withstand a sudden surge of external threats. ^^{s14}",
     "none",
     [
 (set_fixed_point_multiplier, 100),
 (position_set_x, pos0, 70),
 (position_set_y, pos0, 5),
 (position_set_z, pos0, 75),
+(str_store_string, s14, "@Reports of fresh hostilities have reached the imperial court."),
+(try_begin),
+  (is_between, "$g_notification_menu_var1", "fac_kingdom_3", "fac_rebel_kingdom_1"),
+  (is_between, "$g_notification_menu_var2", "fac_kingdom_3", "fac_rebel_kingdom_1"),
+  (neq, "$g_notification_menu_var1", "$g_notification_menu_var2"),
+  (call_script, "script_457_diplo_war_narrative", "$g_notification_menu_var1", "fac_kingdom_2"),
+  (str_store_string_reg, s54, s57),
+  (call_script, "script_457_diplo_war_narrative", "$g_notification_menu_var2", "fac_kingdom_2"),
+  (str_store_string_reg, s55, s57),
+  (str_store_faction_name_link, s12, "$g_notification_menu_var1"),
+  (str_store_faction_name_link, s13, "$g_notification_menu_var2"),
+  (str_store_string, s14, "@{s12} and {s13} have plotted to declare war and the imperial armies cannot concentrate against a single foe. Provinces in different quarters of the realm are desperate for protection.^^Word from {s12} is that {s54}^^Meanwhile rumour from {s13} has it that {s55}"),
+(else_try),
+  # Compatibility with a Dev 137 single-war event already in the notification queue.
+  (is_between, "$g_notification_menu_var1", npc_kingdoms_begin, npc_kingdoms_end),
+  (eq, "$g_notification_menu_var2", "fac_kingdom_2"),
+  (str_store_faction_name_link, s12, "$g_notification_menu_var1"),
+  (str_store_string, s14, "@Word reaches the imperial court that {s12} has declared war on the Eastern Roman Empire."),
+(try_end),
 (faction_get_slot, ":faction_1_leader", "fac_kingdom_2", slot_faction_leader),
-(set_game_menu_tableau_mesh, "tableau_troop_note_mesh", ":faction_1_leader", pos0),
+(try_begin),
+  (this_or_next|eq, ":faction_1_leader", "trp_player"),
+  (is_between, ":faction_1_leader", heroes_begin, heroes_end),
+  (set_game_menu_tableau_mesh, "tableau_troop_note_mesh", ":faction_1_leader", pos0),
 (str_store_troop_name_link, s11, ":faction_1_leader"),
+	(else_try),
+(str_store_string, s11, "@The emperor"),
+(try_end),
 ],
     [
       ("continue",[],"Continue...",[
@@ -37442,6 +38111,574 @@ goods, and books will never be sold. ^^You can change some settings here freely.
          (jump_to_menu, "mnu_auto_return_to_map")]),
     ]),
 
+
+  # Dev 120 narrative campaign events. Numeric payloads are reconstructed on display.
+  ("457_campaign_event", 0, "{s20}", "none", [
+    (str_store_string, s20, "@News reaches your company."),
+    (try_begin),
+      (eq, "$g_notification_menu_var1", 1),
+      (str_store_string, s20, "@Your faith...^^Your dedication to God has increased some of your attributes!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 2),
+      (str_store_string, s20, "@Your faith...^^Your dedication to the Germanic gods has increased some of your attributes!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 3),
+      (str_store_string, s20, "@Your faith...^^Your dedication to the Celtic gods has increased some of your attributes!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 4),
+      (str_store_string, s20, "@Your faith...^^Your dedication to the skyfather has increased some of your attributes!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 5),
+      (str_store_string, s20, "@Your faith...^^Your dedication to God has increased some of your attributes!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 6),
+      (str_store_string, s20, "@Your faith...^^Your dedication to Ahura Mazda has increased some of your attributes!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 7),
+      (str_store_string, s20, "@Your faith...^^Your dedication to the Roman gods has increased some of your attributes!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 8),
+      (str_store_string, s20, "@Your faith...^^Your dedication to the Aegyptian gods has increased some of your attributes!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 9),
+      (str_store_string, s20, "@While travelling...^^While travelling, you hear news that a man claiming to be Nero stormed the Domus Augusti in Rome, with a small group of supporters. During a scuffle with the Palatini, he was struck down and killed..."),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 10),
+      (str_store_string, s20, "@A messenger approaches your warband^^A messenger approaches your warband, bringing news of rebellion! A man claiming to be Nero has hired an army and marched on Rome!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 11),
+      (str_store_string, s20, "@A messenger approaches your warband^^A messenger approaches your warband, bringing news of rebellion! The former Magister Militum Per Gallias, Agrippinus has risen up after a failed capture by Majorian!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 12),
+      (str_store_string, s20, "@A messenger approaches your warband^^News spreads that Agrippinus has been found guilty of treason and was sentenced to death in Rome, however he was able to escape and now takes refuge in the church of St. Peter!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 13),
+      (str_store_string, s20, "@Roma invicta!^^You have conquered Gaul!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 14),
+      (str_store_string, s20, "@Roma invicta!^^You have conquered Hispania!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 15),
+      (str_store_string, s20, "@Roma invicta!^^You have conquered Africa!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 16),
+      (str_store_string, s20, "@Victory!^^You have conquered Britannia, the island is now united under your banner!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 17),
+      (str_store_string, s20, "@Victory!^^You have conquered the Suebi lands!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 18),
+      (str_store_string, s20, "@Victory!^^You have conquered the North of Gaul!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 19),
+      (str_store_string, s20, "@Victory!^^You have conquered the Ripuari lands!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 20),
+      (str_store_string, s20, "@Victory!^^You have conquered the Saxon lands!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 21),
+      (str_store_string, s20, "@Victory!^^You have conquered the Alamanni lands!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 22),
+      (str_store_string, s20, "@Victory!^^You have conquered Africa!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 23),
+      (str_store_string, s20, "@Victory!^^You have conquered Sicily!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 24),
+      (str_store_string, s20, "@A messenger approaches your warband^^A messenger approaches your warband, carrying the sword Wayland has forged for you..."),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 25),
+      (str_store_string, s20, "@Notice!^^The released prisoners scattered as soon as the battle finished. You will not be seeing them again."),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 26),
+      (str_store_string, s20, "@Notice!^^The released prisoners have remained loyal and will join your party."),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 27),
+      (eq, "$freelancer_state", 2),
+      (eq, "$g_notification_menu_var2", "$enlisted_lord"),
+      (str_store_string, s13, "@your commander"),
+      (try_begin),
+        (gt, "$g_notification_menu_var2", 0),
+        (str_store_troop_name, s13, "$g_notification_menu_var2"),
+      (try_end),
+      (str_store_string, s20, "@Notice!^^You have 5 days remaining in your leave from the party of {s13} before you will be declared a deserter."),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 28),
+      (eq, "$freelancer_state", 2),
+      (eq, "$g_notification_menu_var2", "$enlisted_lord"),
+      (str_store_string, s13, "@your commander"),
+      (try_begin),
+        (gt, "$g_notification_menu_var2", 0),
+        (str_store_troop_name, s13, "$g_notification_menu_var2"),
+      (try_end),
+      (str_store_string, s20, "@Warning!^^You must check in with your commander {s13} immediately or you will be declared a deserter!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 29),
+      (str_store_item_name, s1, "$g_notification_menu_var2"),
+      (str_clear, s2),
+      (try_begin),
+        (eq, "$g_notification_menu_var2", "itm_book_tactics"),
+        (str_store_string, s2, "@ Your tactics skill has increased by 1."),
+      (else_try),
+        (eq, "$g_notification_menu_var2", "itm_book_persuasion"),
+        (str_store_string, s2, "@ Your persuasion skill has increased by 1."),
+      (else_try),
+        (eq, "$g_notification_menu_var2", "itm_book_leadership"),
+        (str_store_string, s2, "@ Your leadership skill has increased by 1."),
+      (else_try),
+        (eq, "$g_notification_menu_var2", "itm_book_intelligence"),
+        (str_store_string, s2, "@ Your intelligence has increased by 1."),
+      (else_try),
+        (eq, "$g_notification_menu_var2", "itm_book_trade"),
+        (str_store_string, s2, "@ Your trade skill has increased by 1."),
+      (else_try),
+        (eq, "$g_notification_menu_var2", "itm_book_weapon_mastery"),
+        (str_store_string, s2, "@ Your weapon master skill has increased by 1."),
+      (else_try),
+        (eq, "$g_notification_menu_var2", "itm_book_engineering"),
+        (str_store_string, s2, "@ Your engineer skill has increased by 1."),
+      (else_try),
+        (eq, "$g_notification_menu_var2", "itm_book_proclus_1"),
+        (str_store_string, s2, "@ Your intelligence has increased by 2."),
+      (else_try),
+        (eq, "$g_notification_menu_var2", "itm_heretical_codex"),
+        (str_store_string, s2, "@ Your intelligence and first aid has increased by 1."),
+      (try_end),
+      (str_store_string, s20, "@Book Read^^You have finished reading {s1}.{s2}"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 30),
+      (str_store_string, s20, "@A messenger approaches your warband^^Foederati hired by Majorian for his campaigns have begun to pillage the Italian countryside!"),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 31),
+      (str_store_string, s20, "@A messenger approaches your warband^^A messenger approaches your warband, bringing news of rebellion! It appears that a large number of Anti-Chalcedonian Christians have revolted near Alexandria, killing the local patriarch, Proterius! The current Comes Limits Aegypti has been removed from his position, and has been replaced on orders from the Emperor."),
+    (else_try),
+      (eq, "$g_notification_menu_var1", 32),
+      (str_store_string, s20, "@A messenger approaches your warband^^A dusty traveller approaches your company and presents a letter bearing the seal of the Bishop of Rome.^^To {playername}, greetings. Word of your deeds has reached us. There is a matter concerning the people of this city in which your assistance may be of service. I ask that you come to see me in Roma when you are able. May the Lord keep you on the road.^^Leo, Bishop of Rome.^^The messenger tells you that the Holy Father may be found in the lord's hall."),
+    (else_try),
+      (this_or_next|eq, "$g_notification_menu_var1", 27),
+      (eq, "$g_notification_menu_var1", 28),
+      (str_store_string, s20, "@The previous summons from your commander is no longer relevant."),
+    (try_end),
+  ], [
+    ("continue", [], "Continue...", [
+      (change_screen_map),
+      (try_begin),
+        (eq, "$freelancer_state", 1),
+        (assign, "$g_infinite_camping", 1),
+        (rest_for_hours_interactive, 24 * 365, 5, 1),
+      (try_end),
+    ]),
+  ]),
+  ("457_revolt_betrayal", 0,
+    "The released prisoners have turned on you! They are preparing to attack the company. You must defend yourself.", "none", [], [
+    ("continue", [], "Prepare to defend yourself.", [
+      (try_begin),
+        (check_quest_active, "qst_freelancer_revolt"),
+        (quest_slot_eq, "qst_freelancer_revolt", slot_quest_current_state, 2),
+        (quest_get_slot, ":party", "qst_freelancer_revolt", slot_quest_target_party),
+        (gt, ":party", 0), (party_is_active, ":party"),
+        (start_encounter, ":party"),
+      (try_end),
+      (change_screen_map),
+    ]),
+  ]),
+  ("457_service_raid", mnf_disable_all_keys, "{s20}", "none", [
+    (str_store_string, s20, "@The company has moved on. The moment to join the raid has passed."),
+    (try_begin),
+      (neq, "$freelancer_state", 1),
+      (str_store_string, s20, "@You are no longer bound to this company."),
+    (else_try),
+      (eq, "$g_457_service_raid_active", 11),
+      (call_script, "script_cf_457_service_raid_target", "$g_457_service_raid_village", "$g_457_service_raid_party"),
+      (str_store_party_name, s21, "$g_457_service_raid_village"),
+      (str_store_string, s20, "@Your detachment has assembled outside {s21}. The company is ready to enter the village."),
+(set_background_mesh, "mesh_pic_villageriot"),
+    (else_try),
+      (call_script, "script_cf_457_service_raid_active", "$g_notification_menu_var1", "$g_notification_menu_var2"),
+      (try_begin),
+        (troop_is_wounded, "trp_player"),
+        (str_store_string, s20, "@The raid continues, but you are too wounded to take part. Remain with your company."),
+      (else_try),
+        (str_store_party_name, s21, "$g_notification_menu_var1"),
+        (str_store_party_name, s22, "$g_notification_menu_var2"),
+        (str_store_string, s20, "@The men of {s22} are entering {s21}. Your commander calls you forward with the others. Some of the inhabitants may resist, but you are expected to stand with your company."),
+(set_background_mesh, "mesh_pic_villageriot"),
+      (try_end),
+    (else_try),
+      (call_script, "script_cf_457_service_in_battle"),
+      (str_store_string, s20, "@The raid has been interrupted by fighting. Return to your company and prepare to face the enemy."),
+    (else_try),
+      (is_between, "$g_notification_menu_var1", villages_begin, villages_end),
+      (party_slot_eq, "$g_notification_menu_var1", slot_village_state, svs_looted),
+      (str_store_string, s20, "@The company has finished its work here. Return to your duties."),
+(set_background_mesh, "mesh_pic_looted_village"),
+    (try_end),
+  ], [
+    ("join", [
+      (neq, "$g_457_service_raid_active", 11),
+      (call_script, "script_cf_457_service_raid_target", "$g_notification_menu_var1", "$g_notification_menu_var2"),
+    ], "Join your company in the village.", [
+      (try_begin),
+        (call_script, "script_cf_457_service_raid_target", "$g_notification_menu_var1", "$g_notification_menu_var2"),
+        (assign, "$g_457_service_raid_village", "$g_notification_menu_var1"),
+        (assign, "$g_457_service_raid_party", "$g_notification_menu_var2"),
+        (assign, "$g_457_service_raid_result", 0),
+        (assign, "$g_457_service_raid_active", 10),
+        (assign, "$g_457_service_raid_expected_friends", 0),
+        (assign, "$g_457_service_raid_expected_enemies", 0),
+        (rest_for_hours, 0, 0, 0),
+        # The ordinary village missions start in a real encounter with an
+        # enabled main party. Detach temporarily without ending enlistment;
+        # the result menu reattaches through the normal Freelancer helper.
+        (call_script, "script_freelancer_detach_party"),
+        (assign, "$auto_enter_town", -1), (assign, "$auto_besiege_town", -1),
+        (assign, "$g_last_rest_center", -1), (assign, "$g_town_visit_after_rest", 0),
+        (assign, "$g_infinite_camping", 0),
+        (assign, "$g_leave_encounter", 0),
+        (start_encounter, "$g_457_service_raid_village"),
+        (change_screen_map),
+      (else_try), (jump_to_menu, "mnu_457_service_raid"), (try_end),
+    ]),
+    ("enter_raid", [
+      (eq, "$g_457_service_raid_active", 11),
+      (eq, "$g_encountered_party", "$g_457_service_raid_village"),
+      (lt, "$g_encountered_party_2", 0),
+      (call_script, "script_cf_457_service_raid_target", "$g_457_service_raid_village", "$g_457_service_raid_party"),
+    ], "Enter the village with your detachment.", [
+      (try_begin),
+        (eq, "$g_457_service_raid_active", 11),
+        (eq, "$g_encountered_party", "$g_457_service_raid_village"),
+        (lt, "$g_encountered_party_2", 0),
+        (call_script, "script_cf_457_service_raid_target", "$g_457_service_raid_village", "$g_457_service_raid_party"),
+        (assign, ":scene", reg0),
+        # Follow village_attack_bandits: preload visitors, enter party
+        # battle mode, set advantage, choose the charge mission and scene.
+        (modify_visitors_at_site, ":scene"), (reset_visitors),
+        (call_script, "script_457_service_raid_spawn", "$g_457_service_raid_village", 0),
+        (assign, "$g_457_service_raid_expected_enemies", reg0),
+        (call_script, "script_457_service_raid_spawn", "$g_457_service_raid_party", 2),
+        (assign, "$g_457_service_raid_expected_friends", reg0),
+        (try_begin),
+          (eq, "$g_457_service_raid_expected_enemies", 0),
+          (gt, "$g_457_service_raid_expected_friends", 0),
+          (assign, "$g_457_service_raid_result", 3),
+          (jump_to_menu, "mnu_457_service_raid_result"),
+        (else_try),
+          (gt, "$g_457_service_raid_expected_enemies", 0),
+          (gt, "$g_457_service_raid_expected_friends", 0),
+          (assign, "$current_town", "$g_457_service_raid_village"),
+          (assign, "$g_enemy_party", "$g_457_service_raid_village"),
+          (assign, "$g_ally_party", "$g_457_service_raid_party"),
+          (assign, "$g_village_raid_evil", 1),
+          (assign, "$g_battle_result", 0),
+          (assign, "$g_457_service_raid_active", 1),
+          (set_party_battle_mode),
+          (set_battle_advantage, 0),
+          (set_jump_mission, "mt_457_service_village_raid"),
+          (jump_to_scene, ":scene"),
+          (assign, "$g_next_menu", "mnu_457_service_raid_result"),
+          (jump_to_menu, "mnu_457_service_raid_result"),
+          (change_screen_mission),
+        (else_try),
+          (assign, "$g_457_service_raid_result", 4),
+          (jump_to_menu, "mnu_457_service_raid_result"),
+        (try_end),
+      (else_try),
+        (assign, "$g_457_service_raid_result", 4),
+        (jump_to_menu, "mnu_457_service_raid_result"),
+      (try_end),
+    ]),
+    ("expired", [
+      (assign, ":raid_valid", 0),
+      (try_begin),
+        (eq, "$g_457_service_raid_active", 11),
+        (eq, "$g_encountered_party", "$g_457_service_raid_village"),
+        (lt, "$g_encountered_party_2", 0),
+        (call_script, "script_cf_457_service_raid_target", "$g_457_service_raid_village", "$g_457_service_raid_party"),
+        (assign, ":raid_valid", 1),
+      (else_try),
+        (neq, "$g_457_service_raid_active", 11),
+        (call_script, "script_cf_457_service_raid_target", "$g_notification_menu_var1", "$g_notification_menu_var2"),
+        (assign, ":raid_valid", 1),
+      (try_end), (eq, ":raid_valid", 0),
+    ], "Return to your company.", [
+      (try_begin),
+        (this_or_next|eq, "$g_457_service_raid_active", 10), (eq, "$g_457_service_raid_active", 11),
+        (assign, "$g_457_service_raid_result", 4),
+        (jump_to_menu, "mnu_457_service_raid_result"),
+      (else_try), (eq, "$freelancer_state", 1),
+        (jump_to_menu, "mnu_world_map_soldier"),
+      (else_try), (change_screen_map), (try_end),
+    ]),
+  ]),
+  ("457_service_raid_result", mnf_disable_all_keys, "{s20}", "none", [
+    (try_begin),
+      (eq, "$g_457_service_raid_result", 1),
+      (str_store_string, s20, "@The resistance in the village where you fought has been overcome. The men laugh as they drag terrified villagers from their homes, smashing pottery and tearing jewellery from trembling hands."),
+	(set_background_mesh, "mesh_pic_looted_village"),
+(store_random_in_range, ":loot", 50, 500),
+(troop_add_gold, "trp_player", ":loot"),
+    (else_try),
+      (eq, "$g_457_service_raid_result", -1),
+      (str_store_string, s20, "@Your detachment has been driven back. You return to your company, and the raid is abandoned."),
+	(set_background_mesh, "mesh_pic_escape_1"),
+    (else_try),
+      (eq, "$g_457_service_raid_result", 3),
+      (str_store_string, s20, "@No defenders confront your detachment. You return to your company as the raid continues."),
+	(set_background_mesh, "mesh_pic_looted_village"),
+    (else_try),
+      (eq, "$g_457_service_raid_result", 4),
+	(set_background_mesh, "mesh_pic_escape_1"),
+      (str_store_string, s20, "@Your detachment could not assemble for the fighting and you return to your company. The raid has not been decided here."),
+    (else_try),
+      (str_store_string, s20, "@You are withdrawn from the fighting and return to your company. The raid will continue or end according to the situation outside the village."),
+(set_background_mesh, "mesh_pic_escape_1"),
+    (try_end),
+  ], [
+    ("continue", [], "Return to your company.", [
+      # An initialization failure is not a raid or a defeat. Apply the same
+      # existing relation/honour penalties once, only after real participation.
+      (try_begin),
+        (neq, "$g_457_service_raid_active", 0),
+        (neq, "$g_457_service_raid_result", 0),
+        (neq, "$g_457_service_raid_result", 4),
+        (is_between, "$g_457_service_raid_village", villages_begin, villages_end),
+        (party_is_active, "$g_457_service_raid_village"),
+        (call_script, "script_change_player_relation_with_center", "$g_457_service_raid_village", -5),
+        (store_faction_of_party, ":victim_faction", "$g_457_service_raid_village"),
+        (try_begin),
+          (this_or_next|eq, "$g_457_freelance_kind", freelance_457_bandit),
+          (this_or_next|eq, "$g_457_freelance_kind", freelance_457_pirate),
+          (eq, "$g_457_freelance_kind", freelance_457_rebel),
+          (neq, ":victim_faction", "$enlisted_faction"),
+          (call_script, "script_change_player_relation_with_faction", ":victim_faction", -3),
+          (call_script, "script_change_player_honor", -1),
+        (try_end),
+      (try_end),
+      (try_begin),
+        (eq, "$g_457_service_raid_active", 2),
+        (eq, "$g_457_service_raid_result", -1),
+        (is_between, "$g_457_service_raid_village", villages_begin, villages_end),
+        (party_is_active, "$g_457_service_raid_village"),
+        (party_slot_eq, "$g_457_service_raid_village", slot_village_state, svs_being_raided),
+        (party_slot_eq, "$g_457_service_raid_village", slot_village_raided_by, "$g_457_service_raid_party"),
+        (call_script, "script_village_set_state", "$g_457_service_raid_village", svs_normal),
+        (party_set_slot, "$g_457_service_raid_village", slot_village_raid_progress, 0),
+        (party_set_slot, "$g_457_service_raid_village", slot_village_smoke_added, 0),
+        (party_clear_particle_systems, "$g_457_service_raid_village"),
+        (try_begin),
+          (eq, "$g_457_service_raid_party", "$enlisted_party"),
+          (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+          (try_begin),
+            (eq, "$g_457_freelance_kind", freelance_457_lord),
+            (call_script, "script_party_set_ai_state", "$enlisted_party", spai_undefined, -1),
+          (else_try),
+            (party_set_slot, "$enlisted_party", slot_party_ai_substate, 0),
+            (party_get_position, pos0, "$enlisted_party"),
+            (party_set_ai_behavior, "$enlisted_party", ai_bhvr_patrol_location),
+            (party_set_ai_patrol_radius, "$enlisted_party", 30),
+            (party_set_ai_target_position, "$enlisted_party", pos0),
+            (party_set_slot, "$enlisted_party", slot_party_ai_state, spai_patrolling_around_center),
+            (party_set_slot, "$enlisted_party", slot_party_ai_object, -1),
+          (try_end),
+        (try_end),
+      (try_end),
+      # Close the temporary village encounter before restoring service.
+      # The real employer was not attached as a native battle participant.
+      (leave_encounter),
+      (try_begin),
+        (party_get_battle_opponent, ":opponent", "p_main_party"),
+        (eq, ":opponent", "$g_457_service_raid_village"),
+        (gt, ":opponent", 0), (party_leave_cur_battle, "p_main_party"),
+      (try_end),
+      (assign, "$g_457_service_raid_active", 0),
+      (assign, "$g_457_service_raid_village", -1), (assign, "$g_457_service_raid_party", -1),
+      (assign, "$g_457_service_raid_result", 0),
+      (assign, "$g_457_service_raid_expected_friends", 0),
+      (assign, "$g_457_service_raid_expected_enemies", 0),
+      (assign, "$g_village_raid_evil", 0),
+      (assign, "$g_battle_result", 0), (assign, "$g_battle_won", 0),
+      (assign, "$g_leave_encounter", 0),
+      (try_begin),
+        (eq, "$freelancer_state", 1), (eq, "$g_player_is_captive", 0),
+        (check_quest_active, "qst_freelancer_enlisted"),
+        (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+        (call_script, "script_freelancer_attach_party"),
+        (change_screen_map),
+        (assign, "$g_infinite_camping", 1), (rest_for_hours_interactive, 24 * 365, 5, 1),
+      (else_try),
+        (change_screen_map),
+      (try_end),
+    ]),
+  ]),
+
+  # Dev 131: a delegation, not an automatic transfer of sovereignty.
+  ("457_jewish_lordship_petition", mnf_scale_picture,
+    "{s10}", "none", [
+      (set_background_mesh, "mesh_pic_messenger"),
+      (try_begin),
+        (call_script, "script_cf_457_jewish_lordship_valid"),
+        (str_store_party_name, s11, "$g_457_jewish_lordship_center"),
+        (str_store_string, s10, "@A delegation of elders and fighters from the Jewish uprising approaches your company.^^We have wrested {s11} from its former rulers, but holding it will be harder than taking it. You are of our people and our faith, and you owe allegiance to no foreign ruler. We ask you to take our lands under your protection and govern us in your own name.^^If you accept, the rebel-held towns, castles and their dependent villages will become your holdings, with their existing garrisons. The former rulers may contest your claim. Will you accept our allegiance?"),
+      (else_try),
+        (str_store_string, s10, "@A messenger arrives from the Jewish rebels, but the circumstances that prompted their petition have changed. Their offer can no longer be accepted."),
+      (try_end),
+    ], [
+      ("accept", [(call_script, "script_cf_457_jewish_lordship_valid")],
+        "I accept your allegiance. I shall govern and defend your lands.", [
+          (call_script, "script_457_accept_jewish_lordship"),
+          (jump_to_menu, "mnu_auto_return_to_map"),
+        ]),
+      ("decline", [(call_script, "script_cf_457_jewish_lordship_valid")],
+        "I cannot take on the burden of ruling your lands.", [
+          (assign, "$g_457_jewish_lordship_state", 2), # final refusal
+          (assign, "$g_457_jewish_lordship_center", 0),
+          (jump_to_menu, "mnu_auto_return_to_map"),
+        ]),
+      ("outdated", [
+          (assign, ":petition_valid", 0),
+          (try_begin),
+            (call_script, "script_cf_457_jewish_lordship_valid"),
+            (assign, ":petition_valid", 1),
+          (try_end),
+          (eq, ":petition_valid", 0),
+        ], "Continue.", [
+          (try_begin),
+            (eq, "$g_457_jewish_lordship_state", 1),
+            (assign, "$g_457_jewish_lordship_state", 0),
+            (assign, "$g_457_jewish_lordship_center", 0),
+          (try_end),
+          (jump_to_menu, "mnu_auto_return_to_map"),
+        ]),
+    ]),
+
+  # A personal withdrawal continues the assault; the player never commands
+  # a non-player army by using this menu. No casualties on menu redraw.
+  ("457_siege_autoresolve", mnf_scale_picture|mnf_disable_all_keys,
+    "{s1}", "none", [
+      (set_background_mesh, "mesh_pic_siege_attack"),
+      (str_store_string, s1, "@You withdraw from the fighting. The remaining forces will decide the outcome of the assault without you."),
+      (try_begin),
+        (neq, "$freelancer_state", 1),
+        (eq, "$g_siege_final_menu", "mnu_castle_besiege"),
+        (eq, "$g_enemy_party", "$g_encountered_party"),
+        (lt, "$g_ally_party", 0),
+        (str_store_string, s1, "@You can no longer lead the attack personally. Your remaining soldiers press the assault against the defenders. The fate of the stronghold rests with them."),
+      (else_try),
+        (eq, "$freelancer_state", 1),
+        (str_store_string, s1, "@You withdraw from the fighting. Your company continues the assault or defense under its own commander. You must await the outcome."),
+      (try_end),
+    ], [
+      ("resolve", [], "Let the fighting continue...", [
+        (try_begin),
+          (neq, "$freelancer_state", 1),
+          (eq, "$g_siege_final_menu", "mnu_castle_besiege"),
+          (eq, "$g_enemy_party", "$g_encountered_party"),
+          (lt, "$g_ally_party", 0),
+          (is_between, "$g_encountered_party", walled_centers_begin, walled_centers_end),
+          (party_is_active, "$g_encountered_party"),
+          (call_script, "script_457_siege_auto_player_rounds"),
+          (assign, "$g_battle_result", reg0),
+          (try_begin),
+            (neq, "$g_battle_result", 0),
+            (jump_to_menu, "mnu_castle_besiege"),
+          (else_try),
+            (jump_to_menu, "mnu_457_siege_autoresolve"),
+          (try_end),
+        (else_try),
+          (call_script, "script_457_siege_auto_resume_npc"),
+        (try_end),
+      ]),
+    ]),
+
+
+  # Modelled after the Hispania messenger: one invitation, voluntary audience.
+  ("457_ricimer_invitation", mnf_disable_all_keys|mnf_scale_picture,
+    "{s10}", "none", [
+      (set_background_mesh, "mesh_pic_messenger"),
+      (try_begin),
+        (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 1),
+        (call_script, "script_cf_457_ricimer_audience_valid"),
+        (call_script, "script_cf_457_ricimer_player_eligible"),
+        (str_store_string, s10, "@A messenger approaches your party bearing a letter sealed with the signet of Flavius Ricimer, Magister Utriusque Militiae.^^The general requests that you seek an audience with him within thirty days. The letter makes no mention of the Emperor's name or of the nature of the business, only that it concerns the safety of the Empire and that discretion would be appreciated.^^The messenger waits for your answer."),
+      (else_try),
+        (str_store_string, s10, "@A messenger arrives bearing a letter from Ricimer, but the circumstances of his summons have changed. There is no longer an audience to arrange."),
+      (try_end),
+    ], [
+      ("accept", [
+        (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 1),
+        (call_script, "script_cf_457_ricimer_audience_valid"),
+        (call_script, "script_cf_457_ricimer_player_eligible"),
+      ], "Tell Ricimer that I will seek him out.", [
+        (try_begin),
+          (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 1),
+          (call_script, "script_cf_457_ricimer_audience_valid"),
+          (call_script, "script_cf_457_ricimer_player_eligible"),
+          (quest_set_slot, "qst_ricimer_tuldila", slot_quest_current_state, 2),
+          (quest_set_slot, "qst_ricimer_tuldila", slot_quest_target_troop, "trp_knight_1_1"),
+          (quest_set_slot, "qst_ricimer_tuldila", slot_quest_target_party_template, "pt_tuldila_rebels"),
+          (quest_set_slot, "qst_ricimer_tuldila", slot_quest_delegate_level, -1),
+          (quest_set_slot, "qst_ricimer_tuldila", slot_quest_expiration_days, 0),
+          (store_current_hours, ":deadline"),
+          (val_add, ":deadline", 24 * 30),
+          (quest_set_slot, "qst_ricimer_tuldila", slot_quest_target_state, ":deadline"),
+          (str_store_troop_name_link, s11, "trp_knight_1_1"),
+          (str_store_string, s2, "@{s11} has requested a private audience concerning the troubles in Italy. Seek him out within thirty days. You have not yet agreed to undertake any commission."),
+          (call_script, "script_start_quest", "qst_ricimer_tuldila", "trp_knight_1_1"),
+          (call_script, "script_report_quest_troop_positions", "qst_ricimer_tuldila", "trp_knight_1_1", 3),
+        (else_try),
+          (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 1),
+          (call_script, "script_457_ricimer_tuldila_close"),
+        (try_end),
+        (jump_to_menu, "mnu_auto_return_to_map"),
+      ]),
+      ("decline", [
+        (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 1),
+        (call_script, "script_cf_457_ricimer_audience_valid"),
+        (call_script, "script_cf_457_ricimer_player_eligible"),
+      ], "Tell him that I cannot attend to his business.", [
+        (try_begin),
+          (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 1),
+          (call_script, "script_457_ricimer_tuldila_close"),
+        (try_end),
+        (jump_to_menu, "mnu_auto_return_to_map"),
+      ]),
+      ("outdated", [
+        (assign, ":valid", 0),
+        (try_begin),
+          (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 1),
+          (call_script, "script_cf_457_ricimer_audience_valid"),
+          (call_script, "script_cf_457_ricimer_player_eligible"),
+          (assign, ":valid", 1),
+        (try_end),
+        (eq, ":valid", 0),
+      ], "Continue.", [
+        (try_begin),
+          (quest_slot_eq, "qst_ricimer_tuldila", slot_quest_current_state, 1),
+          (try_begin),
+            (call_script, "script_cf_457_ricimer_audience_valid"),
+            # Temporary unavailability: reoffer on the next safe map tick.
+            (quest_set_slot, "qst_ricimer_tuldila", slot_quest_current_state, 6),
+          (else_try),
+            (call_script, "script_457_ricimer_tuldila_close"),
+          (try_end),
+        (try_end),
+        (jump_to_menu, "mnu_auto_return_to_map"),
+      ]),
+    ]),
+
+(
+    "auto_return_to_map_freelancer",0,
+    "stub",
+    "none",
+    [
+(assign, "$g_infinite_camping", 1),
+(rest_for_hours_interactive, 24 * 365, 5, 1),
+(change_screen_map),
+],
+    []
+  ),
 ]#end of file
 
 
@@ -37466,7 +38703,7 @@ pre_join_freelancer = [
 join_siege_outside_freelancer = [
           (eq, "$freelancer_state", 1),
       (try_begin),
-      (store_troop_faction, ":commanders_faction", "$enlisted_lord"),
+      (store_faction_of_party, ":commanders_faction", "$enlisted_party"),
       (store_relation, ":relation", ":commanders_faction", "$g_encountered_party_faction"),
       (this_or_next|eq, ":commanders_faction", "$g_encountered_party_faction"), #encountered party is always the castle/town sieged
       (ge, ":relation", 0),
@@ -37518,7 +38755,7 @@ pre_join_freelancer = [
 join_siege_outside_freelancer = [
           (eq, "$freelancer_state", 1),
       (try_begin),
-      (store_troop_faction, ":commanders_faction", "$enlisted_lord"),
+      (store_faction_of_party, ":commanders_faction", "$enlisted_party"),
       (store_relation, ":relation", ":commanders_faction", "$g_encountered_party_faction"),
       (this_or_next|eq, ":commanders_faction", "$g_encountered_party_faction"), #encountered party is always the castle/town sieged
       (ge, ":relation", 0),

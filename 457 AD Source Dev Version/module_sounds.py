@@ -278,5 +278,6 @@ sounds = [
 ("pig", sf_priority_4|sf_vol_3, ["cerdo.wav","scla_boar.wav","pk_pig_sound.ogg", "silence.wav"]), #sclavinia and persistent kingdoms
 ("sheep", sf_priority_4|sf_vol_3, ["sheep_1.wav","sheep_2.wav","sheep_3.wav", "silence.wav"]),
 ("goat", sf_priority_4|sf_vol_3, ["goat_1.wav","goat_2.wav","goat_3.wav", "silence.wav"]),
+ ("important_rumour", sf_2d|sf_priority_9|sf_vol_6, ["important_rumour.mp3"]),
 
 ]

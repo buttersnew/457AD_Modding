@@ -36,7 +36,8 @@ slot_item_production_string        = 15
 slot_item_tied_to_good_price       = 20 #ie, weapons and metal armor to tools, padded to cloth, leather to leatherwork, etc
 
 slot_item_num_positions            = 22
-slot_item_positions_begin          = 23 #reserve around 5 slots after this
+slot_item_positions_begin          = 160 # reserve 56 positions, pos8 through pos63
+slot_item_positions_end            = 216 # exclusive
 
 
 slot_item_multiplayer_faction_price_multipliers_begin = 80 # reserve 48 slots for kingdom price multipliers; avoid economy and Diplomacy slots
@@ -103,7 +104,6 @@ slot_agent_courage_score_bonus	  = 35
 slot_agent_rank_depth			  = 36
 slot_agent_rank_closeness		  = 37
 #banners
-slot_agent_banner           = 38
 slot_agent_scripted_mode    = 39
 slot_agent_rotation         = 40
 slot_agent_direction        = 41
@@ -153,12 +153,12 @@ slot_faction_last_mercenary_offer_time 	= 31
 slot_faction_recognized_player    		= 32
 
 #overriding troop info for factions in quick start mode.
-slot_faction_quick_battle_tier_1_infantry      = 41
-slot_faction_quick_battle_tier_2_infantry      = 42
-slot_faction_quick_battle_tier_1_archer        = 43
-slot_faction_quick_battle_tier_2_archer        = 44
-slot_faction_quick_battle_tier_1_cavalry       = 45
-slot_faction_quick_battle_tier_2_cavalry       = 46
+slot_faction_quick_battle_tier_1_infantry      = 101 # quick-battle-only; separate from recruitment tiers
+slot_faction_quick_battle_tier_2_infantry      = 102 # quick-battle-only; separate from recruitment tiers
+slot_faction_quick_battle_tier_1_archer        = 103 # quick-battle-only; separate from recruitment tiers
+slot_faction_quick_battle_tier_2_archer        = 104 # quick-battle-only; separate from recruitment tiers
+slot_faction_quick_battle_tier_1_cavalry       = 105 # quick-battle-only; separate from recruitment tiers
+slot_faction_quick_battle_tier_2_cavalry       = 106 # quick-battle-only; separate from recruitment tiers
 
 slot_faction_gender_ratio = 40 #SB : gender ratio slot
 slot_faction_tier_1_troop         = 41
@@ -272,7 +272,7 @@ dplmc_slot_faction_mercantilism               = 306 # + mercantilism / - free tr
 
 slot_faction_levied_troops      =   307
 
-dplmc_slot_faction_policies_begin = dplmc_slot_faction_centralization #Define these for convenient iteration.  Requires them to be continuous.
+dplmc_slot_faction_policies_begin = dplmc_slot_faction_centralization # Skip dplmc_slot_faction_patrol_time when iterating: it is not a policy.
 dplmc_slot_faction_policies_end   = dplmc_slot_faction_mercantilism + 1
 
 #Other slots
@@ -342,7 +342,7 @@ slot_party_ai_rationale        = 6 #Currently unused, but can be used to save a 
 #slot_town_belongs_to_kingdom   = 6
 slot_town_lord                 = 7
 
-slot_minor_faction_levies_original_faction = 8
+slot_minor_faction_levies_original_faction = 353 # Dev 111: dedicated field
 
 slot_party_ai_substate         = 8
 slot_town_claimed_by_player    = 9
@@ -508,9 +508,6 @@ slot_village_bound_center         = 120
 slot_village_market_town          = 121
 slot_village_farmer_party         = 122
 slot_party_home_center            = 123 #Only use with caravans and villagers
-
-slot_center_current_improvement   = 124
-slot_center_improvement_end_hour  = 125
 
 slot_party_last_traded_center     = 126
 
@@ -1042,8 +1039,8 @@ slot_troop_love_interest_3     = 37
 slot_troop_love_interests_end  = 38
 #ways to court -- discuss a book, commission/compose a poem, present a gift, recount your exploits, fulfil a specific quest, appear at a tournament
 #preferences for women - (conventional - father's friends)
-slot_lady_no_messages          				= 37
-slot_lady_last_suitor          				= 38
+slot_lady_no_messages          				= 177 # Dev 111: dedicated field
+slot_lady_last_suitor          				= 176 # Dev 111: dedicated field
 slot_lord_granted_courtship_permission      = 38
 
 slot_troop_betrothal_time                   = 39 #used in scheduling the wedding
@@ -1138,17 +1135,16 @@ slot_troop_personalitymatch_object   =  75
 slot_troop_personalitymatch_state   =  76
 
 slot_troop_personalityclash_penalties = 77 ### accumulated grievances from personality clash
-slot_troop_personalityclash_penalties = 77 ### accumulated grievances from personality clash
 
 slot_troop_home_speech_delivered = 78 #only for companions
 slot_troop_discussed_rebellion   = 78 #only for pretenders
 
 #courtship slots
-slot_lady_courtship_heroic_recited      = 74
-slot_lady_courtship_allegoric_recited   = 75
-slot_lady_courtship_comic_recited       = 76
-slot_lady_courtship_mystic_recited      = 77
-slot_lady_courtship_tragic_recited      = 78
+slot_lady_courtship_heroic_recited      = 171 # Dev 111: dedicated field
+slot_lady_courtship_allegoric_recited   = 172 # Dev 111: dedicated field
+slot_lady_courtship_comic_recited       = 173 # Dev 111: dedicated field
+slot_lady_courtship_mystic_recited      = 174 # Dev 111: dedicated field
+slot_lady_courtship_tragic_recited      = 175 # Dev 111: dedicated field
 
 
 
@@ -1240,9 +1236,9 @@ slot_troop_kingsupport_argument			= 143
 slot_troop_kingsupport_opponent			= 144
 slot_troop_kingsupport_objection_state  = 145 #0, default, 1, needs to voice, 2, has voiced
 
-slot_troop_days_on_mission		        = 150
-slot_troop_current_mission			    = 151
-slot_troop_mission_object               = 152
+slot_troop_days_on_mission		        = 168 # Dev 111: dedicated companion mission state
+slot_troop_current_mission			    = 169 # Dev 111: dedicated companion mission state
+slot_troop_mission_object               = 170 # Dev 111: dedicated companion mission state
 npc_mission_kingsupport					= 1
 npc_mission_gather_intel                = 2
 npc_mission_peace_request               = 3
@@ -1322,7 +1318,7 @@ tro_failed_to_support_colleague            = 2
 slot_troop_will_join_prison_break      = 161
 
 #SB : 193 for npc as of 1.168
-troop_slots_reserved_for_relations_start        = 165 #this is based on id_troops, and might change
+troop_slots_reserved_for_relations_start        = 165 # legacy unused marker
 
 slot_troop_embedded_party = 1400
 slot_faction_description = 1449
@@ -1510,8 +1506,7 @@ scene_prop_number_of_agents_pushing = 3 #for belfries only
 scene_prop_next_entry_point_id      = 4 #for belfries only
 scene_prop_belfry_platform_moved    = 5 #for belfries only
 slot_prop_agent_1                   = 6 #for destructible gates
-scene_prop_slots_end                = 7
-
+scene_prop_gate_slots_end = 7
 ########################################################
 rel_enemy   = 0
 rel_neutral = 1
@@ -1843,7 +1838,7 @@ pretenders_end = active_npcs_end
 #Rebellion changes
 
 tavern_minstrels_begin = "trp_tavern_minstrel_1"
-tavern_minstrels_end   = "trp_kingdom_heroes_including_player_begin"
+tavern_minstrels_end   = "trp_musican_male" # exclude ambient musicians and their marker
 
 tavern_booksellers_begin = "trp_tavern_bookseller_1"
 tavern_booksellers_end   = tavern_minstrels_begin
@@ -1966,29 +1961,78 @@ number_of_villages       = p_salt_mine - p_village_1
 number_of_towns          = p_castle_1 - p_town_1
 number_of_walled_centers = number_of_towns+number_of_castles
 
-# Campaign siege AI: moderately aggressive, using effective strength rather than headcount.
-ai_center_attack_min_strength_ratio = 90 # strategic and live assault eligibility, percent of effective defenders
-ai_siege_assault_base_strength_ratio = 115 # before siege preparation bonus
-ai_siege_assault_preparation_hours = 18
-ai_siege_assault_min_chance = 5 # percent per check once eligible and prepared
-ai_siege_assault_chance_divisor = 3
-ai_siege_assault_recall_ratio = 75 # hysteresis: do not recall an assault just below its launch threshold
-ai_siege_independent_min_ratio = 115 # solo lord vs estimated defenders; personality adjusts this
-ai_siege_independent_caution_adjustment = 15
-ai_siege_independent_min_fit = 25
-ai_siege_relief_min_ratio = 100 # strength vs nearby hostile field armies, not garrison
+# Campaign siege AI: aggressive conquest, using effective strength rather than headcount.
+ai_center_attack_min_strength_ratio = 85 # strategic and live assault eligibility, percent of effective defenders
+ai_siege_assault_base_strength_ratio = 85 # before siege preparation bonus
+ai_siege_castle_preparation_hours = 18
+ai_siege_town_preparation_hours = 30
+player_siege_base_hours = 24
+player_siege_hours_per_engineering = 2
+player_siege_min_hours = 4
+ai_siege_assault_join_radius = 5 # shared live assault eligibility and reinforcement radius
+ai_siege_assault_min_chance = 40 # percent per check once eligible and prepared
+ai_siege_assault_chance_divisor = 2
+ai_siege_assault_recall_ratio = 65 # hysteresis: do not recall an assault just below its launch threshold
+ai_siege_independent_min_ratio = 105 # solo lord vs estimated defenders; personality adjusts this
+ai_siege_independent_caution_adjustment = 10
+ai_siege_independent_min_fit = 20
+ai_siege_relief_min_ratio = 90 # strength vs nearby hostile field armies, not garrison
 ai_siege_relief_caution_adjustment = 10
-ai_siege_center_score_percent = 125 # walled targets only; before player difficulty modifiers
-ai_siege_campaign_min_score = 30
-ai_siege_gathering_score_percent = 80
-ai_siege_offensive_regroup_hours = 30
+ai_siege_center_score_percent = 185 # walled targets only; before player difficulty modifiers
+ai_siege_campaign_min_score = 20
+ai_siege_offensive_regroup_hours = 18
 ai_siege_check_cycle_hours = 3.0 # full round-robin pass over all walled centers
 ai_siege_planning_wall_percent = 110 # minimum strategic wall allowance
-ai_siege_nearby_defender_weight = 35 # percent of nearby relief strength in target score
+ai_siege_nearby_defender_weight = 25 # percent of nearby relief strength in target score
 ai_siege_town_search_distance = 100 # match the evaluator distance ceiling
-ai_siege_castle_search_distance = 50 # nearby castles beyond the closest center of each hostile faction
-ai_siege_rival_town_score_percent = 155 # rival kingdom town score multiplier
+ai_siege_castle_search_distance = 70 # nearby castles beyond the closest center of each hostile faction
+ai_siege_rival_town_score_percent = 165 # rival kingdom town score multiplier
 ai_siege_gathering_max_hours = 72 # allow more time to gather when no viable target exists
+ai_siege_gathering_early_hours = 24 # a viable current army can march even with few followers
+ai_siege_gathering_early_score = 40
+ai_siege_gathering_min_assembled_percent = 25
+ai_siege_gathering_relax_hours = 48
+ai_siege_town_approach_min_ratio = 40 # NPC-only preparation/march; never a live assault threshold
+ai_siege_town_approach_max_distance = 90 # geographically eligible target within ordinary march ceiling
+ai_siege_forward_muster_hours = 36 # elapsed gathering before staged departure
+ai_siege_muster_review_hours = 24 # priority review of stale valid musters, not an extra strategy writer
+ai_siege_wartime_review_hours = 48 # also review warring factions with no plan
+ai_siege_preliminary_plan_ratio = 60 # projected only: permits gathering, NOT an approach or assault
+ai_siege_preliminary_plan_min_score = 20
+ai_siege_projected_town_search_distance = 140 # projected only, if close to current friendly frontier
+ai_siege_rally_min_progress = 10 # do not change a safe rally for a negligible improvement
+ai_siege_stalled_march_hours = 12 # reissue a land approach when movement stalls
+# The cursor includes inactive realms. One full sweep per strategic review.
+team_review_hours = 4
+team_rotation_size = (fac_manhunters - fac_kingdom_1) + (fac_roman_christians - fac_minor_aestii)
+ai_siege_campaign_heartbeat_hours = float(team_review_hours) / team_rotation_size
+ai_siege_daily_diagnostics = 0 # release: suppress campaign transitions, siege plans and daily watch reports
+ai_siege_march_grace_hours = 72 # preserve a plausible objective en route, not a doomed army
+ai_siege_muster_radius = 15 # physically gathered followers for strategic departure
+ai_siege_rival_town_plan_percent = 45 # prefer a projected viable rival town within 45% of best score
+ai_siege_rally_max_distance = 55 # choose a nearby safe friendly staging center
+ai_siege_following_retention_bonus = 600 # discretionary refusal, not feud/fatigue
+ai_siege_marshal_min_fit = 30 # fit troops in the marshal's own party
+ai_siege_campaign_join_bonus = 3000 # out of 10000; reduces discretionary refusal, not hard vetoes
+ai_siege_campaign_gather_radius_bonus = 10 # bring more vassals into range of the muster and siege
+ai_siege_commitment_grace_hours = 48 # allow preparation before strategic reassessment
+ai_siege_local_support_radius = 25 # independent lords rally to nearby actual sieges
+ai_siege_npc_damage_cap = 50 # maximum damage before the wall modifier
+ai_siege_npc_frontage_discount = 20 # percent of excess attacking power ignored when scaling defender fire
+ai_siege_npc_wall_percent = 128 # reciprocal damage modifiers, formerly 123
+ai_siege_npc_retreat_wall_bonus = 5 # percent added to surviving defenders for the retreat check only
+ai_siege_trace = 0 # 1 logs NPC siege checks (elapsed hours and effective ratio) in cheat mode
+# Independent defensive relief (map units and percentages of estimated combat strength).
+ai_siege_defend_local_radius = 35
+ai_siege_defend_own_radius = 50 # personally owned fortress
+ai_siege_defend_min_fit = 20
+ai_siege_defend_field_ratio = 125 # do not send a lone lord to fight a larger enemy army
+ai_siege_defend_hold_ratio = 85 # garrison + reinforcement vs hostile strength, with wall allowance
+ai_siege_defend_urgent_ratio = 60 # hostile force / effective garrison
+ai_siege_defend_marshal_radius = 65 # emergency interrupts a raid only within this distance
+ai_siege_defend_score_percent = 145 # modest strategic preference for credible siege threats
+ai_siege_defend_join_bonus = 1800 # discretionary refusal only; hard vetoes retained
+ai_siege_defend_radius_bonus = 10
 number_of_centers        = number_of_walled_centers + number_of_villages
 number_of_factions       = fac_manhunters - fac_player_supporters_faction
 number_of_active_npcs    = trp_knight_1_1_wife - trp_npc1
@@ -2510,14 +2554,14 @@ npc_mission_tributary 						  = 22
 
 dplmc_slot_troop_mission_diplomacy            = 162
 dplmc_slot_troop_mission_diplomacy2           = 163
-dplmc_slot_troop_political_stance             = 164 #dplmc+ deprecated, see note below
+dplmc_slot_troop_political_stance             = 178 # Dev 111: dedicated field
 ##diplomacy start+
 #Though you may assume otherwise from the name,  dplmc_slot_troop_political_stance is
 #actually used as a temporary slot (it's overwritten every time you start a conversation
 #with your chancellor about who supports whom, and in Diplomacy 3.3.2 it isn't used
 #elsewhere).
 #   I'm giving it a new name to reflect its use, to avoid confusion.
-dplmc_slot_troop_temp_slot                    = 164 #replaces dplmc_slot_troop_political_stance
+dplmc_slot_troop_temp_slot                    = 164 # general scratch, separate from chancellor scratch
 ##diplomacy end+
 dplmc_slot_troop_affiliated                   = 165 ##notes: 0 is default, 1 is asked; on newer games 3 is affiliated and 4 is betrayed
 
@@ -3029,6 +3073,9 @@ slot_freelancer_version     = slot_freelancer_equip_start - 2 #only used for fre
 
 #Quest Slots
 #Only for Freelancer_Enlisted
+slot_quest_freelancer_road_contract = 60  # Serial of the active daily-pay contract
+slot_quest_freelancer_road_days = 61
+slot_quest_freelancer_road_rank = 62
 slot_quest_freelancer_start_xp       = slot_quest_object_state
 slot_quest_freelancer_start_date     = slot_quest_target_state
 slot_quest_freelancer_banner_backup  = slot_quest_object_faction
@@ -3042,6 +3089,20 @@ freelancer_quests_end   = "qst_freelancer_end"
 plyr_mission_vacation = 1
 plyr_mission_captured = 2
 
+# 457 travelling service roles (zero is legacy lord service).
+freelance_457_lord = 0
+freelance_457_bandit = 1
+freelance_457_caravan = 2
+freelance_457_bandit_pay = 90
+freelance_457_caravan_pay = 120
+freelance_457_pay_hours = 24 * 7
+# Per-faction temporary relation overlay, allocated after the diplomacy fields.
+# 101 is an out-of-range sentinel for "this relation was not changed".
+slot_faction_457_freelance_saved_personal = 5105
+slot_faction_457_freelance_saved_supporters = 5106
+slot_faction_457_freelance_imposed = 5107
+freelance_457_no_overlay = 101
+
 
 #Slots -- deprecated; for the savegame transition
 # slot_party_orig_morale           = slot_party_ai_rationale
@@ -3053,19 +3114,19 @@ skirmish_min_distance = 1500 #Min distance you wish maintained, in cm. Where age
 skirmish_max_distance = 2500 #Max distance to maintain, in cm. Where agent will stop retreating
 
 ##main party slot
-slot_party_skirmish_d0 = slot_town_arena_melee_mission_tpl
-slot_party_skirmish_d1 = slot_town_arena_torny_mission_tpl
-slot_party_skirmish_d2 = slot_town_arena_melee_1_num_teams
-slot_party_skirmish_d3 = slot_town_arena_melee_1_team_size
-slot_party_skirmish_d4 = slot_town_arena_melee_2_num_teams
-slot_party_skirmish_d5 = slot_town_arena_melee_2_team_size
-slot_party_skirmish_d6 = slot_town_arena_melee_3_num_teams
-slot_party_skirmish_d7 = slot_town_arena_melee_3_team_size
-slot_party_skirmish_d8 = slot_town_arena_melee_cur_tier
+slot_party_skirmish_d0 = 360 # dedicated battle order; reset on mission start
+slot_party_skirmish_d1 = 361 # dedicated battle order; reset on mission start
+slot_party_skirmish_d2 = 362 # dedicated battle order; reset on mission start
+slot_party_skirmish_d3 = 363 # dedicated battle order; reset on mission start
+slot_party_skirmish_d4 = 364 # dedicated battle order; reset on mission start
+slot_party_skirmish_d5 = 365 # dedicated battle order; reset on mission start
+slot_party_skirmish_d6 = 366 # dedicated battle order; reset on mission start
+slot_party_skirmish_d7 = 367 # dedicated battle order; reset on mission start
+slot_party_skirmish_d8 = 368 # dedicated battle order; reset on mission start
 
 key_for_skirmish   = key_f8
 
-slot_team_d0_order_volley     = 10 #plus 8 more for the other divisions
+slot_team_d0_order_volley     = 329 # 9 division slots; after formation block 320..328
 
 key_for_volley   = key_f9
 
@@ -3233,8 +3294,8 @@ last_static_party = "p_boar_spawn_point"
 
 #madsci VC sea battles
 ### PHAIAK begin ( sea battles chief
-slot_agent_on_ship                = 23
-slot_agent_position_on_ship       = 24
+slot_agent_on_ship                = 48 # separate from walker occupation
+slot_agent_position_on_ship       = 49 # separate from purchased horse data
 ### ) PHAIAK end
 
 # Phaiak begin
@@ -3367,7 +3428,7 @@ scene_prop_timer					= 29
 scene_prop_ship_type				= 30
 scene_prop_ship_number				= 31
 scene_prop_sound					= 32
-scene_prop_slots_end                = 33
+scene_prop_ship_slots_end = 49 # exclusive; includes all ship fields through timer_3
 scene_prop_lead_player              = 34
 scene_prop_ramp_left			    = 35
 scene_prop_cage_main			    = 36
@@ -3451,7 +3512,7 @@ slot_faction_457_war_started_begin = 1500 # indexed by kingdom offset; reserve 1
 slot_party_457_raw_cache_hour = 817
 slot_party_457_nearby_cache_hour = 818
 slot_party_457_projected_reserve = 819
-ai_projected_reserve_percent = 35 # only eligible non-followers, never used for live assaults
+ai_projected_reserve_percent = 70 # only eligible non-followers, never used for live assaults
 ai_projected_reserve_distance = 80
 ai_frontier_base_percent = 160
 ai_frontier_penalty_per_unit = 2
@@ -3470,7 +3531,13 @@ slot_faction_457_log_next_cleanup = 1602 # stored on fac_neutral
 slot_faction_457_frontier_cache_begin = 1610 # four slots per center, per faction
 slot_party_457_frontier_owner_snapshot = 820 # owner + 1, or zero when inactive
 ai_log_recent_hours = 1344 # 56 days: includes the mayor's eight-week statistics
-ai_log_cleanup_interval = 168 # seven days, checked by the existing daily trigger
+ai_log_cleanup_interval = 168 # weekly, polled every six hours
+ai_log_sighting_hours = 336 # two weeks
+# Latest courtship state per lady. Store values, never movable log indices.
+slot_troop_457_story_type = 181
+slot_troop_457_story_suitor = 182
+slot_troop_457_story_center = 183
+slot_troop_457_relief_next = 184 # NPC grant cooldown, current hour + 1
 
 # Dev 99 performance: reserved, non-overlapping runtime slots.
 slot_faction_457_ai_busy = 1603 # fac_neutral only
@@ -3488,8 +3555,8 @@ slot_faction_457_migration_list = 4010 # at most number of walled centers
 slot_troop_457_refuge_retry_hour = 166
 slot_troop_457_spouse_bonuses_granted = 167 # one-time recruitment package
 slot_party_457_orphan_since = 821 # hour + 1
-slot_party_457_neighbor_count = 822 # count + 1, zero = unbuilt
-slot_party_457_neighbor_list = 900 # higher-index geographical neighbors
+slot_party_457_neighbor_count = 826 # count + 1; zero = unbuilt (Dev 111 cache generation)
+slot_party_457_neighbor_list = 2000 # capacity 1000 slots; before territorial-loss array at 3000
 ai_457_refuge_retry_hours = 72
 ai_457_collapse_attempts = 2
 ai_457_deferred_attempts = 4
@@ -3503,6 +3570,371 @@ slot_faction_457_perf_ai = 4601
 slot_faction_457_perf_compactions = 4602
 slot_faction_457_perf_removed = 4603
 ai_457_performance_trace = 0 # 1 enables daily diagnostics and entry/exit breadcrumbs
+# Dev 142: one dedicated job cursor on fac_neutral. Zero = no deferred AI work.
+slot_faction_457_ai_lord_cursor = 5108
+# Dev 127: revision on fac_neutral; priority rotation bookmark (faction + 1).
+slot_faction_457_intel_revision = 5109
+slot_faction_457_ai_rotation_bookmark = 5110
+slot_faction_457_diplo_half_strength = 5111 # scratch: per-party rounded half totals
+slot_party_457_nearby_intel_revision = 3101 # revision of last nearby-strength calculation
+# Dev 142: one expensive AI work item per faction scheduler tick.
+# 0.005 game hours = 18 game seconds. Hero maintenance and retreat retain
+# their original nominal full-roster intervals, but visit one entry per tick.
+ai_457_faction_step_hours = 0.005
+ai_457_raw_batch_size = 3 # cheap raw cache tasks only; strategy and intel stay one per tick
+ai_457_hero_roster_size = trp_heroes_end - trp_npc1
+# Retain the original income, wage and debt interval. For weekly settlement
+# change the right hand side to ai_457_hero_roster_size.
+ai_457_economy_divisor = number_of_active_npcs
+slot_faction_457_ai_phase = 5121 # fac_neutral, zero = old/idle job
+slot_faction_457_ai_minor_due = 5122 # fac_neutral
+slot_faction_457_ai_maintenance_cursor = 5123 # fac_neutral
+slot_faction_457_ai_retreat_cursor = 5124 # fac_neutral
+# 5125: next priority search starts here (rotating fairness).
+slot_faction_457_ai_priority_cursor = 5125
+# Dev 169: zero is unset on existing saves; no existing slot IDs moved.
+slot_faction_457_conquest_plan = 5126 # proposed target while gathering, committed target while marching
+slot_faction_457_conquest_marshal = 5127 # marshal troop + 1
+slot_faction_457_conquest_started = 5128 # march start hour + 1
+slot_party_457_campaign_followers = 3103 # same-faction assigned followers
+slot_party_457_assembled_followers = 3104 # same-faction followers physically in muster radius
+slot_party_457_attached_defenders = 3105 # friendly lord strength already inside a walled center
+slot_party_457_siege_progress_target = 3106 # objective + 1
+slot_party_457_siege_progress_distance = 3107 # last distance + 1
+slot_party_457_siege_progress_hour = 3108 # last progress hour + 1
+slot_party_457_siege_watch_owner = 3109 # observed settlement faction + 1
+slot_faction_457_siege_heartbeat_cursor = 5129 # fac_neutral only
+slot_faction_457_siege_town_starts = 5130 # fac_neutral only, since daily report
+slot_faction_457_siege_castle_starts = 5131 # fac_neutral only, since daily report
+slot_faction_457_muster_eval = 5132 # last actual strategy evaluation hour + 1
+slot_faction_457_muster_target = 5133 # target evaluated, not a second plan
+slot_faction_457_muster_projected_score = 5134
+slot_faction_457_muster_projected_ratio = 5135
+slot_faction_457_muster_actual_ratio = 5136
+slot_faction_457_muster_stage_score = 5137
+slot_faction_457_muster_range = 5138
+slot_faction_457_muster_joined = 5139
+slot_faction_457_muster_eligible = 5140
+slot_faction_457_muster_reason = 5141
+slot_faction_457_muster_fatigue = 5142
+slot_faction_457_muster_limit = 5143
+slot_faction_457_plan_scan_count = 5144
+slot_faction_457_plan_scan_ratio = 5145
+slot_faction_457_plan_scan_reason = 5146
+# Stage numbers; cursor stores next entity ID or 1 for a scalar phase.
+ai_457_phase_own_raw = 1
+ai_457_phase_player_raw = 2
+ai_457_phase_center_raw = 3
+ai_457_phase_related_raw = 4
+ai_457_phase_center_intel = 5
+ai_457_phase_lord_intel = 6
+ai_457_phase_player_intel = 7
+ai_457_phase_strategy = 8
+ai_457_phase_lord_order = 9
+ai_457_phase_minor_intel = 10
 ai_457_cleanup_daily_cap = 8
 slot_party_457_orphan_last_distance = 824 # distance + 1, zero = unobserved
 slot_party_457_orphan_destination = 825 # target + 1
+
+# Dev 108 autonomous diplomacy; faction pair blocks each reserve 100 slots.
+slot_faction_457_diplo_offer_until_begin = 4700
+slot_faction_457_diplo_war_motive_begin = 4800
+slot_faction_457_diplo_war_object_begin = 4900
+slot_faction_457_diplo_war_flags_begin = 5000
+slot_faction_457_diplo_next_war = 5100
+slot_faction_457_diplo_next_attacked = 5101
+slot_faction_457_diplo_offer_motive = 5102
+slot_faction_457_diplo_offer_object = 5103
+slot_faction_457_diplo_offer_flags = 5104
+slot_party_457_diplo_loss_begin = 3000 # 100 faction offsets; walled centers only
+
+diplo_457_start_grace_hours = 3 * 24
+diplo_457_war_cooldown_hours = 4 * 24
+diplo_457_target_cooldown_hours = 3 * 24
+diplo_457_player_war_hours = 14 * 24
+diplo_457_player_offer_hours = 7 * 24
+diplo_457_player_pair_offer_hours = 28 * 24
+diplo_457_ai_pact_hours = 20 * 24
+diplo_457_recent_claim_hours = 180 * 24
+# Routine NPC diplomacy: bold expansion and opportunistic multi-front wars.
+# Ratios count participating allies and adjust for commitments on other fronts.
+diplo_457_war_threshold = 28
+diplo_457_claim_min_ratio = 50
+diplo_457_provocation_min_ratio = 60
+diplo_457_expansion_min_ratio = 75
+diplo_457_war_min_raw_ratio = 35 # hard floor: no opportunistic attack with negligible strength
+diplo_457_war_max_attacker_fronts = 4 # may declare when fighting fewer than four active kingdoms
+diplo_457_war_max_target_fronts = 5
+diplo_457_war_max_player_target_fronts = 3 # retain a separate limit and 14-day player cooldown
+diplo_457_war_enemy_front_ratio_bonus = 20 # add to 100 per enemy commitment
+diplo_457_war_own_front_ratio_cost = 10 # add to 100 per own commitment
+diplo_457_war_enemy_front_bonus_cap = 3 # do not count endless fronts as endless weakness
+diplo_457_war_personality_ratio_adjust = 5
+diplo_457_war_ambition_bonus = 8
+diplo_457_war_own_front_score_penalty = 4
+diplo_457_war_enemy_front_score_bonus = 4 # extra beyond the first enemy front
+diplo_457_war_shared_enemy_penalty = 8
+diplo_457_war_chance_offset = 6
+diplo_457_war_chance_cap = 90
+# Regional realms: ordinary unclaimed expansion is a rare, local opportunity.
+diplo_457_regional_expansion_ratio = 110
+diplo_457_regional_expansion_penalty = 35
+diplo_457_regional_expansion_chance = 25
+diplo_457_regional_front_limit = 1
+
+diplo_457_crisis_war_threshold = 32 # preserve the scheduled Roman crisis preflight score
+diplo_457_min_ai_war_hours = 21 * 24 # minimum age for ordinary AI-to-AI peace reviews
+diplo_457_strength_scale = 100 # maintain fractional party strength in autonomous diplomacy only
+
+diplo_457_motive_claim = 1
+diplo_457_motive_provocation = 2
+diplo_457_motive_expansion = 3
+diplo_457_motive_enemy = 4
+diplo_457_motive_affinity = 5
+diplo_457_motive_trade = 6
+diplo_457_motive_border = 7
+diplo_457_motive_peace = 8
+
+# Optional legacy fixed-date Persian war. Roman pressure now uses strategic reviews.
+diplo_457_legacy_crisis_wars = 0
+# Dev 137: last successful scheduled pressure window on each Roman faction.
+slot_faction_457_roman_pressure_window = 5112
+diplo_457_roman_pressure_enabled = 1
+diplo_457_roman_pressure_window_days = 30
+# Actor/target effective strength percentages; indexed below by existing Roman wars.
+diplo_457_west_pressure_peace = 90
+diplo_457_west_pressure_one_war = 65
+diplo_457_west_pressure_two_wars = 50
+diplo_457_east_pressure_peace = 100
+diplo_457_east_pressure_one_war = 75
+diplo_457_east_pressure_two_wars = 65
+diplo_457_flag_regional_expansion = 10000 # expansion motive only; treaty motive uses this digit for outstanding claims
+diplo_457_flag_roman_pressure = 100000
+# Dev 138: coordinated crisis only. Regular bilateral pressure still uses the old rules.
+diplo_457_roman_crisis_retry_days = 3
+diplo_457_roman_crisis_max_wars = 4
+diplo_457_roman_crisis_player_max_wars = 3
+slot_faction_457_roman_crisis_attempt_day = 5113
+# Transient per-candidate scratch, reset/revalidated within one non-yielding review.
+slot_faction_457_crisis_candidate_motive = 5114
+slot_faction_457_crisis_candidate_object = 5115
+slot_faction_457_crisis_candidate_flags = 5116
+slot_faction_457_crisis_candidate_x = 5117
+slot_faction_457_crisis_candidate_y = 5118
+
+# Road contract identity, outside the center ownership history block (3000-3099).
+slot_party_457_freelance_contract = 3100
+
+# Dev 120: additional contracts; existing role values remain stable.
+freelance_457_warband = 3
+freelance_457_warband_pay = 150
+freelance_457_patrol = 4
+freelance_457_patrol_pay = 100
+freelance_457_hunter = 5
+freelance_457_hunter_pay = 110
+freelance_457_navy = 6
+freelance_457_navy_pay = 180
+freelance_457_pirate = 7
+freelance_457_pirate_pay = 150
+freelance_457_rebel = 8
+freelance_457_rebel_pay = 160
+freelance_457_auxiliary = 9
+freelance_457_auxiliary_pay = 140
+freelance_457_rural = 10
+freelance_457_rural_pay = 70
+
+# Dev 130: regional illicit markets and one offer per active NPC raid.
+slot_troop_457_camp_refresh_hour = 179 # dedicated camp merchants only
+slot_troop_457_camp_trade_percent = 180 # cached bargaining penalty multiplier
+slot_party_457_service_raid_seen = 3102 # villages only: raider party id + 1
+tc_457_camp_trade = 23
+
+# Dev 139: bounded campaign notification arrays; temporary non-yielding crisis AI context.
+ai_457_notification_limit = 2048
+slot_faction_457_diplo_defer_ai = 5119 # fac_neutral only
+slot_faction_457_majorian_riot_cursor = 5120 # fac_neutral only; zero when no riots pending
+ai_457_majorian_riot_batch = 4
+
+slot_center_457_build_cost = 827 # Dev 148: original player construction payment
+
+slot_center_457_build_fund = 828 # Dev 148: original player construction payment
+
+slot_center_457_build_cost_2 = 829 # Dev 148: original player construction payment
+
+slot_center_457_build_fund_2 = 830 # Dev 148: original player construction payment
+
+# Dev 173: faction team campaign memory; zero-initialized, no save migration required.
+slot_faction_457_team_phase = 5147
+slot_faction_457_team_goal = 5148 # party + 1
+slot_faction_457_team_rally = 5149 # party + 1
+slot_faction_457_team_since = 5150 # hour + 1
+slot_faction_457_team_rest_until = 5151 # hour + 1
+slot_faction_457_team_failed = 5152 # party + 1
+slot_faction_457_team_retry = 5153 # hour + 1
+slot_faction_457_team_review = 5154 # hour + 1
+slot_faction_457_team_war = 5155
+slot_faction_457_team_available = 5156
+slot_faction_457_team_local = 5157
+slot_faction_457_team_field = 5158
+slot_faction_457_team_reason = 5159
+slot_faction_457_team_arrival = 5160 # hour + 1
+slot_faction_457_team_dispatch = 5161 # last number of dispatched eligible parties
+slot_faction_457_team_commander = 5162 # troop + 1
+slot_faction_457_team_last_distance = 5163 # distance + 1
+slot_faction_457_team_progress = 5164 # hour + 1
+slot_faction_457_team_feast = 5165 # party + 1
+team_peace = 0
+team_muster = 1
+team_march = 2
+team_rest = 3
+team_defend = 4
+team_hunt = 5
+# Dev 176: territorial depth, not the marshal's wandering position, limits conquest.
+team_frontier_normal_limit = 45
+team_frontier_sparse_limit = 60
+team_frontier_band = 12 # select within this distance of the closest legal enemy holding
+team_frontier_recheck_distance = 25 # retain an already-local objective without rescanning
+team_frontier_incumbent_slack = 6 # hysteresis only; never beyond sparse absolute cap
+team_frontier_distance_cost = 7
+team_frontier_marshal_cost_cap = 90
+team_frontier_town_bonus = 110
+team_frontier_castle_bonus = 65
+# Vandal expeditions against Roman Mediterranean holdings, AI planning only.
+vandal_coast_range = 75
+vandal_coast_distance_cost = 2
+vandal_coast_bonus = 40
+vandal_focus_hours = 12 * 24
+vandal_focus_bonus = 90
+vandal_sea_speed_percent = 115
+team_min_fit = 35
+team_gather_min_hours = 8
+team_gather_percent = 55
+team_town_gather_percent = 50 # early departure only, still match nearby enemy armies
+team_town_assault_ratio = 80 # effective strength required for an AI-led town assault
+team_gather_max_hours = 24
+team_field_wait_hours = 36
+team_recover_hours = 12
+team_feast_hours = 48
+team_feast_cooldown = 168 # hours between starts
+team_patrol_rebuilders = 2
+slot_faction_457_rebuilders = 5275
+slot_party_457_visit_until = 837 # exclusive hour, zero if never assigned
+slot_party_457_visit_target = 838
+team_visit_travel_limit = 120
+team_retry_hours = 48
+team_site_wait_hours = 72
+team_travel_stall_hours = 72
+
+slot_faction_457_team_tick_count = 5166 # fac_neutral only, since daily report
+
+# Dev 178 performance patch. No existing slot or script IDs move.
+slot_faction_457_reserve_target = 5167 # 0 outside dispatch, otherwise target + 1
+slot_faction_457_reserve_count = 5168 # -1 until first query, capped at four
+slot_faction_457_old_war_due = 5169 # fac_neutral only
+slot_faction_457_old_war_begin = 5170 # scratch per kingdom, 100 counterpart offsets
+ai_457_old_war_hours = 8760 # preserve at least a year and the latest old declaration
+
+# Dev 179 lord recovery. All state belongs to the field party, zero = unset.
+slot_party_457_recruit_ideal = 831
+slot_party_457_recruit_center = 832 # center + 1
+slot_party_457_recruit_best = 833
+slot_party_457_recruit_progress = 834 # hour + 1
+slot_party_457_recruit_retry = 835
+slot_party_457_recruit_inside = 836
+team_recruit_peace_start = 70
+team_recruit_peace_finish = 90
+team_recruit_war_start = 55
+team_recruit_war_finish = 75
+team_recruit_base = 180
+team_recruit_ideal_cap = 350
+team_recruit_stall_hours = 96
+team_recruit_travel_hours = 120
+team_recruit_retry_hours = 24
+
+# 5170..5269 are reserved for war history. Zero requests an old-save lookup.
+slot_faction_457_last_stand = 5270 # -1 if landed or unknown loss, otherwise center ID
+
+# Optional lord activities. Zero means no assignment on existing saves.
+slot_faction_457_raider = 5271 # party id
+slot_faction_457_raid_village = 5272
+slot_faction_457_raid_until = 5273 # game hour, exclusive
+slot_faction_457_raid_next = 5274
+team_patrol_radius = 10
+team_relief_radius = 4
+team_raid_percent = 34 # at most one of three equally strong parties
+team_raid_radius = 25
+team_raid_hours = 40 # allow travel plus 15 two-hour ticks at a watchtower
+team_raid_interval = 48 # minimum hours between starts
+team_visit_hours = 12
+team_visit_period = 4 # one visit window per four windows
+team_spare_ratio = 120 # remaining campaign strength vs adjusted defenders plus field threat
+
+# Mandatory village raids. A fresh serial invalidates earlier campaign records.
+slot_faction_457_bound_goal = 5276 # center id, zero when inactive
+slot_faction_457_bound_serial = 5277
+slot_faction_457_bound_pending = 5278 # village id, zero when clear
+slot_faction_457_bound_done = 5300 # plus village id minus villages_begin
+
+# Build 203. New slots default to zero in existing campaigns.
+slot_party_457_alarm_due = 839
+slot_faction_457_farmer_cursor = 5279 # fac_neutral only
+slot_faction_457_perf_visits = 5280
+slot_faction_457_perf_evaluated = 5281
+slot_faction_457_perf_changed = 5282
+slot_faction_457_perf_sieges = 5283
+slot_faction_457_perf_census = 5284
+slot_faction_457_perf_tax = 5285
+slot_faction_457_provocation_due = 5286 # per reviewing kingdom
+slot_faction_457_perf_rotation = 5287
+slot_faction_457_perf_previous = 5288
+slot_faction_457_perf_gap = 5289
+
+slot_faction_457_dispatch_realm = 5290 # fac_neutral only during one heartbeat
+slot_faction_457_dispatch_count = 5291
+slot_faction_457_dispatch_list = 5700 # fac_neutral, up to ai_457_hero_roster_size
+ai_457_maintenance_batch = 4
+
+
+# Shared by the daily victory checks and the live quest journal.
+conquest_objectives = (
+    ("qst_conquest_gaul", (
+        "p_town_3", "p_town_5", "p_town_15", "p_town_16",
+        "p_castle_12", "p_castle_14", "p_castle_18", "p_castle_21",
+    )),
+    ("qst_conquest_hispania", (
+        "p_town_23", "p_town_25", "p_town_40", "p_castle_4",
+        "p_castle_33", "p_castle_53", "p_castle_55", "p_castle_116",
+        "p_castle_60",
+    )),
+    ("qst_conquest_africa", (
+        "p_town_17", "p_town_34", "p_town_35", "p_town_49",
+        "p_castle_8", "p_castle_22", "p_castle_39", "p_castle_40",
+        "p_castle_78", "p_town_50",
+    )),
+    ("qst_unite_britannia", (
+        "p_town_2", "p_town_18", "p_town_24", "p_castle_2",
+        "p_castle_15", "p_castle_50", "p_castle_57", "p_castle_58",
+        "p_castle_73", "p_castle_74", "p_castle_119",
+    )),
+    ("qst_conquest_suebi", (
+        "p_town_23", "p_castle_53", "p_castle_60",
+    )),
+    ("qst_conquest_northern_gaul", (
+        "p_town_15", "p_castle_12", "p_castle_21",
+    )),
+    ("qst_conquest_ripuari", (
+        "p_town_1", "p_castle_30",
+    )),
+    ("qst_conquest_saxons", (
+        "p_town_32", "p_castle_11", "p_castle_67", "p_castle_72",
+    )),
+    ("qst_conquest_alemmani", (
+        "p_town_14", "p_castle_56", "p_castle_66",
+    )),
+    ("qst_conquest_mauri", (
+        "p_town_34", "p_castle_39", "p_castle_78", "p_town_50",
+    )),
+    ("qst_conquest_sicily", (
+        "p_town_51",
+    )),
+)

@@ -2842,6 +2842,8 @@ strings = [
   ("kingdom_37_adjective", "Lakhmid"),
   ("kingdom_38_adjective", "Makurian"),
   ("kingdom_39_adjective", "Alodian"),
+  ("kingdom_40_adjective", "Col"),
+  ("kingdom_41_adjective", "Salihid"),
 
   ("credits_1", "Mount&Blade: Warband Copyright 2008-2015 Taleworlds Entertainment"),
   ("credits_2", "Game design:^Armagan Yavuz^Steve Negus^Cem Cimenbicer"),
@@ -3341,7 +3343,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("s49_s12_s11", "{s49} {s12} ({s11}),"),
   #SB : add wealth, remove later, also add marshal indicator
   #("lord_info_string", "{reg6?:{reg4?{s54} is the ruler of {s56}.^:{s54} is {reg5?the marshal for:a vassal of} {s55} of {s56}.^}}Renown: {reg15}. Controversy: {reg16}. Wealth: {reg17}.^Religion: {s29}.^{reg9?{reg3?She:He} is the {reg3?lady:lord} of {s58}.:{reg3?She:He} has no fiefs.}{s27}{s26}^{s59}^{s49}"),
-  ("lord_info_string", "{reg6?:{reg4?{s54} is the ruler of {s56}.^:{s54} is {reg5?the marshal for:a vassal of} {s55} of {s56}.^}}Renown: {reg15}. Controversy: {reg16}. Wealth: {reg17}.^Religion: {s29} ^{reg9?{reg3?She:He} is the {reg3?lady:lord} of {s58}.:{reg3?She:He} has no fiefs.}{s27}{s26}^{s59}^{s49}"),
+  ("lord_info_string", "{reg6?:{reg4?{s54} is the ruler of {s56}.^:{s54} is {reg5?the marshal for:a vassal of} {s55} of {s56}.^}}{s63}Controversy: {reg16}. Wealth: {reg17}.^Religion: {s29} ^{reg9?{reg3?She:He} is the {reg3?lady:lord} of {s58}.:{reg3?She:He} has no fiefs.}{s27}{s26}^{s59}^{s49}"),
   ("updating_faction_notes_for_s14_temp___reg4", "{!}Updating faction notes for {s14}, temp = {reg4}"),
   ("foreign_relations__", "{s20}^Foreign relations: ^"), #SB : insert domestic policy string
   ("s21__the_s5_is_at_war_with_the_s14", "{s21}^* The {s5} is at war with the {s14}."),
@@ -4064,7 +4066,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("s9s10_current_state_s11_hours_at_current_state_reg3_current_strategic_thinking_s14_marshall_s12_since_the_last_offensive_ended_reg4_hours_since_the_decisive_event_reg10_hours_since_the_last_rest_reg9_hours_since_the_last_feast_ended_reg5_hours_percent_disgruntled_lords_reg7_percent_restless_lords_reg8__", "{s9}{s10}^Current state: {s11}^Hours at current state: {reg3}^Current strategic thinking: {s14}^Marshall: {s12}^Since the last offensive ended: {reg4} hours^Since the decisive event: {reg10} hours^Since the last 18+ hour rest: {reg9} hours^Since the last feast ended: {reg5} hours^Percent disgruntled lords: {reg7}%^Percent restless lords: {reg8}%^^"),
   ("_right_to_rule_reg12", "^Right to rule: {reg12}."),
   ("political_arguments_made_legality_reg3_rights_of_lords_reg4_unificationpeace_reg5_rights_of_commons_reg6_fief_pledges_reg7", "Political arguments made:^Legality: {reg3}^Rights of lords: {reg4}^Unification/peace: {reg5}^Rights of commons: {reg6}^Fief pledges: {reg7}"),
-  ("renown_reg2_honour_rating_reg3s12_friends_s8_enemies_s6_s9", "Renown: {reg2}.^Honour rating: {reg3}.{s12}^Friends: {s8}.^Enemies: {s6}.^{s9}"),
+  ("renown_reg2_honour_rating_reg3s12_friends_s8_enemies_s6_s9", "{s61}{s12}^^Friends: {s8}.^Enemies: {s6}.^{s9}"),
   #SB : gender string, correct "your"
   ("you_lie_stunned_for_several_minutes_then_stagger_to_your_feet_to_find_your_s10_standing_over_you_you_have_lost_the_duel", "You lie stunned for several minutes, then stagger to your feet, to find {s10} standing over you. You have lost the duel."),
   ("s10_lies_in_the_arenas_dust_for_several_minutes_then_staggers_to_his_feet_you_have_won_the_duel", "{s10} lies in the arena's dust for several minutes, then staggers to {reg65?her:his} feet. You have won the duel."),
@@ -4095,10 +4097,10 @@ We apologize sincerely if you contributed your suggestions and feedback but were
 ##diplomacy start+ replaced "He" with "{reg4?She:He}"
   ("by_order_of_s6_s4_of_the_s5_has_been_indicted_for_treason_the_lord_has_been_stripped_of_all_reg4herhis_properties_and_has_fled_for_reg4herhis_life_he_is_rumored_to_have_gone_into_exile_s11", "By order of {s6}, {s4} of the {s5} has been indicted for treason. The {reg4?lady:lord} has been stripped of all {reg4?her:his} properties, and has fled for {reg4?her:his} life. {reg4?She:He} is rumored to have gone into exile {s11}."),
 ##diplomacy end+
-  ("local_notables_from_s1_a_village_claimed_by_the_s4_have_been_mistreated_by_their_overlords_from_the_s3_and_petition_s5_for_protection", "local notables from {s1}, a village claimed by the {s4}, have been mistreated by their overlords from the {s3} and petition {s5} for protection"),
-  ("villagers_from_s1_stole_some_cattle_from_s2", "villagers from {s1} stole some cattle from {s2}"),
-  ("villagers_from_s1_abducted_a_woman_from_a_prominent_family_in_s2_to_marry_one_of_their_boys", "villagers from {s1} abducted a woman from a prominent family in {s2} to marry one of their boys"),
-  ("villagers_from_s1_killed_some_farmers_from_s2_in_a_fight_over_the_diversion_of_a_stream", "villagers from {s1} killed some farmers from {s2} in a fight over the diversion of a stream"),
+  ("local_notables_from_s1_a_village_claimed_by_the_s4_have_been_mistreated_by_their_overlords_from_the_s3_and_petition_s5_for_protection", "the people of {s1} who have been mistreated by their overlords from the {s3} petition {s5} for protection"),
+  ("villagers_from_s1_stole_some_cattle_from_s2", "the people of {s1} stole cattle from {s2}"),
+  ("villagers_from_s1_abducted_a_woman_from_a_prominent_family_in_s2_to_marry_one_of_their_boys", "old hatred between {s1} and {s2} is rekindled"),
+  ("villagers_from_s1_killed_some_farmers_from_s2_in_a_fight_over_the_diversion_of_a_stream", "people {s1} killed traders from {s2}"),
   ("your_new_minister_", "Your new minister "),
   ("s10_is_your_new_minister_and_", "{s10} is your new minister, and "),
   ("due_to_the_fall_of_s10_your_court_has_been_relocated_to_s12", "Due to the loss of {s10}, your court has been relocated to {s11}"),
@@ -4583,10 +4585,12 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_title_male_33", "Chief {s0}"),
   ("faction_title_male_34", "Chief {s0}"),
   ("faction_title_male_35", "{s0}"),
-  ("faction_title_male_36", "Yaghbu {s0}"),
+  ("faction_title_male_36", "Yabghu {s0}"),
   ("faction_title_male_37", "Comes {s0}"),
   ("faction_title_male_38", "Pelmos {s0}"),
   ("faction_title_male_39", "Pelmos {s0}"),
+  ("faction_title_male_40", "Yabghu {s0}"),
+  ("faction_title_male_41", "Sheikh {s0}"),
   ("faction_title_male_rebel_1", "Dominus {s0}"),
   ("faction_title_male_rebel_2", "Dominus {s0}"),
   ("faction_title_male_rebel_3", "Dominus {s0}"),
@@ -4631,6 +4635,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_title_female_37", "{s0}"),
   ("faction_title_female_38", "{s0}"),
   ("faction_title_female_39", "{s0}"),
+  ("faction_title_female_40", "Lady {s0}"),
+  ("faction_title_female_41", "{s0}"),
   ("faction_title_female_rebel_1", "{s0}"),
   ("faction_title_female_rebel_2", "{s0}"),
   ("faction_title_female_rebel_3", "{s0}"),
@@ -4675,6 +4681,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_leader_title_male_37", "Malik {s0}"),
   ("faction_leader_title_male_38", "Qore {s0}"),
   ("faction_leader_title_male_39", "Qore {s0}"),
+  ("faction_leader_title_male_40", "King {s0}"),
+  ("faction_leader_title_male_41", "Phylarch {s0}"),
   ("faction_leader_title_male_rebel_1", "Defensor Civitatis {s0}"),
   ("faction_leader_title_male_rebel_2", "Defensor Civitatis {s0}"),
   ("faction_leader_title_male_rebel_3", "Defensor Civitatis {s0}"),
@@ -4719,6 +4727,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_leader_title_female_37", "Queen {s0}"),
   ("faction_leader_title_female_38", "Queen {s0}"),
   ("faction_leader_title_female_39", "Queen {s0}"),
+  ("faction_leader_title_female_40", "Queen {s0}"),
+  ("faction_leader_title_female_41", "Queen {s0}"),
   ("faction_leader_title_female_rebel_1", "{s0}"),
   ("faction_leader_title_female_rebel_2", "{s0}"),
   ("faction_leader_title_female_rebel_3", "{s0}"),
@@ -5024,7 +5034,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
 #diplomacy start+ potential gender correction
   ("feast_wedding_opportunity", " If your betrothed and {her/his} family are present, then this may be an opportunity for you to celebrate the wedding."),
 #diplomacy end+
-  ("s21_the_s8_declared_war_as_part_of_a_bid_to_conquer_all_calradia", "{s21}. The {s8} declared war with very little pretext, as part of a bid to conquer all."),
+  ("s21_the_s8_declared_war_as_part_of_a_bid_to_conquer_all_calradia", "{s21}. The {s8} declared war to advance its own interests."),
   ("master_vinter", "Master vinter"),
   ("s54_has_left_the_realm", "{s54} has left the realm."),
   ("enterprise_s5_at_s0", "Net revenue from {s5} at {s0}"),
@@ -7170,6 +7180,8 @@ Even in the last case, the player can make formations up to four lines by orderi
 ("desc_kingdom_37", "The Lakhmid kings rule the Arab lands around Al-Hirah on the desert frontier of Eranshahr. Their cavalry guards the approaches to Mesopotamia, while the royal house honours the ancestral gods and Christian communities flourish in its lands."),
 ("desc_kingdom_38", "Makuria is an emerging Middle Nile kingdom centred on Napata. Its Qore and local chiefs rule communities shaped by the long heritage of Kush and the post-Meroitic transformation. Older cults remain important. Its river economy links the court to Migi and the southern lands."),
 ("desc_kingdom_39", "Alodia holds Soba and the southern river country near the meeting of the Niles. Its early court draws on the former Meroitic heartland, but belongs to a new political order rather than a restored empire of Kush. Its Qore relies on local chiefs and long-distance exchange."),
+("desc_kingdom_40", "The Col are a frontier population of southeastern Caspian Dihistan."),
+("desc_kingdom_41", "The Christian Arabs of Banu Salih guard the desert approaches to Roman Arabia."),
 
 ("desc_rebel_kingdom_1", "The rebels fight for their freedom."),
 ("desc_rebel_kingdom_2", "The rebels fight for their freedom."),
@@ -7244,6 +7256,13 @@ Even in the last case, the player can make formations up to four lines by orderi
 #description strings end
 
 ("generic_lord_intro", "I am {s10}."),
+("frontier_kinsman", "kinsman"),
 #utility for skill names
 ]+[
 ("skl_"+skills[x][0], skills[x][1]) for x in range(0, len(skills))]
+
+# Siege-relief dialogue; append to preserve earlier string IDs.
+strings += [
+  ("457_going_to_relieve_s10", "I am going to the relief of {s10}."),
+  ("457_our_fortress_is_under_siege", "One of our fortresses is under siege."),
+]

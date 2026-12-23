@@ -1,6 +1,74 @@
 #-*-coding:utf-8-*-
 from module_skills import *
 from compiler import *
+
+# The recruitment and recap screens share their text with the full companion notes.
+_story_pages = {
+    "npc10_backstory_b": (
+        "My tribe lives north of the Alps. We are the Langobardi. They call us savages because they fear us. There are no greater warriors than we are!",
+        "Famine drove us from our ancestral lands. With every generation we move farther south. The land we live on now is good, but... who knows where our sons and grandsons will live?",
+        "I'm young and strong. I wander from place to place, learning about other lands, the people who live there and how strong they are. I've heard Italia is rich. I'd like to see it for myself.",
+    ),
+    "npc12_backstory_b": (
+        "Let me see... Just as I thought. It's healing well, but it'll heal faster once I apply the maggots. Don't worry, it's a common treatment for wounds like these. I used it often when I served as an additional medicus in Legio X.",
+        "They say war is the best school for a physician. I agree. I've never seen so many cuts and broken bones before or since. Then one day the primus pilus fell ill.",
+        "I did everything I could. I poured wax on his navel, gave him mercury mixed with lead to swallow and even secretly sacrificed a white hare to the goddess Spes, as any open-minded physician would. Nothing worked. There was simply nothing more I could have done.",
+    ),
+    "npc16_backstory_b": (
+        "I grew up in Istakhr in the Sasanid Empire, a bonded servant working alongside my mother in the kitchens. I amused myself hunting mice through the pantries and sculleries. I was so good at it that I put the castle cats out of a job.",
+        "Eventually the Argbed realised I might be useful for tracking down bigger game, on certain errands perhaps best left unmentioned.",
+        "Needless to say, I found plenty of opportunities to acquire trinkets that had once belonged to my lord's enemies. I bought my way out of bondage and found work as a free agent. My last job was {s19}in {s20}.",
+    ),
+    "npc18_backstory_b": (
+        "The steppes are a sea of grass, and we nomads know how to live there. That harsh land gives us all we need... And when we lacked something, we simply stole it from someone else!",
+        "Yes... Stole it. That's all in the past. The Huns, those devils, drove us from our land, carried off our women and destroyed our homes. Can you believe it? We ruled the steppes for centuries before they came.",
+        "We're a wretched people now. Some of us stayed on the steppes. Others, like my father's tribe, were forced to move on.",
+    ),
+    "npc1_backstory_a": (
+        "I come from Cyrenaica. I'm the son of a rabbi and a healer. Father carried a sword, too. He dreamed of an independent Judea, as in the days of David, Saul and Eshbaal.",
+        "First the Romans ruled us with their pagan ways. Now we're ruled by Christians, followers of a false prophet if you ask me. Their Yeshua was an ordinary man hungry for his own glory. He was neither pious nor good. Our elders were right to condemn him.",
+        "My father is still alive, somewhere in exile. He made too many enemies to stay, but his dream lives on.",
+        "My mother was outside Alexandria when a Christian mob set upon her. They called her a witch and said she brought bad luck. They cut her to pieces, the savages. Can you hear the bitterness in my voice when I speak of my parents? Well, wouldn't you be bitter?",
+    ),
+    "npc22_backstory_b": (
+        "My parents named me Decimus, and my comrades agreed it was a name I deserved. I was born in Rome many years ago, just as everything began to crumble. It all happened so fast.",
+        "My parents were wealthy patricians. My father was a respected veteran of wars against all manner of barbarians. My mother was a healer who kept the old beliefs of Rome alive even as Christ came to rule.",
+        "It's a shame I remember so little of them. Both died when Alaric and his horde ravaged Rome. I was young. They spared me, perhaps out of pity, perhaps out of spite, to leave me to my misery.",
+        "A kindly merchant fleeing the city saved me. Together we slipped past the Visigoth patrols. I lived with him until I came of age.",
+    ),
+    "npc23_backstory_a": (
+        "Oh! I hardly expected to meet an educated man in this cesspool of ignorance, a place that offends every sensibility of a good Greek such as myself! My name is Helladios. I am a philosopher, a merchant and a mathematician.",
+        "I try to bring light to the savages you see around you. So far I've had little luck. They simply don't care. Some have even been quite rude to me, though my intellect surely exceeds all of theirs combined.",
+        "Squares, rhombuses, pentagrams... I know them all! With them I create works of art and magnificent structures that are the marvel of the whole world!",
+    ),
+    "npc24_backstory_b": (
+        "My family lived far to the east, out on the tundra. My father was a tribal leader and my mother was his concubine. I suppose there's no other way to put it.",
+        "Our village elder said my father went farther east to fight an evil dragon that had settled on a mountain. I doubt there's any truth in it. More likely he got drunk and got himself killed. Mother said he was drunk most of the time.",
+        "My mother... I've no idea where she is now. When the Huns attacked our village, I saw her run into the forest. We were separated. I have little hope she's still alive. If those cowards didn't get her, the wolves or the cold did.",
+    ),
+    "npc2_backstory_b": (
+        "I'm Narseh, from Cteziphon. You've surely heard of it. I was in charge of a great caravan bound for Constantinopolis. We carried silk from the Far East, ivory from India, olibanum from Arabia...",
+        "We'd heard that bandits were preying on our usual route. This time we'd outsmart them and take the longer but safer way through the desert wilderness.",
+        "Safer... In trying to avoid a few bands of robbers, we marched straight into the lands of wild nomads. They killed nearly half our guards and took a third of our goods. We barely made it back to civilisation on the Mediterranean coast.",
+    ),
+    "npc4_backstory_a": (
+        "Hmh... I don't know whether to believe you. Still, I can at least tell you who I am and why I hate the invaders of my dear Africa. I'm the son of a Berber chieftain. My father fought bravely against the Vandals.",
+        "He challenged the leader of a Vandal warband to a duel. If my father won, the rabble would leave. The night before the duel, the Vandals crept up to his house and set it ablaze. He perished in the flames. A treacherous death, unworthy of a warrior.",
+        "I'm hunting that Vandal leader. My tribe has told me I won't be welcome home until the man responsible for my father's death lies dead, his body flayed for the crows.",
+    ),
+    "npc8_backstory_a": (
+        "My name is Rabi'a ibn Samaw'a. I'm the grandson of an Arab king who fell from grace. My uncle introduced me to the verse of our poets and storytellers when I was just a little habibi. By sixteen I was a great poet myself.",
+        "My father, Samaw'a, was a strict man. He held that honour and courtly manners were the making of a man. Without them, he said, you were no man at all.",
+        "I was young and foolish. I'd stay out for days, drinking and making a nuisance of myself. My father called me a drunkard and a disgrace to his name.",
+        "My fondness for the fairer sex was the last straw. Father was happy enough for me to seek a wife, but marriage was the last thing on my mind. He threw me out. 'As long as you act like a filthy chelb, you're not welcome back!' So here I am, wandering.",
+    ),
+    "npc8_backstory_b": (
+        "I was glad to be free of my father's chains and went on living my dissolute, carefree life. Then, some six months after my banishment, word reached me that a rival tribe had murdered my father.",
+        "Something changed in me that day. I realised there was more to life than earthly pleasures. I had to take my revenge on those donkeys.",
+        "I swore an oath. Until my father's killers lay dead, I would drink no wine, seduce no woman and never sleep in the same bed two nights running.",
+    ),
+}
+
 #SB : skill strings from CC, see bottom
 strings = [
   ("no_string", "NO STRING!"),
@@ -855,14 +923,14 @@ strings = [
 ("npc30_intro_response_2", "I don't trust Persians. Go serve your king somewhere else."),
 
 #backstory intro
-  ("npc1_backstory_a", "I am from Cyrenaica, and I am a son of a rabbi and a healer. My father was also a sword-carrying man who had a dream of independent Judea, like in the days of David, Saul and Eshbaal. We have been ruled over by Romans and their pagan ways and now by Christians who I consider to be followers of a false prophet. Their 'leader' Yeshua was just an ordinary man who wanted to bask in the glory of his own making, he was not pious, or a good man and I say the elders were right to condemn him. My father is still alive but forced to live in exile somewhere since he has too many enemies but the dream lives on. My mother was killed while she was outside Alexandria by a Christian mob who had deemed her a witch and 'bad luck' they carved her to pieces, the savages, can you hear from my voice that I am a bit bitter about the fates of my parents? Well wouldn't you be?"),
+  ("npc1_backstory_a", " ".join(_story_pages["npc1_backstory_a"])),
   ("npc2_backstory_a", "It's always good to meet a friendly face in an unfriendly place."),
   ("npc3_backstory_a", "It's not like I enjoy staying in this place alone... But I have my reasons!"),
-  ("npc4_backstory_a", "Hmh... I don't know whether to believe you but I guess I can at least tell you who I am and why I hate the invaders in my dear Africa. I am a son of a Berber tribal chieftain, my dear father fought bravely against the Vandals. He died by treachery, he had issued a challenge to the Vandal rabble warband that he and their leader would duel and if he wins, they would leave. During the night before the duel day, the Vandals snuck near his house and set it ablaze, he perished in the flames, a death not worthy of a warrior. I am trying to find this Vandal leader since my tribe has told me that I am not welcome before the man responsible for my father's fate is dead and his body flayed to feed the crows."),
+  ("npc4_backstory_a", " ".join(_story_pages["npc4_backstory_a"])),
   ("npc5_backstory_a", "I am Sunicas, a Hunni from the Akatziri tribes. I was born and raised on the steppes as a horseman and a warrior."),
   ("npc6_backstory_a", "That is true! I am grandson to the glorious Radagaisus, who caused much grief to the Romans. My father told me many tales about him, I dream to become as daring and blessed by God as my ancestor was."),
   ("npc7_backstory_a", "I sell hides, meat... That's what I do! And why am I here alone? That is not your businness!"),
-  ("npc8_backstory_a", "My name is Rabi'a ibn Samaw'a. I am the grandson of an Arab king who fell from grace. Since I was just a little habibi I remember very well of being fascinated by the poetry of our storytellers and poets, my uncle introduced me to that school of thought, and I was a great poet by 16. My father Samaw'a was a very strict man and deemed that honor and courtly behavior are vital for a man and that without them you are no man. I was young and foolish, I used to be out for long times, drinking and in general being a nuisance, my father berated me for being a drunk, it was a disgrace to him. The final straw was that I always appreciated the beauty of the fairer sex and my father was perfectly fine with the idea of trying to find a wife but I wasn't interested in that. He drove me out after that and declared 'as long as you act like a filthy chelb, I would not be welcome back' So here I am wondering."),
+  ("npc8_backstory_a", " ".join(_story_pages["npc8_backstory_a"])),
   ("npc9_backstory_a", "My most humble apologies. It is sometimes hard to recognize folk amid the smoke and gloom here. I still cannot believe that I must make my home in such a place."),
   ("npc10_backstory_a", "Haha! That's the spirit! I knew you are someone worthy of my time since I saw you. I'm Aistulf, son of Gaidoald, and I see a warrior in front of me - I mean a true warrior not like those meek limitanei. Someone I was looking for. Give me gold, and I'll kill, burn and steal for you."),
   ("npc11_backstory_a", "That's very true! I myself am an interestin' fella, don't you think?"),
@@ -877,7 +945,7 @@ strings = [
   ("npc20_backstory_a", "I am a woman of the Goths. I was raised while our people were ruled over by the Huns. My father was a warrior, following our rulers to conquest and battle."),
   ("npc21_backstory_a", "Worry not, {brother/sister}, I'm simply greeting a fellow traveler, and perhaps I am hoping to steal some of your time."),
   ("npc22_backstory_a", "I am weeping for Rome, for all those who have fallen defending her: Stilicho, Aetius and so many more and even more I weep for I know we Romans no longer have warriors and heroes worthy of Aeneas of old."),
-  ("npc23_backstory_a", "Oh! I did not expect to see an educated man in this cesspool of ignorance and all that is vile for a good Greek, such as myself! My name is Helladios, I am a philosopher, merchant and a mathematician and I am trying to bring light to all these savages you see around you, but as of yet I'm having little luck, they do not care, some of them have even been very rude with me, but my intellect is surely greater than theirs combined. Squares, rhombuses, pentagrams... I know these all and I use them to create art and superior structures that are the marvel of the whole world!"),
+  ("npc23_backstory_a", " ".join(_story_pages["npc23_backstory_a"])),
   ("npc24_backstory_a", "This is not a whorehouse so you won't find company here and judging by the looks of the locals I doubt you will find a warrior from here either, except me. I was born for battle and battle is what I live for, the name is Ladislaus."),
 ("npc25_backstory_a", "The Iazyges were once the masters of these lands. My ancestors rode with pride, feared by Romans and respected by the steppe tribes. But now, our strength has faded. My father struggles to defend our people against the growing power of the Ostrogoths, and the Huns have weakened us further. ^He hopes I will take his place one day, but I do not wish to lead without proving myself worthy. That is why I am here - to fight, to learn, and to earn the right to rule."),
 ("npc26_backstory_a", "Radical is the only way to go, Christ drove the swindlers and merchants from the temple, he said he comes with the sword and does not come in peace. I only follow him. My name is Alexius, and I am awoken priest, reborn you could say. For I was not always like this."),
@@ -888,32 +956,32 @@ strings = [
 
 #backstory main body
   ("npc1_backstory_b", "I am no warrior, but I know how to swing a staff and how to defend myself. My staff and faith will keep me safe; don't you worry. Know that if you hire me, I won't stand Christians much. May all their teeth fall out but one so that they may still get a toothache!"),
-  ("npc2_backstory_b", "I'm Narseh, from Cteziphon. You've surely heard of this city. I was in charge of a great caravan heading to Constantinopolis. Many goods - silk from far east, ivory from India, olibanum from Arabia... We heard of the bandits preying on our usual route, so this time we tried to outsmart them and use the longer, but safer one, through the wilderness of the desert. A safer one... While trying to avoid few bands of bandits we marched straight into lands of the wild nomads. They killed almost half of the guards and took away a third of the goods. We barely reached the civilized areas of the mediterranean shore."),
+  ("npc2_backstory_b", " ".join(_story_pages["npc2_backstory_b"])),
   ("npc3_backstory_b", "It's because of my father. He wanted to marry me to a Christian. No one worships the Gods anymore, not along the warm shores of our sea in Mare Nostrum... Which isn't Nostrum anymore, anyway."),
   ("npc4_backstory_b", "Naturally I live by raiding and hunting, I will not take prisoners, my brothers in arms have captured Vandal women as spoils, they marry them and rape them, men are sometimes taken as slaves too. I say all of that is a waste of time, they need to be fed. We ought to just murder every single one of them, make our land like it was before these Vandal bastards."),
   ("npc5_backstory_b", "My people reached these lands from far East with the rest of the Hunni few generations before I was born. I followed Attila in battle, I was one of his retainers and now I am looking for someone as ambitious as the Little Father."),
   ("npc6_backstory_b", "I grew up at Alaric's court of Rex Theodoric in Toulose. He is a great king, and offered many of us, fellow Goths, shelter when my grandfather was killed! My father grew up as Visigoth and so do I, but we do not regret our origins as Eastern Goths that once dwelled the Steppes alongside Alan and Sarmatians, long before the Huns came!"),
   ("npc7_backstory_b", "I'm sorry, I don't even know you yet I spoke harshly. Well, I am here because I am a wretched woman... A dead one. I am merely trying to live day by day, hunting, as my husband taught me... Well, during another life."),
-  ("npc8_backstory_b", "I was actually glad to have been freed from the chains of my father and continued my degenerate, uncaring lifestyle, but then about 6 months after my banishment I received a word that my father had been murdered by a rival tribe. Something in me hit that day, I realized that there was more to life than my pursuits of earthly pleasures and that I would need to exact revenge on these donkeys. I swore an oath that I would not drink any wine, would not seduce a single woman or sleep in the same bed for two nights before my father's killers would lie dead."),
+  ("npc8_backstory_b", " ".join(_story_pages["npc8_backstory_b"])),
   ("npc9_backstory_b", "I was born in Britannia, as son of one of the patricians there. During the troubles over 10 years ago, both my father and I took up arms to defend our home from the pictish invaders. We thought we were to receive aid and soldiers from the Emperor, and be able to defend our homes. We were wrong, and my father was killed in battle, right by my side..."),
   #SB : removed space after s19
-  ("npc10_backstory_b", "My tribe lives north of the Alps. We are the Langobardi. They call us savages, but that's because they fear us. Because there's no greater warriors than us! We were forced out of our ancestral lands because of the famine and with every generation we go more and more south. The land we're living now is good, but... who knows where our sons and grandsons will live? I'm young and strong. I wander here and there, learning about other lands, learning about its inhabitants and their strength. I've heard that Italia is rich and I would like to learn more about it, see it for myself."),
+  ("npc10_backstory_b", " ".join(_story_pages["npc10_backstory_b"])),
   ("npc11_backstory_b", "Maybe you don't know me, but I know you! I saw you and your followers entering the city earlier, this day. Maybe you're looking for someone to manage your stuff in your warband! I have been a merchant most of my life."),
-  ("npc12_backstory_b", "Let me see... Just as I thought, it heals well, but it'll heal faster when I apply the maggots. Don't worry, it's a common way to treat wounds like these. I've done it many times when I served as additional medicus in Legio X. They say war is the best school for a physician and I agree with it. I've never seen so many cuts and broken bones before or after. Unfortunately one day the primus pilus became sick. I did everything I could - I poured wax on his belly button, I gave him mercury mixed with lead to swallow, I even secretly sacrificed white hare to the goddess Spes, like all open-minded physicians would do... unfortunately, nothing worked. There's simply nothing more I could've done in his case."),
+  ("npc12_backstory_b", " ".join(_story_pages["npc12_backstory_b"])),
   #("npc13_backstory_b", "I was a peasant swineherder from Dardania. However, not long ago when I was just a teenager, I and a few companions fled from my home from a barbarian invasion. We came to Constantinople and joined the Excubitors, Emperor Leo's palace guards."),
   ("npc13_backstory_b", "You barbarians from the north don't know us well, but we've been here since the dawn of times, guarding the southern gates of the Niles from you and the Greeks before you! We are hardy warriors, famous for our skills with the bow. Test me on the battlefield, I won't disappoint you."),
   ("npc14_backstory_b", "I am a former Roman Officer. After serving in the wars against Attila, I retired. However, my heart itches to go back into the field of battle."),
   #SB : replace cash with silver
   ("npc15_backstory_b", "The Comes Civitas {s19} in {s20} wanted a new tower added to the wall. Trouble is, he ran out of silver halfway through the process, before I could complete the supports. I told him that it would collapse, and it did. Unfortunately he was standing on it, at the time. The new Comes Civitas didn't feel like honouring his predecessor's debts and implied that I might find myself charged with murder if I push the point."),
-  ("npc16_backstory_b", "I grew up in Istakhr, Sasanid Empire, as a bonded servant, working alongside my mother in the kitchens. I would amuse myself by hunting mice through the pantries and sculleries. I was so good at it that I put the castle cats out of a job, and eventually the Argbed realized that I might also be employed to track down bigger game, on certain errands of a type perhaps better left unsaid. Needless to say, I found a number of opportunities to avail myself of trinkets that had formerly belonged to my lord's enemies. So I was able to buy myself out of bondage, and find hire as a free agent. My last job was {s19}in {s20}."),
+  ("npc16_backstory_b", " ".join(_story_pages["npc16_backstory_b"])),
   ("npc17_backstory_b", "My story? I'm a Lombard, therefore a warrior. I was raised to be one since I was a toddler! My kin was chosen by Godan himself which granted us victory against the Vandals. You wont find better warriors than the Lombards among all the free people of this world... And I do not lie! I never lie."),
-  ("npc18_backstory_b", "The steppes are a sea of grass and we, nomads, are particularly good in living there. That harsh land gives us all we need... And when we lacked of something, we simply stole it from someone else! Yes... Stole it, it's the past. Now the Huns, devil creatures, kicked us out of our land, kidnapped our women and destroyed our homes. Can you believe it? We ruled the steppes for centuries before they came. We're now a wretched people... Some of us stayed in the steppes, others... Like the tribe of my father, were forced to move."),
+  ("npc18_backstory_b", " ".join(_story_pages["npc18_backstory_b"])),
   ("npc19_backstory_b", "My name is Siestrzewit. I know, it sounds terribly to you, it merely means someone who rules over his sister. Regardless of that however, I felt kinda not on great terms with my own one - she definetely took character after our mother, sadly - so I decided to enlist, first in Hunnic horde and then after the leader got his horde destroyed by a Roman patrol, also in Roman service."),
   ("npc20_backstory_b", "While I travelled with my family, I learned how to fight and defend myself, however I have rarely used those skills. I saw the horrors which the huns had released upon the world, and my own people. However, my father was still loyal to them, despite what they had done."),
   ("npc21_backstory_b", "My name is Biankhii, my father named me after one of the Kings of Old Medewi. My father has long since passed, and my mother raised me and my siblings to the best of my abilities. Luckily for me, an old friend of my father took my under his wing and taught me the ways of the Bow. Noobii marksmanship is renown throughout the world, and we have been the bane of empires far older than Rome."),
-  ("npc22_backstory_b", "My parents named me Decimus and my soldiers in arms agreed it is a name I deserve. I was born in Rome a long time ago during times when all started to crumble, oh so fast. My parents were rich patricians, my father was a respected veteran from wars against all manner of barbarians. My mother was a healer and tried to keep the old beliefs of Rome alive even during these times when Christ is the ruler. I remember only little of them, a shame. Both died when Alaric and his horde ravaged Rome. I was young and they didn't wish to kill me, perhaps out of pity or out of spite and wanted to leave me to my misery. I was saved by a friendly merchant who was fleeing the city and we managed to avoid the Visigoth patrols and I lived with him until I came to age."),
+  ("npc22_backstory_b", " ".join(_story_pages["npc22_backstory_b"])),
   ("npc23_backstory_b", "I am originally from Athens. That city has seen better days, where philosophers once debated and great decisions for my dear Hellas were once made. Now it is a city with only boors and uncultured swine and even worse  my brother said that he had seen a... a-a Goth walking down the Tripodon! If Pericles had seen this, oh how much he would've wept. I swore when I finished my studies that I would once again reignite the fire of civilization that would illuminate this darkened world."),
-  ("npc24_backstory_b", "I and my family lived far in the east in the tundra, my father was a tribal leader and my mother his concubine, I guess there's no other way to say it. Our village elder told that my father went to even further to the east to fight an evil dragon who had taken up residence in some mountain, I doubt it has any truth, more than likely he got drunk and got killed, like my mother said how he was most of the time. My mother... I have no idea, where she is now, the Huns attacked my village and I only remember that she ran to a forest, and I was separated. There is not a lot of hope of her being alive either, if those cowards didn't get her, the wolves or the weather did."),
+  ("npc24_backstory_b", " ".join(_story_pages["npc24_backstory_b"])),
 ("npc25_backstory_b", "I am no stranger to battle. The Iazyges are riders and warriors by tradition, and I have trained with our finest. Yet, I know I lack the experience of true conflict. My father tells me that leadership is more than strength - it is wisdom and courage. I hope to gain those by traveling with a warband such as yours."),
 ("npc26_backstory_b", "My father I do not know, he left when he was serving in Valentinian's army. I remember only my mother crying that he would never come back, he didn't. My mother yet lives... somewhere but he had to flee because my father's enemies wanted her dead too."),
 ("npc27_backstory_b", "I learned to fight young. The snow and ice make you tough. But there's only so much glory to win in defending your own. I want to see the world, test myself against foes beyond the north, and make a name worthy of the sagas."),

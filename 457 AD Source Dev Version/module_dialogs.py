@@ -17,6 +17,7 @@ from header_mission_templates import grc_infantry, grc_archers, grc_cavalry, grc
 from module_constants import *
 
 from compiler import *
+from module_strings import _story_pages
 ####################################################################################################################
 # During a dialog, the dialog lines are scanned from top to bottom.
 # If the dialog-line is spoken by the player, all the matching lines are displayed for the player to pick from.
@@ -1995,11 +1996,11 @@ For example if you block up, you'll deflect overhead attacks, but you can still 
 ^^(You must press and hold down the right mouse button to block.)", "fighter_talk_train_parry_2", [ ]],
 
 [anyone, "fighter_talk_train_parry_2", [],
-"I'll now attack you with different types of strokes, and I will wait until you do the correct block before attacking.\
-Try to do the correct block as soon as you can.\
-^^(This practice is easy to do with the 'automatic block direction' setting which is the default.\
-If you go to the Options menu and change defend direction control to 'mouse movement' or 'keyboard', you'll need to manually choose block direction. This is much more challenging, but makes the game much more interesting.\
-This practice can be very useful if you use manual blocking.)", "fighter_talk_train_parry_3",
+"I'll attack you with different strokes. Before each blow lands, I'll wait for you to block in the right direction. Try to do so as quickly as you can.", "read_1997_2", []],
+[anyone, "read_1997_2", [],
+    "(This exercise is easy with the default automatic block direction. In the Options menu, change defend direction control to 'mouse movement' or 'keyboard' to choose the direction yourself.)", "read_1997_3", []],
+[anyone, "read_1997_3", [],
+    "(Manual blocking is much more challenging and makes the game more interesting. This exercise is particularly useful if you choose to block manually.)", "fighter_talk_train_parry_3",
 []],
 
 [anyone|plyr, "fighter_talk_train_parry_3",  [],
@@ -3408,16 +3409,16 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [trp_ramun_the_slave_trader|plyr,"ramun_have_blunt_weapon_no_2", [],
 "Thanks, Ramun. Perhaps I may try my hand at it.", "ramun_have_blunt_weapon_yes",[]],
 [trp_ramun_the_slave_trader,"ramun_ask_about_capturing", [],
-"Alright, I'll try and expain it again in simple terms. The basic rule of taking someone prisoner is knocking him down with a blunt weapon, like a mace or a club, "+
-"rather than cutting him open with a sword. That way he goes to sleep for a little while rather than bleeding to death, you see? "+
-"It's a bit different for nobles and such, they tend to be protected enough that it won't matter what kind of weapon you use, "+
-"but your average rabble-rouser will bleed like a stuck pig if you get him with something sharp.", "ramun_ask_about_capturing_2",[]],
+"Alright, I'll try and explain it again in simple terms. The basic rule of taking someone prisoner is knocking him down with a blunt weapon, like a mace or a club, rather than cutting him open with a sword. That way he goes to sleep for a little while rather than bleeding to death, you see?", "read_3410_2", []],
+[trp_ramun_the_slave_trader, "read_3410_2", [],
+    "It's a bit different for nobles and such. They tend to be protected enough that it won't matter what kind of weapon you use, but your average rabble-rouser will bleed like a stuck pig if you get him with something sharp.", "ramun_ask_about_capturing_2",[]],
 [trp_ramun_the_slave_trader|plyr,"ramun_ask_about_capturing_2", [], "Alright, I think I understand. Anything else?", "ramun_ask_about_capturing_3",[]],
 [trp_ramun_the_slave_trader,"ramun_ask_about_capturing_3", [],
-"Well, it's not as simple as all that. Blunt weapons don't do as much damage as sharp ones, so they won't bring your enemies down as quickly. "+
-"And trust me, given the chance, most of the scum you run across would just as soon kill you as look at you, so don't expect any courtesy when you pull out a club instead of a sword. "+
-"Moreover, having to drag prisoners to and fro will slow down your party, which is why some people simply set their prisoners free after the fighting's done. "+
-"It's madness. How could anyone turn down all that silver, eh?", "ramun_ask_about_capturing_4",[]],
+"Well, it's not as simple as all that. Blunt weapons don't do as much damage as sharp ones, so they won't bring your enemies down as quickly.", "read_3416_2", []],
+[trp_ramun_the_slave_trader, "read_3416_2", [],
+    "And trust me, given the chance, most of the scum you run across would just as soon kill you as look at you, so don't expect any courtesy when you pull out a club instead of a sword.", "read_3416_3", []],
+[trp_ramun_the_slave_trader, "read_3416_3", [],
+    "Moreover, having to drag prisoners to and fro will slow down your party, which is why some people simply set their prisoners free after the fighting's done. It's madness. How could anyone turn down all that silver, eh?", "ramun_ask_about_capturing_4",[]],
 [trp_ramun_the_slave_trader|plyr,"ramun_ask_about_capturing_4", [],
 "Is that everything?", "ramun_ask_about_capturing_5",[]],
 [trp_ramun_the_slave_trader,"ramun_ask_about_capturing_5", [],
@@ -4438,6 +4439,57 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
     (str_store_string, s5, ":recap"),
 ], "{s5}", "member_background_recap_2",[]],
 
+# Paged stories take precedence only for the corresponding assigned string.
+[anyone, "member_background_recap_2", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc10_backstory_b"), (str_clear, s19)],
+    _story_pages["npc10_backstory_b"][0], "recap_npc10_backstory_b_2", []],
+[anyone, "recap_npc10_backstory_b_2", [],
+    _story_pages["npc10_backstory_b"][1], "recap_npc10_backstory_b_3", []],
+[anyone, "recap_npc10_backstory_b_3", [],
+    _story_pages["npc10_backstory_b"][2], "member_background_recap_3", []],
+[anyone, "member_background_recap_2", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc12_backstory_b"), (str_clear, s19)],
+    _story_pages["npc12_backstory_b"][0], "recap_npc12_backstory_b_2", []],
+[anyone, "recap_npc12_backstory_b_2", [],
+    _story_pages["npc12_backstory_b"][1], "recap_npc12_backstory_b_3", []],
+[anyone, "recap_npc12_backstory_b_3", [],
+    _story_pages["npc12_backstory_b"][2], "member_background_recap_3", []],
+[anyone, "member_background_recap_2", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc16_backstory_b"), (str_clear, s19)],
+    _story_pages["npc16_backstory_b"][0], "recap_npc16_backstory_b_2", []],
+[anyone, "recap_npc16_backstory_b_2", [],
+    _story_pages["npc16_backstory_b"][1], "recap_npc16_backstory_b_3", []],
+[anyone, "recap_npc16_backstory_b_3", [],
+    _story_pages["npc16_backstory_b"][2], "member_background_recap_3", []],
+[anyone, "member_background_recap_2", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc18_backstory_b"), (str_clear, s19)],
+    _story_pages["npc18_backstory_b"][0], "recap_npc18_backstory_b_2", []],
+[anyone, "recap_npc18_backstory_b_2", [],
+    _story_pages["npc18_backstory_b"][1], "recap_npc18_backstory_b_3", []],
+[anyone, "recap_npc18_backstory_b_3", [],
+    _story_pages["npc18_backstory_b"][2], "member_background_recap_3", []],
+[anyone, "member_background_recap_2", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc22_backstory_b"), (str_clear, s19)],
+    _story_pages["npc22_backstory_b"][0], "recap_npc22_backstory_b_2", []],
+[anyone, "recap_npc22_backstory_b_2", [],
+    _story_pages["npc22_backstory_b"][1], "recap_npc22_backstory_b_3", []],
+[anyone, "recap_npc22_backstory_b_3", [],
+    _story_pages["npc22_backstory_b"][2], "recap_npc22_backstory_b_4", []],
+[anyone, "recap_npc22_backstory_b_4", [],
+    _story_pages["npc22_backstory_b"][3], "member_background_recap_3", []],
+[anyone, "member_background_recap_2", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc24_backstory_b"), (str_clear, s19)],
+    _story_pages["npc24_backstory_b"][0], "recap_npc24_backstory_b_2", []],
+[anyone, "recap_npc24_backstory_b_2", [],
+    _story_pages["npc24_backstory_b"][1], "recap_npc24_backstory_b_3", []],
+[anyone, "recap_npc24_backstory_b_3", [],
+    _story_pages["npc24_backstory_b"][2], "member_background_recap_3", []],
+[anyone, "member_background_recap_2", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc2_backstory_b"), (str_clear, s19)],
+    _story_pages["npc2_backstory_b"][0], "recap_npc2_backstory_b_2", []],
+[anyone, "recap_npc2_backstory_b_2", [],
+    _story_pages["npc2_backstory_b"][1], "recap_npc2_backstory_b_3", []],
+[anyone, "recap_npc2_backstory_b_3", [],
+    _story_pages["npc2_backstory_b"][2], "member_background_recap_3", []],
+[anyone, "member_background_recap_2", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc8_backstory_b"), (str_clear, s19)],
+    _story_pages["npc8_backstory_b"][0], "recap_npc8_backstory_b_2", []],
+[anyone, "recap_npc8_backstory_b_2", [],
+    _story_pages["npc8_backstory_b"][1], "recap_npc8_backstory_b_3", []],
+[anyone, "recap_npc8_backstory_b_3", [],
+    _story_pages["npc8_backstory_b"][2], "member_background_recap_3", []],
 [anyone,"member_background_recap_2", [
     (str_clear, s19),
     (troop_get_slot, ":background", "$g_talk_troop", slot_troop_backstory_b),
@@ -5503,12 +5555,20 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 
 [anyone, "merchant_quest_4b1",
 [],
-"Remember how I told you that the bandits had an ally inside the walls? I think I know who it is -- the captain of the watch, no less. Some months ago this captain, seeing the amount of profit we merchants were making from trade across the frontiers, decided to borrow some money to sponsor a caravan. Unfortunately, like many who are new to commerce, he failed to realize that great profit only comes with great risk. So he sank all his money into the most expensive commodities, and of course his caravan was captured and looted, and he lost everything.", "merchant_quest_4b2",
+"Remember how I told you that the bandits had an ally inside the walls? I think I know who it is -- the captain of the watch, no less.", "read_5504_2", []],
+[anyone, "read_5504_2", [],
+    "Some months ago this captain, seeing the amount of profit we merchants were making from trade across the frontiers, decided to borrow some money to sponsor a caravan.", "read_5504_3", []],
+[anyone, "read_5504_3", [],
+    "Unfortunately, like many who are new to commerce, he failed to realize that great profit only comes with great risk. So he sank all his money into the most expensive commodities, and of course his caravan was captured and looted, and he lost everything.", "merchant_quest_4b2",
 []],
 
 [anyone, "merchant_quest_4b2",
 [],
-"As a consequence, it seems, our captain turned to villainy to recoup his fortune. I suppose I'd do the same if, the Heavens forbid, I ever faced indebtedness and ruination. Now, any watch captain worth his salary will have a few thieves and robbers on his payroll, to inform on the rest, but our captain decides to employ these bastards wholesale. He brings them into the town, let's them do as they will, and takes a share of their take. You've heard of poachers turning gamekeepers? Well, in the unfortunate world we live in, sometimes gamekeepers will turn poacher. Luckily, there are still a few brave, honest souls in the watch who've told me how he works.", "merchant_quest_4b3",
+"As a consequence, it seems, our captain turned to villainy to recoup his fortune. I suppose I'd do the same if, heaven forbid, I ever faced indebtedness and ruination.", "read_5509_2", []],
+[anyone, "read_5509_2", [],
+    "Now, any watch captain worth his salary will have a few thieves and robbers on his payroll, to inform on the rest, but our captain decides to employ these bastards wholesale. He brings them into the town, lets them do as they will, and takes a share of their spoils.", "read_5509_3", []],
+[anyone, "read_5509_3", [],
+    "You've heard of poachers turning gamekeepers? Well, in the unfortunate world we live in, sometimes gamekeepers turn poachers. Luckily, there are still a few brave, honest souls in the watch who've told me how he works.", "merchant_quest_4b3",
 []],
 
 [anyone, "merchant_quest_4b3",
@@ -5520,7 +5580,11 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (call_script, "script_dplmc_print_cultural_word_to_sreg", ":local_ruler", DPLMC_CULTURAL_TERM_KING, s0),
 ],
 #"Now -- here's my plan. I could bring this to the attention of {s4}, lord of the city, but that would mean an inquiry, my word against the captain's, and witnesses can be bought and evidence destroyed, or maybe the whole thing will be forgotten if the enemy comes across the border again, and all I'll get for my trouble is a knife in the ribs. In time of war, you see, a king's eye wanders far from his domain, and his subjects suffer. So I've got another idea. I've got a small group of townsfolk together, some men in my employ and some others who've lost relatives to these bandits, and we'll storm the captain's home and bring him in chains before {s4}, hopefully with a few captured bandits to explain how things stack up.", "merchant_quest_4b4",
-"Now -- here's my plan. I could bring this to the attention of {s4}, lord of the city, but that would mean an inquiry, my word against the captain's, and witnesses can be bought and evidence destroyed, or maybe the whole thing will be forgotten if the enemy comes across the border again, and all I'll get for my trouble is a knife in the ribs. In time of war, you see, a {s0}'s eye wanders far from {reg4?her:his} domain, and {reg4?her:his} subjects suffer. So I've got another idea. I've got a small group of townsfolk together, some men in my employ and some others who've lost relatives to these bandits, and we'll storm the captain's home and bring him in chains before {s4}, hopefully with a few captured bandits to explain how things stack up.", "merchant_quest_4b4",
+"Now, here's my plan. I could bring this before {s4}, lord of the city, but that would mean an inquiry. My word against the captain's. Witnesses can be bought and evidence destroyed.", "read_5514_2", []],
+[anyone, "read_5514_2", [],
+    "If the enemy crosses the border again, the whole affair may be forgotten. All I'll get for my trouble is a knife in the ribs. In wartime, a {s0}'s eye wanders far from {reg4?her:his} domain, and {reg4?her:his} subjects suffer.", "read_5514_3", []],
+[anyone, "read_5514_3", [],
+    "So I've gathered a few townsfolk, some in my employ and others who've lost relatives to the bandits. We'll storm the captain's house and drag him in chains before {s4}, with a few captured bandits to explain the whole business, if we're lucky.", "merchant_quest_4b4",
 []],
 ##diplomacy end+
 
@@ -5840,7 +5904,11 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (call_script, "script_dplmc_store_troop_is_female_reg", ":faction_leader", 4),
 ],
 #change "He" to "{reg4?She:He}" and so forth.  Replace "sell your sword" with "sell your {s0}",
-"Anyway, I wouldn't go rubbing your part in this affair in {s5}'s face -- but {reg4?she:he}'s taken note of you, and decided that you're not worth hanging, and that's something to which I'll raise a glass any day of the week. {reg4?She:He} might even have work for you, further down the road. Or, you can sell your {s0} to one of {reg4?her:his} competitors. Anyway, I hope you've learned a bit about what it will take to stay alive in this troubled land, and I suspect that the money you've earned won't go to waste. Good luck.", "close_window",
+"Anyway, I wouldn't go rubbing your part in this affair in {s5}'s face -- but {reg4?she:he}'s taken note of you, and decided that you're not worth hanging, and that's something to which I'll raise a glass any day of the week.", "read_5835_2", []],
+[anyone, "read_5835_2", [],
+    "{reg4?She:He} might even have work for you, further down the road. Or, you can sell your {s0} to one of {reg4?her:his} competitors.", "read_5835_3", []],
+[anyone, "read_5835_3", [],
+    "Anyway, I hope you've learned a bit about what it will take to stay alive in this troubled land, and I suspect that the money you've earned won't go to waste. Good luck.", "close_window",
 #diplomacy end+
 [
 (assign, "$g_do_one_more_meeting_with_merchant", 2),
@@ -6251,6 +6319,35 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 ],  "{s7}", "close_window", [
     ]],
 
+# Paged stories take precedence only for the corresponding assigned string.
+[anyone, "companion_recruit_backstory_a", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_a, "str_npc1_backstory_a"), (str_store_string, s19, "str_here_plus_space"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc1_backstory_a"][0], "recruit_npc1_backstory_a_2", []],
+[anyone, "recruit_npc1_backstory_a_2", [],
+    _story_pages["npc1_backstory_a"][1], "recruit_npc1_backstory_a_3", []],
+[anyone, "recruit_npc1_backstory_a_3", [],
+    _story_pages["npc1_backstory_a"][2], "recruit_npc1_backstory_a_4", []],
+[anyone, "recruit_npc1_backstory_a_4", [],
+    _story_pages["npc1_backstory_a"][3], "companion_recruit_backstory_b", []],
+[anyone, "companion_recruit_backstory_a", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_a, "str_npc23_backstory_a"), (str_store_string, s19, "str_here_plus_space"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc23_backstory_a"][0], "recruit_npc23_backstory_a_2", []],
+[anyone, "recruit_npc23_backstory_a_2", [],
+    _story_pages["npc23_backstory_a"][1], "recruit_npc23_backstory_a_3", []],
+[anyone, "recruit_npc23_backstory_a_3", [],
+    _story_pages["npc23_backstory_a"][2], "companion_recruit_backstory_b", []],
+[anyone, "companion_recruit_backstory_a", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_a, "str_npc4_backstory_a"), (str_store_string, s19, "str_here_plus_space"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc4_backstory_a"][0], "recruit_npc4_backstory_a_2", []],
+[anyone, "recruit_npc4_backstory_a_2", [],
+    _story_pages["npc4_backstory_a"][1], "recruit_npc4_backstory_a_3", []],
+[anyone, "recruit_npc4_backstory_a_3", [],
+    _story_pages["npc4_backstory_a"][2], "companion_recruit_backstory_b", []],
+[anyone, "companion_recruit_backstory_a", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_a, "str_npc8_backstory_a"), (str_store_string, s19, "str_here_plus_space"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc8_backstory_a"][0], "recruit_npc8_backstory_a_2", []],
+[anyone, "recruit_npc8_backstory_a_2", [],
+    _story_pages["npc8_backstory_a"][1], "recruit_npc8_backstory_a_3", []],
+[anyone, "recruit_npc8_backstory_a_3", [],
+    _story_pages["npc8_backstory_a"][2], "recruit_npc8_backstory_a_4", []],
+[anyone, "recruit_npc8_backstory_a_4", [],
+    _story_pages["npc8_backstory_a"][3], "companion_recruit_backstory_b", []],
 [anyone, "companion_recruit_backstory_a", [(troop_get_slot, ":backstory_a", "$g_talk_troop", slot_troop_backstory_a),
                (str_store_string, 5, ":backstory_a"),
                (str_store_string, 19, "str_here_plus_space"),
@@ -6258,6 +6355,57 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 ],
 "{s5}", "companion_recruit_backstory_b", []],
 
+# Paged stories take precedence only for the corresponding assigned string.
+[anyone, "companion_recruit_backstory_b", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc10_backstory_b"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc10_backstory_b"][0], "recruit_npc10_backstory_b_2", []],
+[anyone, "recruit_npc10_backstory_b_2", [],
+    _story_pages["npc10_backstory_b"][1], "recruit_npc10_backstory_b_3", []],
+[anyone, "recruit_npc10_backstory_b_3", [],
+    _story_pages["npc10_backstory_b"][2], "companion_recruit_backstory_c", []],
+[anyone, "companion_recruit_backstory_b", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc12_backstory_b"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc12_backstory_b"][0], "recruit_npc12_backstory_b_2", []],
+[anyone, "recruit_npc12_backstory_b_2", [],
+    _story_pages["npc12_backstory_b"][1], "recruit_npc12_backstory_b_3", []],
+[anyone, "recruit_npc12_backstory_b_3", [],
+    _story_pages["npc12_backstory_b"][2], "companion_recruit_backstory_c", []],
+[anyone, "companion_recruit_backstory_b", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc16_backstory_b"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc16_backstory_b"][0], "recruit_npc16_backstory_b_2", []],
+[anyone, "recruit_npc16_backstory_b_2", [],
+    _story_pages["npc16_backstory_b"][1], "recruit_npc16_backstory_b_3", []],
+[anyone, "recruit_npc16_backstory_b_3", [],
+    _story_pages["npc16_backstory_b"][2], "companion_recruit_backstory_c", []],
+[anyone, "companion_recruit_backstory_b", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc18_backstory_b"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc18_backstory_b"][0], "recruit_npc18_backstory_b_2", []],
+[anyone, "recruit_npc18_backstory_b_2", [],
+    _story_pages["npc18_backstory_b"][1], "recruit_npc18_backstory_b_3", []],
+[anyone, "recruit_npc18_backstory_b_3", [],
+    _story_pages["npc18_backstory_b"][2], "companion_recruit_backstory_c", []],
+[anyone, "companion_recruit_backstory_b", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc22_backstory_b"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc22_backstory_b"][0], "recruit_npc22_backstory_b_2", []],
+[anyone, "recruit_npc22_backstory_b_2", [],
+    _story_pages["npc22_backstory_b"][1], "recruit_npc22_backstory_b_3", []],
+[anyone, "recruit_npc22_backstory_b_3", [],
+    _story_pages["npc22_backstory_b"][2], "recruit_npc22_backstory_b_4", []],
+[anyone, "recruit_npc22_backstory_b_4", [],
+    _story_pages["npc22_backstory_b"][3], "companion_recruit_backstory_c", []],
+[anyone, "companion_recruit_backstory_b", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc24_backstory_b"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc24_backstory_b"][0], "recruit_npc24_backstory_b_2", []],
+[anyone, "recruit_npc24_backstory_b_2", [],
+    _story_pages["npc24_backstory_b"][1], "recruit_npc24_backstory_b_3", []],
+[anyone, "recruit_npc24_backstory_b_3", [],
+    _story_pages["npc24_backstory_b"][2], "companion_recruit_backstory_c", []],
+[anyone, "companion_recruit_backstory_b", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc2_backstory_b"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc2_backstory_b"][0], "recruit_npc2_backstory_b_2", []],
+[anyone, "recruit_npc2_backstory_b_2", [],
+    _story_pages["npc2_backstory_b"][1], "recruit_npc2_backstory_b_3", []],
+[anyone, "recruit_npc2_backstory_b_3", [],
+    _story_pages["npc2_backstory_b"][2], "companion_recruit_backstory_c", []],
+[anyone, "companion_recruit_backstory_b", [(troop_slot_eq, "$g_talk_troop", slot_troop_backstory_b, "str_npc8_backstory_b"), (str_store_party_name, s20, "$g_encountered_party")],
+    _story_pages["npc8_backstory_b"][0], "recruit_npc8_backstory_b_2", []],
+[anyone, "recruit_npc8_backstory_b_2", [],
+    _story_pages["npc8_backstory_b"][1], "recruit_npc8_backstory_b_3", []],
+[anyone, "recruit_npc8_backstory_b_3", [],
+    _story_pages["npc8_backstory_b"][2], "companion_recruit_backstory_c", []],
 [anyone, "companion_recruit_backstory_b", [(troop_get_slot, ":backstory_b", "$g_talk_troop", slot_troop_backstory_b),
                (str_store_string, 5, ":backstory_b"),
                (str_store_party_name, 20, "$g_encountered_party"),
@@ -17526,14 +17674,11 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 # And of course, you will always remain as my foremost vassal."),
 #SB : why bother storing the string? also challanges -> challenges
 ],
-"{playername}, when we started our long walk, few people had the courage to support me.\
- And fewer still would be willing to put their lives at risk for my cause.\
- But you didn't hesitate for a moment in throwing yourself at my enemies.\
- We have gone through a lot together, and there were times I came close to losing all hope.\
- But with God's help, we prevailed. It is now time for me to leave your company and take what's rightfully mine.\
- From now on, I will carry out the great responsibility of ruling {s3}.\
- There still lie many challenges ahead and I count on your help in overcoming those.\
- And of course, you will always remain as my foremost vassal.", "rebel_thanks_answer",
+"{playername}, when we started our long walk, few people had the courage to support me. And fewer still would be willing to put their lives at risk for my cause. But you didn't hesitate for a moment in throwing yourself at my enemies.", "read_17512_2", []],
+[anyone, "read_17512_2", [],
+    "We have gone through a lot together, and there were times I came close to losing all hope. But with God's help, we prevailed. It is now time for me to leave your company and take what's rightfully mine.", "read_17512_3", []],
+[anyone, "read_17512_3", [],
+    "From now on, I will carry out the great responsibility of ruling {s3}. Many challenges still lie ahead, and I count on your help in overcoming them. And of course, you will always remain my foremost vassal.", "rebel_thanks_answer",
 [
 
   (unlock_achievement, ACHIEVEMENT_KINGMAKER),
@@ -19820,11 +19965,11 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
                                        (troop_get_slot, ":original_faction", "$g_talk_troop", slot_troop_original_faction),
                                        (faction_get_slot, ":original_ruler", ":original_faction", slot_faction_leader),
                                        (str_store_troop_name, s11, ":original_ruler")],
-"I have no doubt that your support for my cause is heartfelt, {playername}, and I am grateful to you for it.\
- But I don't think we have much of a chance of success.\
- If you can gain renown in the battlefield and make a name for yourself as a great commander, then our friends would not hesitate to join our cause,\
- and our enemies would be wary to take up arms against us. When that time comes, I will come with you gladly.\
- But until that time, it will be wiser not to openly challenge the usurper, {s11}.", "close_window", []],
+"I have no doubt that your support for my cause is heartfelt, {playername}, and I am grateful to you for it. But I don't think we have much of a chance of success.", "read_19817_2", []],
+[anyone, "read_19817_2", [],
+    "If you can gain renown on the battlefield and make a name for yourself as a great commander, then our friends would not hesitate to join our cause, and our enemies would be wary to take up arms against us.", "read_19817_3", []],
+[anyone, "read_19817_3", [],
+    "When that time comes, I will come with you gladly. But until that time, it will be wiser not to openly challenge the usurper, {s11}.", "close_window", []],
 #SB : challange -> challenge
 [anyone ,"pretender_discuss_rebellion_3", [(this_or_next|neg|faction_slot_eq, "fac_player_supporters_faction", slot_faction_state, sfs_active),
                             (neg|faction_slot_eq, "fac_player_supporters_faction", slot_faction_leader, "trp_player"),
@@ -20271,7 +20416,9 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
   [trp_irish_king|plyr, "irish_king_intro_3", [],
    "Follower of the True God you are, the people of Gallia and Britannia have been shown the way of justice and righteousness, illuminated by Iesous. But now you seek to bring the sheep to shepard, the sword to protect Christians, the cross to guide the lost?", "irish_king_intro_4", []],
   [trp_irish_king, "irish_king_intro_4", [],
-   "Yes, truth must be brought if ever we are to rise from the ignorance of Pagan ways. Palladius who came before me brought the wisdom to the wretched, hope to hopeless and humility to vain ones. He may be gone but as long as I carry my chlaidheamh I will not rest. God's fury burns in me but it may yet burn even brighter in my son, Forga Macc Dallan, I have taught him all I know and if I were to die an untimely death, my passing will only signal a time when all people in this land come united under the symbol of cross, he is even more vigorous and enthusiastic than me...", "irish_king_intro_5", []],
+   "Yes, we must bring the truth to this land if we are ever to rise above the ignorance of pagan ways. Palladius came before me, bringing wisdom to the wretched, hope to the hopeless and humility to the vain. He is gone, but as long as I carry my chlaidheamh I will not rest.", "read_20273_2", []],
+[trp_irish_king, "read_20273_2", [],
+    "God's fury burns in me, but it may burn brighter still in my son, Forga Macc Dallan. I've taught him all I know. He has even more vigour and zeal than I do. Should I die before my time, my passing will herald the day when all in this land unite under the cross.", "irish_king_intro_5", []],
   [trp_irish_king|plyr, "irish_king_intro_5", [],
    "Of the great deeds of Patraic I have heard, he came to this land to give alms for the poor, to uplift the spirits of downtrodden. But do you believe his work and zeal will hold the gnawing of time?", "irish_king_intro_6", []],
   [trp_irish_king, "irish_king_intro_6", [],
@@ -20648,7 +20795,11 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
     (lt, ":now", ":deadline"),
   ], "I received your letter, Magister. You wished to speak with me?", "457_ricimer_tuldila_intro", []],
 [anyone, "457_ricimer_tuldila_intro", [],
-  "I did. You have heard of the Foederati who are making a living off the people they were hired to defend? Their leader is Tuldila. Our Augustus gathered men wherever he could find them, promised them the fruits of his victories, and persuaded himself that this made an army. Now the villages of Italia are paying for promises made in Ravenna.^^Majorian is a brave man. He mistakes courage for judgment, and an imperial seal for the means to make good on a bargain. An emperor must understand the men who carry his standards, not merely expect them to obey.", "457_ricimer_tuldila_answer", []],
+  "I did. You have heard of the Foederati who are making a living off the people they were hired to defend? Their leader is Tuldila.", "read_20650_2", []],
+[anyone, "read_20650_2", [],
+    "Our Augustus gathered men wherever he could find them, promised them the fruits of his victories, and persuaded himself that this made an army. Now the villages of Italia are paying for promises made in Ravenna.", "read_20650_3", []],
+[anyone, "read_20650_3", [],
+    "Majorian is a brave man. He mistakes courage for judgment, and an imperial seal for the means to make good on a bargain. An emperor must understand the men who carry his standards, not merely expect them to obey.", "457_ricimer_tuldila_answer", []],
 [anyone|plyr, "457_ricimer_tuldila_answer", [], "Surely Tuldila is to blame for breaking his oath, not the Emperor?", "457_ricimer_tuldila_oath", []],
 [anyone|plyr, "457_ricimer_tuldila_answer", [], "What would you have done differently?", "457_ricimer_tuldila_judgment", []],
 [anyone|plyr, "457_ricimer_tuldila_answer", [], "What do you require of me?", "457_ricimer_tuldila_offer", []],
@@ -20956,8 +21107,9 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
 
 [anyone,"ernak_quest_intro_4", [
 ],
-  "It has come to my attention that some others of our former subjects left our empire, such is the case of the Onogurs, Kutrigurs and Saragurs. These tribes are Hunnic at heart and followed my father to battle countless times, but ever since he died, they decided to leave and return to their old lifestyle, freely roaming the steppes.^^However, it seems a new menace is emerging from the east, the Sabirs. A people unknown to us, they hail from the endless steppes of the east and ever since they reached the mouth of the Ra, they repeatedly engaged fights against the Onogurs, Kutrigurs and Saragurs.",
-"ernak_quest_intro_5",[]],
+  "I've learnt that more of our former subjects have left the empire. The Onogurs, Kutrigurs and Saragurs are Hunnic at heart. They followed my father into battle countless times. After he died, they returned to their old life, roaming freely across the steppes.", "read_20957_2", []],
+[anyone, "read_20957_2", [],
+    "Now a new menace approaches from the east. The Sabirs, a people unknown to us, hail from the endless eastern steppes. Since reaching the mouth of the Ra, they've clashed repeatedly with the Onogurs, Kutrigurs and Saragurs.", "ernak_quest_intro_5",[]],
 
 [anyone,"ernak_quest_intro_5", [
 ],
@@ -21112,8 +21264,8 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
   (quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 8),
 ],
 "Hengist, I come to ask thee once more. Thy strength could turn the tide against Svipdagr. Wilt thou not stand with us?",
-"haddingrs_revenge_horsa_first_1",[]],
-[anyone, "haddingrs_revenge_horsa_first_1", [],
+"haddingrs_revenge_hengest_first_1",[]],
+[anyone, "haddingrs_revenge_hengest_first_1", [],
 "Thy cause is just, yet it is not mine. Gramr sought my people's lands and left us scars that time cannot heal. My sword is sworn to my kin and to the battles of Britannia, not the quarrels of the Danes. Still, thou hast my respect. When thy war is done, come to my hall. Perhaps then we shall find common purpose.",
 "lord_pretalk",[]],
 
@@ -23922,20 +24074,6 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 [
 (troop_set_slot, "$g_talk_troop", slot_troop_stance_on_faction_issue, "trp_player"),
 ]],
-
-
-
-
-
-[anyone,"lord_internal_politics_plyr_request_support", [
-],
-"{!}[Placeholder - sorry, not yet]", "lord_pretalk",
-[
-]],
-
-
-
-
 
 [anyone,"lord_recruit_1_relation", [
 (troop_slot_ge, "$g_talk_troop", slot_troop_intrigue_impatience, 100),
@@ -34108,9 +34246,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (ge, ":level", 10), #minimum level
   (eq, "$g_majorian_quest_1", 0),
   (neg|check_quest_active, "qst_battle_of_garigliano"),
-  ], "Yes, I have an important mission for you, {playername}. The Vandals under Gaiseric's brother in law, Visimar, are raiding Campania, near Sinuessa. "+
- "Currently, I personally do not have the time or resources to dedicate fighting them, as there are many other pressing matters in what is left of the empire... ^^"+
- "I wish for you, {playername} to go and defeat him. Any of the loot they have taken is yours. It would be of great strategic importance if you capture Visimar alive, as he can be used as a bargaining tool against the Vandals.", "lord_tell_mission_garigliano_1",
+  ], "Yes, I have an important mission for you, {playername}. The Vandals under Visimar, Gaiseric's brother-in-law, are raiding Campania near Sinuessa. With so many pressing matters in what remains of the empire, I lack the time and resources to fight them myself.", "garigliano_briefing_2", []],
+[anyone, "garigliano_briefing_2", [],
+    "I want you to defeat Visimar, {playername}. Any loot the Vandals have taken is yours to keep. Capturing Visimar alive would give us a valuable bargaining tool in our dealings with the Vandals.", "lord_tell_mission_garigliano_1",
    [
    ]],
    [anyone|plyr,"lord_tell_mission_garigliano_1", [
@@ -34164,9 +34302,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (eq, "$g_excubitor", 0),
   #(quest_slot_eq,"qst_founding_the_excubitors",slot_quest_current_state, 0),
   (neg|check_quest_active, "qst_founding_the_excubitors"),
-  ], "Yes, I have an important task for you, {playername}. I wish to increase my power and influence over the empire. I need military allies to counterbalance the influence of Aspar, who despite granting me power is my rival.\
- The Isaurians, unruly barbarians that have existed in the empire since the days of the republic are whom I plan on allying myself with. Despite being within our lands, they still retain their petty kingships, and war with themselves, and often get involved with banditry.\
- However recently, one of these petty kings has offered to ally himself, and his people with me. I wish for you to speak to the Isaurian king and make an alliance in my name... If you do so, I shall reward you handsomely", "lord_tell_mission_excubitors",
+  ], "Yes, I have an important task for you, {playername}. I wish to strengthen my hold on the empire. I need military allies to counter the influence of Aspar. He gave me power, yet he is my rival.", "excubitors_briefing_2", []],
+[anyone, "excubitors_briefing_2", [],
+    "I intend to ally myself with the Isaurians. These unruly barbarians have lived within our borders since the days of the Republic. They still have their petty kings, wage war among themselves and often turn to banditry.", "excubitors_briefing_3", []],
+[anyone, "excubitors_briefing_3", [],
+    "One of those kings recently offered me his allegiance and that of his people. I want you to speak to the Isaurian king and seal the alliance in my name. Do so and I shall reward you handsomely.", "lord_tell_mission_excubitors",
    [
    ]],
    [anyone|plyr,"lord_tell_mission_excubitors", [
@@ -35186,12 +35326,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr,"lord_mission_tell_raid_caravan_to_start_war_3", [], "Why don't you do that yourself?", "lord_mission_tell_raid_caravan_to_start_war_4",[]],
 
   [anyone,"lord_mission_tell_raid_caravan_to_start_war_4", [
-  	], "Well, {playername}, some of the lords in our kingdom\
- won't like the idea of someone inciting a war without their consent.\
- They are already looking for an excuse to get at me, and if I did this they could make me pay for it dearly.\
- You, on the other hand, are young and well-liked and daring, so you might just get away with it.\
- And of course I will back you up and defend your actions against your opponents.\
- All in all, a few lords might be upset at your endeavour, but I am sure you won't be bothered with that.", "lord_mission_tell_raid_caravan_to_start_war_5",[]],
+  	], "Well, {playername}, some of the lords in our kingdom won't like the idea of someone inciting a war without their consent. They are already looking for an excuse to get at me, and if I did this, they could make me pay for it dearly.", "read_35188_2", []],
+[anyone, "read_35188_2", [],
+    "You, on the other hand, are young and well-liked and daring, so you might just get away with it. And of course I will back you up and defend your actions against your opponents. All in all, a few lords might be upset at your endeavour, but I am sure you won't be bothered with that.", "lord_mission_tell_raid_caravan_to_start_war_5",[]],
 
   [anyone|plyr,"lord_mission_tell_raid_caravan_to_start_war_5", [], "That seems reasonable. I am willing to do this.", "quest_raid_caravan_to_start_war_accepted",[]],
   [anyone|plyr,"lord_mission_tell_raid_caravan_to_start_war_5", [], "I don't like this. Find yourself someone else to take the blame for your schemes.", "quest_raid_caravan_to_start_war_rejected_2",[]],
@@ -35222,13 +35359,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   [anyone,"lord_tell_mission", [(eq,"$random_quest_no","qst_bring_back_runaway_serfs")],
- "Well, some of the serfs working my fields in {s4} have run away. The ungrateful swine,\
- I let them plough my fields and rent my cottages, and this is how they repay me!\
- From what I've been hearing, they're running to {s3} as fast as they can,\
- and have split up into three groups to try and avoid capture.\
- I want you to capture all three groups and fetch them back to {s4} by whatever means necessary.\
- I should really have them hanged for attempting to escape, but we need hands for the upcoming harvest,\
- so I'll let them go off this time with a good beating.", "lord_mission_told",
+ "Well, some of the serfs working my fields in {s4} have run away. The ungrateful swine! I let them plough my fields and rent my cottages, and this is how they repay me!", "read_35224_2", []],
+[anyone, "read_35224_2", [],
+    "From what I've been hearing, they're running to {s3} as fast as they can, and have split up into three groups to try and avoid capture.", "read_35224_3", []],
+[anyone, "read_35224_3", [],
+    "I want you to capture all three groups and fetch them back to {s4} by whatever means necessary. I should really have them hanged for attempting to escape, but we need hands for the upcoming harvest, so I'll let them off this time with a good beating.", "lord_mission_told",
    [
        (quest_get_slot, ":quest_target_center", "$random_quest_no", slot_quest_target_center),
        (quest_get_slot, ":quest_object_center", "$random_quest_no", slot_quest_object_center),
@@ -35518,13 +35653,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr,"lord_tell_mission_incriminate_commander_3", [], "Please continue, {s65}...", "lord_tell_mission_incriminate_commander_4",[]],
   [anyone|plyr,"lord_tell_mission_incriminate_commander_3", [], "No, I will not sully myself with this dishonourable scheme.", "lord_tell_mission_incriminate_commander_rejected",[]],
 
-  [anyone,"lord_tell_mission_incriminate_commander_4", [], "This is where you come into play. "+
- "You'll take the letter to {s14}, then give it to one of your soldiers and instruct {reg4?her:him} to take it to {s15}. "+
- "I will have one of my spies inform the town garrison so that your {reg4?girl:man} will be arrested on his way. "+
- "The guards will then find the letter and take it to {s13}. "+
- "They'll torture your {reg4?woman:man}, of course, to try and get the truth out of {reg4?her:him}, "+
- "but all {reg4?she:he} knows is that you ordered the letter to be delivered to {s15} under the utmost secrecy. "+
- "{s13} knows you serve me, and the fool will certainly believe the whole charade.", "lord_tell_mission_incriminate_commander_5",[
+  [anyone,"lord_tell_mission_incriminate_commander_4", [], "This is where you come into play. You'll take the letter to {s14}, then give it to one of your soldiers and instruct {reg4?her:him} to take it to {s15}.", "read_35521_2", []],
+[anyone, "read_35521_2", [],
+    "I will have one of my spies inform the town garrison so that your {reg4?girl:man} will be arrested on the way. The guards will then find the letter and take it to {s13}.", "read_35521_3", []],
+[anyone, "read_35521_3", [],
+    "They'll torture your {reg4?woman:man}, of course, to try and get the truth out of {reg4?her:him}, but all {reg4?she:he} knows is that you ordered the letter to be delivered to {s15} under the utmost secrecy. {s13} knows you serve me, and the fool will certainly believe the whole charade.", "lord_tell_mission_incriminate_commander_5",[
     #SB : gender of sacrificed messenger, although highest female Sword Sister has level < 25
     (call_script, "script_dplmc_store_troop_is_female_reg", "$incriminate_quest_sacrificed_troop", 4),
  ]],
@@ -35744,12 +35877,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 
   [anyone,"enemy_lord_tell_mission", [(eq,"$random_quest_no","qst_lend_surgeon")],
-   "I have a friend here, an old warrior, who is very sick. Pestilence has infected an old battle wound, "+
- "and unless he is seen to by a surgeon soon,  he will surely die. This man is dear to me, {playername}, "+
- "but he's also stubborn as a hog and refuses to have anyone look at his injury because he doesn't trust the physicians here. "+
- "I have heard that you've a capable surgeon with you. If you would let your surgeon come here and have a look, "+
- "{reg3?she:he} may be able to convince him to give his consent to an operation. "+
- "Please, I will be deeply indebted to you if you grant me this request.", "lord_mission_told",
+   "I have a friend here, an old warrior, who is very sick. Pestilence has infected an old battle wound, and unless he is seen to by a surgeon soon, he will surely die.", "read_35746_2", []],
+[anyone, "read_35746_2", [],
+    "This man is dear to me, {playername}, but he's also stubborn as a hog and refuses to have anyone look at his injury because he doesn't trust the physicians here.", "read_35746_3", []],
+[anyone, "read_35746_3", [],
+    "I have heard that you've a capable surgeon with you. If you would let your surgeon come here and have a look, {reg3?she:he} may be able to convince him to give his consent to an operation. Please, I will be deeply indebted to you if you grant me this request.", "lord_mission_told",
    [
      (quest_get_slot, ":quest_object_troop", "$random_quest_no", slot_quest_object_troop),
      (str_store_troop_name_link, s1,"$g_talk_troop"),
@@ -36127,9 +36259,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_otherworldly),
     ],
 
-    "You want me to ride with you into the wars?  I've read such things in books and heard the minstrel's tales of women fighting alongside the men. And I know there are some common women swept up into the wars who fight as the legendary ancient Amazons or serve as camp followers. But I never thought such an opportunity could come to me. I've never seen a battle up close -- except in the arena of course -- and the thought of having a man rush me with a raised ax terrifies me.^^Still -- to sleep under the stars with {s0}, to see the world, to ride to victory on a gallant steed... these are opportunities rarely offered to women. I would be doing my sex a disservice not to seize upon it. I will come with you.",
-
-    "close_window",
+    "You want me to ride with you into the wars? I've read such things in books and heard the minstrels' tales of women fighting alongside the men. And I know there are some common women swept up into the wars who fight as the legendary ancient Amazons or serve as camp followers.", "read_36119_2", []],
+[anyone, "read_36119_2", [],
+    "But I never thought such an opportunity could come to me. I've never seen a battle up close -- except in the arena of course -- and the thought of having a man rush me with a raised axe terrifies me.", "read_36119_3", []],
+[anyone, "read_36119_3", [],
+    "Still -- to sleep under the stars with {s0}, to see the world, to ride to victory on a gallant steed... these are opportunities rarely offered to women. I would be doing my sex a disservice not to seize them. I will come with you.", "close_window",
 
     [
       (assign, "$g_leave_encounter", 1),
@@ -36241,9 +36375,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_moralist),
     ],
 
-    "Ride out with you to the wars? I must confess to being tempted, if only to see to it that you and your men refrain from the vices to which your sex is susceptible, such as drinking and wenching and plundering and slaughtering prisoners. But I am a woman, a lady of noble lineage, and for a woman, riding out to war is just not to be done.^^It is not my place. My place is here, maintaining your household and protecting your interests in your absence, and ensuring your hearth is warmed when you return.^^That is my role as a woman, and I am content.",
-
-    "spouse_pretalk",
+    "Ride out with you to the wars? I must confess to being tempted, if only to see to it that you and your men refrain from the vices to which your sex is susceptible, such as drinking and wenching and plundering and slaughtering prisoners.", "read_36234_2", []],
+[anyone, "read_36234_2", [],
+    "But I am a woman, a lady of noble lineage, and for a woman, riding out to war is just not to be done.^^It is not my place.", "read_36234_3", []],
+[anyone, "read_36234_3", [],
+    "My place is here, maintaining your household and protecting your interests in your absence, and ensuring your hearth is warmed when you return.^^That is my role as a woman, and I am content.", "spouse_pretalk",
 
     [
       # (assign, "$g_leave_encounter", 1),
@@ -36262,9 +36398,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_ambitious),
     ],
 
-    "What? Ride to the wars like a common camp follower? Spend my days in slaughter like some harlot of a Sword Sister? You presume a great deal, {s0}. I am not some common tavern drek or tomboy mercenary. I am a Lady, brought up from birth to assist my husband in the ruling of the household and lands. I seek my glory in the deeds of my husband. Not in my own.^^For me to play a man's part would cheapen me and subject me to the scorn and contempt of every highborn nobleman. I do not take this suggestion kindly and I do not wish to be asked again.",
-
-    "spouse_pretalk",
+    "What? Ride to the wars like a common camp follower? Spend my days in slaughter like some harlot of a Sword Sister? You presume a great deal, {s0}. I am not some common tavern drek or tomboy mercenary.", "read_36255_2", []],
+[anyone, "read_36255_2", [],
+    "I am a lady, brought up from birth to assist my husband in the ruling of the household and lands. I seek my glory in the deeds of my husband. Not in my own.", "read_36255_3", []],
+[anyone, "read_36255_3", [],
+    "For me to play a man's part would cheapen me and subject me to the scorn and contempt of every highborn nobleman. I do not take this suggestion kindly and I do not wish to be asked again.", "spouse_pretalk",
 
     [
       # (assign, "$g_leave_encounter", 1),
@@ -36288,9 +36426,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_conventional),
     ],
 
-    "Oh, {s0}, why do you ask me this? I couldn't ride into battle with you! I've never held a sword in my life! I'd be worse than hopeless! Few people of noble lineage teach their daughters to fight and I'm not sure I would have learned to fight even I'd been given the opportunity. The weakest recruit in your army has more virtue in a fight than I, who have never wielded any weapon deadlier than an embroidery needle. I would get your men killed trying to protect me.^^You are my {s0} and I respect you, but if you wanted a wife who was going to be able to stand with you shoulder to shoulder, shield to shield -- you should have married someone else.",
-
-    "spouse_pretalk",
+    "Oh, {s0}, why do you ask me this? I couldn't ride into battle with you! I've never held a sword in my life! I'd be worse than hopeless! Few people of noble lineage teach their daughters to fight and I'm not sure I would have learned to fight even if I'd been given the opportunity.", "read_36281_2", []],
+[anyone, "read_36281_2", [],
+    "The weakest recruit in your army has more virtue in a fight than I do. I have never wielded any weapon deadlier than an embroidery needle. I would get your men killed trying to protect me.", "read_36281_3", []],
+[anyone, "read_36281_3", [],
+    "You are my {s0} and I respect you, but if you wanted a wife who was going to be able to stand with you shoulder to shoulder, shield to shield -- you should have married someone else.", "spouse_pretalk",
 
     [
       # (assign, "$g_leave_encounter", 1),
@@ -38835,12 +38975,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
      ##diplomacy start+ Correct pronouns if :quest_target_troop is female, although above script does so already
      (call_script, "script_dplmc_store_troop_is_female_reg",  ":quest_target_troop", 4),
   ],#He -> {reg4?She:He}, his -> {reg4?her:his}, him -> {reg4?her:him}
-   "Oh, I fear I may never see my {s17}, {s13}, again... {reg4?She:He} is a prisoner in the dungeon of {s14}. "+
- "We have tried to negotiate {reg4?her:his} ransom, but it has been set too high. "+
- "We can never hope to raise that much money without selling everything we own, "+
- "and God knows {s13} would rather spend {reg4?her:his} life in prison than make us destitute. "+
- "Instead I came up with a plan to get {reg4?her:him} out of there, but it requires someone to make a great sacrifice, "+
- "and so far my pleas have fallen on deaf ears...", "lady_mission_told",
+   "Oh, I fear I may never see my {s17}, {s13}, again... {reg4?She:He} is a prisoner in the dungeon of {s14}. We have tried to negotiate {reg4?her:his} ransom, but it has been set too high.", "read_38827_2", []],
+[anyone, "read_38827_2", [],
+    "We can never hope to raise that much money without selling everything we own, and God knows {s13} would rather spend {reg4?her:his} life in prison than make us destitute.", "read_38827_3", []],
+[anyone, "read_38827_3", [],
+    "Instead I came up with a plan to get {reg4?her:him} out of there, but it requires someone to make a great sacrifice, and so far my pleas have fallen on deaf ears...", "lady_mission_told",
  ##diplomacy end+
    [
      (quest_get_slot, ":quest_target_center", "$random_quest_no", slot_quest_target_center),
@@ -38915,12 +39054,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (assign, reg1, 1),
   (try_end),
   #Numerous gender changes in next line
-  ], "Very well, as you wish it...\
- My {reg1?wife:husband} has made certain enemies in {reg1?her:his} life, {playername}. One of the most insidious is {s13}.\
- {reg0?She:He} is going around making terrible accusations against me, impugning my honour at every turn!\
- Because {reg0?she:he} cannot harm my {reg1?wife:husband} directly, {reg0?she:he} is using me as a target to try and stain our name.\
- You should hear the awful things {reg0?she:he}'s said! I only wish there was someone brave enough to make {reg0?her:him} recant {reg0?her:his} slander,\
- but {s13} is a very fine {reg0?swordsman:sword-maiden}, and {reg0?she:he}'s widely feared...", "lady_quest_duel_for_lady_3",[]],
+  ], "Very well, as you wish it... My {reg1?wife:husband} has made certain enemies in {reg1?her:his} life, {playername}. One of the most insidious is {s13}. {reg0?She:He} is going around making terrible accusations against me, impugning my honour at every turn!", "read_38904_2", []],
+[anyone, "read_38904_2", [],
+    "Because {reg0?she:he} cannot harm my {reg1?wife:husband} directly, {reg0?she:he} is using me as a target to try and stain our name. You should hear the awful things {reg0?she:he}'s said!", "read_38904_3", []],
+[anyone, "read_38904_3", [],
+    "I only wish there was someone brave enough to make {reg0?her:him} recant {reg0?her:his} slander, but {s13} is a very fine {reg0?swordsman:sword-maiden}, and {reg0?she:he}'s widely feared...", "lady_quest_duel_for_lady_3",[]],
  ##diplomacy end+
 
   [anyone|plyr,"lady_quest_duel_for_lady_3", [
@@ -42385,12 +42523,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone, "tavern_traveler_pretalk", [], "Yes?", "tavern_traveler_talk", []],
 
   [anyone|plyr, "tavern_traveler_talk", [(eq, "$traveler_land_asked", 0)], "What can you tell me about this land?", "tavern_traveler_tell_kingdoms", [(assign, "$traveler_land_asked", 1)]],
-  [anyone, "tavern_traveler_tell_kingdoms", [], "The world is divided into rival kingdoms, which can neither manage to live in peace with their neighbours,\
- nor completely eliminate them.\
- As a result, there's seldom a break to the bitter wars which plague this land and drain its life blood.\
- Well, at least this must be a good place to be for an adventurer such as yourself.\
- With some luck and skill, you can make a name for yourself here, amass a fortune perhaps, or gain great power.\
- Opportunities are endless and so are the rewards, if you are willing to risk your life for them.", "tavern_traveler_tell_kingdoms_2", []],
+  [anyone, "tavern_traveler_tell_kingdoms", [], "The world is divided into rival kingdoms, which can neither manage to live in peace with their neighbours nor completely eliminate them. As a result, there's seldom a break in the bitter wars which plague this land and drain its lifeblood.", "read_42388_2", []],
+[anyone, "read_42388_2", [],
+    "Well, at least this must be a good place to be for an adventurer such as yourself. With some luck and skill, you can make a name for yourself here, amass a fortune perhaps, or gain great power. Opportunities are endless and so are the rewards, if you are willing to risk your life for them.", "tavern_traveler_tell_kingdoms_2", []],
 
   [anyone|plyr, "tavern_traveler_tell_kingdoms_2", [], "Tell me more about these opportunities.", "tavern_traveler_tell_kingdoms_3", []],
   [anyone|plyr, "tavern_traveler_tell_kingdoms_2", [], "Thank you. That was all I needed to know", "close_window", []],
@@ -42414,13 +42549,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    #SB : this only describes one state of "power"
   [anyone, "tavern_traveler_tell_kingdoms_3", [(gt, "$player_has_homage", 0),], "Well, you probably know everything I could tell you already. You seem to be doing pretty well.",
    "tavern_traveler_tell_kingdoms_4", []],
-  [anyone, "tavern_traveler_tell_kingdoms_3", [], "The kingdoms will pay good money for mercenaries if they are engaged in a war.\
- If you have done a bit of fighting, speaking with one of their lords will probably result in being offered a mercenary contract.\
- However the real rewards come if you can manage to become a vassal to a king.\
- A vassal can own villages, castles and towns and get rich with the taxes and revenues of these estates.\
- Normally, only nobles of the realm own land in this way,\
- but in time of war, a king will not hesitate to accept someone who distinguishes {himself/herself} on the battlefield as a vassal, and grant {him/her} the right to own land.",
-   "tavern_traveler_tell_kingdoms_4a", []],
+  [anyone, "tavern_traveler_tell_kingdoms_3", [], "The kingdoms will pay good money for mercenaries if they are engaged in a war. If you have done a bit of fighting, speaking with one of their lords will probably result in being offered a mercenary contract.", "read_42417_2", []],
+[anyone, "read_42417_2", [],
+    "However, the real rewards come if you become a vassal to a king. A vassal can own villages, castles and towns and get rich with the taxes and revenues of these estates.", "read_42417_3", []],
+[anyone, "read_42417_3", [],
+    "Normally, only nobles of the realm own land in this way, but in time of war, a king will not hesitate to accept someone who distinguishes {himself/herself} on the battlefield as a vassal, and grant {him/her} the right to own land.", "tavern_traveler_tell_kingdoms_4a", []],
 
   [anyone, "tavern_traveler_tell_kingdoms_4a", [], "It is not unheard-of for adventurers to renounce allegiance to a king altogether, declare themselves kings, and claim land in their own name. This is a difficult path, however, as the great nobles of the land, with their long ancestries, are not likely to accept such upstarts as their monarch. Such rulers would need to be very careful in establishing their right to rule, or they would be set upon from all sides.",
    "tavern_traveler_tell_kingdoms_4", []],
@@ -42938,8 +43071,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	(this_or_next|eq, "$g_talk_troop", "trp_tavern_minstrel_1"),
 		(eq, "$g_talk_troop", "trp_tavern_minstrel_5"),
   ],
-   "I can teach you the the tale of Aeneas and Dido, from the Aeneid. It is an allegoric poem, that describes how Dido, the Queen of Carthage, fell in love, under the influence of the gods, with the trojan hero Aeneas. When, reminded by Jupiter, he leaves his lover to fulfill his duty to founda a new city, Dido commits suicide, cursing Aeneas and calling down revenge in a symbolic anticipation of the fierce wars between Carthage and Rome. Its theme -- of a strong love separated by fate and cursed by suicide -- is appreciated by some noble ladies, but not all..",
-   "minstrel_courtship_poem_teach", [
+   "I can teach you the tale of Aeneas and Dido from the Aeneid. This allegorical poem tells how the gods made Dido, Queen of Carthage, fall in love with the Trojan hero Aeneas.", "read_42936_2", []],
+[anyone, "read_42936_2", [],
+    "Jupiter reminds Aeneas of his duty to found a new city. When he leaves, Dido takes her own life, cursing Aeneas and calling for vengeance. Her curse foreshadows the terrible wars between Carthage and Rome.", "read_42936_3", []],
+[anyone, "read_42936_3", [],
+    "Some noble ladies appreciate the theme of a great love torn apart by fate and cursed by suicide. Others do not.", "minstrel_courtship_poem_teach", [
     (assign, "$poem_selected", courtship_poem_allegoric),
    ]],
 
@@ -42972,8 +43108,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 		(eq, "$g_talk_troop", "trp_tavern_minstrel_2"),
 
   ],
-   "I can teach you part of the saga of Helgerad and Kara. It is a heroic tale, full of blood and battle. The shieldmaiden Kara chooses the warrior Helgered as her lover, as he is the only man who can defeat her in combat. Her father, who pledged her to another, comes with his sons and his huscarls to kill Helgered. They fight, and Helgered and Kara slaughter the entire host except for Kara's beloved younger brother -- who, alas, grows up to avenge his father by slaying Helgered. The depiction of warrior and shieldmaiden as equals will appeal to some women, but a mail-wearing, blood-spattered heroine will shock and repulse others.",
-   "minstrel_courtship_poem_teach", [
+   "I can teach you part of the saga of Helgered and Kara. It is a heroic tale, full of blood and battle. The shieldmaiden Kara chooses the warrior Helgered as her lover, as he is the only man who can defeat her in combat.", "read_42969_2", []],
+[anyone, "read_42969_2", [],
+    "Her father, who pledged her to another, comes with his sons and his huscarls to kill Helgered. They fight, and Helgered and Kara slaughter the entire host except for Kara's beloved younger brother -- who, alas, grows up to avenge his father by slaying Helgered.", "read_42969_3", []],
+[anyone, "read_42969_3", [],
+    "The depiction of warrior and shieldmaiden as equals will appeal to some women, but a mail-wearing, blood-spattered heroine will shock and repulse others.", "minstrel_courtship_poem_teach", [
    (assign, "$poem_selected", courtship_poem_heroic),
    ]],
 
@@ -42983,8 +43122,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 	(this_or_next|eq, "$g_talk_troop", "trp_tavern_minstrel_5"),
 		(eq, "$g_talk_troop", "trp_tavern_minstrel_4"),
   ],
-   "I can teach you the poem, 'An Argument in the Garden.' It is a comic poem, which satirizes the conventions of courtly love. A lover steals into a garden in Veluca, and plies her with lots of witty lines to persuade his lover to submit to his embraces. She shoots down all of his advances one by one, then when he is downcast, she takes him in her arms and tells him that she wanted him all along, except on her terms, not his. A lady with a sense of humor may find it amusing, but others might feel that they are the ones who are being mocked.",
-   "minstrel_courtship_poem_teach", [
+   "I can teach you 'An Argument in the Garden'. It's a comic poem that pokes fun at the customs of courtly love. A man steals into a garden in Veluca and tries to coax his beloved into his arms with one witty line after another.", "read_42981_2", []],
+[anyone, "read_42981_2", [],
+    "She rebuffs him at every turn. When he's quite crestfallen, she takes him in her arms. She wanted him all along, but on her terms. A lady with a sense of humour may find it amusing. Others might feel they're the ones being mocked.", "minstrel_courtship_poem_teach", [
    (assign, "$poem_selected", courtship_poem_comic),
    ]],
 
@@ -44506,13 +44646,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone,"trainer_explain_defense_2", [], "Now. Defending yourself is easiest if you are equipped with a shield.\
  Just block with your shield. [Hold down the right mouse button to defend yourself with the shield.] In this state, you will be able to deflect all attacks that come from your front. However, you will still be open to strikes from your sides or your back.", "trainer_explain_defense_3",[]],
   [anyone|plyr,"trainer_explain_defense_3", [], "What if I don't have a shield?", "trainer_explain_defense_4",[]],
-  [anyone,"trainer_explain_defense_4", [], "Then you will have to use your weapon to block your opponent.\
- This is a bit more difficult than defending with a shield.\
- Defending with a weapon, you can block against only ONE attack direction.\
- That is, you block against either overhead swings, side swings or thrusts.\
- Therefore you must watch your opponent carefully and start to block AFTER he starts his attack.\
- In this way you will be able to block against the direction of his current attack.\
- If you start to block BEFORE he makes his move, he may just attack in another direction than the one you are blocking against and score a hit.", "trainer_combat_pretalk",[]],
+  [anyone,"trainer_explain_defense_4", [], "Then you will have to use your weapon to block your opponent. This is a bit more difficult than defending with a shield. Defending with a weapon, you can block against only ONE attack direction.", "read_44509_2", []],
+[anyone, "read_44509_2", [],
+    "That is, you block against either overhead swings, side swings or thrusts. Therefore you must watch your opponent carefully and start to block AFTER he starts his attack. In this way you will be able to block against the direction of his current attack.", "read_44509_3", []],
+[anyone, "read_44509_3", [],
+    "If you start to block BEFORE he makes his move, he may just attack from another direction and score a hit.", "trainer_combat_pretalk",[]],
   [anyone,"trainer_explain_attack", [], "Good question. Attacking is the best defence, they say.\
  A tactic many fighters find useful is taking an offensive stance and readying your weapon for attack, waiting for the right moment for swinging it.\
  [You can ready your weapon for attack by pressing and holding down the left mouse button.]", "trainer_explain_attack_2",[]],
@@ -44524,11 +44662,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone,"trainer_explain_attack_5", [], "Yes, selecting the direction you swing your weapon is a crucial skill.\
  There are four main directions you may use: right swing, left swing, overhead swing and thrust. You must use each one wisely.\
  [to control your swing direction with default controls, move your mouse in the direction you want to swing from as you press the left mouse button].", "trainer_combat_pretalk",[]],
-  [anyone,"trainer_explain_horseback", [], "Very good question. A horse may be a warrior's most powerful weapon in combat.\
- It gives you speed, height, power and initiative. A lot of deadly weapons will become even deadlier on horseback.\
- However you must pay particular attention to horse-mounted enemies couching their lances, as they may take down any opponent in one hit.\
- [To use the couched lance yourself, wield a lance or similar weapon, and speed up your horse without pressing attack or defense buttons.\
- after you reach a speed, you'll lower your lance. Then try to target your enemies by maneuvering your horse.]", "trainer_combat_pretalk",[]],
+  [anyone,"trainer_explain_horseback", [], "Very good question. A horse may be a warrior's most powerful weapon. It gives you speed, height, power and the initiative. Many weapons become deadlier on horseback. Beware of riders with couched lances. They can bring down an opponent in a single blow.", "read_44527_2", []],
+[anyone, "read_44527_2", [],
+    "[To couch a lance, equip a lance or similar weapon and spur your horse on without pressing the attack or defence buttons. Once you're moving fast enough, you'll lower your lance. Steer your horse to aim at your enemy.]", "trainer_combat_pretalk",[]],
 
   # [anyone,"trainer_practice_1", [(eq,"$training_system_explained", 0)],
  # "I train novices in four stages, each tougher than the one before.\
@@ -45906,13 +46042,20 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (call_script, "script_dplmc_get_troop_standing_in_faction", "trp_player", "$g_encountered_party_faction"),
   (ge, reg0, DPLMC_FACTION_STANDING_MARSHALL),
   ],
-    "In practice, to make war is exhausting work. It is easy enough to lay waste to the enemy's farmland, but crops will grow back, and it is a far different matter to capture an enemy stronghold and to hold it. So the monarchs will fight a little, sign a truce, fight a little more, and so on and so forth. Often, a monarch will go to war when another realm provokes them. At such times, some bad influences who look to enrich themselves with ransoms and pillage will clamor for retribution, and thus the damage caused by war to a monarch's treasury is less than the damage caused by doing nothing would be to his authority...\
- Of course, your highness is far more experienced in these matters, as I and the humble folks here would not presume to know anything of strategy...", "mayor_prepolitics",[]],
+    "In practice, making war is exhausting work. It's easy enough to lay waste to enemy farmland, but crops grow back. Capturing a stronghold and holding it is another matter. So monarchs fight a little, sign a truce, fight a little more, and so on.", "read_45904_2", []],
+[anyone, "read_45904_2", [],
+    "When another realm provokes them, those who stand to profit from ransoms and plunder clamour for revenge. A monarch may find that war costs the treasury less than doing nothing would cost his authority.", "read_45904_3", []],
+[anyone, "read_45904_3", [],
+    "Of course, Your Highness knows far more of these matters. Neither I nor the humble folk here would presume to know anything of strategy...", "mayor_prepolitics",[]],
 
   [anyone,"mayor_war_description_2",[ (faction_get_slot, ":faction_leader","$g_encountered_party_faction",slot_faction_leader),
                                 (call_script, "script_dplmc_store_troop_is_female_reg", ":faction_leader", 4),
                                 (str_store_troop_name, s10, ":faction_leader"),
-  ], "In practice, to make war is exhausting work. It is easy enough to lay waste to the enemy's farmland, but crops will grow back, and it is a far different matter to capture an enemy stronghold and to hold it. So the monarchs will fight a little, sign a truce, fight a little more, and so on and so forth. Often, a monarch will go to war when another realm provokes them. At such times, some bad influences who look to enrich themselves with ransoms and pillage will clamor for retribution, and thus the damage caused by war to a monarch's treasury is less than the damage caused by doing nothing would be to {reg4?her:his} authority... I'm of course not talking about {s10}, as no one would ever question {reg4?her:his} authority", "mayor_war_description_3",[]],
+  ], "In practice, making war is exhausting work. It's easy enough to lay waste to enemy farmland, but crops grow back. Capturing a stronghold and holding it is another matter. So monarchs fight a little, sign a truce, fight a little more, and so on.", "read_45912_2", []],
+[anyone, "read_45912_2", [],
+    "When another realm provokes them, those who stand to profit from ransoms and plunder clamour for revenge. A monarch may find that war costs the treasury less than doing nothing would cost {reg4?her:his} authority.", "read_45912_3", []],
+[anyone, "read_45912_3", [],
+    "I'm not speaking of {s10}, of course. No one would ever question {reg4?her:his} authority.", "mayor_war_description_3",[]],
 
   [anyone,"mayor_war_description_3",[
     # (faction_get_slot, ":faction_leader","$g_encountered_party_faction",slot_faction_leader),
@@ -46966,24 +47109,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    [
      (eq, "$random_merchant_quest_no", "qst_deal_with_night_bandits"),
      ],
-   "Do I indeed! There's a group of bandits infesting the town, and I'm at the end of my rope as to how to deal with them.\
- They've been ambushing and robbing townspeople under the cover of night,\
- and then fading away quick as lightning when the guards finally show up. We've not been able to catch a one of them.\
- They only attack lone people, never daring to show themselves when there's a group about.\
- I need someone who can take on these bandits alone and win. That seems to be the only way of bringing them to justice.\
- Are you up to the task?", "merchant_quest_deal_with_night_bandits",
+   "Do I indeed! There's a group of bandits infesting the town, and I'm at the end of my rope as to how to deal with them. They've been ambushing and robbing townspeople under the cover of night, and then fading away quick as lightning when the guards finally show up.", "read_46965_2", []],
+[anyone, "read_46965_2", [],
+    "We've not been able to catch a single one of them. They only attack people travelling alone, never daring to show themselves when there's a group about.", "read_46965_3", []],
+[anyone, "read_46965_3", [],
+    "I need someone who can take on these bandits alone and win. That seems to be the only way of bringing them to justice. Are you up to the task?", "merchant_quest_deal_with_night_bandits",
    []],
 
   [anyone,"merchant_quest_brief",
    [
      (eq,"$random_merchant_quest_no","qst_deal_with_night_bandits"),
      ],
-   "There's a group of bandits infesting the town, and I'm at the end of my rope as to how to deal with them.\
- They've been ambushing and robbing townspeople under the cover of night,\
- and then fading away quick as lightning when the guards finally show up. We've not been able to catch a one of them.\
- They only attack lone people, never daring to show themselves when there's a group about.\
- I need someone who can take on these bandits alone and win. That seems to be the only way of bringing them to justice.\
- Are you up to the task?", "merchant_quest_deal_with_night_bandits",
+   "There's a group of bandits infesting the town, and I'm at the end of my rope as to how to deal with them. They've been ambushing and robbing townspeople under the cover of night, and then fading away quick as lightning when the guards finally show up.", "read_46977_2", []],
+[anyone, "read_46977_2", [],
+    "We've not been able to catch a single one of them. They only attack people travelling alone, never daring to show themselves when there's a group about.", "read_46977_3", []],
+[anyone, "read_46977_3", [],
+    "I need someone who can take on these bandits alone and win. That seems to be the only way of bringing them to justice. Are you up to the task?", "merchant_quest_deal_with_night_bandits",
    []],
 
   [anyone|plyr,"merchant_quest_deal_with_night_bandits", [],
@@ -48328,7 +48469,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (quest_slot_eq, "qst_bread_for_the_faithful", slot_quest_current_state, 2),
   ], "Pope Leo awaits a consignment of grain. Have you heard what became of the merchant carrying it?", "457_bread_merchant", []],
   [anyone, "457_bread_merchant", [(str_store_troop_name_link, s5, "trp_knight_1_7"),],
-    "He sent word that soldiers stopped his wagons on the road and took the grain for their garrison. He has turned back with the empty wagons, and fears he will not be paid. I was told the officers serve {s5}. Seek the commander himself. A good argument, or the trust of a man who knows your service, may carry more weight than an appeal from a stranger. If he cannot spare the grain, offer to help pay for other rations. Or buy six sacks of grain from the markets of Roma or other settlements and take them to Leo yourself. The poor will not ask where their bread came from.", "goods_merchant_talk", [
+    "He sent word that soldiers stopped his wagons on the road and took the grain for their garrison. He has turned back with the empty wagons, and fears he will not be paid. I was told the officers serve {s5}.", "read_48330_2", []],
+[anyone, "read_48330_2", [],
+    "Seek the commander himself. A good argument, or the trust of a man who knows your service, may carry more weight than an appeal from a stranger. If he cannot spare the grain, offer to help pay for other rations.", "read_48330_3", []],
+[anyone, "read_48330_3", [],
+    "Or buy six sacks of grain from the markets of Roma or other settlements and take them to Leo yourself. The poor will not ask where their bread came from.", "goods_merchant_talk", [
 (str_store_troop_name_link, s5, "trp_knight_1_7"),
       (quest_set_slot, "qst_bread_for_the_faithful", slot_quest_current_state, 8),
       (add_quest_note_from_sreg, "qst_bread_for_the_faithful", 4, "@The goods merchant of Roma says soldiers under {s5} requisitioned the grain. Ask Burco to release it. He may be persuaded, especially if he trusts you, or you could offer to fund replacement rations. Alternatively, buy six sacks of grain at a market and deliver them to Pope Leo yourself.", 0),
@@ -48522,20 +48667,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (assign, reg3, arena_tier3_opponents_to_beat),(assign, reg13, arena_tier3_prize),
       (assign, reg4, arena_tier4_opponents_to_beat),(assign, reg14, arena_tier4_prize),
       (assign, reg15, arena_grand_prize)
-    ], "There is, actually. Some of the wealthy townsmen offer prizes for those fighters who show great skill in the fights. "+
- "If you can beat {reg1} opponents before going down, you'll earn {reg11} siliquae. You'll get {reg12} siliquae for striking down at least {reg2} opponents, "+
- "{reg13} siliquae if you can defeat {reg3} opponents, and {reg14} siliquae if you can survive long enough to beat {reg4} opponents. "+
- "If you can manage to be the last {man/fighter} standing, you'll earn the great prize of the fights, {reg15} siliquae. Sounds good, eh?", "arena_training_melee_intro_2",[(assign, "$arena_tournaments_asked", 1),]],
+    ], "There is, actually. Some of the wealthy townsmen offer prizes for those fighters who show great skill in the fights. If you can beat {reg1} opponents before going down, you'll earn {reg11} siliquae.", "read_48520_2", []],
+[anyone, "read_48520_2", [],
+    "You'll get {reg12} siliquae for striking down at least {reg2} opponents, {reg13} siliquae if you can defeat {reg3} opponents, and {reg14} siliquae if you can survive long enough to beat {reg4} opponents.", "read_48520_3", []],
+[anyone, "read_48520_3", [],
+    "If you can manage to be the last {man/fighter} standing, you'll earn the great prize of the fights, {reg15} siliquae. Sounds good, eh?", "arena_training_melee_intro_2",[(assign, "$arena_tournaments_asked", 1),]],
   [anyone,"arena_training_melee_explain_reward", [
       (assign, reg1, arena_tier1_opponents_to_beat),(assign, reg11, arena_tier1_prize),
       (assign, reg2, arena_tier2_opponents_to_beat),(assign, reg12, arena_tier2_prize),
       (assign, reg3, arena_tier3_opponents_to_beat),(assign, reg13, arena_tier3_prize),
       (assign, reg4, arena_tier4_opponents_to_beat),(assign, reg14, arena_tier4_prize),
       (assign, reg15, arena_grand_prize)
-      ], "Some of the wealthy townsmen offer prizes for those fighters who show great skill in the fights. "+
- "If you can beat {reg1} opponents before going down, you'll earn {reg11} siliquae. You'll get {reg12} siliquae for striking down at least {reg2} opponents, "+
- "{reg13} siliquae if you can defeat {reg3} opponents, and {reg14} siliquae if you can survive long enough to beat {reg4} opponents. "+
- "If you can manage to be the last {man/fighter} standing, you'll earn the great prize of the fights, {reg15} siliquae. Sounds good, eh?", "arena_master_melee_pretalk",[]],
+      ], "Some of the wealthy townsmen offer prizes for those fighters who show great skill in the fights. If you can beat {reg1} opponents before going down, you'll earn {reg11} siliquae.", "read_48529_2", []],
+[anyone, "read_48529_2", [],
+    "You'll get {reg12} siliquae for striking down at least {reg2} opponents, {reg13} siliquae if you can defeat {reg3} opponents, and {reg14} siliquae if you can survive long enough to beat {reg4} opponents.", "read_48529_3", []],
+[anyone, "read_48529_3", [],
+    "If you can manage to be the last {man/fighter} standing, you'll earn the great prize of the fights, {reg15} siliquae. Sounds good, eh?", "arena_master_melee_pretalk",[]],
   [anyone|plyr,"arena_training_melee_intro_2", [], "Can I join too?", "arena_training_melee_intro_3",[]],
 [anyone|plyr,"arena_training_melee_intro_2", [(eq, "$arena_tournaments_asked", 0)], "Will there be a tournament in nearby towns soon?", "arena_master_ask_tournaments",[(assign, "$arena_tournaments_asked", 1)]],
 [anyone|plyr,"arena_training_melee_intro_2", [], "I've heard enough. Farewell.", "close_window",[]],
@@ -49520,19 +49667,6 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   #[party_tpl|pt_routed_warriors,"close_window_anythink_else", [],
   # "Anythink else.", "close_window", [(assign, "$g_leave_encounter",1)]],
 
-
-# Ryan BEGIN
-  [anyone,"sell_prisoner_outlaws", [[store_troop_kind_count,0,"trp_looter"],[ge,reg(0),1],[assign,reg(1),reg(0)],[val_mul,reg(1),10],[val_mul,reg(2),reg(0)],[val_mul,reg(2),10]],
-   "Hmmm. 10 siliquae for each looter makes {reg1} siliquae for all {reg0} of them.", "sell_prisoner_outlaws",
-   [[call_script, "script_troop_add_gold", "trp_player", reg(1)],[add_xp_to_troop,reg(2)],[remove_member_from_party,"trp_looter"]]],
-  [anyone,"sell_prisoner_outlaws", [[store_troop_kind_count,0,"trp_bandit"],[ge,reg(0),1],[assign,reg(1),reg(0)],[val_mul,reg(1),20],[assign,reg(2),reg(0)],[val_mul,reg(2),20]],
-   "Let me see. You've brought {reg0} bandits, so 20 siliquae for each comes up to {reg1} siliquae.", "sell_prisoner_outlaws",
-   [[call_script, "script_troop_add_gold", "trp_player", reg(1)],[add_xp_to_troop,reg(2)],[remove_member_from_party,"trp_bandit"]]],
-  [anyone,"sell_prisoner_outlaws", [[store_troop_kind_count,0,"trp_brigand"],[ge,reg(0),1],[assign,reg(1),reg(0)],[val_mul,reg(1),30],[assign,reg(2),reg(0)],[val_mul,reg(2),30]],
-   "Well well, you've captured {reg0} brigands. Each one is worth 30 siliquae, so I'll give you {reg1} for them in total.", "sell_prisoner_outlaws",
-   [[call_script, "script_troop_add_gold", "trp_player", reg(1)],[add_xp_to_troop,reg(2)],[remove_member_from_party,"trp_brigand"]]],
-  [anyone,"sell_prisoner_outlaws", [], "I suppose that'll be all, then.", "close_window",[]],
-# Ryan END
 
 #madsci allow dialogue options with prisoners
 [anyone,"prisoner_chat", [
@@ -51247,7 +51381,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (faction_get_slot, ":faction_leader", "$g_encountered_party_faction", slot_faction_leader),
   (str_store_troop_name, s5, ":faction_leader"),
   ],
-  "Yes, yes... Now, a couple of my boys have the watch captain pinned down in a back room, with a knife at his throat. I''ll need to go drag him before {s5} and explain what this breach of the peace is all about. You don't need to be part of that, though. I'll tell you what -- if all goes well, I'll meet you in the tavern again shortly, and let you know how it all came out. If you don't see me in the tavern, but instead see my head on a spike over the city gate, I'll assume you know enough to stay out of town for a while and forget this whole episode ever happened. So -- hopefully we'll meet again!", "close_window",
+  "Yes, yes... Now, a couple of my boys have the watch captain pinned down in a back room, with a knife at his throat. I'll need to go drag him before {s5} and explain what this breach of the peace is all about.", "read_51246_2", []],
+[anyone, "read_51246_2", [],
+    "You don't need to be part of that, though. I'll tell you what -- if all goes well, I'll meet you in the tavern again shortly, and let you know how it all came out.", "read_51246_3", []],
+[anyone, "read_51246_3", [],
+    "If you don't see me in the tavern, but instead see my head on a spike over the city gate, I'll assume you know enough to stay out of town for a while and forget this whole episode ever happened. So -- hopefully we'll meet again!", "close_window",
 [
 (assign, "$g_do_one_more_meeting_with_merchant", 2),
 # (assign, "$g_do_one_more_meeting_with_merchant", 1), no need to this, do not open this line, it is already assigning while leaving mission.
@@ -51284,12 +51422,18 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone,"merchant_quest_1_prologue_1",
   [
   ],
-  "We've always had brigands in the hills, driven to banditry by war, debt, or love of violence. Recently, however, they've been getting bolder -- leaving their camps in the wild and venturing into town, looking for unwary prey. The watch commander tells us it's because of all the fighting on the frontiers -- fewer men to keep an eye on the streets -- but I'm not sure what to make of that. It seems to me that the most logical explanation is that these bandits have an ally inside the walls, who helps them enter unnoticed and helps them identify particularly tempting targets... Last week, you see, they took my brother.", "merchant_quest_1_prologue_2",
+  "We've always had brigands in the hills, driven to banditry by war, debt, or love of violence. Recently, however, they've been getting bolder -- leaving their camps in the wild and venturing into town, looking for unwary prey.", "read_51284_2", []],
+[anyone, "read_51284_2", [],
+    "The watch commander tells us it's because of all the fighting on the frontiers -- fewer men to keep an eye on the streets -- but I'm not sure what to make of that.", "read_51284_3", []],
+[anyone, "read_51284_3", [],
+    "It seems to me that the most logical explanation is that these bandits have an ally inside the walls, who helps them enter unnoticed and helps them identify particularly tempting targets... Last week, you see, they took my brother.", "merchant_quest_1_prologue_2",
   []],
 
   [anyone,"merchant_quest_1_prologue_2",
   [],
-  "I don't know what my brother was thinking -- a lad from a prominent house, out alone after dark in times like these... Well, I suppose you were too, but you're a stranger here, and didn't know how bad things have become. He had no such excuse. But he's family, so what can you do? If you don't protect your kin, then people will start thinking that you can't protect your investements, either, and I can't have that... No doubt the gang will soon send word about a ransom, but I don't care to pay it.", "merchant_quest_1_prologue_3",[]],
+  "I don't know what my brother was thinking -- a lad from a prominent house, out alone after dark in times like these... Well, I suppose you were too, but you're a stranger here, and didn't know how bad things have become. He had no such excuse.", "read_51290_2", []],
+[anyone, "read_51290_2", [],
+    "But he's family, so what can you do? If you don't protect your kin, then people will start thinking that you can't protect your investments, either, and I can't have that... No doubt the gang will soon send word about a ransom, but I don't care to pay it.", "merchant_quest_1_prologue_3",[]],
 
 
   [anyone,"merchant_quest_1_prologue_3",
@@ -51369,7 +51513,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone,"merchant_quest_1b",
   [
   ],
-  "You won't be able to do this by yourself, though. If you try and take on the whole gang singlehandedly, the hunter will become the hunted, I'll warrant. You'll first want to round up a group of volunteers. There's always a few lads in the villages around here, looking for a bit of work that's more interesting than tilling the soil or hauling water. They'll follow you if you pay. So... Take this purse of 100 siliquae. Consider it an advance on your reward. Go round to the villages, and use the money to hire some help. I'll reckon that you need at least five men to take on these bandits.", "merchant_quest_1c",
+  "You won't be able to do this by yourself, though. If you try and take on the whole gang singlehandedly, the hunter will become the hunted, I'll warrant. You'll first want to round up a group of volunteers.", "read_51369_2", []],
+[anyone, "read_51369_2", [],
+    "There are always a few lads in the villages around here, looking for a bit of work that's more interesting than tilling the soil or hauling water. They'll follow you if you pay.", "read_51369_3", []],
+[anyone, "read_51369_3", [],
+    "So... Take this purse of 100 siliquae. Consider it an advance on your reward. Go round to the villages, and use the money to hire some help. I reckon that you need at least five men to take on these bandits.", "merchant_quest_1c",
   [
     (call_script, "script_troop_add_gold", "trp_player", 100),
 
@@ -51464,7 +51612,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_priscus, "priscus_talk_normal_song_1", [],
    "Ah yes. I attended Attila's funeral while I was with the Roman Embassy to Attila's court. I do have the song written down, here let me get it.", "priscus_talk_normal_song_2", []],
   [trp_priscus, "priscus_talk_normal_song_2", [],
-   "It goes: The chief of the Huns, King Attila, born of his sire Mundiuch, lord of bravest tribes, sole possessor of the Scythian and German realms - powers unknown before - captured cities and terrified both empires of the Roman world and, appeased by their prayers, took annual tribute to save the rest from plunder. And when he had accomplished all this by the favor of fortune, he fell not by wound of the foe, nor by treachery of friends, but in the midst of his nation at peace, happy in his joy and without sense of pain. Who can rate this as death, when none believes it calls for vengeance?", "priscus_talk_normal_song_3", []],
+   "It goes like this. The chief of the Huns, King Attila, born of his sire Mundiuch, lord of the bravest tribes, held sole sway over the Scythian and German realms, powers unknown before.", "read_51466_2", []],
+[trp_priscus, "read_51466_2", [],
+    "He captured cities and terrified both empires of the Roman world. Appeased by their prayers, he took annual tribute to spare the rest from plunder.", "read_51466_3", []],
+[trp_priscus, "read_51466_3", [],
+    "When he had accomplished all this by fortune's favour, he fell neither by an enemy's blow nor by the treachery of friends, but among his own people at peace, happy in his joy and free of pain. Who can count this as death when none believes it calls for vengeance?", "priscus_talk_normal_song_3", []],
   [trp_priscus, "priscus_talk_normal_song_3", [],
    "The various warriors that accompanied us chanted this beautiful song. Here, I'll write it down for you. Anything else you need?", "priscus_talk_normal_song_4", []],
   [trp_priscus|plyr, "priscus_talk_normal_song_4", [],
@@ -52455,13 +52607,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Tell me more about Pilos.", "pilos_cultist_talk_explain_pilos", []],
 
   [trp_pilos_cultist, "pilos_cultist_talk_explain_pilos", [],
-   "YES. People usually don't ask me such deep and philosophical questions. They just come and want a copy of THE PILOS. "+
-   "Now I have to explain you a lot. First of all, every pilos I sell is a copy of THE PILOS. "+
-   "I do this to spread the word of THE PILOS and to honour its greatness. "+
-   "THE PILOS was found during the time of Emperor Nero. It is said THE PILOS was first gifted to Nero. It was old and rusty. "+
-   "Nero ordered to restore it with gold and silver. But Nero didn't understood THE PILOS and its greatness. "+
-   "And thus he decided to gift it to one of his closest friends. But his friend turned against him and finally Nero died. "+
-   "In fact, it was the power of THE PILOS which lead to Neros downfall.^^Now. What can you say about it?", "pilos_cultist_talk_explain_pilos_2", []],
+   "YES. People seldom ask me such deep philosophical questions. They just come for a copy of THE PILOS. Now I have a great deal to explain. Every pilos I sell is a copy of THE PILOS. I do this to spread the word of THE PILOS and honour its greatness.", "read_52457_2", []],
+[trp_pilos_cultist, "read_52457_2", [],
+    "THE PILOS was found in the days of Emperor Nero. They say it was first given to Nero himself. It was old and rusty, so he ordered it restored with gold and silver.", "read_52457_3", []],
+[trp_pilos_cultist, "read_52457_3", [],
+    "But Nero failed to understand the greatness of THE PILOS. He gave it to one of his closest friends. That friend turned against him, and in the end Nero died. It was the power of THE PILOS that brought about Nero's downfall.^^Now, what do you say to that?", "pilos_cultist_talk_explain_pilos_2", []],
 
   [trp_pilos_cultist|plyr, "pilos_cultist_talk_explain_pilos_2", [],
    "I say, continue explaining me the legend of pilos.", "pilos_cultist_talk_explain_pilos_3", []],
@@ -53442,7 +53592,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_silingi_chief|plyr, "silingi_chief_intro_1", [],
    "I am {playername}, I was sent here by Gaiseric, King of the Vandals and the Alans, ruler of Carthage and supreme leader of men. He expressed his desire for you to join the rest of your kinsmen in the new land that the Vandals conquered, in the distant but fertile lands of Africa and Libya, where wheat grows in great abundance and horses are as numerous as the men who live in walled cities. He wants to know why you persists in not leaving these bogs that you call home and what he can do for you to join him in Carthage in his struggle against the might of Rome and Constantinople.", "silingi_chief_intro_2", []],
   [trp_silingi_chief, "silingi_chief_intro_2", [],
-   "I know who you are, warrior, and I know Gaiseric: for his fame, but I also knew his grandfather, when he lived here. The priestess was whispering your name in my sleep the other day, she said you would have come: and she wasnt lying. These are the lands of our ancestors, to leave them is not easy for us: we're the last of our kind to live here. But regardless of that, we can't. We are the Silingi, a people as old as these lands and we've been living here for entire eras: when our kinsmen decided to leave, afraid of the conquerors from the East, we were left alone, with some other tribesmen, to guard these places in case the Vandals would have needed a shelter if they failed. However, while time passed, we grew weaker and now we can't protect ourselves as we should.", "silingi_chief_intro_3", []],
+   "I know who you are, warrior. I know Gaiseric by reputation, and I knew his grandfather when he lived here. The other night the priestess whispered your name in my sleep. She told me you'd come. She spoke the truth.", "read_53444_2", []],
+[trp_silingi_chief, "read_53444_2", [],
+    "These are the lands of our ancestors. We're the last of our kind here. Leaving would be hard enough, but even if we wished to go, we couldn't. We are the Silingi, a people as old as these lands.", "read_53444_3", []],
+[trp_silingi_chief, "read_53444_3", [],
+    "When our kinsmen fled the conquerors from the east, they left us and a few other tribesmen to guard this place. If the Vandals failed, they would need somewhere to take shelter. But the years have weakened us. Now we can scarcely defend ourselves.", "silingi_chief_intro_3", []],
   [trp_silingi_chief, "silingi_chief_intro_3", [],
    "A new people from the East is on the move, they already sent many of their youth to build their huts around these parts. Our men are valiant, but they're more numerous and one day might overcome us. They want us to stay, and pay tribute to their local chief. Their name is Venedi, a tribe that once dwelled among the nomads of Scythia and used to pay them tribute. However, now they've grown, they're many and they're daring. Daring like wolves.", "silingi_chief_intro_4", []],
   [trp_silingi_chief|plyr, "silingi_chief_intro_4", [],
@@ -53452,7 +53606,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_silingi_chief|plyr, "silingi_chief_intro_6", [],
    "Where is their village? How do I find it? And how many are the Venedi?", "silingi_chief_intro_7", []],
   [trp_silingi_chief, "silingi_chief_intro_7", [],
-   "Their village lies not so far from here, they don't have fortifications so you won't have to lay siege to their holding. However, the Venedi have scouts around their camp, they will wait for you armed. Present yourself when you're there, make them shake in fear and tell them Gaiseric has come to protect his subjects. Their chief has a helmet with a frightening plume that he stole from a hun. Bring the helmet to me and I will know you did what had to be done. If you need help, our warriors will be willing to prove their worth.", "silingi_chief_intro_8", []],
+   "Their village isn't far from here. It has no fortifications, so you won't have to lay siege to it. But the Venedi have scouts around their camp. They'll be waiting for you with weapons in hand.", "read_53454_2", []],
+[trp_silingi_chief, "read_53454_2", [],
+    "Announce yourself when you arrive. Make them tremble. Tell them Gaiseric has come to protect his subjects. Their chief wears a helmet with a fearsome plume that he stole from a Hun.", "read_53454_3", []],
+[trp_silingi_chief, "read_53454_3", [],
+    "Bring me that helmet and I'll know you did what had to be done. If you need help, our warriors are eager to prove their worth.", "silingi_chief_intro_8", []],
   [trp_silingi_chief|plyr, "silingi_chief_intro_8", [],
    "I thank you, old man. I will leave now and look for their holding.", "silingi_chief_intro_9", []],
   [trp_silingi_chief, "silingi_chief_intro_9", [],
@@ -54148,8 +54306,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   ]],
 
   [trp_severinus, "severinus_favianis_mamertinus_4", [],
-  "Even if your soldiers are unarmed, they shall now be armed from the enemy. For neither numbers nor fleshly courage is required, when everything proves that God is our champion. Only in the name of the Lord advance swiftly, advance confidently. For when God in his compassion goes before, the weakest shall seem the bravest. The Lord shall fight for you, and you shall be silent. Then make haste, and this one thing observe above everything, to conduct unharmed into my presence those of the barbarians whom you shall take.",
-  "close_window", [
+  "Even if your soldiers are unarmed, they shall arm themselves with the weapons of the enemy. For neither numbers nor fleshly courage is required when everything proves that God is our champion.", "read_54150_2", []],
+[trp_severinus, "read_54150_2", [],
+    "In the name of the Lord, advance swiftly and confidently. For when God in his compassion goes before, the weakest shall seem the bravest. The Lord shall fight for you, and you shall be silent.", "read_54150_3", []],
+[trp_severinus, "read_54150_3", [],
+    "Then make haste, and above all observe this one command. Bring any barbarians you capture into my presence unharmed.", "close_window", [
     (quest_set_slot,"qst_severinus_quest", slot_quest_current_state, 8),
     (finish_mission),
     (jump_to_menu, "mnu_severinus_favianis_4"),
@@ -54691,7 +54852,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_br_amatus|plyr, "amatus_intro_1", [],
    "I will share in your wine but not in your woe, for troubled times grant even ordinary men a chance to ascend their station in life. Are most heroes of song not those who achieve greatness amidst turmoil?", "amatus_intro_2", []],
   [trp_br_amatus, "amatus_intro_2", [],
-   "Heroism is relegated to ballad for a reason, scheming generals and rapacious hordes contend for what meager scraps of greatness remain. I apologize for my cynicism – I am not accustomed to life in a tavern, nor to seeking solace in a bottle. No senator is, yet the weakness of our country wreaks misery and poverty on every echelon of the Roman people. I myself have been parted from my beautiful villa in Pannonia Valeria, along with the wealth buried on its grounds to elude Germani raiders. Alas, I can do nothing but indulge my love of drink to numb the pain.", "amatus_intro_3", []],
+   "Heroism is relegated to ballads for a reason. Scheming generals and rapacious hordes contend for what meager scraps of greatness remain. I apologize for my cynicism – I am not accustomed to life in a tavern, nor to seeking solace in a bottle.", "read_54693_2", []],
+[trp_br_amatus, "read_54693_2", [],
+    "No senator is, yet the weakness of our country brings misery and poverty to Romans of every rank.", "read_54693_3", []],
+[trp_br_amatus, "read_54693_3", [],
+    "I myself have been parted from my beautiful villa in Pannonia Valeria, along with the wealth buried on its grounds to elude Germani raiders. Alas, I can do nothing but indulge my love of drink to numb the pain.", "amatus_intro_3", []],
   [trp_br_amatus|plyr, "amatus_intro_3", [],
    "Why not hire someone to retrieve your hoard? The taverns of Roma are rife with imprudent adventurers.", "amatus_intro_4", []],
   [trp_br_amatus, "amatus_intro_4", [],
@@ -55025,8 +55190,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 38),
   (agent_slot_eq, "$g_talk_agent", slot_agent_talked, 0),
 ],
-"-- Wagnofthus sits alone, his massive form hunched over a cup. His gaze is distant, his voice low as he beckons the player closer. --^^{playername}, thou dost walk a path carved by the gods. Harthgrepa's death - know that it was not chance nor mortal hand that took her, but the will of the Norns.^^-- He pauses, his gaze piercing. --^^The threads of fate are woven, yet their patterns are known only to the gods. What lies ahead for Haddingr will test both his strength and his spirit. Watch him well, for the gods demand much of those they favor.",
-"haddingrs_revenge_final_feast_giant_1", [
+"-- Wagnofthus sits alone, his massive form hunched over a cup. His gaze is distant, his voice low as he beckons you closer. --^^{playername}, thou dost walk a path carved by the gods. Harthgrepa's death - know that it was not chance nor mortal hand that took her, but the will of the Norns.", "read_55023_2", []],
+[trp_giant_wagnofthus, "read_55023_2", [],
+    "-- He pauses, his gaze piercing. --^^The threads of fate are woven, yet their patterns are known only to the gods. What lies ahead for Haddingr will test both his strength and his spirit. Watch him well, for the gods demand much of those they favor.", "haddingrs_revenge_final_feast_giant_1", [
   (agent_set_slot, "$g_talk_agent", slot_agent_talked, 1),
 ]],
 [anyone|plyr,"haddingrs_revenge_final_feast_giant_1", [
@@ -56428,8 +56594,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 [anyone,"haddingrs_revenge_raid_start_2", [
 ],
-"The lands of the Aestii lie open before us, ripe for the taking. Villages dot both the coast and the inland, most of them unprotected. The Aestii are a simple folk, without kings or lords to rally them. They know naught of unity, though they do know the value of amber - traded south to lands far and wide.^^-- He pauses, a faint grin tugging at the corner of his mouth. --^^More than that, many of them were mercenaries in Attila's wars. When the scourge of the gods fell, they returned with treasures plundered from distant lands. This is a good place to begin, {playername}. A stroke of our blades here will fill our coffers and our bellies.",
-"haddingrs_revenge_raid_start_3",[
+"The lands of the Aestii lie open before us, ripe for the taking. Villages dot the coast and the inland, most of them unprotected. The Aestii are a simple folk, without kings or lords to rally them. They know little of unity, but they know the value of amber, traded far to the south.", "read_56429_2", []],
+[anyone, "read_56429_2", [],
+    "-- He pauses, a faint grin tugging at the corner of his mouth. --^^Many of them fought as mercenaries in Attila's wars. When the Scourge of the Gods fell, they returned with treasures plundered from distant lands.", "read_56429_3", []],
+[anyone, "read_56429_3", [],
+    "This is a good place to begin, {playername}. A stroke of our blades here will fill our coffers and our bellies.", "haddingrs_revenge_raid_start_3",[
 ]],
 [anyone|plyr,"haddingrs_revenge_raid_start_3", [
 ],
@@ -56790,8 +56959,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 [anyone,"haddingrs_revenge_training_giant_daughter_4", [
 ],
-"I am but the shadow by the hearth, the whisper in the trees. My father says I have my mother's gift for sight, though he fears the roads it may lead me down. As for my part in this tale... who can say? The Fates are known for their cruelty as much as their wisdom.^^-- She pauses, gazing at Haddingr, who is sparring in the background. --^^But know this, {playername}: there is strength in Haddingr's heart, and strength in those who stand by him. Yet, even the strongest tree may fall if the roots are poisoned. Pray that no such poison takes hold here.",
-"haddingrs_revenge_training_giant_daughter_5",[
+"I am but the shadow by the hearth, the whisper in the trees. My father says I have my mother's gift for sight, though he fears the roads it may lead me down. As for my part in this tale... who can say? The Fates are known for their cruelty as much as their wisdom.", "read_56791_2", []],
+[anyone, "read_56791_2", [],
+    "-- She pauses, gazing at Haddingr, who is sparring in the background. --^^But know this, {playername}: there is strength in Haddingr's heart, and strength in those who stand by him. Yet even the strongest tree may fall if the roots are poisoned. Pray that no such poison takes hold here.", "haddingrs_revenge_training_giant_daughter_5",[
 ]],
 [anyone|plyr,"haddingrs_revenge_training_giant_daughter_5", [
 ],
@@ -58076,7 +58246,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_kingdom_35_lord|plyr, "morden_king_intro_3", [],
    "I give you my word that I will not betray you. But tell me how did you end up here and what are you striving for, the land seems fairly barren, you need to hunt your food...", "morden_king_intro_4", []],
   [trp_kingdom_35_lord, "morden_king_intro_4", [],
-   "Our laamanni and tribal elders make decisions, for now we stay put here, venturing to pillage sometimes and to trade occasionally. My forefathers came by the great river Rav and by sword and fire took the lands for themselves, the old among us tell us how a great kuningaz in the west Ermanarik made my people his slaves as did Vithimiris, kaikkien kunnain jumalten viha heille! While some stayed in the greener pastures, others escaped. We put those tribes who opposed us to the sword and others who were willing to trade we left be.", "morden_king_intro_5", []],
+   "Our laamanni and tribal elders make the decisions. For now we stay here, venturing out to pillage from time to time and occasionally to trade. My forefathers came by the great river Rav and took these lands by fire and sword.", "read_58078_2", []],
+[trp_kingdom_35_lord, "read_58078_2", [],
+    "Our elders tell how Ermanarik, a great kuningaz in the west, enslaved my people, and Vithimiris did the same. Kaikkien kunnain jumalten viha heille!", "read_58078_3", []],
+[trp_kingdom_35_lord, "read_58078_3", [],
+    "Some stayed on the greener pastures. Others escaped. We put the tribes that opposed us to the sword and left those willing to trade in peace.", "morden_king_intro_5", []],
   [trp_kingdom_35_lord|plyr, "morden_king_intro_5", [],
    "I understand your plight, you have suffered under the rule of stronger, yet now you bring pain to those who are lesser than you, why not try to live in peace, settle down, hang up your sword?", "morden_king_intro_6", []],
   [trp_kingdom_35_lord, "morden_king_intro_6", [],
@@ -58092,7 +58266,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_kingdom_33_lord|plyr, "sporoi_king_intro_3", [],
    "From merely observing, I conclude you are quite the giant-- not as in insult, you must understand, it is a matter of fact and an obvious driver to how you attained power. The gods surely must be on your side.", "sporoi_king_intro_4", []],
   [trp_kingdom_33_lord, "sporoi_king_intro_4", [],
-   "Correct again, {playername}, Perun has blessed me with great strength, though in returning tax my mother was taken from this mortal plane, and into the afterlife at my birth. Ever since my father passed I ascended to King, with a buxom wife and many servants! One of them, a southern girl brought all the way from... what is it called-.. Pan..n..onia? No matter what, she is a fine one, with a pretty face, and voice. A good singer,and well taken to strong drink, despite her size. Too small, for my taste-- ah! I'm getting off track, my apologies.", "sporoi_king_intro_5", []],
+   "Correct again, {playername}. Perun blessed me with great strength, though the price was my mother's life. She passed from this world at my birth. When my father died, I became king, with a buxom wife and many servants!", "read_58094_2", []],
+[trp_kingdom_33_lord, "read_58094_2", [],
+    "One of them is a southern girl brought all the way from... what's it called? Pan... n... onia? No matter. A pretty face and a lovely voice. A fine singer, and she holds her drink well for her size. Too small for my taste... Ah! I digress. My apologies.", "sporoi_king_intro_5", []],
   [trp_kingdom_33_lord|plyr, "sporoi_king_intro_5", [],
    "I bear no mind to it, your highness.", "sporoi_king_intro_6", []],
   [trp_kingdom_33_lord, "sporoi_king_intro_6", [],
@@ -58152,7 +58328,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_vidivarii_king|plyr, "vidivarii_king_intro_5", [],
    "I trade in goods, but sometimes misdeeds are to be paid with blood. Your folk do not seem to be that united, but quarrelsome and anxious as you implied. Why so?", "vidivarii_king_intro_6", []],
   [trp_vidivarii_king, "vidivarii_king_intro_6", [],
-   "We Vidivarii are not composed of one people. Some are Goths, some Veneti and others something entirely else. This causes that we are being pulled to different directions since everyone has a different view of the situation. Just yesterday one of my own kin got into argument with a few Gepid men about the prices and selling of fish that is not of fitting quality, 'filthy and rotting' according to them. He was mortally wounded and these troublemakers were killed, and some amongst us call me a swindling merchant, a greedy coward who has no right to lead anyone, but this is not your concern for I will persist, Sijais hails!", "vidivarii_king_intro_7", []],
+   "We Vidivarii are many peoples. Some are Goths, some Veneti, others something else entirely. Everyone sees things differently, and we're pulled every which way.", "read_58154_2", []],
+[trp_vidivarii_king, "read_58154_2", [],
+    "Just yesterday a kinsman of mine quarrelled with some Gepids over the price of his fish. 'Filthy and rotting,' they called it. My kinsman was mortally wounded and the troublemakers were killed.", "read_58154_3", []],
+[trp_vidivarii_king, "read_58154_3", [],
+    "Some among us call me a swindling merchant, a greedy coward with no right to lead anyone. That's no concern of yours. I shall persevere. Sijais hails!", "vidivarii_king_intro_7", []],
   [trp_vidivarii_king|plyr, "vidivarii_king_intro_7", [],
    "I doubt I have the tools to ease this tension, but I wish good luck to you and your people!", "minor_faction_king_pretalk", []],
 
@@ -58162,7 +58342,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_frisian_king|plyr, "frisian_king_intro_1", [],
    "Hail to thee! They call me {playername} I thought Frisia would be a good land to make coin, for it is a guarantee for your safety. Tell me who am I speaking with.", "frisian_king_intro_2", []],
   [trp_frisian_king, "frisian_king_intro_2", [],
-   "Your words tell me of your ignorance and innocence, this belief in the power of gold is naive and will get you killed, {boy/girl}. I am Finn, son of Folcwald who waged war against the Danes who were lead by a cur by the name of Hoc and his son of a bitch coward called Hnaef whom I faced many times. The war was devastating, fields burned, horses slain, men dying in fields drenched in blood, I don't mind bloodletting or war, it keeps the men sharp and shows who is truly strong, but this war was just...different and an end was needed.", "frisian_king_intro_3", []],
+   "Your words betray your innocence and ignorance. That naive faith in gold will get you killed, {boy/girl}. I am Finn, son of Folcwald. My father fought the Danes under that cur Hoc and his coward of a son, Hnaef. I faced that son of a bitch many times.", "read_58164_2", []],
+[trp_frisian_king, "read_58164_2", [],
+    "The war was devastating. Fields burned, horses were slaughtered and men died in blood-soaked fields. I don't mind bloodshed. War keeps men sharp and shows who's truly strong. But this war was just... different. It had to end.", "frisian_king_intro_3", []],
   [trp_frisian_king|plyr, "frisian_king_intro_3", [],
    "So what happened next, I see your men are armed and you are too, however there are less warriors here than I expected.", "frisian_king_intro_4", []],
   [trp_frisian_king, "frisian_king_intro_4", [],
@@ -58170,11 +58352,17 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_frisian_king|plyr, "frisian_king_intro_5", [],
    "But all grudges are not yet settled and you seem anxious, am I correct?", "frisian_king_intro_6", []],
   [trp_frisian_king, "frisian_king_intro_6", [],
-   "You speak the truth, it seems I have few friends and I'm tempted to ask the Romans for help to settle this charade, but what if they answer that they are busy with other matters, that would make me seem weak if others would hear about that or maybe they would make us their servants after the Danes have been dealt with. I have started an intense training of my soldiers and my son since I need my people to carry the torch after my passing, whether it will be tomorrow or 10 years from here that remains to be seen.", "frisian_king_intro_7", []],
+   "You speak the truth. I have few friends. I'm tempted to ask the Romans to settle this farce, but what if they say they're too busy? If word got out, I'd look weak. And if they did help, they might make us their servants once the Danes were dealt with.", "read_58172_2", []],
+[trp_frisian_king, "read_58172_2", [],
+    "I've begun training my soldiers and my son in earnest. I need my people to carry the torch when I'm gone. Whether that will be tomorrow or ten years from now remains to be seen.", "frisian_king_intro_7", []],
   [trp_frisian_king|plyr, "frisian_king_intro_7", [],
    "You spoke to me that I am naive to believe in the might of coin but you would give full trust to Romans? Why not slay or banish these Danes?", "frisian_king_intro_8", []],
   [trp_frisian_king, "frisian_king_intro_8", [],
-   "You have some nerve to insult me but I can respect your fibre and your angle. You have the same tongue as some of my shield-brothers who demand that we bring a fitting end to the Danish dogs, but my wife says that enough is enough and wants no more corpses for crows. Few have said that I listen my wife too much or called her a common whore, most brutal among us have called for the death of all Danes in the kingdom and that Hildeburh should be beheaded as a show of might. I've yet to decide what I would do, man needs to respect his wife, but his kin must also be listened. I fear of asking the elders because it may look like I cannot make my own decisions and none respect a king who acts like that.", "frisian_king_intro_9", []],
+   "You've got some nerve insulting me, but I respect your spirit. You sound like my shield-brothers who demand a fitting end for the Danish dogs. My wife says enough is enough. She wants no more corpses for the crows.", "read_58176_2", []],
+[trp_frisian_king, "read_58176_2", [],
+    "Some say I listen to my wife too much. A few have called her a common whore. The most brutal among us would kill every Dane in the kingdom and have Hildeburh beheaded as a show of strength.", "read_58176_3", []],
+[trp_frisian_king, "read_58176_3", [],
+    "I've yet to decide. A man owes his wife respect, but he must hear his kin as well. I fear that asking the elders would make me look incapable of deciding for myself. Who respects a king like that?", "frisian_king_intro_9", []],
   [trp_frisian_king|plyr, "frisian_king_intro_9", [],
    "Your worries are greater than mine but I can admire your calculating nature. Good weathers for you! ", "minor_faction_king_pretalk", []],
 
@@ -58220,7 +58408,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_kingdom_34_lord|plyr, "venedi_king_intro_3", [],
    "Woe to the one who thinks I have not seen men get bitten by the steel snake, women stolen to be servants and children taken to be slaves, your caution I understand, better to be too careful than too careless and pay the price later.", "venedi_king_intro_4", []],
   [trp_kingdom_34_lord, "venedi_king_intro_4", [],
-   "You have more spine than many of the merchants I've encountered and I can respect that. We feel that battles harden us and make us stronger eventually, that's why we seldom complain when life is hard, every time we are crushed down we come back stronger. The Goths in the times of my grandfather conquered us but nothing is eternal as you can see. Some have moved west to the lands of Germanic tribes. It was easy to settle since there were so few people there, only some stubborn men and elders who refused to leave but neither of them caused trouble to the newcomers. Journey to that land was a perilous one however, diseases fell men like hay, hostile bandits and thiefs stole goods and horses died but the resilient managed to survive all this. I have a feeling that soon they will have a kingdom there.", "venedi_king_intro_5", []],
+   "You have more spine than many of the merchants I've met. I respect that. Battle hardens us. We seldom complain when life is hard, for each time we're struck down we rise stronger. The Goths conquered us in my grandfather's day. As you see, nothing lasts forever.", "read_58222_2", []],
+[trp_kingdom_34_lord, "read_58222_2", [],
+    "Some of our people have moved west into the lands of the Germanic tribes. Settling there was easy enough. Only a few stubborn men and elders had refused to leave, and they gave the newcomers no trouble.", "read_58222_3", []],
+[trp_kingdom_34_lord, "read_58222_3", [],
+    "The journey was another matter. Disease cut men down like hay. Bandits and thieves stole their goods, and their horses died. The hardiest survived it all. I have a feeling they'll soon have a kingdom of their own there.", "venedi_king_intro_5", []],
   [trp_kingdom_34_lord|plyr, "venedi_king_intro_5", [],
    "I have heard that later the Goths beat some of you to submission, did you still rise stronger from that too? I find this hard to believe, no man can endure endless punishment, like the city walls he will break when enough damage has been made.", "venedi_king_intro_6", []],
   [trp_kingdom_34_lord, "venedi_king_intro_6", [],
@@ -58276,11 +58468,19 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr, "sabir_chief_intro_3", [],
   "It does a bit, i've seen and heard of female warriors, of Amazons and Scythian bow-handlers but to see them with my own eyes. Is it out of necessity? or out of a belief in equal capabilities?", "sabir_chief_intro_4", []],
   [anyone, "sabir_chief_intro_4", [],
-  "Depends on who you ask here. Some of my brothers believe that our women are as strong as any man, certainly stronger than some horse bandits or Roman militiamen and suggest us to recruit even more of them, others have mockingly said that since our numbers have dwindled we've had to call women to arms and it is a sign of our weakness and lacking power, the worst call me a lesser man because of my choices. I do not enourage or forbid the women who fight in my armies, to me they are just soldiers in the upcoming war and as I said we need anyone who can swing a sword.", "sabir_chief_intro_5", []],
+  "Depends on whom you ask. Some of my brothers say our women are as strong as any man, certainly stronger than some horse bandits or Roman militiamen. They'd have me recruit more of them.", "read_58278_2", []],
+[anyone, "read_58278_2", [],
+    "Others mock us. They say our numbers have dwindled so much we've had to call women to arms, a sure sign of weakness. The worst of them call me less of a man for it.", "read_58278_3", []],
+[anyone, "read_58278_3", [],
+    "I neither urge women to fight nor forbid it. Those in my army are soldiers to me. As I said, we'll need everyone who can swing a sword in the coming war.", "sabir_chief_intro_5", []],
   [anyone|plyr, "sabir_chief_intro_5", [],
   "Who are you preparing to fight? The Persians? Eastern nomads? or someone a bit closer?", "sabir_chief_intro_6", []],
   [anyone, "sabir_chief_intro_6", [],
-  "We are getting ready to do battle with the wretched Saragurs and Oghurs, our relations have been tense but all-out war had yet to come. Some time back they killed a messenger of mine, i had thought of proposing peace to them and they shot him full of arrows. I have decided that until they have paid for this insult I will not rest or enjoy any luxuries. My engineers are crafting powerful terrors of war that I believe will result in the final end of these horse-humping bastards, we have in the past destroyed castles so killing some wandering farmers, honorless curs and raping their pitiful lands shouldn't be hard!", "sabir_chief_intro_7", []],
+  "We're preparing for battle with the wretched Saragurs and Oghurs. Relations have long been strained, though until now we've stopped short of open war.", "read_58282_2", []],
+[anyone, "read_58282_2", [],
+    "I thought of offering them peace. They shot my messenger full of arrows. Until they've paid for that insult, I'll take neither rest nor pleasure in any luxury.", "read_58282_3", []],
+[anyone, "read_58282_3", [],
+    "My engineers are building fearsome engines of war. They'll finish those horse-humping bastards once and for all. We've brought down castles before. How hard can it be to kill a few wandering farmers and honourless curs and lay waste to their pitiful lands?", "sabir_chief_intro_7", []],
   [anyone|plyr, "sabir_chief_intro_7", [],
   "Those are words I'm all too familiar with, but if this is your wish I leave you to it. Fair weathers to you!", "minor_faction_king_pretalk", []],
 
@@ -58360,7 +58560,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr, "bosphoran_king_intro_3", [],
   "I understand. So does your kingdom face any threats currently?", "bosphoran_king_intro_4", []],
   [anyone, "bosphoran_king_intro_4", [],
-  "This city has a diverse population, we have Goths, Romans, Greeks, Jews and Huns living in here. The loyalty of these people is sometimes fickle, some couldn't care less for this kingdom, yet i believe most are loyal but there are some who i suspect are in league with those who wish to see us brought to our knees. My soldiers caught a Hun plotting with a few of his friends to set fire to some of the buildings and then call upon their comrades to storm this city when we are in chaos and a Greek merchant we caught red-handed giving bribes to some tribals to destroy our caravans so that we would be weakened and more easily conquered. I ordered the execution of the culprits since my grandfather also taught me that a nation can survive it's fools, and even the ambitious but it cannot survive treason from within.", "bosphoran_king_intro_5", []],
+  "Goths, Romans, Greeks, Jews and Huns all live in this city. I believe most are loyal. Some care little for the kingdom, and a few, I suspect, are in league with those who would bring us to our knees.", "read_58362_2", []],
+[anyone, "read_58362_2", [],
+    "My soldiers caught a Hun plotting with his friends to set fire to several buildings. Once the city was in chaos, they meant to call in their comrades to storm it.", "read_58362_3", []],
+[anyone, "read_58362_3", [],
+    "We also caught a Greek merchant red-handed. He was bribing tribesmen to destroy our caravans and leave us too weak to resist conquest.", "read_58362_4", []],
+[anyone, "read_58362_4", [],
+    "I ordered the culprits put to death. My grandfather taught me that a nation can survive its fools, even its ambitious men. What it cannot survive is treason from within.", "bosphoran_king_intro_5", []],
   [anyone|plyr, "bosphoran_king_intro_5", [],
   "I wish luck to you and your ancient kingdom, hopefully it will continue to see the light of days for many years still!", "minor_faction_king_pretalk", []],
 
@@ -58373,11 +58579,19 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr, "tauri_king_intro_3", [],
   "I've heard of you, you used to be a menace and who made sea-travelling dangerous. Yet I can see that fear has enveloped you and your men, not fitting for sea demons of old.", "tauri_king_intro_4", []],
   [anyone, "tauri_king_intro_4", [],
-  "You won't survive in these parts if you're scared, but let me tell you a bit about our history so that you can forget the legends that no longer apply. The Greeks called the sea you see before you 'Inhospitable Sea' because of us. My forefathers used to go on raids from Symbolon and they made those womanly hellenics tremble. Unfortunately this is no longer the case, the sea travellers and ship captains nowadays mostly either ignore or laugh at us, we are serving Rome now, which is in my opinion a necessary evil.", "tauri_king_intro_5", []],
+  "You won't survive here if you're afraid. Let me tell you a little of our history so you can put those old legends behind you. The Greeks called these waters the 'Inhospitable Sea' because of us. My forefathers raided from Symbolon and made those womanly Greeks tremble.", "read_58375_2", []],
+[anyone, "read_58375_2", [],
+    "Those days are gone. Sailors and ship captains mostly ignore us now, or laugh at us. We serve Rome these days. A necessary evil, in my view.", "tauri_king_intro_5", []],
   [anyone|plyr, "tauri_king_intro_5", [],
   "So you are foederati. The mighty Tauri have laid down their arms and now hurry to do the bidding of Rome, polish their helmets, clean their boots?", "tauri_king_intro_6", []],
   [anyone, "tauri_king_intro_6", [],
-  "Hold you tongue or I'll cut it. It isn't that simple. Some of my men believe we should make one last hit at the Romans and then leave these lands forever or die trying, it would make their ancestors proud, no doubt. Others stil follow the old code of capturing seamen, wrecking ships and then sacrificing the men to the goddess Iphigenia by beheading them. Most of my people have however become used to our current status and would rather not attack the Romans openly, they like peaceful life, some have even embraced the Roman way of living and started acting like them. I am at crossroads since I will not become a Roman no matter what happens, but I cannot return to old ways it would be the death blow of my people. ", "tauri_king_intro_7", []],
+  "Hold your tongue or I'll cut it out. It isn't that simple. Some of my men would strike one last blow against the Romans and leave these lands forever, or die trying. No doubt their ancestors would be proud.", "read_58379_2", []],
+[anyone, "read_58379_2", [],
+    "Others still follow the old code. They wreck ships, seize the sailors and cut off their heads in sacrifice to the goddess Iphigenia.", "read_58379_3", []],
+[anyone, "read_58379_3", [],
+    "Most of my people have grown used to peace. They'd rather avoid open war with Rome. Some have even taken to living like Romans themselves.", "read_58379_4", []],
+[anyone, "read_58379_4", [],
+    "And here I stand at a crossroads. Whatever happens, I'll never become a Roman. Yet a return to the old ways would be the death of my people.", "tauri_king_intro_7", []],
   [anyone|plyr, "tauri_king_intro_7", [],
   "I will be looking forward to see what fate will weave your story, farewell!", "minor_faction_king_pretalk", []],
 
@@ -59957,8 +60171,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"hocing_talk_ship_3", [
   ],
-  "It is not clear to me whether conflict arose between the two, probably because of a dispute happened while serving the Romans in Britain or the Franks. However, much blood was shed and to stop this terrible carnage the two came to an agreement: my sister, Hildeburh, had to marry Folcwald's son, Finn. Now that even Folcwald died, his son Finn became king and thus, my sister, queen of the Frisians. The two had a son, Aethelbald, who is young, but old enough to carry a sword. We will meet him at my brother's hall.",
-  "hocing_talk_ship_4",[]],
+  "I'm not sure how the quarrel began. Perhaps they fell out while serving the Romans in Britain or the Franks. Much blood was shed. To end the carnage, the two agreed that my sister Hildeburh should marry Finn, Folcwald's son.", "read_59958_2", []],
+[anyone, "read_59958_2", [],
+    "When Folcwald died, Finn became king and my sister queen of the Frisians. They had a son, Aethelbald. He's young, but old enough to carry a sword. We'll meet him at my brother's hall.", "hocing_talk_ship_4",[]],
 
   [anyone|plyr,"hocing_talk_ship_4", [
   ],
@@ -60347,9 +60562,9 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 [anyone|plyr, "generic_player_introduce",[],"I am {playername}. I travel through these lands.", "generic_player_introduce_b",[]],
 [anyone|plyr, "generic_player_introduce",[],"I am {playername}, marke it down, you will hear from me.", "generic_player_introduce_b",[]],
 
+# An embedded companion still introduces their party leader first.
 [anyone, "generic_player_introduce_b",[
     (str_store_party_name, s12, "$current_town"),
-  (try_begin),
     (troop_get_slot, ":party", "$g_talk_troop", slot_troop_embedded_party),
     (gt, ":party", 0),
     (party_is_active, ":party"),
@@ -60359,50 +60574,65 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (str_store_troop_name, s10, "$g_talk_troop"),
     (str_store_troop_name, s11, ":party_leader"),
     (str_store_string, s10,"@I am {s10}, a warrior and companion of {s11}."),
-  (else_try),
-    (eq, "$g_talk_troop_met", 0),
+],"{s10}", "generic_player_introduce_c",[]],
+
+[anyone, "generic_player_introduce_b", [(eq, "$g_talk_troop_met", 0), (eq, "$g_talk_troop", "trp_indigenoi_noble_1"), (str_store_party_name, s12, "$current_town")],
+    "{s12} is mine. I am Masuna, king of the Gaetuli, and this city - once Roman, now Gaetulian - stands because I willed it to. Beyond the hills, the Vandals, Romans and Mauri quarrel over coastal scraps.", "local_ruler_1_2", []],
+[anyone, "local_ruler_1_2", [],
+    "Let them. Their noise does not concern me. What the Empire abandoned, I claimed. With sword and strength I filled their void - and I will hold what is mine with all the might I command.", "generic_player_introduce_c", []],
+[anyone, "generic_player_introduce_b", [(eq, "$g_talk_troop_met", 0), (eq, "$g_talk_troop", "trp_indigenoi_noble_2"), (str_store_party_name, s12, "$current_town")],
+    "I am Takfarin, of the Mecales. This is {s12} - once a Roman fort, now my stronghold. From here, I ride out with my warriors, and the desert echoes with their hooves. We are Romans, yet Rome abandoned us.", "local_ruler_2_2", []],
+[anyone, "local_ruler_2_2", [],
+    "The Vandals rule in Carthago, and the Mauri to the west play at rebuilding provinces. Let them play. In chaos, there is opportunity. I have no interest in restoring dead domains. I seek only to expand, and my horsemen carry my will farther with each passing moon.", "generic_player_introduce_c", []],
+[anyone, "generic_player_introduce_b", [(eq, "$g_talk_troop_met", 0), (eq, "$g_talk_troop", "trp_indigenoi_noble_3"), (str_store_party_name, s12, "$current_town")],
+    "{s12} - it was once Roman stone. Now it is mine. I am Edemon of the Gaetuli, youngest son of a noble line, and this fort is the seed of my ambition. I took it when no one else dared.", "local_ruler_3_2", []],
+[anyone, "local_ruler_3_2", [],
+    "South of Thabudeos, beneath the gaze of King Masuna, I bide my time, sharpening blade and will alike. He is strong, yes - but kings do not last forever. When the sky changes and the earth shifts, I will be ready to strike.", "generic_player_introduce_c", []],
+[anyone, "generic_player_introduce_b", [(eq, "$g_talk_troop_met", 0), (eq, "$g_talk_troop", "trp_indigenoi_noble_4"), (str_store_party_name, s12, "$current_town")],
+    "You walk in {s12}, stranger. The Romans abandoned this place generations ago - but I did not. I am Zamma, chief of this city, and I hold it still.", "local_ruler_4_2", []],
+[anyone, "local_ruler_4_2", [],
+    "The desert speaks to us, and through its winds flow caravans and trade. Gold, salt, grain, blades - we deal in all. It keeps our spears sharp and our bellies full.", "local_ruler_4_3", []],
+[anyone, "local_ruler_4_3", [],
+    "But the Vandals raid the coast, and the Laguatans ride from the sands. I still keep ties with what remains of Rome, though I trust my camels and warriors far more than any distant emperor.", "generic_player_introduce_c", []],
+[anyone, "generic_player_introduce_b", [(eq, "$g_talk_troop_met", 0), (eq, "$g_talk_troop", "trp_indigenoi_noble_5"), (str_store_party_name, s12, "$current_town")],
+    "You ride into {s12}, old heartland of a tribe now long forgotten. But I, Theomar of the Adalulfings, remember. I remember what power once pulsed through this soil.", "local_ruler_5_2", []],
+[anyone, "local_ruler_5_2", [],
+    "When the others marched west chasing Roman gold, I turned east. The Huns offered fire and steel - and I offered loyalty. Now I stand as their client, their sword on the borderlands.", "local_ruler_5_3", []],
+[anyone, "local_ruler_5_3", [],
+    "But new shadows stir. The Veneti multiply, and the ones they call 'Sklaveni' creep through the woods. If they bring war, they will find I've already sharpened my welcome.", "generic_player_introduce_c", []],
+[anyone, "generic_player_introduce_b", [(eq, "$g_talk_troop_met", 0), (eq, "$g_talk_troop", "trp_indigenoi_noble_6"), (str_store_party_name, s12, "$current_town")],
+    "{s12} still stands. Some say it is only a shadow of the past - but shadows stretch far when cast by fire. I am Rodereic, of the house of Godabert. My kin are the last of those who stayed - Vandals and Burgundians who chose hearth and homeland over wandering and conquest.", "local_ruler_6_2", []],
+[anyone, "local_ruler_6_2", [],
+    "The rest went south, chasing broken promises. Now the Venedi push westward, eager to fill the lands we kept alive. But so long as I breathe, the east shall not have what the west preserved.", "generic_player_introduce_c", []],
+[anyone, "generic_player_introduce_b", [(eq, "$g_talk_troop_met", 0), (eq, "$g_talk_troop", "trp_indigenoi_noble_7"), (str_store_party_name, s12, "$current_town")],
+    "{s12} endures. The Romans could not break it, the Goths absorbed it, and the Huns swept over it like fire - but still, it stands. I am Mucaporis, and I rule what remains of the Carpi. My tribe once bent the knee to Ermanaric, and later, to the Hun kings.", "local_ruler_7_2", []],
+[anyone, "local_ruler_7_2", [],
+    "Now, with Attila gone, we find ourselves among ghosts - Carpi, Goths, all mixed and worn thin along the Montes Sarmatici. Yet danger grows again.", "local_ruler_7_3", []],
+[anyone, "local_ruler_7_3", [],
+    "The ones they call Antes come crawling from the east - not fierce, but many. Poorly armed, yes, but youth and numbers make bold fools. I fear their hunger may lead us to war once more.", "generic_player_introduce_c", []],
+[anyone, "generic_player_introduce_b", [(eq, "$g_talk_troop_met", 0), (eq, "$g_talk_troop", "trp_indigenoi_noble_8"), (str_store_party_name, s12, "$current_town")],
+    "Ah... A stranger this far north? That is rare. I am Valta of {s12}, chief of the people strangers call the Phinnoi. The winds are cold here, but our spears are colder. We are far from the empires of the south. No Rome, no Persia. Just forest, stone, and men who live by the hunt and by the sword.", "local_ruler_8_2", []],
+[anyone, "local_ruler_8_2", [],
+    "The Aestii are our friends, but we watch the Swehanaz across the sea - and the Venedi crawling west - like wolves eyeing a clearing. Peace here is thin as ice. Tread carefully.", "generic_player_introduce_c", []],
+[anyone, "generic_player_introduce_b", [(eq, "$g_talk_troop_met", 0), (eq, "$g_talk_troop", "trp_indigenoi_noble_9"), (str_store_party_name, s12, "$current_town")],
+    "I am Kargata, chief of the Merens. These rivers fed my ancestors, and now they carry my voice and will to every bank and hill nearby. Once, we bowed our heads to Ermanaric, the Gothic king who ruled over many tribes with fire and iron.", "local_ruler_9_2", []],
+[anyone, "local_ruler_9_2", [],
+    "But that time is long gone. The Merens kneel to no one now. We are few, but our freedom is fresh and sharp, like a forged blade. And I mean to keep it that way.", "generic_player_introduce_c", []],
+[anyone, "generic_player_introduce_b", [
+    (str_store_party_name, s12, "$current_town"),
     (try_begin),
-      (eq, "$g_talk_troop", "trp_indigenoi_noble_1"),
-      (str_store_string, s10, "@{s12} is mine. I am Masuna, king of the Gaetuli, and this city - once Roman, now Gaetulian - stands because I willed it to. Beyond the hills, the Vandals, Romans and Mauri quarrel over coastal scraps. Let them. Their noise does not concern me. What the Empire abandoned, I claimed. With sword and strength I filled their void - and I will hold what is mine with all the might I command."),
-    (else_try),
-      (eq, "$g_talk_troop", "trp_indigenoi_noble_2"),
-      (str_store_string, s10, "@I am Takfarin, of the Mecales. This is {s12} - once a Roman fort, now my stronghold. From here, I ride out with my warriors, and the desert echoes with their hooves. We are Romans, yet Rome abandoned us. The Vandals rule in Carthago, and the Mauri to the west play at rebuilding provinces. Let them play. In chaos, there is opportunity. I have no interest in restoring dead domains. I seek only to expand, and my horsemen carry my will farther with each passing moon."),
-    (else_try),
-      (eq, "$g_talk_troop", "trp_indigenoi_noble_3"),
-      (str_store_string, s10, "@{s12} - it was once Roman stone. Now it is mine. I am Edemon of the Gaetuli, youngest son of a noble line, and this fort is the seed of my ambition. I took it when no one else dared. South of Thabudeos, beneath the gaze of King Masuna, I bide my time, sharpening blade and will alike. He is strong, yes - but kings do not last forever. When the sky changes and the earth shifts, I will be ready to strike."),
-    (else_try),
-      (eq, "$g_talk_troop", "trp_indigenoi_noble_4"),
-      (str_store_string, s10, "@You walk in {s12}, stranger. The Romans abandoned this place generations ago - but I did not. I am Zamma, chief of this city, and I hold it still. The desert speaks to us, and through its winds flow caravans and trade. Gold, salt, grain, blades - we deal in all. It keeps our spears sharp and our bellies full. But the Vandals raid the coast, and the Laguatans ride from the sands. I still keep ties with what remains of Rome, though I trust my camels and warriors far more than any distant emperor."),
-    (else_try),
-      (eq, "$g_talk_troop", "trp_indigenoi_noble_5"),
-      (str_store_string, s10, "@You ride into {s12}, old heartland of a tribe now long forgotten. But I, Theomar of the Adalulfings, remember. I remember what power once pulsed through this soil. When the others marched west chasing Roman gold, I turned east. The Huns offered fire and steel - and I offered loyalty. Now I stand as their client, their sword on the borderlands. But new shadows stir. The Veneti multiply, and the ones they call 'Sklaveni' creep through the woods. If they bring war, they will find I’ve already sharpened my welcome."),
-    (else_try),
-      (eq, "$g_talk_troop", "trp_indigenoi_noble_6"),
-      (str_store_string, s10, "@{s12} still stands. Some say it is only a shadow of the past - but shadows stretch far when cast by fire. I am Rodereic, of the house of Godabert. My kin are the last of those who stayed - Vandals and Burgundians who chose hearth and homeland over wandering and conquest. The rest went south, chasing broken promises. Now the Venedi push westward, eager to fill the lands we kept alive. But so long as I breathe, the east shall not have what the west preserved."),
-    (else_try),
-      (eq, "$g_talk_troop", "trp_indigenoi_noble_7"),
-      (str_store_string, s10, "@{s12} endures. The Romans could not break it, the Goths absorbed it, and the Huns swept over it like fire - but still, it stands. I am Mucaporis, and I rule what remains of the Carpi. My tribe once bent the knee to Ermanaric, and later, to the Hun kings. Now, with Attila gone, we find ourselves among ghosts - Carpi, Goths, all mixed and worn thin along the Montes Sarmatici. Yet danger grows again. The ones they call Antes come crawling from the east - not fierce, but many. Poorly armed, yes, but youth and numbers make bold fools. I fear their hunger may lead us to war once more."),
-    (else_try),
-      (eq, "$g_talk_troop", "trp_indigenoi_noble_8"),
-      (str_store_string, s10, "@Ah... A stranger this far north? That is rare. I am Valta of {s12}, chief of the people strangers call the Phinnoi. The winds are cold here, but our spears are colder. We are far from the empires of the south. No Rome, no Persia. Just forest, stone, and men who live by the hunt and by the sword. The Aestii are our friends, but we watch the Swehanaz across the sea - and the Venedi crawling west - like wolves eyeing a clearing. Peace here is thin as ice. Tread carefully."),
-    (else_try),
+      (eq, "$g_talk_troop_met", 0),
       (eq, "$g_talk_troop", "trp_indigenoi_noble_12"),
       (str_store_string, s10, "@I am Ahto, leader of {s12}. These rivers fed my father and his father before him. What brings you here, {playername}?"),
     (else_try),
-      (eq, "$g_talk_troop", "trp_indigenoi_noble_9"),
-      (str_store_string, s10, "@I am Kargata, chief of the Merens. These rivers fed my ancestors, and now they carry my voice and will to every bank and hill nearby. Once, we bowed our heads to Ermanaric, the Gothic king who ruled over many tribes with fire and iron. But that time is long gone. The Merens kneel to no one now. We are few, but our freedom is fresh and sharp, like a forged blade. And I mean to keep it that way."),
-    (else_try),
+      (eq, "$g_talk_troop_met", 0),
       (eq, "$g_talk_troop", "trp_indigenoi_noble_10"),
-    (str_store_troop_name, s10, "$g_talk_troop"),
-      (str_store_string, s10, "@I am {s10}, the king of the Ghassanids and lord of {s12}."),
+      (str_store_troop_name, s10, "$g_talk_troop"),
+      (str_store_string, s10,"@I am {s10}, the king of the Ghassanids and lord of {s12}."),
     (else_try),
-    (str_store_troop_name, s10, "$g_talk_troop"),
+      (str_store_troop_name, s10, "$g_talk_troop"),
       (str_store_string, s10,"str_generic_lord_intro"),
     (try_end),
-  (else_try),
-    (str_store_troop_name, s10, "$g_talk_troop"),
-    (str_store_string, s10,"str_generic_lord_intro"),
-  (try_end),
 ],"{s10}", "generic_player_introduce_c",[]],
 
 [anyone|plyr, "generic_player_meet_troop",[
@@ -61334,11 +61564,11 @@ LEADS = [
 # These are the five named offers before the random lord missions. Reuse
 # the actual conditions in dialogue order, even after an earlier tip was heard.
 RULER_LEADS = [
-    ("lord_tell_mission_garigliano_1", "qst_battle_of_garigliano",
+    ("garigliano_briefing_2", "qst_battle_of_garigliano",
      "A drover from Campania came through with barely half his herd. He says the raiders come and go before the soldiers can catch them. Ask Majorian if he has a task for you."),
     ("lord_tell_mission_agrippinus_1", "qst_agrippinus_quest",
      "Two couriers from Gaul took rooms here last night. They fell silent the moment I mentioned Agrippinus. If you can keep a confidence, ask Majorian for a task."),
-    ("lord_tell_mission_excubitors", "qst_founding_the_excubitors",
+    ("excubitors_briefing_2", "qst_founding_the_excubitors",
      "An Isaurian at the next table paid for a whole round in good imperial silver. He says Emperor Leo is looking for men he can trust. Ask the emperor for a task."),
     ("lord_tell_mission_hunimund", "qst_battle_of_bolia",
      "The horse traders say several kings are buying remounts at once. That bodes ill for the Amali. Seek out Valamir and ask if he has a task for you."),

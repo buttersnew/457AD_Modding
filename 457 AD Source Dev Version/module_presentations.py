@@ -18001,7 +18001,7 @@ presentations = [
     (val_sub, ":cur_y", ":cur_y_adder"),
 
     #xp-to-next promotion
-    (troop_get_slot, ":service_xp_start", "trp_player", slot_troop_freelancer_start_xp),
+    (quest_get_slot, ":service_xp_start", "qst_freelancer_enlisted", slot_quest_freelancer_start_xp),
         (troop_get_xp, ":service_xp_cur", "trp_player"),
         (val_sub, ":service_xp_cur", ":service_xp_start"),
  	(try_begin), #madsci
@@ -18030,9 +18030,12 @@ presentations = [
     (str_store_string, s1, "@N/A"),
     (try_begin),
       (gt, ":upgrade_troop", 1), #make sure troop is valid and not player troop
-      (call_script, "script_game_get_upgrade_xp", "$player_cur_troop"),
-      (store_sub, reg0, reg0, ":service_xp_cur"), #required XP from script
+      # Promotion requires earned service XP strictly above the stored threshold.
+      (quest_get_slot, reg0, "qst_freelancer_enlisted", slot_quest_freelancer_upgrade_xp),
       (gt, reg0, 0),
+      (val_add, reg0, 1),
+      (val_sub, reg0, ":service_xp_cur"),
+      (val_max, reg0, 0),
       (str_store_string, s1, "str_reg0"),
     (try_end),
     (create_text_overlay, reg0, "@Experience to next promotion: {s1}", tf_left_align),
@@ -18042,7 +18045,7 @@ presentations = [
 
     #enlisted_time
     (store_current_day, ":cur_day"),
-    (troop_get_slot, ":service_day_start", "trp_player", slot_troop_freelancer_start_date),
+    (quest_get_slot, ":service_day_start", "qst_freelancer_enlisted", slot_quest_freelancer_start_date),
     (store_sub, ":service_length", ":cur_day", ":service_day_start"),
     (assign, reg20, ":service_length"),
     (create_text_overlay, reg0, "@Days in service: {reg20}", tf_left_align),

@@ -9195,6 +9195,11 @@ simple_triggers = [
     # season shader reset (fix for VC-463)
 (ti_on_switch_to_map,
   [
+   (try_begin),
+     (gt, "$g_457_join_party", 0),
+     (map_free),
+     (call_script, "script_457_complete_service_offer"),
+   (try_end),
    (set_fixed_point_multiplier, 1),
    (set_shader_param_float, "@vSeason", "$shader_season"),
 

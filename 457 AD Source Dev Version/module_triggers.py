@@ -1356,4 +1356,9 @@ triggers = [
     	(party_add_particle_system, "p_volcano2", "psys_torch_fire_sparks"),
 	(party_add_particle_system, "p_volcano2", "psys_map_village_looted_smoke"),
     ]),
+
+    # Fallback if the map was busy during ti_on_switch_to_map.
+    (0, 0, 0, [(gt, "$g_457_join_party", 0), (map_free)], [
+        (call_script, "script_457_complete_service_offer"),
+    ]),
 ]

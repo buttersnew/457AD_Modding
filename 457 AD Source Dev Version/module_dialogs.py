@@ -28889,13 +28889,7 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
       (call_script, "script_cf_457_freelance_lord_party", "$g_talk_troop")],
     "Seems a fair lot and steady work in these lands. I'm with you, my lord.", "close_window",
   [
-        (call_script, "script_freelancer_event_player_enlists", "$temp"),
-        # Enlistment itself starts resting. Do not start it if validation failed.
-        (try_begin),
-          (eq, "$freelancer_state", 1),
-          (eq, "$talk_context", tc_party_encounter),
-          (assign, "$g_leave_encounter", 1),
-        (try_end),
+        (call_script, "script_457_queue_lord_service", "$temp", 0),
   ]],
 
   [anyone|plyr,"lord_request_enlistment_confirm",[], "Well, on second thought my lord, I might try my luck alone a bit longer. My thanks.", "lord_pretalk",[]],
@@ -28989,9 +28983,9 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
     (call_script, "script_457_freelance_transfer_terms"), (gt, reg6, 0),
   ], "Before you return to your post, understand this: {s12} Are you ready to rejoin us?", "457_return_service_confirm", []],
   [anyone|plyr, "457_return_service_confirm", [(check_quest_active, "qst_freelancer_vacation")],
-    "Yes, my lord. I am ready to return.", "close_window", [(call_script, "script_freelancer_event_player_returns", plyr_mission_vacation)]],
+    "Yes, my lord. I am ready to return.", "close_window", [(call_script, "script_457_queue_lord_service", 0, plyr_mission_vacation)]],
   [anyone|plyr, "457_return_service_confirm", [(check_quest_active, "qst_freelancer_captured")],
-    "Yes, my lord. I am ready to return.", "close_window", [(call_script, "script_freelancer_event_player_returns", plyr_mission_captured)]],
+    "Yes, my lord. I am ready to return.", "close_window", [(call_script, "script_457_queue_lord_service", 0, plyr_mission_captured)]],
   [anyone|plyr, "457_return_service_confirm", [],
     "I need a little more time, my lord.", "lord_pretalk", []],
 
@@ -28999,7 +28993,7 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
         #(ge, "$g_talk_troop_relation", 0),
     (check_quest_active, "qst_freelancer_vacation"),
    ], "Welcome back {playername}. Your regiment has missed you I daresay! Now return to your post.", "close_window",[
-        (call_script, "script_freelancer_event_player_returns", plyr_mission_vacation),
+        (call_script, "script_457_queue_lord_service", 0, plyr_mission_vacation),
    ]],
   [anyone,"ask_return_from_leave", [
         #(ge, "$g_talk_troop_relation", 0),
@@ -29010,7 +29004,7 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
     (str_store_faction_name, s1, reg0),
    ],
        "It is good to see you, {playername}. Was quite the ordeal we faced against the {s1}. Glad to have you back in the company.", "close_window",[
-        (call_script, "script_freelancer_event_player_returns", plyr_mission_captured),
+        (call_script, "script_457_queue_lord_service", 0, plyr_mission_captured),
    ]],
 #+freelancer end
 
@@ -61991,7 +61985,7 @@ for _state in _road_inquiry_states:
         [anyone, _offer, _reason_ops, "{s3}", _state, []],
         [anyone|plyr, _confirm, [(call_script, "script_cf_457_freelance_offer", "$g_457_freelance_offer_kind"),
          (call_script, "script_457_outlaw_terms", "$g_457_freelance_offer_kind", "$g_encountered_party_template")],
-         "I accept your terms. {s15}", "close_window", [(call_script, "script_457_freelance_start_road", "$g_457_freelance_offer_kind"),(call_script, "script_refresh_generic_party_trader"),]],
+         "I accept your terms. {s15}", "close_window", [(call_script, "script_457_freelance_start_road", "$g_457_freelance_offer_kind"),]],
         [anyone|plyr, _confirm, [], "On second thought, I shall continue independently.", _return, []],
         [anyone, _return, [], "As you wish. Was there something else?", _state, []],
     ]

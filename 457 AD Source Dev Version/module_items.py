@@ -2384,19 +2384,19 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
  750 , weight(1)|abundance(10)|difficulty(0)|spd_rtng(99) | weapon_length(53)|swing_damage(25 , cut)| thrust_damage(21 ,  pierce),imodbits_sword_high, [], culture_gothic ],
 
 ["omani_broad_spatha", "Broad Spatha", [("omani_broad_spatha",0),("omani_broad_spatha_scab", ixmesh_carry)], itp_merchandise|itp_type_two_handed_wpn| itp_two_handed|itp_primary|itp_cant_use_on_horseback, itc_greatsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
- 2500 , weight(2.35)|difficulty(10)|spd_rtng(86) | weapon_length(101)|swing_damage(37 , cut) | thrust_damage(17 ,  pierce),imodbits_sword_high, [],  culture_sassanid ],
+ 2500 , weight(2.35)|difficulty(10)|spd_rtng(86) | weapon_length(101)|swing_damage(36 , cut) | thrust_damage(17 ,  pierce),imodbits_sword_high, [],  culture_sassanid ],
 
 ["elite_spatha", "Elite Spatha", [("Pouan2",0),("Pouan2_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
-4000 , weight(1.5)|abundance(10)|difficulty(9)|spd_rtng(97) | weapon_length(89)|swing_damage(32 , cut) | thrust_damage(25 ,  pierce),imodbits_sword_high, [], culture_germanic+culture_gothic ],
+4000 , weight(1.5)|abundance(10)|difficulty(9)|spd_rtng(97) | weapon_length(88)|swing_damage(32 , cut) | thrust_damage(25 ,  pierce),imodbits_sword_high, [], culture_germanic+culture_gothic ],
 
 ["elite_spatha2", "Noble Spatha", [("palash_tugozvonovo_simple",0),("palash_tugozvonovo_simple_scab", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
-1800 , weight(1)|abundance(10)|difficulty(7)|spd_rtng(99) | weapon_length(81)|swing_damage(29 , cut) | thrust_damage(23 ,  pierce),imodbits_sword_high, [], culture_hunnic ],
+2500 , weight(1)|abundance(10)|difficulty(7)|spd_rtng(95) | weapon_length(88)|swing_damage(29 , cut) | thrust_damage(23 ,  pierce),imodbits_sword_high, [], culture_hunnic ],
 
 ["scramaseax", "Scramaseax", [("dzhurga_oba_scramaseax",0),("dzhurga_oba_scramaseax_scab", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
 1000 , weight(1)|abundance(50)|difficulty(6)|spd_rtng(97) | weapon_length(74)|swing_damage(26 , cut) | thrust_damage(20 ,  pierce),imodbits_sword_high, [], culture_hunnic+culture_gothic ],
 
 ["elite_spatha3", "Decorated Noble Spatha", [("palash_tugozvonovo",0),("palash_tugozvonovo_simple_scab", ixmesh_carry)], itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
-3000 , weight(1)|abundance(10)|difficulty(8)|spd_rtng(96) | weapon_length(84)|swing_damage(31 , cut) | thrust_damage(24 ,  pierce),imodbits_sword_high, [], culture_hunnic ],
+3000 , weight(1)|abundance(10)|difficulty(8)|spd_rtng(96) | weapon_length(92)|swing_damage(31 , cut) | thrust_damage(24 ,  pierce),imodbits_sword_high, [], culture_hunnic ],
 
 ["gothic_semispatha_b", "Semispatha", [("gothic_semispatha_b",0),("gothic_semispatha_c_scabbard", ixmesh_carry)], itp_merchandise|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  850 , weight(1)|abundance(10)|difficulty(0)|spd_rtng(97) | weapon_length(55)|swing_damage(27 , cut)| thrust_damage(22 ,  pierce),imodbits_sword_high, [], culture_gothic ],

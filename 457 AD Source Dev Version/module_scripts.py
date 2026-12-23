@@ -9276,6 +9276,9 @@ scripts = [
           (eq, ":troop_no", "trp_king_companion_8"),
           (str_store_string, s0, "@An Armenian noble and a notorious rebel leader."),
         (else_try),
+          (eq, ":troop_no", "trp_king_companion_9"),
+          (str_store_string, s0, "@King of the Kidarites."),
+        (else_try),
           (is_between, ":troop_no", king_companions_begin, king_companions_end),
           (neg|troop_slot_eq, ":troop_no", slot_troop_occupation, slto_kingdom_hero),
           (str_store_string, s0, "@{s54} is a royal retainer."),
@@ -100451,6 +100454,13 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	(party_force_add_prisoners, "p_town_19", "trp_king_companion_7", 1),
 	(troop_set_slot, "trp_king_companion_8", slot_troop_prisoner_of_party, "p_castle_121"),
 	(party_force_add_prisoners, "p_castle_121", "trp_king_companion_8", 1),
+  (troop_set_slot, "trp_king_companion_9", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_king_companion_9", slot_troop_culture, "fac_culture_12"),
+	(set_spawn_radius, 10),
+	(spawn_around_party, "p_castle_125", "pt_kidarite_horde"), #balkh
+	(assign, ":new_party", reg0),
+	(party_add_leader, ":new_party", "trp_king_companion_9"),
+	(troop_set_slot, "trp_king_companion_9", slot_troop_leaded_party, ":new_party"),
   ]),
 
 #madsci VC sea battle

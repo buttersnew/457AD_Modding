@@ -8524,6 +8524,7 @@ simple_triggers = [
 	(this_or_next|eq, ":party_template", "pt_coptic_rebellion"),
 	(this_or_next|eq, ":party_template", "pt_nero_rebel_army"),
 	(this_or_next|eq, ":party_template", "pt_mauri_rebel_horde"),
+	(this_or_next|eq, ":party_template", "pt_kidarite_horde"),
         (eq, ":faction", "fac_deserters"),
         (assign, ":closest_village", -1), #phaiak try fix
         (get_party_ai_behavior, ":ai_bhvr", ":party_no"),
@@ -8665,12 +8666,16 @@ simple_triggers = [
 			(eq, ":party_template", "pt_mauri_rebel_horde"),
 			(assign, ":base_center", "p_town_49"), #leptis magna
 			(else_try),
+			(eq, ":party_template", "pt_kidarite_horde"),
+			(assign, ":base_center", "p_village_309"), #abiward
+			(else_try),
 			(eq, ":party_template", "pt_coptic_rebellion"),
 			(assign, ":base_center", "p_town_21"), #alexandria
 			(try_end),
 		(gt, ":base_center", 0),
             	(party_set_ai_patrol_radius, ":party_no", 30),
 			(try_begin),
+			(this_or_next|eq, ":party_template", "pt_kidarite_horde"),
 			(eq, ":party_template", "pt_mauri_rebel_horde"), #madsci need to give these guys a longer patrol range
             		(party_set_ai_patrol_radius, ":party_no", 120),
 			(try_end),

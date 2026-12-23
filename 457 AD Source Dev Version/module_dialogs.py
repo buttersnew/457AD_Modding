@@ -60348,7 +60348,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 [anyone|plyr, "generic_player_introduce",[],"I am {playername}, marke it down, you will hear from me.", "generic_player_introduce_b",[]],
 
 [anyone, "generic_player_introduce_b",[
-    (str_store_troop_name, s12, "$current_town"),
+    (str_store_party_name, s12, "$current_town"),
   (try_begin),
     (troop_get_slot, ":party", "$g_talk_troop", slot_troop_embedded_party),
     (gt, ":party", 0),

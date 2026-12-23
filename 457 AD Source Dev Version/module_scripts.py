@@ -4626,10 +4626,6 @@ scripts = [
   (troop_set_slot, "trp_knight_28_4", slot_troop_religion, slot_religion_paganism),
 
   (troop_set_slot, "trp_knight_bagadua_1", slot_troop_religion, slot_religion_christian_chalcedonian),
-  (troop_set_slot, "trp_king_companion_7", slot_troop_religion, slot_religion_zurvanism),
-  (troop_set_slot, "trp_king_companion_7", slot_troop_culture, "fac_culture_6"),
-  (troop_set_slot, "trp_king_companion_8", slot_troop_religion, slot_religion_christian_nestorian),
-  (troop_set_slot, "trp_king_companion_8", slot_troop_culture, "fac_culture_17"),
 
   (troop_set_slot, "trp_wayland", slot_troop_culture, "fac_culture_3"),
   (troop_set_slot, "trp_tuldila", slot_troop_culture, "fac_culture_12"),
@@ -100431,6 +100427,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (try_end),
 
 	#madsci put special prisoners here
+  (troop_set_slot, "trp_king_companion_7", slot_troop_religion, slot_religion_zurvanism),
+  (troop_set_slot, "trp_king_companion_7", slot_troop_culture, "fac_culture_6"),
+  (troop_set_slot, "trp_king_companion_8", slot_troop_religion, slot_religion_christian_nestorian),
+  (troop_set_slot, "trp_king_companion_8", slot_troop_culture, "fac_culture_17"),
 	(troop_set_slot, "trp_king_companion_7", slot_troop_prisoner_of_party, "p_town_19"),
 	(party_force_add_prisoners, "p_town_19", "trp_king_companion_7", 1),
 	(troop_set_slot, "trp_king_companion_8", slot_troop_prisoner_of_party, "p_castle_121"),

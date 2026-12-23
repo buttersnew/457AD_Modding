@@ -103,6 +103,329 @@ def _conquest_notes():
         notes.append((set_trigger_result, 1))
     return notes
 
+
+# Shared operations for a decided battle. Both callers supply the winner,
+# loser, losing collective party, campaign difficulty and side information.
+_457_battle_aftermath = [
+##diplomacy begin
+        (try_begin),
+          (gt, ":root_defeated_party", -1),
+# Recruiter kit begin
+ # This little fella just shows a message when a recruiter is defeated.
+
+         (assign, ":minimum_distance", 1000000),
+         (try_for_range, ":center", centers_begin, centers_end),
+           (store_distance_to_party_from_party, ":dist", ":root_defeated_party", ":center"),
+           (try_begin),
+             (lt, ":dist", ":minimum_distance"),
+             (assign, ":minimum_distance", ":dist"),
+             (assign, ":nearest_center", ":center"),
+           (try_end),
+         (try_end),
+
+        (str_clear, s10),
+        (try_begin),
+          (gt, ":nearest_center", 0),
+          (str_store_party_name, s10, ":nearest_center"),
+          (str_store_string, s10, "@ near {s10}"),
+        (try_end),
+
+        #SB : reformat loop
+        (party_get_slot, ":type", ":root_defeated_party", slot_party_type),
+        (try_begin),
+          (eq, ":type", dplmc_spt_recruiter),
+          (party_get_slot, reg10, ":root_defeated_party", dplmc_slot_party_recruiter_needed_recruits),
+          (party_get_slot, ":party_origin", ":root_defeated_party", dplmc_slot_party_recruiter_origin),
+          (str_store_party_name_link, s13, ":party_origin"),
+          (display_log_message, "@Your recruiter who was commissioned to recruit {reg10} recruits to {s13} has been defeated{s10}!", message_defeated),
+        (else_try),
+          (eq,":type", dplmc_spt_gift_caravan),
+          (party_get_slot, ":target_troop", ":root_defeated_party", slot_party_orders_object),
+          (party_get_slot, ":target_party", ":root_defeated_party", slot_party_ai_object),
+          (try_begin),
+            (gt, ":target_troop", 0),
+            (str_store_troop_name, s13, ":target_troop"),
+          (else_try),
+            (str_store_party_name, s13, ":target_party"),
+          (try_end),
+          (party_get_slot, ":gift", ":root_defeated_party", dplmc_slot_party_mission_diplomacy),
+          (str_store_item_name, s12, ":gift"),
+          #SB : defeated -> looted
+          (display_log_message, "@Your caravan sending {s12} to {s13} has been looted{s10}!", message_defeated),
+        (else_try),
+          (eq, ":type", spt_minor_faction_levies),
+          (party_get_slot, ":minor_faction", ":root_defeated_party", slot_minor_faction_levies_original_faction),
+          (call_script, "script_change_player_relation_with_faction", ":minor_faction", -10),
+          (str_store_party_name, s13, ":root_defeated_party"),
+          (display_log_message, "@{s13} have been defeated!", message_defeated),
+        (else_try),
+          (eq, ":type", spt_messenger),
+          (party_get_slot, ":target_party", ":root_defeated_party", slot_party_orders_object),
+          (party_stack_get_troop_id, ":party_leader", ":target_party", 0),
+          (str_store_troop_name, s13, ":party_leader"),
+          #SB : defeated -> intercepted
+          (display_log_message, "@Your messenger on the way to {s13} has been ambushed{s10}!", message_defeated),
+        (else_try),
+          (eq, ":type", spt_patrol),
+          (party_slot_eq, ":root_defeated_party", dplmc_slot_party_mission_diplomacy, "trp_player"),
+          (party_get_slot, ":target_party", ":root_defeated_party", slot_party_ai_object),
+          (str_store_party_name, s13, ":target_party"),
+          (display_log_message, "@Your soldiers patrolling {s13} have been defeated{s10}!", message_defeated),
+        (else_try),
+          (eq, ":type", spt_scout),
+          (store_faction_of_party, ":party_faction", ":root_defeated_party"),
+          (eq, ":party_faction", "$players_kingdom"),
+          (party_get_slot, ":target_party", ":root_defeated_party", slot_party_orders_object),
+          (str_store_party_name, s13, ":target_party"),
+          (display_log_message, "@A scout trying to gather information about {s13} has been slain{s10}!", message_defeated),
+        (else_try), #SB : reinforcements
+          (eq, ":type", spt_reinforcement),
+          (store_faction_of_party, ":party_faction", ":root_defeated_party"),
+          (eq, ":party_faction", "$players_kingdom"), #show only if relevant
+          (party_get_slot, ":home_village", ":root_defeated_party", slot_party_home_center),
+          (party_get_slot, ":target_party", ":home_village", slot_village_bound_center),
+          (str_store_party_name_link, s12, ":home_village"),
+          (str_store_party_name_link, s13, ":target_party"),
+          (display_log_message, "@Reinforcements from {s12} intended for {s13} have been intercepted{s10}!", message_defeated),
+        (try_end),
+      (try_end),
+##diplomacy end
+
+            (try_begin),
+              (eq, "$g_457_siege_auto_mode", 2),
+              (eq, "$g_457_siege_auto_center", ":root_defender_party"),
+              (eq, "$g_457_siege_auto_attacker", ":root_attacker_party"),
+              (eq, "$g_457_siege_auto_owner", ":defender_faction"),
+              (eq, "$g_457_siege_auto_attacker_faction", ":attacker_faction"),
+              (eq, "$g_457_siege_auto_service_side", ":root_defeated_party"),
+              (eq, "$freelancer_state", 1),
+              (eq, "$g_457_siege_auto_employer", "$enlisted_party"),
+              (eq, "$g_457_siege_auto_contract", "$g_457_freelance_contract_serial"),
+              (assign, "$g_457_siege_auto_service_defeat", 1),
+              (assign, "$g_457_freelance_last_enemy", ":root_winner_party"),
+            (try_end),
+            (try_begin),
+              (ge, ":root_winner_party", 0),
+              (call_script, "script_get_nonempty_party_in_group", ":root_winner_party"),
+              (assign, ":nonempty_winner_party", reg0),
+              (try_begin),
+                (eq, ":withdraw_side", 1),
+                (eq, ":root_winner_party", ":root_defender_party"),
+                (lt, ":nonempty_winner_party", 0),
+                (assign, ":nonempty_winner_party", ":root_defender_party"),
+              (try_end),
+              (store_faction_of_party, ":faction_receiving_prisoners", ":nonempty_winner_party"),
+            (else_try),
+              (assign, ":nonempty_winner_party", -1),
+            (try_end),
+
+            (try_begin),
+              (ge, ":collective_casualties", 0),
+              (party_get_num_companion_stacks, ":num_stacks", ":collective_casualties"),
+            (else_try),
+              (assign, ":num_stacks", 0),
+            (try_end),
+
+            #SB : set up primary color here
+            (faction_get_color, ":faction_color", ":faction_receiving_prisoners"),
+            #depending on war status we can enforce either message_positive or message_negative
+            (try_for_range, ":troop_iterator", 0, ":num_stacks"),
+              #(gt, ":troop_iterator", 0),#not player!!!
+              (party_stack_get_troop_id, ":cur_troop_id", ":collective_casualties", ":troop_iterator"),
+              (gt, ":cur_troop_id", 0),#not the player!!!
+              (troop_is_hero, ":cur_troop_id"),
+
+              (try_begin),
+                #abort quest if troop loses a battle during rest time
+                (check_quest_active, "qst_lend_surgeon"),
+                (quest_slot_eq, "qst_lend_surgeon", slot_quest_giver_troop, ":cur_troop_id"),
+                (call_script, "script_abort_quest", "qst_lend_surgeon", 0),
+              (try_end),
+
+              (call_script, "script_remove_troop_from_prison", ":cur_troop_id"),
+
+              (troop_set_slot, ":cur_troop_id", slot_troop_leaded_party, -1),
+
+              (store_random_in_range, ":rand", 0, 100),
+              (str_store_troop_name_link, s1, ":cur_troop_id"),
+              (str_store_faction_name_link, s2, ":faction_receiving_prisoners"),
+              (store_troop_faction, ":defeated_troop_faction", ":cur_troop_id"),
+              (str_store_faction_name_link, s3, ":defeated_troop_faction"),
+              #SB : colorize
+              (faction_get_color, ":color", ":defeated_troop_faction"),
+              (try_begin),
+                (neq, "$freelancer_state", 1), #+freelancer
+		(this_or_next|is_between, ":cur_troop_id", king_companions_begin, king_companions_end), #madsci these guys always end up prisoner
+                (ge, ":rand", hero_escape_after_defeat_chance),
+                (party_stack_get_troop_id, ":leader_troop_id", ":nonempty_winner_party", 0),
+                ##diplomacy start+ kingdom ladies might lead kingdom parties
+                (this_or_next|is_between,":leader_troop_id", kingdom_ladies_begin, kingdom_ladies_end),
+                   (is_between, ":leader_troop_id", active_npcs_begin, active_npcs_end),
+
+                (this_or_next|troop_slot_eq, ":leader_troop_id", slot_troop_occupation, slto_kingdom_hero),
+                ##diplomacy end+
+                (is_between, ":leader_troop_id", active_npcs_begin, active_npcs_end), #disable non-kingdom parties capturing enemy lords
+                (party_add_prisoners, ":nonempty_winner_party", ":cur_troop_id", 1),
+                (gt, reg0, 0),
+                #(troop_set_slot, ":cur_troop_id", slot_troop_is_prisoner, 1),
+                (troop_set_slot, ":cur_troop_id", slot_troop_prisoner_of_party, ":nonempty_winner_party"),
+		(troop_set_slot, ":cur_troop_id", slot_troop_embedded_party, -1),
+
+		(try_begin),
+		(this_or_next|eq, ":defeated_troop_faction", "fac_outlaws"),
+		(eq, ":defeated_troop_faction", "fac_commoners"),
+		(display_log_message, "@{s1} has been taken prisoner by {s2}", ":color"),
+		(else_try),
+                (display_log_message, "str_hero_taken_prisoner", ":color"),
+		(try_end),
+
+                	(try_begin),
+                  	(call_script, "script_cf_prisoner_offered_parole", ":cur_troop_id"),
+			(gt, ":leader_troop_id", 0),
+                  	(call_script, "script_troop_change_relation_with_troop", ":leader_troop_id", ":cur_troop_id", 3),
+			(val_add, "$total_battle_enemy_changes", 3),
+                	(else_try),
+			(gt, ":leader_troop_id", 0),
+			(call_script, "script_troop_change_relation_with_troop", ":leader_troop_id", ":cur_troop_id", -5),
+			(val_add, "$total_battle_enemy_changes", -5),
+		        (try_end),
+
+				(store_faction_of_party, ":capturer_faction", ":nonempty_winner_party"),
+                (call_script, "script_update_troop_location_notes_prisoned", ":cur_troop_id", ":capturer_faction"),
+              (else_try),
+		(this_or_next|eq, ":defeated_troop_faction", "fac_outlaws"),
+		(eq, ":defeated_troop_faction", "fac_commoners"),
+                (display_message,"@{s1} was defeated in battle but managed to escape.", ":color"),
+              (else_try),
+                (display_message,"@{s1} of {s3} was defeated in battle but managed to escape.", ":color"),
+              (try_end),
+
+              (try_begin),
+                (store_troop_faction, ":cur_troop_faction", ":cur_troop_id"),
+                (is_between, ":cur_troop_faction", kingdoms_begin, kingdoms_end),
+                (faction_slot_eq, ":cur_troop_faction", slot_faction_marshall, ":cur_troop_id"),
+                (is_between, ":cur_troop_faction", kingdoms_begin, kingdoms_end),
+                (assign, "$marshall_defeated_in_battle", ":cur_troop_id"),
+                #Marshall is defeated, refresh ai.
+                #(assign, "$g_recalculate_ais", 1),
+		(call_script, "script_recalculate_ais_for_faction", ":cur_troop_faction"), #madsci
+              (try_end),
+
+              ##diplomacy begin
+              (try_begin),
+                (call_script, "script_dplmc_is_affiliated_family_member", ":cur_troop_id"),
+                (eq, reg0, 1),
+                ##diplomacy start+ skip relationship decay for defeat when the player himself is imprisoned or wounded
+					 (eq, "$g_player_is_captive", 0),
+                (neg|troop_slot_ge, "trp_player", slot_troop_prisoner_of_party, 1),
+                (neg|troop_is_wounded, "trp_player"),
+                ##diplomacy end+
+					 (assign, ":mitigating_factors", 0),
+					 (try_begin),
+					    #Being at war with the troop's faction is a mitigating factor, unless the player leads his faction.
+						 (store_relation, reg0, "$players_kingdom", ":cur_troop_faction"),
+						 (lt, reg0, 0),
+						 (neq, "$players_kingdom", "fac_player_supporters_faction"),
+						 (neg|faction_slot_eq, "$players_kingdom", slot_faction_leader, "trp_player"),
+						 (assign, ":mitigating_factors", 1),
+					 (try_end),
+
+                (try_for_range, ":family_member", lords_begin, kingdom_ladies_end),
+					   ##diplomacy start+
+						#The dead, exiled, and retired don't participate in this
+						(neg|troop_slot_ge, ":family_member", slot_troop_occupation, slto_retirement),
+						#Members of factions at war with the defeated affiliate's faction don't have
+						#any relation loss either: it would be nonsensical for them to be willing to
+						#battle him themselves, but become enraged at his defeat.
+						(store_troop_faction, ":family_member_faction", ":family_member"),
+						(store_relation, reg0, ":family_member_faction", ":cur_troop_faction"),
+						(this_or_next|eq, ":family_member_faction", ":cur_troop_faction"),
+							(ge, reg0, 0),
+                  ##(call_script, "script_troop_get_family_relation_to_troop", ":family_member", "$g_player_affiliated_troop"),
+                  (call_script, "script_dplmc_is_affiliated_family_member", ":family_member"),
+                  (gt, reg0, 0),
+                  (assign, reg0, -2),
+                  (try_begin),
+                    (eq, ":reduce_campaign_ai", 0),#hard: -1
+                    (assign, reg0, -1),
+                  (else_try),
+                    (eq, ":reduce_campaign_ai", 1),#medium: -1 or 0
+                    (store_random_in_range, reg0, -1, 1),
+                  (else_try),
+                    (eq, ":reduce_campaign_ai", 2),#easy: 0
+                    (assign, reg0, 0),
+                  (try_end),
+                  (val_add, reg0, ":mitigating_factors"),
+                  (lt, reg0, 0),
+                  (call_script, "script_change_player_relation_with_troop", ":family_member", reg0),
+                  ##diplomacy end+
+                (try_end),
+              (try_end),
+              ##diplomacy end
+            (try_end),
+
+             (try_begin),
+               (ge, ":collective_casualties", 0),
+               (party_get_num_prisoner_stacks, ":num_stacks", ":collective_casualties"),
+             (else_try),
+               (assign, ":num_stacks", 0),
+             (try_end),
+             (try_for_range_backwards, ":troop_iterator", 0, ":num_stacks"), #madsci change to backwards
+               (party_prisoner_stack_get_troop_id, ":cur_troop_id", ":collective_casualties", ":troop_iterator"),
+               (troop_is_hero, ":cur_troop_id"),
+               (call_script, "script_remove_troop_from_prison", ":cur_troop_id"),
+               (store_troop_faction, ":cur_troop_faction", ":cur_troop_id"),
+               (str_store_troop_name_link, s1, ":cur_troop_id"),
+               (str_store_faction_name_link, s2, ":faction_receiving_prisoners"),
+               (str_store_faction_name_link, s3, ":cur_troop_faction"),
+               #SB : colorize, use previously set up primary color
+			(try_begin),
+			(this_or_next|eq, ":cur_troop_faction", "fac_outlaws"),
+			(eq, ":cur_troop_faction", "fac_commoners"),
+               		(display_log_message, "@{s1} has been freed from captivity by {s2}.", ":faction_color"),
+			(else_try),
+               		(display_log_message, "str_hero_freed", ":faction_color"),
+			(try_end),
+
+			(try_begin),
+			(is_between, ":cur_troop_id", king_companions_begin, king_companions_end),
+                	(troop_slot_eq, ":cur_troop_id", slot_troop_occupation, 0),
+			(gt, ":nonempty_winner_party", 0),
+			(party_is_active, ":nonempty_winner_party"),
+			(party_slot_eq, ":nonempty_winner_party", slot_party_type, spt_kingdom_hero_party),
+			(party_remove_prisoners, ":collective_casualties", ":cur_troop_id", 1),
+            (party_force_add_members, ":nonempty_winner_party", ":cur_troop_id", 1),
+            (troop_set_slot, ":cur_troop_id", slot_troop_embedded_party, ":nonempty_winner_party"),
+            (troop_set_slot, ":cur_troop_id", slot_troop_cur_center, -1),
+			(try_end),
+
+               		(try_begin), #dckplmc
+                    	(is_between, ":cur_troop_id", companions_begin, companions_end),
+                    	(neg|troop_slot_eq, ":cur_troop_id", slot_troop_playerparty_history, dplmc_pp_history_granted_fief),
+                    	(neg|troop_slot_eq, ":cur_troop_id", slot_troop_playerparty_history, dplmc_pp_history_lord_rejoined),
+                    	(neg|troop_slot_eq, ":cur_troop_id", slot_troop_occupation, slto_kingdom_hero),
+                    	(store_random_in_range, ":town_no", towns_begin, towns_end),
+                    	(troop_set_slot, ":cur_troop_id", slot_troop_cur_center, ":town_no"),
+                    	(troop_set_slot, ":cur_troop_id", slot_troop_playerparty_history, pp_history_scattered),
+                    	(troop_set_slot, ":cur_troop_id", slot_troop_turned_down_twice, 0),
+                    	(troop_set_slot, ":cur_troop_id", slot_troop_occupation, 0),
+               	 	(try_end),
+             (try_end),
+
+             (try_begin),
+               (ge, ":collective_casualties", 0),
+               (party_clear, "p_temp_party"),
+               (assign, "$g_move_heroes", 0), #heroes are already processed above. Skip them here.
+               (call_script, "script_party_add_party_prisoners", "p_temp_party", ":collective_casualties"),
+               (call_script, "script_party_prisoners_add_party_companions", "p_temp_party", ":collective_casualties"),
+               (distribute_party_among_party_group, "p_temp_party", ":root_winner_party"),
+
+               (call_script, "script_battle_political_consequences", ":root_defeated_party", ":root_winner_party"),
+
+               (call_script, "script_clear_party_group", ":root_defeated_party"),
+             (try_end),
+]
+
 scripts = [
 
 
@@ -6965,324 +7288,7 @@ scripts = [
               (assign, ":root_defeated_party", ":root_defender_party"),
               (assign, ":collective_casualties", "p_collective_ally"),
             (try_end),
-##diplomacy begin
-        (try_begin),
-          (gt, ":root_defeated_party", -1),
-# Recruiter kit begin
- # This little fella just shows a message when a recruiter is defeated.
-
-         (assign, ":minimum_distance", 1000000),
-         (try_for_range, ":center", centers_begin, centers_end),
-           (store_distance_to_party_from_party, ":dist", ":root_defeated_party", ":center"),
-           (try_begin),
-             (lt, ":dist", ":minimum_distance"),
-             (assign, ":minimum_distance", ":dist"),
-             (assign, ":nearest_center", ":center"),
-           (try_end),
-         (try_end),
-
-        (str_clear, s10),
-        (try_begin),
-          (gt, ":nearest_center", 0),
-          (str_store_party_name, s10, ":nearest_center"),
-          (str_store_string, s10, "@ near {s10}"),
-        (try_end),
-
-        #SB : reformat loop
-        (party_get_slot, ":type", ":root_defeated_party", slot_party_type),
-        (try_begin),
-          (eq, ":type", dplmc_spt_recruiter),
-          (party_get_slot, reg10, ":root_defeated_party", dplmc_slot_party_recruiter_needed_recruits),
-          (party_get_slot, ":party_origin", ":root_defeated_party", dplmc_slot_party_recruiter_origin),
-          (str_store_party_name_link, s13, ":party_origin"),
-          (display_log_message, "@Your recruiter who was commissioned to recruit {reg10} recruits to {s13} has been defeated{s10}!", message_defeated),
-        (else_try),
-          (eq,":type", dplmc_spt_gift_caravan),
-          (party_get_slot, ":target_troop", ":root_defeated_party", slot_party_orders_object),
-          (party_get_slot, ":target_party", ":root_defeated_party", slot_party_ai_object),
-          (try_begin),
-            (gt, ":target_troop", 0),
-            (str_store_troop_name, s13, ":target_troop"),
-          (else_try),
-            (str_store_party_name, s13, ":target_party"),
-          (end_try),
-          (party_get_slot, ":gift", ":root_defeated_party", dplmc_slot_party_mission_diplomacy),
-          (str_store_item_name, s12, ":gift"),
-          #SB : defeated -> looted
-          (display_log_message, "@Your caravan sending {s12} to {s13} has been looted{s10}!", message_defeated),
-        (else_try),
-          (eq, ":type", spt_minor_faction_levies),
-          (party_get_slot, ":minor_faction", ":root_defeated_party", slot_minor_faction_levies_original_faction),
-          (call_script, "script_change_player_relation_with_faction", ":minor_faction", -10),
-          (str_store_party_name, s13, ":root_defeated_party"),
-          (display_log_message, "@{s13} have been defeated!", message_defeated),
-        (else_try),
-          (eq, ":type", spt_messenger),
-          (party_get_slot, ":target_party", ":root_defeated_party", slot_party_orders_object),
-          (party_stack_get_troop_id, ":party_leader", ":target_party", 0),
-          (str_store_troop_name, s13, ":party_leader"),
-          #SB : defeated -> intercepted
-          (display_log_message, "@Your messenger on the way to {s13} has been ambushed{s10}!", message_defeated),
-        (else_try),
-          (eq, ":type", spt_patrol),
-          (party_slot_eq, ":root_defeated_party", dplmc_slot_party_mission_diplomacy, "trp_player"),
-          (party_get_slot, ":target_party", ":root_defeated_party", slot_party_ai_object),
-          (str_store_party_name, s13, ":target_party"),
-          (display_log_message, "@Your soldiers patrolling {s13} have been defeated{s10}!", message_defeated),
-        (else_try),
-          (eq, ":type", spt_scout),
-          (store_faction_of_party, ":party_faction", ":root_defeated_party"),
-          (eq, ":party_faction", "$players_kingdom"),
-          (party_get_slot, ":target_party", ":root_defeated_party", slot_party_orders_object),
-          (str_store_party_name, s13, ":target_party"),
-          (display_log_message, "@A scout trying to gather information about {s13} has been slain{s10}!", message_defeated),
-        (else_try), #SB : reinforcements
-          (eq, ":type", spt_reinforcement),
-          (store_faction_of_party, ":party_faction", ":root_defeated_party"),
-          (eq, ":party_faction", "$players_kingdom"), #show only if relevant
-          (party_get_slot, ":home_village", ":root_defeated_party", slot_party_home_center),
-          (party_get_slot, ":target_party", ":home_village", slot_village_bound_center),
-          (str_store_party_name_link, s12, ":home_village"),
-          (str_store_party_name_link, s13, ":target_party"),
-          (display_log_message, "@Reinforcements from {s12} intended for {s13} have been intercepted{s10}!", message_defeated),
-        (try_end),
-      (try_end),
-##diplomacy end
-
-            (try_begin),
-              (eq, "$g_457_siege_auto_mode", 2),
-              (eq, "$g_457_siege_auto_center", ":root_defender_party"),
-              (eq, "$g_457_siege_auto_attacker", ":root_attacker_party"),
-              (eq, "$g_457_siege_auto_owner", ":defender_faction"),
-              (eq, "$g_457_siege_auto_attacker_faction", ":attacker_faction"),
-              (eq, "$g_457_siege_auto_service_side", ":root_defeated_party"),
-              (eq, "$freelancer_state", 1),
-              (eq, "$g_457_siege_auto_employer", "$enlisted_party"),
-              (eq, "$g_457_siege_auto_contract", "$g_457_freelance_contract_serial"),
-              (assign, "$g_457_siege_auto_service_defeat", 1),
-              (assign, "$g_457_freelance_last_enemy", ":root_winner_party"),
-            (try_end),
-            (try_begin),
-              (ge, ":root_winner_party", 0),
-              (call_script, "script_get_nonempty_party_in_group", ":root_winner_party"),
-              (assign, ":nonempty_winner_party", reg0),
-              (try_begin),
-                (eq, ":withdraw_side", 1),
-                (eq, ":root_winner_party", ":root_defender_party"),
-                (lt, ":nonempty_winner_party", 0),
-                (assign, ":nonempty_winner_party", ":root_defender_party"),
-              (try_end),
-              (store_faction_of_party, ":faction_receiving_prisoners", ":nonempty_winner_party"),
-              (store_faction_of_party, ":defeated_faction", ":root_defeated_party"),
-            (else_try),
-              (assign, ":nonempty_winner_party", -1),
-            (try_end),
-
-            (try_begin),
-              (ge, ":collective_casualties", 0),
-              (party_get_num_companion_stacks, ":num_stacks", ":collective_casualties"),
-            (else_try),
-              (assign, ":num_stacks", 0),
-            (try_end),
-
-            #SB : set up primary color here
-            (faction_get_color, ":faction_color", ":faction_receiving_prisoners"),
-            #depending on war status we can enforce either message_positive or message_negative
-            (try_for_range, ":troop_iterator", 0, ":num_stacks"),
-              #(gt, ":troop_iterator", 0),#not player!!!
-              (party_stack_get_troop_id, ":cur_troop_id", ":collective_casualties", ":troop_iterator"),
-              (gt, ":cur_troop_id", 0),#not the player!!!
-              (troop_is_hero, ":cur_troop_id"),
-
-              (try_begin),
-                #abort quest if troop loses a battle during rest time
-                (check_quest_active, "qst_lend_surgeon"),
-                (quest_slot_eq, "qst_lend_surgeon", slot_quest_giver_troop, ":cur_troop_id"),
-                (call_script, "script_abort_quest", "qst_lend_surgeon", 0),
-              (try_end),
-
-              (call_script, "script_remove_troop_from_prison", ":cur_troop_id"),
-
-              (troop_set_slot, ":cur_troop_id", slot_troop_leaded_party, -1),
-
-              (store_random_in_range, ":rand", 0, 100),
-              (str_store_troop_name_link, s1, ":cur_troop_id"),
-              (str_store_faction_name_link, s2, ":faction_receiving_prisoners"),
-              (store_troop_faction, ":defeated_troop_faction", ":cur_troop_id"),
-              (str_store_faction_name_link, s3, ":defeated_troop_faction"),
-              #SB : colorize
-              (faction_get_color, ":color", ":defeated_troop_faction"),
-              (try_begin),
-                (neq, "$freelancer_state", 1), #+freelancer
-		(this_or_next|is_between, ":cur_troop_id", king_companions_begin, king_companions_end), #madsci these guys always end up prisoner
-                (ge, ":rand", hero_escape_after_defeat_chance),
-                (party_stack_get_troop_id, ":leader_troop_id", ":nonempty_winner_party", 0),
-                ##diplomacy start+ kingdom ladies might lead kingdom parties
-                (this_or_next|is_between,":leader_troop_id", kingdom_ladies_begin, kingdom_ladies_end),
-                   (is_between, ":leader_troop_id", active_npcs_begin, active_npcs_end),
-
-                (this_or_next|troop_slot_eq, ":leader_troop_id", slot_troop_occupation, slto_kingdom_hero),
-                ##diplomacy end+
-                (is_between, ":leader_troop_id", active_npcs_begin, active_npcs_end), #disable non-kingdom parties capturing enemy lords
-                (party_add_prisoners, ":nonempty_winner_party", ":cur_troop_id", 1),
-                (gt, reg0, 0),
-                #(troop_set_slot, ":cur_troop_id", slot_troop_is_prisoner, 1),
-                (troop_set_slot, ":cur_troop_id", slot_troop_prisoner_of_party, ":nonempty_winner_party"),
-		(troop_set_slot, ":cur_troop_id", slot_troop_embedded_party, -1),
-
-		(try_begin),
-		(this_or_next|eq, ":defeated_troop_faction", "fac_outlaws"),
-		(eq, ":defeated_troop_faction", "fac_commoners"),
-		(display_log_message, "@{s1} has been taken prisoner by {s2}", ":color"),
-		(else_try),
-                (display_log_message, "str_hero_taken_prisoner", ":color"),
-		(try_end),
-
-                	(try_begin),
-                  	(call_script, "script_cf_prisoner_offered_parole", ":cur_troop_id"),
-			(gt, ":leader_troop_id", 0),
-                  	(call_script, "script_troop_change_relation_with_troop", ":leader_troop_id", ":cur_troop_id", 3),
-			(val_add, "$total_battle_enemy_changes", 3),
-                	(else_try),
-			(gt, ":leader_troop_id", 0),
-			(call_script, "script_troop_change_relation_with_troop", ":leader_troop_id", ":cur_troop_id", -5),
-			(val_add, "$total_battle_enemy_changes", -5),
-		        (try_end),
-
-				(store_faction_of_party, ":capturer_faction", ":nonempty_winner_party"),
-                (call_script, "script_update_troop_location_notes_prisoned", ":cur_troop_id", ":capturer_faction"),
-              (else_try),
-		(this_or_next|eq, ":defeated_troop_faction", "fac_outlaws"),
-		(eq, ":defeated_troop_faction", "fac_commoners"),
-                (display_message,"@{s1} was defeated in battle but managed to escape.", ":color"),
-              (else_try),
-                (display_message,"@{s1} of {s3} was defeated in battle but managed to escape.", ":color"),
-              (try_end),
-
-              (try_begin),
-                (store_troop_faction, ":cur_troop_faction", ":cur_troop_id"),
-                (is_between, ":cur_troop_faction", kingdoms_begin, kingdoms_end),
-                (faction_slot_eq, ":cur_troop_faction", slot_faction_marshall, ":cur_troop_id"),
-                (is_between, ":cur_troop_faction", kingdoms_begin, kingdoms_end),
-                (assign, "$marshall_defeated_in_battle", ":cur_troop_id"),
-                #Marshall is defeated, refresh ai.
-                #(assign, "$g_recalculate_ais", 1),
-		(call_script, "script_recalculate_ais_for_faction", ":cur_troop_faction"), #madsci
-              (try_end),
-
-              ##diplomacy begin
-              (try_begin),
-                (call_script, "script_dplmc_is_affiliated_family_member", ":cur_troop_id"),
-                (eq, reg0, 1),
-                ##diplomacy start+ skip relationship decay for defeat when the player himself is imprisoned or wounded
-					 (eq, "$g_player_is_captive", 0),
-                (neg|troop_slot_ge, "trp_player", slot_troop_prisoner_of_party, 1),
-                (neg|troop_is_wounded, "trp_player"),
-                ##diplomacy end+
-					 (assign, ":mitigating_factors", 0),
-					 (try_begin),
-					    #Being at war with the troop's faction is a mitigating factor, unless the player leads his faction.
-						 (store_relation, reg0, "$players_kingdom", ":cur_troop_faction"),
-						 (lt, reg0, 0),
-						 (neq, "$players_kingdom", "fac_player_supporters_faction"),
-						 (neg|faction_slot_eq, "$players_kingdom", slot_faction_leader, "trp_player"),
-						 (assign, ":mitigating_factors", 1),
-					 (try_end),
-
-                (try_for_range, ":family_member", lords_begin, kingdom_ladies_end),
-					   ##diplomacy start+
-						#The dead, exiled, and retired don't participate in this
-						(neg|troop_slot_ge, ":family_member", slot_troop_occupation, slto_retirement),
-						#Members of factions at war with the defeated affiliate's faction don't have
-						#any relation loss either: it would be nonsensical for them to be willing to
-						#battle him themselves, but become enraged at his defeat.
-						(store_troop_faction, ":family_member_faction", ":family_member"),
-						(store_relation, reg0, ":family_member_faction", ":cur_troop_faction"),
-						(this_or_next|eq, ":family_member_faction", ":cur_troop_faction"),
-							(ge, reg0, 0),
-                  ##(call_script, "script_troop_get_family_relation_to_troop", ":family_member", "$g_player_affiliated_troop"),
-                  (call_script, "script_dplmc_is_affiliated_family_member", ":family_member"),
-                  (gt, reg0, 0),
-                  (assign, reg0, -2),
-                  (try_begin),
-                    (eq, ":reduce_campaign_ai", 0),#hard: -1
-                    (assign, reg0, -1),
-                  (else_try),
-                    (eq, ":reduce_campaign_ai", 1),#medium: -1 or 0
-                    (store_random_in_range, reg0, -1, 1),
-                  (else_try),
-                    (eq, ":reduce_campaign_ai", 2),#easy: 0
-                    (assign, reg0, 0),
-                  (try_end),
-                  (val_add, reg0, ":mitigating_factors"),
-                  (lt, reg0, 0),
-                  (call_script, "script_change_player_relation_with_troop", ":family_member", reg0),
-                  ##diplomacy end+
-                (try_end),
-              (try_end),
-              ##diplomacy end
-            (try_end),
-
-             (try_begin),
-               (ge, ":collective_casualties", 0),
-               (party_get_num_prisoner_stacks, ":num_stacks", ":collective_casualties"),
-             (else_try),
-               (assign, ":num_stacks", 0),
-             (try_end),
-             (try_for_range_backwards, ":troop_iterator", 0, ":num_stacks"), #madsci change to backwards
-               (party_prisoner_stack_get_troop_id, ":cur_troop_id", ":collective_casualties", ":troop_iterator"),
-               (troop_is_hero, ":cur_troop_id"),
-               (call_script, "script_remove_troop_from_prison", ":cur_troop_id"),
-               (store_troop_faction, ":cur_troop_faction", ":cur_troop_id"),
-               (str_store_troop_name_link, s1, ":cur_troop_id"),
-               (str_store_faction_name_link, s2, ":faction_receiving_prisoners"),
-               (str_store_faction_name_link, s3, ":cur_troop_faction"),
-               #SB : colorize, use previously set up primary color
-			(try_begin),
-			(this_or_next|eq, ":cur_troop_faction", "fac_outlaws"),
-			(eq, ":cur_troop_faction", "fac_commoners"),
-               		(display_log_message, "@{s1} has been freed from captivity by {s2}.", ":faction_color"),
-			(else_try),
-               		(display_log_message, "str_hero_freed", ":faction_color"),
-			(try_end),
-
-			(try_begin),
-			(is_between, ":cur_troop_id", king_companions_begin, king_companions_end),
-                	(troop_slot_eq, ":cur_troop_id", slot_troop_occupation, 0),
-			(gt, ":nonempty_winner_party", 0),
-			(party_is_active, ":nonempty_winner_party"),
-			(party_slot_eq, ":nonempty_winner_party", slot_party_type, spt_kingdom_hero_party),
-			(party_remove_prisoners, ":collective_casualties", ":cur_troop_id", 1),
-            (party_force_add_members, ":nonempty_winner_party", ":cur_troop_id", 1),
-            (troop_set_slot, ":cur_troop_id", slot_troop_embedded_party, ":nonempty_winner_party"),
-            (troop_set_slot, ":cur_troop_id", slot_troop_cur_center, -1),
-			(try_end),
-
-               		(try_begin), #dckplmc
-                    	(is_between, ":cur_troop_id", companions_begin, companions_end),
-                    	(neg|troop_slot_eq, ":cur_troop_id", slot_troop_playerparty_history, dplmc_pp_history_granted_fief),
-                    	(neg|troop_slot_eq, ":cur_troop_id", slot_troop_playerparty_history, dplmc_pp_history_lord_rejoined),
-                    	(neg|troop_slot_eq, ":cur_troop_id", slot_troop_occupation, slto_kingdom_hero),
-                    	(store_random_in_range, ":town_no", towns_begin, towns_end),
-                    	(troop_set_slot, ":cur_troop_id", slot_troop_cur_center, ":town_no"),
-                    	(troop_set_slot, ":cur_troop_id", slot_troop_playerparty_history, pp_history_scattered),
-                    	(troop_set_slot, ":cur_troop_id", slot_troop_turned_down_twice, 0),
-                    	(troop_set_slot, ":cur_troop_id", slot_troop_occupation, 0),
-               	 	(try_end),
-             (try_end),
-
-             (try_begin),
-               (ge, ":collective_casualties", 0),
-               (party_clear, "p_temp_party"),
-               (assign, "$g_move_heroes", 0), #heroes are already processed above. Skip them here.
-               (call_script, "script_party_add_party_prisoners", "p_temp_party", ":collective_casualties"),
-               (call_script, "script_party_prisoners_add_party_companions", "p_temp_party", ":collective_casualties"),
-               (distribute_party_among_party_group, "p_temp_party", ":root_winner_party"),
-
-               (call_script, "script_battle_political_consequences", ":root_defeated_party", ":root_winner_party"),
-
-               (call_script, "script_clear_party_group", ":root_defeated_party"),
-             (try_end),
+        ] + _457_battle_aftermath + [
              (assign, ":trigger_result", 1), #End battle!
 
              #Center captured
@@ -41521,6 +41527,7 @@ scripts = [
         (try_begin),
           (this_or_next|eq, ":menu_no", "mnu_457_campaign_event"),
           (this_or_next|eq, ":menu_no", "mnu_457_service_raid"),
+          (this_or_next|eq, ":menu_no", "mnu_457_road_promotion"),
           (this_or_next|eq, ":menu_no", "mnu_barbarian_attacks"),
           (this_or_next|eq, ":menu_no", "mnu_barbarian_attacks_ere"),
           (this_or_next|eq, ":menu_no", "mnu_majorian_death"),
@@ -41554,6 +41561,7 @@ scripts = [
             (try_begin),
               (this_or_next|eq, ":menu_no", "mnu_457_campaign_event"),
               (this_or_next|eq, ":menu_no", "mnu_457_service_raid"),
+              (this_or_next|eq, ":menu_no", "mnu_457_road_promotion"),
               (this_or_next|eq, ":menu_no", "mnu_barbarian_attacks"),
               (this_or_next|eq, ":menu_no", "mnu_barbarian_attacks_ere"),
               (this_or_next|eq, ":menu_no", "mnu_majorian_death"),
@@ -120006,6 +120014,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (store_troop_gold, ":cur_gold","trp_generic_party_trader"),
 (store_skill_level, ":trade", skl_trade, "trp_player"),
 (val_clamp, ":trade", 1, 11),
+(val_add, ":trade", 1),
 	(try_begin),
 	(lt, ":cur_gold", 2000),
 	(call_script, "script_troop_add_gold", "trp_generic_party_trader", 2000),
@@ -120144,7 +120153,7 @@ scripts.extend([
 ])
 
 # Append after the journal to preserve all existing script IDs.
-def _457_road_service_scripts():
+def _457_road_service_scripts(promotion_only=False):
     """Split non-lord weekly rates into daily wages and reward company ranks."""
     Q = "qst_freelancer_enlisted"
     KIND = "$g_457_freelance_kind"
@@ -120198,6 +120207,10 @@ def _457_road_service_scripts():
                 (val_clamp, ":pay_rank", 0, 3),
             (try_end,),
         ]
+        return ops + rank_terms()
+
+    def rank_terms():
+        ops = []
         for index, (kind, base, entry, first, second) in enumerate(ROLES):
             ops += [(else_try if index else try_begin,), (eq, ":kind", kind),
                     (str_store_string, s45, "@" + entry),
@@ -120213,6 +120226,21 @@ def _457_road_service_scripts():
                         (str_store_string, s48, "@" + quote)]
             ops.append((try_end,))
         return ops + [(try_end,)]
+
+    # Use the awarded role and rank from the queue. The player's contract
+    # or rank may already have changed by the time the notice is displayed.
+    if promotion_only:
+        return [("457_road_promotion_text", [
+            (store_script_param_1, ":kind"),
+            (store_script_param_2, ":pay_rank"),
+        ] + rank_terms() + [
+            (try_begin,),
+                (eq, ":pay_rank", 1),
+                (str_store_string, s20, "@Promotion to {s46}^^Your companions have begun to seek your advice. The company entrusts the new hands to your care.^^Your new wage is {reg47} siliquae a week."),
+            (else_try,),
+                (str_store_string, s20, "@Promotion to {s47}^^{s44}^^Your new wage is {reg47} siliquae a week."),
+            (try_end,),
+        ])]
 
     return [
         # reg0 is the guaranteed daily amount, also used for the escort completion bonus.
@@ -120294,6 +120322,7 @@ def _457_road_service_scripts():
                     (str_store_string, s49, "@Your companions have begun to seek your advice. The company names you {s46} and entrusts the new hands to your care. Your new wage is {reg47} siliquae a week."),
                     (display_log_message, s49, message_positive),
                     (add_quest_note_from_sreg, Q, 3, s49, 1),
+                    (call_script, "script_add_notification_menu", "mnu_457_road_promotion", KIND, 1),
                 (else_try,),
                     (eq, ":rank", 1),
                     (ge, ":days", SECOND_DAYS), (ge, ":xp", SECOND_XP),
@@ -120302,6 +120331,7 @@ def _457_road_service_scripts():
                     (str_store_string, s49, "@You have been promoted to {s47}. {s44} Your new wage is {reg47} siliquae a week."),
                     (display_log_message, s49, message_positive),
                     (add_quest_note_from_sreg, Q, 4, s49, 1),
+                    (call_script, "script_add_notification_menu", "mnu_457_road_promotion", KIND, 2),
                 (try_end,),
             (else_try,),
                 (call_script, "script_457_road_terms", KIND),
@@ -120319,7 +120349,7 @@ def _457_road_service_scripts():
                 (else_try,),
                     (str_store_string, s45, s47),
                 (try_end,),
-                (str_store_string, s49, "@^^{s45} - {s48} siliquae per day^Service: {reg45} full days, {reg46} earned XP (daily stipend XP excluded).{s49}"),
+                (str_store_string, s49, "@^^{s45} - {s48} siliquae per day^Service: {reg45} full days, {reg46} earned XP in combat.{s49}"),
             (try_end,),
         ]),
     ]
@@ -120745,3 +120775,169 @@ scripts.extend([
     (try_end),
   ]),
 ])
+
+# Enlisted field combat. The ally and enemy are the two group roots,
+# even when the employer is a reinforcement. No campaign time passes.
+scripts.append(("457_resolve_reserve", [
+    (assign, "$g_457_reserve_result", 2),
+    (try_begin),
+      (eq, "$freelancer_state", 1),
+      (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
+      (gt, "$g_enemy_party", last_static_party), (party_is_active, "$g_enemy_party"),
+      (neq, "$enlisted_party", "$g_enemy_party"),
+      # The button validates the employer, even if the cached ally is missing.
+      (try_begin),
+        (gt, "$g_ally_party", 0), (party_is_active, "$g_ally_party"),
+        (neq, "$g_ally_party", "$g_enemy_party"),
+      (else_try),
+        (party_get_attached_to, ":leader", "$enlisted_party"),
+        (gt, ":leader", last_static_party), (party_is_active, ":leader"),
+        (neq, ":leader", "$g_enemy_party"),
+        (assign, "$g_ally_party", ":leader"),
+      (else_try),
+        (assign, "$g_ally_party", "$enlisted_party"),
+      (try_end),
+      (party_get_attached_to, ":parent", "p_main_party"),
+      (try_begin),
+        (ge, ":parent", 0), (party_detach, "p_main_party"),
+      (try_end),
+      (assign, ":root_defender_party", "$g_ally_party"),
+      (assign, ":root_attacker_party", "$g_enemy_party"),
+      (assign, ":result", 0),
+      (assign, ":limit", 128),
+      (try_for_range, ":round", 0, ":limit"),
+        (party_collect_attachments_to_party, ":root_defender_party", "p_collective_ally"),
+        (party_collect_attachments_to_party, ":root_attacker_party", "p_collective_enemy"),
+        (call_script, "script_party_count_fit_for_battle", "p_collective_ally"),
+        (assign, ":friends", reg0),
+        (call_script, "script_party_count_fit_for_battle", "p_collective_enemy"),
+        (assign, ":enemies", reg0),
+        (try_begin),
+          (eq, ":round", 0),
+          (assign, ":start_friends", ":friends"),
+          (assign, ":start_enemies", ":enemies"),
+          (party_get_num_companions, ":allies_before", "p_collective_ally"),
+          (party_get_num_companions, ":enemy_before", "p_collective_enemy"),
+        (try_end),
+        (try_begin),
+          (le, ":friends", 0),
+          (assign, ":result", -1), (assign, ":limit", 0),
+        (else_try),
+          (le, ":enemies", 0),
+          (assign, ":result", 1), (assign, ":limit", 0),
+        (else_try),
+          # Use joined-battle damage scaling. Check the first strike
+          # before retaliation so two small groups cannot annihilate each other.
+          (call_script, "script_party_calculate_strength", "p_collective_ally", 0),
+          (store_div, ":attack", reg0, 5), (val_max, ":attack", 1),
+          (call_script, "script_party_calculate_strength", "p_collective_enemy", 0),
+          (store_div, ":counter", reg0, 5), (val_max, ":counter", 1),
+          (inflict_casualties_to_party_group, ":root_attacker_party", ":attack", "p_temp_casualties"),
+          (party_collect_attachments_to_party, ":root_attacker_party", "p_collective_enemy"),
+          (call_script, "script_party_count_fit_for_battle", "p_collective_enemy"),
+          (try_begin),
+            (le, reg0, 0),
+            (assign, ":result", 1), (assign, ":limit", 0),
+          (else_try),
+            (inflict_casualties_to_party_group, ":root_defender_party", ":counter", "p_temp_casualties"),
+            (party_collect_attachments_to_party, ":root_defender_party", "p_collective_ally"),
+            (call_script, "script_party_count_fit_for_battle", "p_collective_ally"),
+            (le, reg0, 0),
+            (assign, ":result", -1), (assign, ":limit", 0),
+          (try_end),
+        (try_end),
+      (try_end),
+      # Count losses across all rounds, including attached parties.
+      (assign, "$g_457_reserve_result", ":result"),
+      (party_get_num_companions, ":allies_after", "p_collective_ally"),
+      (party_get_num_companions, ":enemy_after", "p_collective_enemy"),
+      (call_script, "script_party_count_fit_for_battle", "p_collective_ally"),
+      (store_sub, reg10, ":allies_before", ":allies_after"),
+      (store_sub, reg11, ":start_friends", reg0),
+      (val_sub, reg11, reg10),
+      (str_store_string, s8, "@{reg10} killed, {reg11} wounded. {reg0} still fit to fight."),
+      (call_script, "script_party_count_fit_for_battle", "p_collective_enemy"),
+      (store_sub, reg10, ":enemy_before", ":enemy_after"),
+      (store_sub, reg11, ":start_enemies", reg0),
+      (val_sub, reg11, reg10),
+      (str_store_string, s9, "@{reg10} killed, {reg11} wounded. {reg0} still fit to fight."),
+      (try_begin),
+        (eq, ":result", 1),
+        (str_store_string, s4, "@Victory! ^^Your company has defeated the enemy while you remained in reserve."),
+      (else_try),
+        (eq, ":result", -1),
+        (str_store_string, s4, "@Defeat! ^^The enemy has overwhelmed your company."),
+      (else_try),
+        (str_store_string, s4, "@The battle continues. You remain in reserve."),
+      (try_end),
+    (else_try),
+      (str_store_string, s4, "@Your company or its opponent is no longer available for this encounter."),
+      (str_store_string, s8, "@Unknown"), (str_store_string, s9, "@Unknown"),
+    (try_end),
+]))
+
+# This runs only from the report's final button, while campaign time is paused.
+scripts.append(("457_finish_reserve", [
+    # Consume a final report exactly once. Unfinished and stale reports do nothing.
+    (try_begin),
+        (this_or_next|eq, "$g_457_reserve_result", 1),
+        (eq, "$g_457_reserve_result", -1),
+        (assign, ":result", "$g_457_reserve_result"),
+        (assign, "$g_457_reserve_result", 2),
+        (assign, ":root_defender_party", "$g_ally_party"),
+        (assign, ":root_attacker_party", "$g_enemy_party"),
+        (party_collect_attachments_to_party, ":root_defender_party", "p_collective_ally"),
+        (party_collect_attachments_to_party, ":root_attacker_party", "p_collective_enemy"),
+        (assign, ":withdraw_side", 0),
+        (assign, "$marshall_defeated_in_battle", -1),
+        (game_get_reduce_campaign_ai, ":reduce_campaign_ai"),
+        (store_faction_of_party, ":defender_faction", ":root_defender_party"),
+        (store_faction_of_party, ":attacker_faction", ":root_attacker_party"),
+        (try_begin),
+          (eq, ":result", 1),
+          (assign, ":root_winner_party", ":root_defender_party"),
+          (assign, ":root_defeated_party", ":root_attacker_party"),
+          (assign, ":collective_casualties", "p_collective_enemy"),
+        (else_try),
+          (assign, ":root_winner_party", ":root_attacker_party"),
+          (assign, ":root_defeated_party", ":root_defender_party"),
+          (assign, ":collective_casualties", "p_collective_ally"),
+        (try_end),
+        # Standard personal defeat costs, before the victor leaves the battle.
+        # Service loss and captivity still belong to the Freelancer handler.
+        (try_begin),
+          (eq, ":result", -1),
+          (val_add, "$g_total_defeats", 1),
+          (assign, "$g_player_surrenders", 0),
+          (gt, ":root_winner_party", 0),
+          (party_is_active, ":root_winner_party"),
+          (call_script, "script_loot_player_items", ":root_winner_party"),
+        (try_end),
+    ] + _457_battle_aftermath + [
+        (try_begin),
+          (party_is_active, ":root_winner_party"),
+          (party_get_battle_opponent, ":opponent", ":root_winner_party"),
+          (eq, ":opponent", ":root_defeated_party"),
+          (party_end_battle, ":root_winner_party"),
+        (try_end),
+        (leave_encounter),
+        (assign, "$g_457_freelance_last_enemy", -1),
+        (try_begin),
+          (eq, ":result", 1), (party_is_active, "$enlisted_party"),
+          (call_script, "script_freelancer_attach_party"),
+          (assign, "$g_infinite_camping", 1),
+          (change_screen_map),
+          (rest_for_hours_interactive, 24 * 365, 5, 1),
+        (else_try),
+          (try_begin),
+            (eq, ":result", -1),
+            (assign, "$g_457_freelance_last_enemy", ":root_winner_party"),
+          (try_end),
+          (call_script, "script_457_freelance_lost_party"),
+          (eq, reg0, 0), (change_screen_map),
+        (try_end),
+    (try_end),
+]))
+
+# Append the notification renderer to preserve existing script IDs.
+scripts.extend(_457_road_service_scripts(promotion_only=True))

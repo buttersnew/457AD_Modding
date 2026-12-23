@@ -5719,12 +5719,12 @@ TOTAL:  {reg5}"),
 (gt, ":team", ":enemy"),
 ],
        "Stay in the reserve and await the outcome.", [
+        # As in join_order_attack, suspend campaign rounds and enter a menu.
         (try_begin),
           (gt, "$g_encountered_party", 0), (party_is_active, "$g_encountered_party"),
-          (party_set_next_battle_simulation_time, "$g_encountered_party", 0),
+          (party_set_next_battle_simulation_time, "$g_encountered_party", -1),
         (try_end),
-        (leave_encounter),
-	(jump_to_menu, "mnu_auto_return_to_map_freelancer"),
+        (jump_to_menu, "mnu_457_reserve_report"),
       ]),
       ("join_leave",[(neq, "$freelancer_state", 1)],"Leave.",
       [
@@ -8957,7 +8957,7 @@ TOTAL:  {reg5}"),
   ),
 
   ("infiltracion_resultado3",0,
-    "Victory! They have managed to burn several food stores. The enemy is demoralized. Perhaps it is time to request their surrender.",
+    "Victory! ^^They have managed to burn several food stores. The enemy is demoralized. Perhaps it is time to request their surrender.",
     "none", [ ],
 
     [("back_to_siegei",[],"Well, give them a barrel of mead.",
@@ -8982,7 +8982,7 @@ TOTAL:  {reg5}"),
   ),
 
   ("infiltracion_resultado3_c",0,
-    "Victory! They killed many cattle and contaminated the water reserves. The enemy is demoralized and their lord has lost some renown. Perhaps it is time to request their surrender.",
+    "Victory! ^^They killed many cattle and contaminated the water reserves. The enemy is demoralized and their lord has lost some renown. Perhaps it is time to request their surrender.",
     "none", [ ],
 
     [("back_to_siegein",[],"Well, give them a barrel of mead.",
@@ -27868,7 +27868,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
   (
     "sinuessa_battle_won",0,
     "Your men defeat the raiding vandal warband, and as the survivors retreat to their ships with what loot they could carry, they were cut down. Visimar has perished in the fighting." +
-    "With their defeat, you and your troops share the loot that the enemy had stolen; spoils for a great victory!",
+    "With their defeat, you and your troops share the loot that the enemy had stolen -- spoils for a great victory!",
     "none",
     [],
     [
@@ -38653,6 +38653,44 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 ],
     []
   ),
+  # No map transition or battle cleanup until the report is acknowledged.
+  ("457_reserve_report", mnf_disable_all_keys,
+    "{s4}^^Allied casualties: {s8}^^Enemy casualties: {s9}", "none", [
+      (set_background_mesh, "mesh_pic_charge"),
+      (call_script, "script_457_resolve_reserve"),
+    ], [
+      ("reserve_more", [(eq, "$g_457_reserve_result", 0)], "Continue the battle.", [
+        (jump_to_menu, "mnu_457_reserve_report"),
+      ]),
+      ("reserve_done", [(eq, "$g_457_reserve_result", 1)], "Rejoin the company.", [
+        (call_script, "script_457_finish_reserve"),
+      ]),
+      ("reserve_lost", [(eq, "$g_457_reserve_result", -1)], "Continue...", [
+        (call_script, "script_457_finish_reserve"),
+      ]),
+      ("reserve_stale", [(eq, "$g_457_reserve_result", 2)], "Leave the encounter.", [
+        (try_begin),
+          (gt, "$g_encountered_party", 0), (party_is_active, "$g_encountered_party"),
+          (party_set_next_battle_simulation_time, "$g_encountered_party", 0),
+        (try_end),
+        (leave_encounter), (change_screen_return),
+      ]),
+    ]),
+  ("457_road_promotion", mnf_disable_all_keys, "{s20}", "none", [
+      (call_script, "script_457_road_promotion_text", "$g_notification_menu_var1", "$g_notification_menu_var2"),
+    ], [
+      ("acknowledge_promotion", [], "Continue...", [
+        (change_screen_map),
+        (try_begin),
+          (eq, "$freelancer_state", 1),
+          (eq, "$g_457_freelance_kind", "$g_notification_menu_var1"),
+          (check_quest_active, "qst_freelancer_enlisted"),
+          (call_script, "script_cf_457_freelance_live_party"),
+          (assign, "$g_infinite_camping", 1),
+          (rest_for_hours_interactive, 24 * 365, 5, 1),
+        (try_end),
+      ]),
+    ]),
 ]#end of file
 
 

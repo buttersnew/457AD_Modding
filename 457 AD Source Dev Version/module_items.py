@@ -3634,19 +3634,29 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ]
 
 # 457 AD: arrows wear down shields much less than melee weapons or thrown spears.
-# Only override positive arrow hits; keep the engine's result for everything else.
-arrow_shield_protection = (ti_on_shield_hit, [
+# Combat bolts deal 150% shield damage, rounded up. Apply the bonus
+# here only, so it does not stack with an additional weapon flag.
+missile_shield_damage = (ti_on_shield_hit, [
     (try_begin),
-        (store_trigger_param, ":arrow_shield_missile", 5),
-        (ge, ":arrow_shield_missile", 0),
-        (item_get_type, ":arrow_shield_type", ":arrow_shield_missile"),
-        (eq, ":arrow_shield_type", itp_type_arrows),
-        (store_trigger_param_3, ":arrow_shield_damage"),
-        (gt, ":arrow_shield_damage", 0),
-        (val_mul, ":arrow_shield_damage", 35),
-        (val_div, ":arrow_shield_damage", 100),
-        (val_max, ":arrow_shield_damage", 1),
-        (set_trigger_result, ":arrow_shield_damage"),
+        (store_trigger_param, ":missile", 5),
+        (ge, ":missile", 0),
+        (store_trigger_param_3, ":damage"),
+        (gt, ":damage", 0),
+        (item_get_type, ":ammo_type", ":missile"),
+        (try_begin),
+            (eq, ":ammo_type", itp_type_arrows),
+            (val_mul, ":damage", 35),
+            (val_div, ":damage", 100),
+            (val_max, ":damage", 1),
+            (set_trigger_result, ":damage"),
+        (else_try),
+            (this_or_next|eq, ":missile", "itm_bolts"),
+            (eq, ":missile", "itm_steel_bolts"),
+            (val_mul, ":damage", 3),
+            (val_add, ":damage", 1),
+            (val_div, ":damage", 2),
+            (set_trigger_result, ":damage"),
+        (try_end),
     (try_end),
 ])
 
@@ -3656,7 +3666,7 @@ for _shield_item in items:
     if len(_shield_item) == 8:
       _shield_item.append([])
     if not any(_trigger[0] == ti_on_shield_hit for _trigger in _shield_item[8]):
-      _shield_item[8] = list(_shield_item[8]) + [arrow_shield_protection]
+      _shield_item[8] = list(_shield_item[8]) + [missile_shield_damage]
 
 from copy import deepcopy
 

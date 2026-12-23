@@ -1803,7 +1803,11 @@ scripts = [
             (party_set_slot,":castle_no", slot_castle_exterior, "scn_castle_48_exterior"),
             (party_set_slot,":castle_no", slot_town_castle, "scn_castle_48_interior"),
             (party_set_slot,":castle_no", slot_town_prison, "scn_castle_48_prison"),
-        (else_try), #sassanid castle highlands - levente
+        (else_try), # Persian desert fortress by Levente, including Hephthalite lands and Khwarazm
+            (this_or_next|eq, ":castle_no", "p_castle_122"), # Marw
+            (this_or_next|eq, ":castle_no", "p_castle_123"), # Gurganj
+            (this_or_next|eq, ":castle_no", "p_castle_124"), # Samarkand
+            (this_or_next|eq, ":castle_no", "p_castle_125"), # Balkh
             (this_or_next|eq, ":castle_no", "p_castle_121"),
             (this_or_next|eq, ":castle_no", "p_castle_10"),
             (this_or_next|eq, ":castle_no", "p_castle_42"),
@@ -1817,10 +1821,6 @@ scripts = [
             (party_set_slot,":castle_no", slot_town_prison, "scn_castle_42_prison"),
         (else_try), #bry old roman coastal
             (this_or_next|eq, ":castle_no", "p_castle_126"),
-            (this_or_next|eq, ":castle_no", "p_castle_125"),
-            (this_or_next|eq, ":castle_no", "p_castle_124"),
-            (this_or_next|eq, ":castle_no", "p_castle_123"),
-            (this_or_next|eq, ":castle_no", "p_castle_122"), #marw
             (this_or_next|eq, ":castle_no", "p_castle_57"),
             (this_or_next|eq, ":castle_no", "p_castle_73"),
             (this_or_next|eq, ":castle_no", "p_castle_76"),
@@ -3692,6 +3692,18 @@ scripts = [
             (party_set_slot,":village_no", slot_castle_exterior, "scn_village_generic_6"),
         (try_end),
     (try_end),
+
+    # Hephthalite lands and Khwarazm, including Sarakhs (bound to Marw)
+    (party_set_slot, "p_village_111", slot_castle_exterior, "scn_village_desert_2"), # Sarakhs
+    (party_set_slot, "p_village_310", slot_castle_exterior, "scn_village_desert_1"), # Hazarasp
+    (party_set_slot, "p_village_311", slot_castle_exterior, "scn_village_desert_2"), # Paykent
+    (party_set_slot, "p_village_312", slot_castle_exterior, "scn_village_desert_1"), # Amul
+    (party_set_slot, "p_village_313", slot_castle_exterior, "scn_village_desert_2"), # Khiva
+    (party_set_slot, "p_village_314", slot_castle_exterior, "scn_village_desert_1"), # Kurdar
+    (party_set_slot, "p_village_315", slot_castle_exterior, "scn_village_desert_2"), # Zamm
+    (party_set_slot, "p_village_316", slot_castle_exterior, "scn_village_desert_1"), # Kish
+    (party_set_slot, "p_village_317", slot_castle_exterior, "scn_village_desert_2"), # Darghan
+    (party_set_slot, "p_village_318", slot_castle_exterior, "scn_village_desert_1"), # Termez
 
     (party_set_slot, "p_village_331", slot_castle_exterior, "scn_village_desert_4"),
     (party_set_slot, "p_village_332", slot_castle_exterior, "scn_village_desert_4"),
@@ -34985,6 +34997,13 @@ scripts = [
         #(store_faction_of_party, ":fac_no", ":village_no"), #updated villages
 	(party_get_slot, ":fac_no", ":village_no", slot_center_original_faction), #madsci dont let the icons change when the owner changes
         (try_begin),
+            # Keep the regional desert icons through raids and recovery.
+            (this_or_next|eq, ":village_no", "p_village_111"),
+            (is_between, ":village_no", "p_village_310", "p_village_319"),
+            (assign, ":normal_village_icon", "icon_village_c"),
+            (assign, ":burnt_village_icon", "icon_village_burnt_c"),
+            (assign, ":deserted_village_icon", "icon_village_deserted_c"),
+        (else_try),
             (eq, ":fac_no", "fac_indigenoi"),
             (call_script, "script_get_region_of_pos22", ":village_no"),#get region of village
             (assign, ":cur_region", reg1),
@@ -35044,12 +35063,12 @@ scripts = [
             (this_or_next | eq, ":fac_no", "fac_kingdom_23"),
             (this_or_next | eq, ":fac_no", "fac_kingdom_32"),
             (this_or_next | eq, ":fac_no", "fac_kingdom_33"),
-            (this_or_next | eq, ":fac_no", "fac_kingdom_36"),
             (eq, ":fac_no", "fac_kingdom_29"),
             (assign, ":normal_village_icon", "icon_village_a"),
             (assign, ":burnt_village_icon", "icon_village_burnt_a"),
             (assign, ":deserted_village_icon", "icon_village_deserted_a"),
         (else_try),
+            (this_or_next | eq, ":fac_no", "fac_kingdom_36"),
             (this_or_next | eq, ":fac_no", "fac_kingdom_31"),
             (this_or_next | eq, ":fac_no", "fac_kingdom_6"), #eastern villages
             (this_or_next | eq, ":fac_no", "fac_kingdom_16"),

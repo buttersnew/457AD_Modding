@@ -1107,6 +1107,7 @@ triggers = [
     (store_faction_of_party, ":town_12_faction", "p_town_12"),#player must conquer apahida as the huns to get special reward
     (eq, ":town_12_faction", "fac_player_supporters_faction"),
 ],[
+    (assign, "$g_457_bow_delivery", 1),
     (call_script, "script_add_notification_menu", "mnu_hun_messenger", 0, 0),
     (troop_add_gold, "trp_player", 10000),
 ]),
@@ -1315,6 +1316,7 @@ triggers = [
         (eq, "$g_457_siege_auto_mode", 0),
         (eq, "$g_457_service_return", 0),
         (eq, "$g_457_service_raid_active", 0),
+        (eq, "$g_457_invite_village", 0),
         (key_clicked, key_left_mouse_button),
 
         (set_fixed_point_multiplier, 1000),
@@ -1323,35 +1325,20 @@ triggers = [
         (gt, ":y", 50), #allows the camp, reports, quests, etc. buttons to be clicked
     ],
     [
+        # Pause while the soldier menu is open. Return to duty resumes travel.
+        (rest_for_hours, 0, 0, 0),
+        (assign, "$g_infinite_camping", 0),
         (jump_to_menu, "mnu_world_map_soldier"),
-        (rest_for_hours_interactive, 9999, 4, 0),
     ]),
 
+# Retry only undelivered bows, never the one-time gold payment.
 (24.0, 0, 0, [
-        (eq, "$freelancer_state", 2),
-    ],
-    [
-    (try_for_range, ":cur_quest", freelancer_quests_begin, freelancer_quests_end),
-      (check_quest_active, ":cur_quest"),
-      (quest_get_slot, ":days_left", ":cur_quest", slot_quest_expiration_days),
-      (ge, ":days_left", 1),
-      (val_sub, ":days_left", 1), #to give extra warning...before this whole trigger is merged over to simple triggers or into the quest pack
-      (try_begin),
-        (eq, ":days_left", 5),
-        (str_store_troop_name, s13, "$enlisted_lord"),
-        (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 27, "$enlisted_lord"),
-      (else_try),
-        (is_between, ":days_left", 2, 5),
-        (assign, reg0, ":days_left"),
-        (display_message, "@You have {reg0} days left until you are declared as a deserter!"),
-      (else_try),
-        (eq, ":days_left", 1),
-        (str_store_troop_name, s13, "$enlisted_lord"),
-        (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 28, "$enlisted_lord"),
-      (try_end),
-    (try_end),
-    ]),
-
+    (eq, "$g_457_bow_delivery", 1),
+    (eq, "$g_player_is_captive", 0),
+    (store_free_inventory_capacity, ":space", "trp_player"), (gt, ":space", 0),
+  ], [
+    (call_script, "script_add_notification_menu", "mnu_hun_messenger", 0, 0),
+  ]),
 
 #+freelancer end
 

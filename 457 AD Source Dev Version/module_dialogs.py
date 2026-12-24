@@ -28666,7 +28666,7 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
     (eq, "$players_kingdom", ":faction_no"),
     (troop_set_slot, "trp_player", slot_troop_stance_on_faction_issue, -1),
   (try_end),
-  (call_script, "script_add_notification_menu", "mnu_notification_relieved_as_marshal", 0, 0),
+  (call_script, "script_457_end_marshal_term", ":faction_no"),
 ]],
 
 # dialog_ask_enlistment

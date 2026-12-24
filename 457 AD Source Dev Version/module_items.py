@@ -64,6 +64,7 @@ imodbits_bad    = imodbit_rusty | imodbit_chipped | imodbit_tattered | imodbit_r
 
 imodbits_cheap_bow = imodbit_cracked | imodbit_bent
 imodbits_cheap_sword   = imodbit_rusty | imodbit_chipped
+imodbits_light_axe   = imodbit_rusty | imodbit_chipped
 
 #culture groups
 culture_roman = [fac_culture_3,fac_culture_empire,fac_culture_11] #Romans, Britons, Mauri
@@ -2556,39 +2557,39 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 425 , weight(1)|difficulty(2)|spd_rtng(98) | swing_damage(20, blunt) | thrust_damage(29 ,  pierce)|weapon_length(122),imodbits_polearm ],
 
 ["darts",         "Plumbata", [("plumbata_1",0)], itp_type_thrown |itp_merchandise|itp_primary ,itcf_throw_javelin,
-155 , weight(4)|difficulty(1)|spd_rtng(96) | shoot_speed(28) | thrust_damage(22 ,  pierce)|max_ammo(5)|weapon_length(28),imodbits_thrown, [], culture_roman ],
+255 , weight(4)|difficulty(1)|spd_rtng(96) | shoot_speed(28) | thrust_damage(22 ,  pierce)|max_ammo(5)|weapon_length(28),imodbits_thrown, [], culture_roman ],
 ["war_darts",         "Plumbata", [("plumbata_2",0)], itp_type_thrown |itp_merchandise|itp_primary ,itcf_throw_javelin,
-285 , weight(5)|difficulty(1)|spd_rtng(94) | shoot_speed(27) | thrust_damage(25 ,  pierce)|max_ammo(5)|weapon_length(28),imodbits_thrown, [], culture_roman ],
+385 , weight(5)|difficulty(1)|spd_rtng(94) | shoot_speed(27) | thrust_damage(24 ,  pierce)|max_ammo(5)|weapon_length(28),imodbits_thrown, [], culture_roman ],
 
-["wooden_javelin",         "Wooden Javelins", [("wooden_javelin_throw",0),("wooden_javelin_throw", ixmesh_carry)], itp_type_thrown |itp_merchandise|itp_primary|itp_next_item_as_melee|itp_bonus_against_shield ,itcf_throw_javelin,
-100, weight(3)|difficulty(0)|spd_rtng(96) | shoot_speed(28) | thrust_damage(26 ,  pierce)|max_ammo(5)|weapon_length(104),imodbits_thrown ],
+["wooden_javelin",         "Wooden Javelins", [("wooden_javelin_throw",0),("wooden_javelin_throw", ixmesh_carry)], itp_type_thrown |itp_merchandise|itp_primary|itp_next_item_as_melee ,itcf_throw_javelin,
+100, weight(3)|difficulty(0)|spd_rtng(96) | shoot_speed(28) | thrust_damage(20 ,  pierce)|max_ammo(5)|weapon_length(104),imodbits_thrown ],
 ["wooden_javelin_melee",         "Wooden Javelins", [("wooden_javelin",0)], itp_type_polearm|itp_primary|itp_wooden_parry , itc_spear_upstab,
 100, weight(1)|difficulty(0)|spd_rtng(98) |swing_damage(18, blunt)| thrust_damage(22,  pierce)|weapon_length(125),imodbits_polearm ],
 
 ["javelin",         "Javelins", [("javelin_2",0),("javelin_x_carry", ixmesh_carry)], itp_type_thrown |itp_merchandise|itp_primary|itp_next_item_as_melee|itp_bonus_against_shield ,itcf_throw_javelin,
-300, weight(4)|difficulty(1)|spd_rtng(91) | shoot_speed(26) | thrust_damage(32 ,  pierce)|max_ammo(4)|weapon_length(75),imodbits_thrown ],
+300, weight(4)|difficulty(1)|spd_rtng(91) | shoot_speed(26) | thrust_damage(28 ,  pierce)|max_ammo(4)|weapon_length(75),imodbits_thrown ],
 ["javelin_melee",         "Javelins", [("javelin_2",0)], itp_type_polearm|itp_primary|itp_wooden_parry , itc_spear_upstab,
 300, weight(1)|difficulty(1)|spd_rtng(98) |swing_damage(16, cut)| thrust_damage(24,  pierce)|weapon_length(75),imodbits_polearm ],
 
 ["throwing_spears",         "Skirmish Javelins", [("javelin_x",0),("javelin_x_carry", ixmesh_carry)], itp_type_thrown |itp_merchandise|itp_primary|itp_next_item_as_melee|itp_bonus_against_shield ,itcf_throw_javelin|itcf_carry_quiver_back|itcf_show_holster_when_drawn,
-325 , weight(3)|difficulty(2)|spd_rtng(96) | shoot_speed(30) | thrust_damage(27 ,  pierce)|max_ammo(6)|weapon_length(75),imodbits_thrown ],
+625 , weight(4)|difficulty(2)|spd_rtng(90) | shoot_speed(30) | thrust_damage(32 ,  pierce)|max_ammo(4)|weapon_length(75),imodbits_thrown ],
 ["throwing_spear_melee",         "Skirmish Javelins", [("javelin_x",0)],itp_type_polearm|itp_primary|itp_wooden_parry , itc_spear_upstab,
-325 , weight(1)|difficulty(1)|spd_rtng(98) | swing_damage(16, cut) | thrust_damage(26 ,  pierce)|weapon_length(75),imodbits_thrown ],
+625 , weight(1)|difficulty(1)|spd_rtng(98) | swing_damage(16, cut) | thrust_damage(26 ,  pierce)|weapon_length(75),imodbits_thrown ],
 
 ["jarid",  "Javelins", [("javelin_3",0),("javelins_quiver_new", ixmesh_carry)], itp_type_thrown |itp_primary|itp_next_item_as_melee|itp_bonus_against_shield ,itcf_throw_javelin,
-660 , weight(4)|difficulty(2)|spd_rtng(93) | shoot_speed(26) | thrust_damage(34 ,  pierce)|max_ammo(4)|weapon_length(75),imodbits_thrown ],
+560 , weight(4)|difficulty(2)|spd_rtng(93) | shoot_speed(26) | thrust_damage(30 ,  pierce)|max_ammo(4)|weapon_length(75),imodbits_thrown ],
 ["jarid_melee",   "Javelins", [("javelin_3",0)], itp_type_polearm|itp_primary|itp_wooden_parry , itc_spear_upstab,
-660 , weight(1)|difficulty(1)|spd_rtng(98) | swing_damage(16, cut) | thrust_damage(27 ,  pierce)|weapon_length(75),imodbits_thrown ],
+560 , weight(1)|difficulty(1)|spd_rtng(98) | swing_damage(16, cut) | thrust_damage(27 ,  pierce)|weapon_length(75),imodbits_thrown ],
 
-["cavalry_javelins", "Cavalry Javelins", [("javelin_new",0),("javelins_new_quiver", ixmesh_carry)], itp_type_thrown |itp_merchandise|itp_primary ,itcf_throw_javelin|itcf_carry_quiver_back|itcf_show_holster_when_drawn,
-500 , weight(8)|difficulty(2)|spd_rtng(94) | shoot_speed(25) | thrust_damage(25 ,  pierce)|max_ammo(5)|weapon_length(32),imodbits_thrown ],
+["cavalry_javelins", "Cavalry Javelins", [("javelin_new",0),("javelins_new_quiver", ixmesh_carry)], itp_type_thrown |itp_merchandise|itp_primary|itp_bonus_against_shield ,itcf_throw_javelin|itcf_carry_quiver_back|itcf_show_holster_when_drawn,
+500 , weight(3)|difficulty(2)|spd_rtng(92) | shoot_speed(25) | thrust_damage(25 ,  pierce)|max_ammo(5)|weapon_length(32),imodbits_thrown ],
 
 #Throwing Axes
 
-["light_throwing_axes", "Light Francisca", [("francisca",0)], itp_type_thrown |itp_merchandise|itp_primary|itp_next_item_as_melee,itcf_throw_axe,
-360, weight(1)|difficulty(1)|spd_rtng(99) | shoot_speed(18) | thrust_damage(32,cut)|max_ammo(1)|weapon_length(53),imodbits_axe, [], culture_germanic ],
+["light_throwing_axes", "Light Francisca", [("francisca",0)], itp_type_thrown |itp_merchandise|itp_bonus_against_shield|itp_primary|itp_next_item_as_melee,itcf_throw_axe,
+360, weight(1)|difficulty(1)|spd_rtng(99) | shoot_speed(18) | thrust_damage(32,cut)|max_ammo(1)|weapon_length(53),imodbits_light_axe, [], culture_germanic ],
 ["light_throwing_axes_melee", "Light Francisca", [("francisca",0)], itp_type_one_handed_wpn |itp_primary|itp_bonus_against_shield,itc_scimitar,
-360, weight(1)|difficulty(1)|spd_rtng(92)|weapon_length(53)| swing_damage(27,cut),imodbits_axe, [], culture_germanic ],
+360, weight(1)|difficulty(1)|spd_rtng(92)|weapon_length(53)| swing_damage(27,cut),imodbits_light_axe, [], culture_germanic ],
 ["throwing_axes", "Francisca", [("francisca2",0)], itp_type_thrown |itp_merchandise|itp_primary|itp_bonus_against_shield|itp_next_item_as_melee,itcf_throw_axe,
 490, weight(1)|difficulty(2)|spd_rtng(98) | shoot_speed(18) | thrust_damage(34,cut)|max_ammo(1)|weapon_length(43),imodbits_axe ],
 ["throwing_axes_melee", "Francisca", [("francisca2",0)], itp_type_one_handed_wpn |itp_primary|itp_bonus_against_shield,itc_scimitar,

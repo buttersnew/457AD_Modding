@@ -3757,7 +3757,14 @@ slot_party_457_service_raid_seen = 3102 # villages only: raider party id + 1
 tc_457_camp_trade = 23
 
 # Dev 139: bounded campaign notification arrays; temporary non-yielding crisis AI context.
-ai_457_notification_limit = 2048
+# Active queue, protected FIFO reserve in old slots 100..2047, then metadata.
+ai_457_notification_limit = 100
+notice_457_soft = 30
+notice_457_legacy = 2048
+notice_457_reserve = notice_457_legacy - ai_457_notification_limit
+notice_457_meta = 2049
+notice_457_ttl = 72
+notice_457_attempts = 3
 slot_faction_457_diplo_defer_ai = 5119 # fac_neutral only
 slot_faction_457_majorian_riot_cursor = 5120 # fac_neutral only; zero when no riots pending
 ai_457_majorian_riot_batch = 4
@@ -4007,3 +4014,8 @@ if (len(rumour_entries) > rumour_capacity or
         slot_rumour_order + rumour_capacity - 1 > slot_rumour_heard or
         slot_rumour_heard + rumour_capacity > slot_rumour_last):
     raise ValueError("Increase journal storage and note capacity before adding entries")
+
+# Independent of the original cultural owner and of event countdowns.
+slot_center_457_report_owner = 840
+slot_center_457_outbreak_id = 841
+slot_center_457_disaster_id = 842

@@ -210,32 +210,19 @@ simple_triggers = [
    [
      (eq, "$g_457_service_raid_active", 0),
      (eq, "$g_457_service_return", 0),
-     (troop_slot_ge, "trp_notification_menu_types", 0, 1),
-     (troop_get_slot, ":menu_type", "trp_notification_menu_types", 0),
-     (troop_get_slot, "$g_notification_menu_var1", "trp_notification_menu_var1", 0),
-     (troop_get_slot, "$g_notification_menu_var2", "trp_notification_menu_var2", 0),
-     (jump_to_menu, ":menu_type"),
-     (assign, ":end_cond", 2),
      (try_begin),
-       (troop_slot_ge, "trp_notification_menu_types", ai_457_notification_limit, 1),
-       (display_log_message, "@An oversized legacy notification backlog was truncated to its first 2048 notices.", message_alert),
-       (troop_set_slot, "trp_notification_menu_types", ai_457_notification_limit, 0),
-       (troop_set_slot, "trp_notification_menu_var1", ai_457_notification_limit, 0),
-       (troop_set_slot, "trp_notification_menu_var2", ai_457_notification_limit, 0),
-     (try_end),
-     (try_for_range, ":cur_slot", 1, ":end_cond"),
-       (try_begin),
-         (troop_slot_ge, "trp_notification_menu_types", ":cur_slot", 1),
-         (val_add, ":end_cond", 1),
-         (val_min, ":end_cond", ai_457_notification_limit + 1),
-       (try_end),
-       (store_sub, ":cur_slot_minus_one", ":cur_slot", 1),
-       (troop_get_slot, ":local_temp", "trp_notification_menu_types", ":cur_slot"),
-       (troop_set_slot, "trp_notification_menu_types", ":cur_slot_minus_one", ":local_temp"),
-       (troop_get_slot, ":local_temp", "trp_notification_menu_var1", ":cur_slot"),
-       (troop_set_slot, "trp_notification_menu_var1", ":cur_slot_minus_one", ":local_temp"),
-       (troop_get_slot, ":local_temp", "trp_notification_menu_var2", ":cur_slot"),
-       (troop_set_slot, "trp_notification_menu_var2", ":cur_slot_minus_one", ":local_temp"),
+       (gt, "$g_457_invite_village", 0),
+       (assign, ":village", "$g_457_invite_village"),
+       (assign, ":party", "$g_457_invite_party"),
+       (assign, "$g_457_invite_village", 0), (assign, "$g_457_invite_party", 0),
+       (call_script, "script_457_show_raid_invite", ":village", ":party"),
+     (else_try),
+       (troop_slot_ge, "trp_notification_menu_types", 0, 1),
+       (eq, "$g_457_siege_auto_mode", 0),
+       (le, "$g_457_join_party", 0),
+       (this_or_next|eq, "$g_infinite_camping", 1),
+       (map_free),
+       (call_script, "script_457_notice_next"),
      (try_end),
     ]),
 
@@ -519,7 +506,12 @@ simple_triggers = [
         ##diplomacy begin
         (try_begin),
           (gt, "$g_player_debt_to_party_members", 5000),
-          (call_script, "script_add_notification_menu", "mnu_dplmc_deserters",20,0),
+          (store_random_in_range, ":percent", 1, 20),
+          (call_script, "script_dplmc_player_troops_leave", ":percent"),
+          (try_begin),
+            (gt, reg0, 0),
+            (call_script, "script_add_notification_menu", "mnu_dplmc_deserters", reg0, 1),
+          (try_end),
         (try_end),
         #SB : update the info pages coarsely once per week
         (try_for_range, ":kingdom_no", npc_kingdoms_begin, npc_kingdoms_end),
@@ -1183,7 +1175,16 @@ simple_triggers = [
               (assign, ":clear_provocation", 1),
               (try_begin),
                   (faction_slot_eq, "$g_faction_diplomacy", slot_faction_leader, "trp_player"),
-                  (call_script, "script_add_notification_menu", "mnu_notification_casus_belli_decide_player", "$g_faction_diplomacy", ":faction_2"),
+                  (store_sub, ":history", ":faction_2", kingdoms_begin),
+                  (val_add, ":history", slot_faction_457_war_started_begin),
+                  (faction_get_slot, ":incident", "$g_faction_diplomacy", ":history"),
+                  (val_add, ":incident", 1), (val_mul, ":incident", 1024),
+                  (val_add, ":incident", "$g_faction_diplomacy"),
+                  (call_script, "script_add_notification_menu", "mnu_notification_casus_belli_decide_player", ":incident", ":faction_2"),
+                  (try_begin),
+                    (eq, "$g_457_notice_added", 0),
+                    (assign, ":clear_provocation", 0),
+                  (try_end),
               (else_try),
                   # AI casus belli expire through the same strategic review rather than a random popup/forced war.
                   (call_script, "script_457_diplo_relevant", "$g_faction_diplomacy", ":faction_2"),
@@ -4671,8 +4672,14 @@ simple_triggers = [
   [
 	(call_script, "script_update_party_creation_random_limits"),
 
-	(assign, ":num_active_factions", 0),
-    	(try_for_range, ":cur_kingdom", kingdoms_begin, kingdoms_end),
+	    (try_begin),
+      (is_between, "$supported_pretender", pretenders_begin, pretenders_end),
+      (troop_get_slot, ":realm", "$supported_pretender", slot_troop_original_faction),
+      (is_between, ":realm", npc_kingdoms_begin, npc_kingdoms_end),
+      (call_script, "script_457_finish_claim", ":realm"),
+    (try_end),
+    (assign, ":num_active_factions", 0),
+        (try_for_range, ":cur_kingdom", kingdoms_begin, kingdoms_end),
       	(faction_set_slot, ":cur_kingdom", slot_faction_number_of_parties, 0),
     	(try_end),
 
@@ -4731,13 +4738,15 @@ simple_triggers = [
           (call_script, "script_add_notification_menu", "mnu_notification_oath_renounced_faction_defeated", ":cur_kingdom", 0),
         (try_end),
         #This menu must be at the end because faction banner will change after this menu if the player's supported pretender's original faction is cur_kingdom
-        (call_script, "script_add_notification_menu", "mnu_notification_faction_defeated", ":cur_kingdom", 0),
+        (faction_get_slot, ":fallen_ruler", ":cur_kingdom", slot_faction_leader),
+        (call_script, "script_add_notification_menu", "mnu_notification_faction_defeated", ":cur_kingdom", ":fallen_ruler"),
 
         (try_begin), #SB : morale dumped
           (this_or_next|neg|is_between, "$supported_pretender", pretenders_begin, pretenders_end),
           (neq, "$supported_pretender_old_faction", ":cur_kingdom"),
           (call_script, "script_change_faction_troop_morale", ":cur_kingdom", -5000, 0),
         (try_end),
+        (call_script, "script_457_finish_claim", ":cur_kingdom"),
       (try_end),
       (try_begin),
         (eq, ":faction_removed", 1),
@@ -4775,7 +4784,7 @@ simple_triggers = [
      ##diplomacy begin
        (is_between, "$g_player_court", centers_begin, centers_end),
        (party_slot_eq, "$g_player_court", slot_village_infested_by_bandits, "trp_peasant_woman"),
-       (call_script, "script_add_notification_menu", "mnu_notification_court_lost", 0, 0),
+       (call_script, "script_457_move_lost_court"),
      (else_try),
      ##diplomacy end
        (is_between, "$g_player_court", centers_begin, centers_end),
@@ -4784,7 +4793,7 @@ simple_triggers = [
 	   ##diplomacy start+ The player might be ruler of a faction other than fac_player_supporters_faction
 	   (neq, ":court_faction", ":alt_led_faction"),
 	   ##diplomacy end+
-       (call_script, "script_add_notification_menu", "mnu_notification_court_lost", 0, 0),
+       (call_script, "script_457_move_lost_court"),
      (else_try),	#At least one new court has been found
        (lt, "$g_player_court", centers_begin),
        #Will by definition not active until a center is taken by the player faction
@@ -4803,7 +4812,7 @@ simple_triggers = [
          (assign, ":center_found", ":walled_center"),
        (try_end),
        (ge, ":center_found", 1),
-       (call_script, "script_add_notification_menu", "mnu_notification_court_lost", 0, 0),
+       (call_script, "script_457_move_lost_court"),
      (try_end),
     #Also, piggy-backing on this -- having bandits go to lairs and back
     (try_for_parties, ":party_no"),
@@ -5207,7 +5216,8 @@ simple_triggers = [
               (quest_get_slot, ":timer", "qst_finnsburh_quest_2", slot_quest_temp_slot),
               (val_add, ":timer", 1),
               (try_begin),
-                (eq, ":timer", 30),
+                (ge, ":timer", 30),
+                (quest_set_slot, "qst_finnsburh_quest_2", slot_quest_temp_slot, 30),
                 (call_script, "script_add_notification_menu", "mnu_finn_2_quest_start",0,0),
               (else_try),
                 (quest_set_slot, "qst_finnsburh_quest_2", slot_quest_temp_slot, ":timer"),
@@ -5234,6 +5244,22 @@ simple_triggers = [
                 (call_script, "script_abort_quest", ":cur_quest", 1),
               (else_try),
                 (quest_set_slot, ":cur_quest", slot_quest_expiration_days, ":exp_days"),
+                (try_begin),
+                  (eq, "$freelancer_state", 2),
+                  (this_or_next|eq, ":cur_quest", "qst_freelancer_vacation"),
+                  (eq, ":cur_quest", "qst_freelancer_captured"),
+                  (try_begin),
+                    (eq, ":exp_days", 5),
+                    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 27, "$enlisted_lord"),
+                  (else_try),
+                    (eq, ":exp_days", 1),
+                    (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 28, "$enlisted_lord"),
+                  (else_try),
+                    (is_between, ":exp_days", 2, 5),
+                    (assign, reg0, ":exp_days"),
+                    (display_message, "@You have {reg0} days left until you are declared as a deserter!"),
+                  (try_end),
+                (try_end),
                 (assign, reg0, ":exp_days"),
                 (add_quest_note_from_sreg, ":cur_quest", 7, "@You have {reg0} days to finish this quest.", 0),
               (try_end),
@@ -8508,7 +8534,11 @@ simple_triggers = [
       (call_script, "script_dplmc_start_tributary_between_kingdoms", ":faction_a", ":winner", 1),
     (else_try),
       (eq, ":winner", "fac_player_supporters_faction"),
-      (call_script, "script_add_notification_menu", "mnu_notification_tributary_offer", ":faction_a", 0),
+      (store_sub, ":history", "fac_player_supporters_faction", kingdoms_begin),
+      (val_add, ":history", slot_faction_457_war_started_begin),
+      (faction_get_slot, ":war_id", ":faction_a", ":history"),
+      (val_add, ":war_id", 1),
+      (call_script, "script_add_notification_menu", "mnu_notification_tributary_offer", ":faction_a", ":war_id"),
     (try_end),
   (try_end),
 (try_end),
@@ -8558,6 +8588,10 @@ simple_triggers = [
                 (party_slot_eq, ":p_target", slot_village_state, svs_normal),
                 (call_script, "script_village_set_state", ":p_target", svs_being_raided), #possible cause for VC-2085 but p_target = spt_village so it should be ok...
                 (party_set_slot, ":p_target", slot_village_raided_by, ":party_no"),
+                (try_begin),
+                  (eq, "$freelancer_state", 1), (eq, ":party_no", "$enlisted_party"),
+                  (call_script, "script_457_request_raid_invite", ":p_target", ":party_no"),
+                (try_end),
                 (try_begin),
                   (store_faction_of_party, ":village_faction", ":p_target"),
                   (this_or_next|party_slot_eq, ":p_target", slot_town_lord, "trp_player"),
@@ -8772,31 +8806,13 @@ simple_triggers = [
 
 (24,
 [
-    (try_begin), # original trigger 130
-        #checks if Rome has fallen
-    (party_get_slot, ":faction", "p_town_8", slot_center_original_faction),
-    (store_faction_of_party, ":cur_faction", "p_town_8"),
-    (neq, ":cur_faction", ":faction"),
-    #(dialog_box, "@Once again this century, the great city of Rome has fallen. ", "@A messenger approaches your warband"),
-    (call_script, "script_add_notification_menu", "mnu_rome_conquered", ":cur_faction", 0),
-    (party_set_slot, "p_town_8", slot_center_original_faction, ":cur_faction"),
-    (try_end),
-    (try_begin), # original trigger 131
-        #checks if constantinople has been taken
-    (party_get_slot, ":faction", "p_town_6", slot_center_original_faction),
-    (store_faction_of_party, ":cur_faction", "p_town_6"),
-    (neq, ":cur_faction", ":faction"),
-    (call_script, "script_add_notification_menu", "mnu_constantinople_conquered", ":cur_faction", 0),
-    (party_set_slot, "p_town_6", slot_center_original_faction, ":cur_faction"),
-    (try_end),
-    (try_begin), # original trigger 132
-        #checks if ctesiphon has been taken
-    (party_get_slot, ":faction", "p_town_19", slot_center_original_faction),
-    (store_faction_of_party, ":cur_faction", "p_town_19"),
-    (neq, ":cur_faction", ":faction"),
-    (call_script, "script_add_notification_menu", "mnu_ctesiphon_conquered", ":cur_faction", 0),
-    (party_set_slot, "p_town_19", slot_center_original_faction, ":cur_faction"),
-    (try_end),
+    # Fallback for transfers outside the frontier helper and older saves.
+    (party_get_slot, ":original", "p_town_8", slot_center_original_faction),
+    (call_script, "script_457_record_capital", "p_town_8", ":original"),
+    (party_get_slot, ":original", "p_town_6", slot_center_original_faction),
+    (call_script, "script_457_record_capital", "p_town_6", ":original"),
+    (party_get_slot, ":original", "p_town_19", slot_center_original_faction),
+    (call_script, "script_457_record_capital", "p_town_19", ":original"),
 ]),
 
   #random events
@@ -9746,6 +9762,9 @@ simple_triggers = [
     # (assign, ":modifier", reg0),
     (call_script, "script_change_center_prosperity", ":center", reg1),
     (party_set_slot, ":center", slot_center_disease, ":disease"),
+    (party_get_slot, ":serial", ":center", slot_center_457_outbreak_id),
+        (val_add, ":serial", 1),
+        (party_set_slot, ":center", slot_center_457_outbreak_id, ":serial"),
 
     # (party_get_slot, ":accumulated_rents", ":center", slot_center_accumulated_rents),
     # (val_mul, ":accumulated_rents", 80),
@@ -9753,7 +9772,7 @@ simple_triggers = [
     # (party_set_slot, ":center",slot_center_accumulated_rents, ":accumulated_rents"),
     (try_begin),
         (party_slot_eq, ":center", slot_town_lord, "trp_player"),
-        (call_script, "script_add_notification_menu", "mnu_epidemic_outbreak", ":center", 0),
+        (call_script, "script_add_notification_menu", "mnu_epidemic_outbreak", ":center", ":serial"),
     (try_end),
 
     # (str_store_party_name, s22, ":center"),
@@ -9797,6 +9816,9 @@ simple_triggers = [
     # (assign, ":modifier", reg0),
     (call_script, "script_change_center_prosperity", ":center", reg1),
     (party_set_slot, ":center", slot_center_event, event_drought),
+    (party_get_slot, ":serial", ":center", slot_center_457_disaster_id),
+        (val_add, ":serial", 1),
+        (party_set_slot, ":center", slot_center_457_disaster_id, ":serial"),
 
     (party_get_slot, ":accumulated_rents", ":center", slot_center_accumulated_rents),
     (val_mul, ":accumulated_rents", 75),
@@ -9804,7 +9826,7 @@ simple_triggers = [
     (party_set_slot, ":center",slot_center_accumulated_rents, ":accumulated_rents"),
     (try_begin),
         (party_slot_eq, ":center", slot_town_lord, "trp_player"),
-        (call_script, "script_add_notification_menu", "mnu_disaster_event", ":center", 0),
+        (call_script, "script_add_notification_menu", "mnu_disaster_event", ":center", ":serial"),
     (try_end),
     ]),
 
@@ -9843,6 +9865,9 @@ simple_triggers = [
     # (assign, ":modifier", reg0),
     (call_script, "script_change_center_prosperity", ":center", reg1),
     (party_set_slot, ":center", slot_center_event, event_insects),
+    (party_get_slot, ":serial", ":center", slot_center_457_disaster_id),
+        (val_add, ":serial", 1),
+        (party_set_slot, ":center", slot_center_457_disaster_id, ":serial"),
 
     (party_get_slot, ":accumulated_rents", ":center", slot_center_accumulated_rents),
     (val_mul, ":accumulated_rents", 75),
@@ -9850,7 +9875,7 @@ simple_triggers = [
     (party_set_slot, ":center",slot_center_accumulated_rents, ":accumulated_rents"),
     (try_begin),
         (party_slot_eq, ":center", slot_town_lord, "trp_player"),
-        (call_script, "script_add_notification_menu", "mnu_disaster_event", ":center", 0),
+        (call_script, "script_add_notification_menu", "mnu_disaster_event", ":center", ":serial"),
     (try_end),
 
     # (str_store_party_name, s22, ":center"),
@@ -9874,6 +9899,9 @@ simple_triggers = [
     # (assign, ":modifier", reg0),
     (call_script, "script_change_center_prosperity", ":center", reg1),
     (party_set_slot, ":center", slot_center_event, event_earthquake),
+    (party_get_slot, ":serial", ":center", slot_center_457_disaster_id),
+        (val_add, ":serial", 1),
+        (party_set_slot, ":center", slot_center_457_disaster_id, ":serial"),
 
     (party_get_slot, ":accumulated_rents", ":center", slot_center_accumulated_rents),
     (val_mul, ":accumulated_rents", 25),
@@ -9881,7 +9909,7 @@ simple_triggers = [
     (party_set_slot, ":center",slot_center_accumulated_rents, ":accumulated_rents"),
     # (try_begin),
         # (party_slot_eq, ":center", slot_town_lord, "trp_player"),
-    (call_script, "script_add_notification_menu", "mnu_disaster_event", ":center", 0),
+    (call_script, "script_add_notification_menu", "mnu_disaster_event", ":center", ":serial"),
     # (try_end),
 
     # (str_store_party_name, s22, ":center"),
@@ -9969,6 +9997,9 @@ simple_triggers = [
     (try_end),
 
     (party_set_slot, ":center", slot_center_event, event_fire),
+    (party_get_slot, ":serial", ":center", slot_center_457_disaster_id),
+        (val_add, ":serial", 1),
+        (party_set_slot, ":center", slot_center_457_disaster_id, ":serial"),
     (call_script, "script_get_event_details", event_fire),
     (call_script, "script_change_center_prosperity", ":center", reg1),
     (party_get_slot, ":accumulated_rents", ":center", slot_center_accumulated_rents),
@@ -9978,7 +10009,7 @@ simple_triggers = [
 
     (try_begin),
         (party_slot_eq, ":center", slot_town_lord, "trp_player"),
-        (call_script, "script_add_notification_menu", "mnu_disaster_event", ":center", 0),
+        (call_script, "script_add_notification_menu", "mnu_disaster_event", ":center", ":serial"),
     (try_end),
     ]),
 
@@ -10772,4 +10803,13 @@ simple_triggers = [
        (quest_set_slot, "qst_rumour_journal", slot_rumour_recovered, 1),
   ]),
 
+  # Sweep hourly under pressure, every six hours otherwise.
+  (1, [
+    (troop_slot_ge, "trp_notification_menu_types", 0, 1),
+    (store_current_hours, ":now"),
+    (store_sub, ":elapsed", ":now", "$g_457_last_sweep"),
+    (this_or_next|ge, ":elapsed", 6),
+    (troop_slot_ge, "trp_notification_menu_types", notice_457_soft - 1, 1),
+    (call_script, "script_457_notice_sweep", 0),
+  ]),
 ]#end of file

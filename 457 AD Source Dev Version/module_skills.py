@@ -47,7 +47,7 @@ skills = [
   ("reserved_2","Reserved Skill 2",sf_base_att_cha|sf_inactive,skill_base_cap_457,"This is a reserved skill."), 
   ("reserved_3","Reserved Skill 3",sf_base_att_cha|sf_inactive,skill_base_cap_457,"This is a reserved skill."), 
   ("reserved_4","Reserved Skill 4",sf_base_att_cha|sf_inactive,skill_base_cap_457,"This is a reserved skill."), 
-  ("persuasion","Persuasion", sf_base_att_int,skill_base_cap_457, "This skill helps you make other people accept your point of view. It also lowers the minimum level of relationship needed to get NPCs to do what you want. (Personal skill)"),
+  ("persuasion","Persuasion", sf_base_att_int,skill_base_cap_457, "This skill helps you make other people accept your point of view. It also lowers the minimum level of relationship needed to get others to do what you want. (Personal skill)"),
   ("engineer","Engineer",sf_base_att_int|sf_effects_party,skill_base_cap_457,"This skill allows you to construct siege equipment and fief improvements more efficiently. (Party skill)"),
   ("first_aid", "First Aid",sf_base_att_int|sf_effects_party,skill_base_cap_457,"Heroes regain 5%% per skill level of hit-points lost during mission. (Party skill)"), 
   ("surgery","Surgery",sf_base_att_int|sf_effects_party,skill_base_cap_457,"Each point to this skill gives a 4%% chance that a mortally struck party member will be wounded rather than killed. (Party skill)"), 

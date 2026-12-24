@@ -61898,8 +61898,7 @@ _road_service_rows = [
   [anyone|plyr, "road_service_talk", [], "Nothing else. I shall return to my duties.", "close_window",
    [
 (assign, "$g_leave_encounter", 1), 
-(assign, "$g_infinite_camping", 1),
-(rest_for_hours_interactive, 24 * 365, 5, 1),
+(call_script, "script_457_queue_service_return", service_457_resume),
 ]],
  ]
 # Preserve the module's first start row: it initializes conversation globals

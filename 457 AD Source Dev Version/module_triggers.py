@@ -1135,6 +1135,7 @@ triggers = [
 # Active service must always have a valid employer; never use a stale enemy party as captor.
     (0.0, 0, 0, [
       (eq, "$freelancer_state", 1),
+      (eq, "$g_457_service_return", 0),
       (neq, "$g_457_siege_auto_mode", 2),
       (this_or_next|le, "$enlisted_party", 0),
       (neg|party_is_active, "$enlisted_party"),
@@ -1143,6 +1144,7 @@ triggers = [
     # Road parties can disappear normally, change owner, or have a recycled party id.
     (0.0, 0, 0, [
       (eq, "$freelancer_state", 1),
+      (eq, "$g_457_service_return", 0),
       (neq, "$g_457_siege_auto_mode", 2),
       (gt, "$g_457_freelance_kind", 0),
       (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
@@ -1166,6 +1168,7 @@ triggers = [
     # Record only a live opponent of the actual employer. Clear once the fight is over.
     (0.0, 0, 0, [
       (eq, "$freelancer_state", 1),
+      (eq, "$g_457_service_return", 0),
       (neq, "$g_457_siege_auto_mode", 2),
       (gt, "$enlisted_party", 0), (party_is_active, "$enlisted_party"),
     ], [
@@ -1190,6 +1193,7 @@ triggers = [
  #  CHECKS IF "$enlisted_party" HAS JOINED BATTLE
     (0.0, 0, 0, [
         (eq, "$freelancer_state", 1),
+      (eq, "$g_457_service_return", 0),
 	(check_quest_active, "qst_freelancer_enlisted"),
 	(gt, "$enlisted_party", 0),
 	(party_is_active, "$enlisted_party"),
@@ -1309,6 +1313,8 @@ triggers = [
     (0.0, 0, 0, [
         (eq, "$freelancer_state", 1),
         (eq, "$g_457_siege_auto_mode", 0),
+        (eq, "$g_457_service_return", 0),
+        (eq, "$g_457_service_raid_active", 0),
         (key_clicked, key_left_mouse_button),
 
         (set_fixed_point_multiplier, 1000),

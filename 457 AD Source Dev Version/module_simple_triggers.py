@@ -75,6 +75,14 @@ simple_triggers = [
   (0,
    [
      (try_begin),
+       # Retry if the map was still busy at ti_on_switch_to_map.
+       (eq, "$g_457_service_raid_active", 12),
+       (map_free),
+       (call_script, "script_457_finish_raid_return"),
+     (else_try),
+       (gt, "$g_457_service_return", 0), (map_free),
+       (call_script, "script_457_finish_service_return"),
+     (else_try),
        (eq, "$g_457_service_raid_active", 10),
        (map_free),
        # The encounter callback normally consumes the request immediately.
@@ -201,6 +209,7 @@ simple_triggers = [
   (0,
    [
      (eq, "$g_457_service_raid_active", 0),
+     (eq, "$g_457_service_return", 0),
      (troop_slot_ge, "trp_notification_menu_types", 0, 1),
      (troop_get_slot, ":menu_type", "trp_notification_menu_types", 0),
      (troop_get_slot, "$g_notification_menu_var1", "trp_notification_menu_var1", 0),
@@ -9201,6 +9210,13 @@ simple_triggers = [
 (ti_on_switch_to_map,
   [
    (try_begin),
+     (eq, "$g_457_service_raid_active", 12),
+     (map_free),
+     (call_script, "script_457_finish_raid_return"),
+   (else_try),
+     (gt, "$g_457_service_return", 0), (map_free),
+     (call_script, "script_457_finish_service_return"),
+   (else_try),
      (gt, "$g_457_join_party", 0),
      (map_free),
      (call_script, "script_457_complete_service_offer"),

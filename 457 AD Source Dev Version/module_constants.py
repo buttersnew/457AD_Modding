@@ -3090,6 +3090,13 @@ plyr_mission_vacation = 1
 plyr_mission_captured = 2
 
 # 457 travelling service roles (zero is legacy lord service).
+# Pending service transitions. Zero means no return is pending.
+service_457_resume = 1
+service_457_wait_wounded = 2
+service_457_reserve_win = 3
+service_457_reserve_loss = 4
+service_457_wait_siege = 5
+
 freelance_457_lord = 0
 freelance_457_bandit = 1
 freelance_457_caravan = 2

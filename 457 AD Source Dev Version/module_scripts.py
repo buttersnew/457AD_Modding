@@ -97728,6 +97728,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
 (troop_set_slot, "trp_donatist_priest", slot_troop_religion, slot_religion_christian_donatist),
 (troop_set_slot, "trp_roman_pagan_priest", slot_troop_religion, slot_religion_roman_paganism),
+(troop_set_slot, "trp_jewish_rabbi", slot_troop_religion, slot_religion_judaism),
+(troop_set_slot, "trp_mamre_rabbi", slot_troop_religion, slot_religion_judaism),
 ]),
 # script_init_charioteer_skills
 ("init_charioteer_skills",[]),

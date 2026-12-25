@@ -5535,6 +5535,8 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   ["donatist_abbot","Donatist Abbot","Donatist Abbots",tf_randomize_face|tf_hero,0,0,fac_donatist_christians,[itm_wrapping_boots,itm_robes_church],def_attrib|level(8),wp(90),knows_common,roman_face_1, roman_face_2],
   ["pagan_high_priest","Germanic Pagan Priest","Germanic Pagan Priests",tf_randomize_face|tf_hero,0,0,fac_pagans,[itm_wrapping_boots,itm_robe,itm_sarranid_cloth_robe_b],def_attrib|level(8),wp(90),knows_common,germanic_face_1, germanic_face_2],
   ["celtic_pagan_priest","Celtic Pagan Priest","Celtic Pagan Priests",tf_randomize_face|tf_hero,0,0,fac_pagans,[itm_wrapping_boots,itm_robe,itm_sarranid_cloth_robe_b],def_attrib|level(8),wp(90),knows_common,celtic_face_1, celtic_face_2],
+["mamre_rabbi","Rabbi of Mamre","Rabbi of Mamre",tf_hero|tf_randomize_face,0,0,fac_jews,[itm_wrapping_boots,itm_sarranid_cloth_robe_b],def_attrib|level(8),wp(90),knows_common,arab_face_1,0x0000000fde0c244a3daa8ffe7489496400000000001d93390000000000000000],
+["jewish_rabbi","Rabbi","Rabbis",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_jews,[itm_wrapping_boots,itm_sarranid_cloth_robe_b,itm_woolen_cap_b,itm_knife],def_attrib|level(8),wp(90),knows_common,arab_face_1,arab_face_2],
   ["steppe_pagan_priest","Shaman","Shamen",tf_randomize_face|tf_hero,0,0,fac_pagans,[itm_wrapping_boots,itm_robe,itm_sarranid_cloth_robe_b],def_attrib|level(8),wp(90),knows_common,hunnic_face_1, hunnic_face_2],
   ["zoroastrian_high_priest","Zoroastrian Moabadan-Moabad","Zoroastrian Moabadan-Moabads",tf_randomize_face|tf_hero,0,0,fac_zoroastrians,[itm_wrapping_boots,itm_persian_tunic_15],def_attrib|level(8),wp(90),knows_common,persian_face_1, persian_face_2],
   ["roman_pagan_high_priest","Greco-Roman Pagan Priest","Greco-Roman Pagan Priest",tf_randomize_face|tf_hero,0,0,fac_roman_pagans,[itm_wrapping_boots,itm_sarranid_cloth_robe_c],def_attrib|level(8),wp(90),knows_common,roman_face_1, roman_face_2],
@@ -5905,14 +5907,12 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   ["457_camp_coptic","Coptic Camp Trader","Coptic Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_linen_tunic,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,coptic_face_1,coptic_face_2],
   ["457_camp_saraceni","Saraceni Camp Trader","Saraceni Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_linen_tunic,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,arab_face_1,arab_face_2],
   ["457_camp_persian","Persian Camp Trader","Persian Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_linen_tunic,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,persian_face_1,persian_face_2],
-  # Mamre sanctuary keeper; appended to preserve existing troop IDs.
-  ["mamre_rabbi","Rabbi of Mamre","Rabbi of Mamre",tf_hero|tf_randomize_face,0,0,fac_jews,[itm_wrapping_boots,itm_sarranid_cloth_robe_b],def_attrib|level(8),wp(90),knows_common,arab_face_1,arab_face_2],
 ["generic_party_trader","Trader","Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_linen_tunic,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,persian_face_1,persian_face_2],
 
   ##diplomacy end
   ["no_troop","_","the place",tf_hero,0,0,fac_commoners,[],0,0,0,0,0],
   # Keep these regular troops outside the fake NPC range and preserve existing IDs.
-  ["jewish_rabbi","Rabbi","Rabbis",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_jews,[itm_wrapping_boots,itm_sarranid_cloth_robe_b,itm_woolen_cap_b,itm_knife],def_attrib|level(8),wp(90),knows_common,arab_face_1,arab_face_2],
+ 
   ["mamre_pilgrim","Pilgrim of Mamre","Pilgrims of Mamre",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_jews,[itm_wrapping_boots,itm_nomad_boots,itm_sarranid_cloth_robe,itm_sarranid_cloth_robe_b,itm_woolen_cap_c],def_attrib|level(4),wp(60),knows_common,arab_face_1,arab_face_2],
   ["mamre_pilgrim_woman","Pilgrim of Mamre","Pilgrims of Mamre",tf_female|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_jews,[itm_sarranid_common_dress,itm_sarranid_common_dress_b,itm_wrapping_boots,itm_sarranid_felt_head_cloth],def_attrib|level(4),wp(60),knows_common,mamre_woman_face_1,mamre_woman_face_2],
 ]

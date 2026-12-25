@@ -1000,4 +1000,5 @@ scn_haddingrs_aesti_ambush = 997
 scn_haddingrs_aesti_trade_post = 998
 scn_haddingrs_final_battle = 999
 scn_haddingrs_final_battle_duel = 1000
+scn_mamre = 1001
 scn_exit = 100000

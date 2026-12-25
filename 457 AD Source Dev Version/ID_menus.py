@@ -604,3 +604,5 @@ mnu_457_jewish_lordship_petition = 602
 mnu_457_siege_autoresolve = 603
 mnu_457_ricimer_invitation = 604
 mnu_auto_return_to_map_freelancer = 605
+mnu_457_reserve_report = 606
+mnu_457_road_promotion = 607

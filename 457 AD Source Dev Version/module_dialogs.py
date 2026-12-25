@@ -13596,6 +13596,27 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 ]],
 
 
+[anyone|plyr,"lord_talk_convert_choice", [
+  (neg|troop_slot_eq, "$g_talk_troop", slot_troop_religion, slot_religion_judaism),
+  (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_judaism),
+], "Judaism.", "lord_talk_convert_judaism", []],
+[anyone,"lord_talk_convert_judaism", [
+  (neq, "$background_type", cb_priest),
+  (neg|main_party_has_troop, "trp_jewish_rabbi"),
+], "Bring a rabbi to instruct me in the Torah, and we shall speak again.", "lord_pretalk", []],
+[anyone,"lord_talk_convert_judaism", [],
+ "Very well. I will join the people of Israel and keep the covenant.", "lord_pretalk", [
+  (troop_set_slot, "$g_talk_troop", slot_troop_religion, slot_religion_judaism),
+  (try_begin),
+    (neq, "$background_type", cb_priest),
+    (remove_member_from_party, "trp_jewish_rabbi"),
+    (troop_get_slot, ":host", "$g_talk_troop", slot_troop_leaded_party),
+    (gt, ":host", 0),
+    (party_is_active, ":host"),
+    (party_add_members, ":host", "trp_jewish_rabbi", 1),
+  (try_end),
+]],
+
 [anyone|plyr,"lord_talk_convert_choice", [],
 "Nevermind.", "lord_pretalk",[
 ]],
@@ -50896,6 +50917,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_coptic_priest, "religion_explain_21_miaphysite", [], "We follow the teaching of Cyril of Alexandria. The Word of God became truly man, without ceasing to be God. We confess one incarnate nature of the Word, in whom divinity and humanity are united without confusion. We fear that the definition adopted at Chalcedon might divide what is one in Christ. Do not mistake us for those who deny his humanity.", "regular_member_talk", []],
   [trp_pagan_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_22_general_pagan", []],
   [trp_pagan_priest, "religion_explain_22_general_pagan", [], "We keep the customs of our ancestors, honour the sacred powers of our people and make offerings for protection and prosperity. The rites of one tribe are not necessarily those of another. It is best to speak with the priests of a particular people if you wish to learn their gods and stories.", "regular_member_talk", []],
+  [trp_jewish_rabbi|plyr, "regular_member_talk", [], "What do you teach our company?", "mamre_companion_faith", []],
+  [trp_jewish_rabbi, "mamre_companion_faith", [], "We read the Torah together. When we make camp, I ask the men to remember Abraham. He offered water and bread to strangers before he knew their names.", "regular_member_talk", []],
   [trp_semitic_pagan_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_23_semitic", []],
   [trp_semitic_pagan_priest, "religion_explain_23_semitic", [], "The tribes of Arabia honour the gods of their ancestors. Some seek the favour of Allat, al-Uzza or Manat. "+"^^Other peoples have different gods and sacred places. At sanctuaries we bring offerings, make vows and ask for protection on our journeys. Not every tribe follows the same rites, and many Arabs now follow the teachings of Christ or the God of Israel.", "regular_member_talk", []],
   [trp_zoroastrian_priest|plyr, "regular_member_talk", [], "Can you tell me about your religion?", "religion_explain_24_zoroastrian", []],
@@ -59146,10 +59169,65 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [], "Tell me about your faith.", "mamre_rabbi_faith", []],
   [trp_mamre_rabbi, "mamre_rabbi_faith", [],
    "We worship the one God of Israel and strive to keep the covenant and the teachings of the Torah. Here we remember our ancestors and offer prayers.", "mamre_rabbi_talk", []],
+  [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [
+    (neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_judaism),
+    (neq, "$g_player_converted", 1),
+  ], "I wish to embrace Judaism.", "mamre_consider", []],
+  [trp_mamre_rabbi, "mamre_consider", [
+    (call_script, "script_cf_457_mamre_roman_penalty"),
+    (try_begin),
+      (faction_slot_eq, "fac_kingdom_1", slot_faction_state, sfs_active),
+      (faction_slot_eq, "fac_kingdom_2", slot_faction_state, sfs_active),
+      (str_store_string, s11, "@Both the Western and Eastern Roman empires will treat you as an enemy."),
+    (else_try),
+      (faction_slot_eq, "fac_kingdom_1", slot_faction_state, sfs_active),
+      (str_store_string, s11, "@The Western Roman Empire will treat you as an enemy."),
+    (else_try),
+      (str_store_string, s11, "@The Eastern Roman Empire will treat you as an enemy."),
+    (try_end),
+  ], "You are a Christian. Roman law forbids you to join us. You could lose all you own. If they say I persuaded you, I could pay with my life. {s11} Are you certain?", "mamre_decide", []],
+  [trp_mamre_rabbi, "mamre_consider", [
+    (troop_get_slot, ":faith", "trp_player", slot_troop_religion),
+    (is_between, ":faith", slot_religion_christian_chalcedonian, slot_religion_paganism),
+  ], "Roman law forbids a Christian to join us. You could lose your property, and I could face death if accused and convicted of persuading you. Do you still wish to enter the covenant? (No change to Roman relations.)", "mamre_decide", []],
+  [trp_mamre_rabbi, "mamre_consider", [],
+   "To enter the covenant is to take on the duties of the Torah for the rest of your life. Have you considered what that will mean for you?", "mamre_decide", []],
+  [trp_mamre_rabbi|plyr, "mamre_decide", [], "I need more time to think.", "mamre_rabbi_talk", []],
+  [trp_mamre_rabbi|plyr, "mamre_decide", [
+    (neq, "$g_player_converted", 1),
+    (neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_judaism),
+  ], "I accept the covenant. (Convert to Judaism permanently, +5 controversy.)", "mamre_welcome", [
+    (call_script, "script_457_mamre_convert"),
+  ]],
+  [trp_mamre_rabbi, "mamre_welcome", [], "Welcome, {playername}. Come, take a seat with us beneath the oak. We will begin our study together.", "close_window", []],
+  [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_judaism),
+    (store_troop_gold, ":money", "trp_player"), (ge, ":money", 300),
+    (troops_can_join, 1),
+  ], "Could a rabbi travel with my company? (300 siliquae)", "mamre_hire", [
+    (troop_remove_gold, "trp_player", 300),
+    (party_add_members, "p_main_party", "trp_jewish_rabbi", 1),
+  ]],
+  [trp_mamre_rabbi, "mamre_hire", [], "One of our teachers will go with you. May you give him a good hearing.", "mamre_rabbi_talk", []],
+  [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_judaism),
+    (store_relation, ":rel", "fac_jews", "fac_player_supporters_faction"), (ge, ":rel", 0),
+    (store_current_hours, ":now"), (ge, ":now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"), (ge, ":money", 500),
+  ], "I offer 500 siliquae for the poor. (+3 piety, +1 honor, +3 relations, every 14 days)", "mamre_donate", [
+    (store_current_hours, ":now"), (store_add, "$g_457_donation_ready_hour", ":now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faction", "fac_jews", 3),
+  ]],
+  [trp_mamre_rabbi, "mamre_donate", [], "Your gift will put bread on many tables this Sabbath. Go in peace.", "close_window", []],
   [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [], "Peace be with you. Farewell.", "close_window", []],
   [anyone, "start", [(eq, "$g_encountered_party", "p_religious_site_21"),
-      (store_current_scene, ":current_scene"), (eq, ":current_scene", "scn_pagan_grove"),
-      (store_conversation_troop, "$g_talk_troop"), (neq, "$g_talk_troop", "trp_mamre_rabbi")],
+      (store_current_scene, ":current_scene"), (this_or_next|eq, ":current_scene", "scn_mamre"), (eq, ":current_scene", "scn_pagan_grove"),
+      (store_conversation_troop, "$g_talk_troop"),
+      (this_or_next|eq, "$g_talk_troop", "trp_mamre_pilgrim"),
+      (eq, "$g_talk_troop", "trp_mamre_pilgrim_woman")],
    "Peace be upon you. Speak with the rabbi if you wish to learn about this place.", "close_window", []],
 
   [anyone,"start", [(store_conversation_troop, "$g_talk_troop"),(neq, "$g_talk_troop", "trp_pagan_high_priest"), #religious scene

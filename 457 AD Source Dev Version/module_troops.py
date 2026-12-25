@@ -380,6 +380,11 @@ merchant_face_2    = man_face_2
 woman_face_1    = 0x0000000009000001149b6d14c949a6d400000000001cd3130000000000000000
 woman_face_2    = 0x00000007bf00500d36da7117638da6d400000000001e335b0000000000000000
 
+# Mamre only. The male Arab preset already spans manface_mideast1..3.
+# Keep the female morph variation and restrict textures to womanface_brown and brown_1.
+mamre_woman_face_1 = 0x0000000009006001149b6d14c949a6d400000000001cd3130000000000000000
+mamre_woman_face_2 = 0x00000007bf00700d36da7117638da6d400000000001e335b0000000000000000
+
 roman_woman_face_1 = 0x0000000020000001149b6d14c949a6d400000000001cd3130000000000000000
 roman_woman_face_2 = 0x00000007bf00500d36da7117638da6d400000000001e335b0000000000000000
 
@@ -5906,6 +5911,10 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
   ##diplomacy end
   ["no_troop","_","the place",tf_hero,0,0,fac_commoners,[],0,0,0,0,0],
+  # Keep these regular troops outside the fake NPC range and preserve existing IDs.
+  ["jewish_rabbi","Rabbi","Rabbis",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_jews,[itm_wrapping_boots,itm_sarranid_cloth_robe_b,itm_woolen_cap_b,itm_knife],def_attrib|level(8),wp(90),knows_common,arab_face_1,arab_face_2],
+  ["mamre_pilgrim","Pilgrim of Mamre","Pilgrims of Mamre",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_jews,[itm_wrapping_boots,itm_nomad_boots,itm_sarranid_cloth_robe,itm_sarranid_cloth_robe_b,itm_woolen_cap_c],def_attrib|level(4),wp(60),knows_common,arab_face_1,arab_face_2],
+  ["mamre_pilgrim_woman","Pilgrim of Mamre","Pilgrims of Mamre",tf_female|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_jews,[itm_sarranid_common_dress,itm_sarranid_common_dress_b,itm_wrapping_boots,itm_sarranid_felt_head_cloth],def_attrib|level(4),wp(60),knows_common,mamre_woman_face_1,mamre_woman_face_2],
 ]
 
 

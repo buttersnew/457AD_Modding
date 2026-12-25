@@ -5885,4 +5885,5 @@ scene_props = [
     ]),
   ]),
 ("central_asia_fortress_wall_a",0,"central_asia_fortress_wall_a","bo_central_asia_fortress_wall_a",[]),
+("armenian_glkhatun_a",0,"armenian_glkhatun_a","bo_armenian_glkhatun_a",[]),
 ]

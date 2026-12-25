@@ -26519,6 +26519,12 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
     (change_screen_return),
     ]),
+      ("religion_judaism",[],"You are Jewish.",[
+        (assign, "$g_player_faith", slot_religion_judaism),
+        (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_judaism),
+        (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_judaism),
+        (change_screen_return),
+      ]),
       ("religion_roman_pagan",[],"You are a Roman Pagan.",
     [
     (assign, "$g_player_faith",6),
@@ -26775,16 +26781,31 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 	(assign, ":walker_2", "trp_manhunter"),
 	(try_end),
 
-          (party_get_slot, ":leader", "$g_encountered_party", slot_town_lord),
-
-          (party_get_slot, ":scene", "$g_encountered_party",slot_town_center),
+          (try_begin),
+            # Pick the named teacher explicitly, including on visits from older saves.
+            (eq, "$g_encountered_party", "p_religious_site_21"),
+            (assign, ":scene", "scn_mamre"),
+            (assign, ":leader", "trp_mamre_rabbi"),
+            (assign, ":walker_1", "trp_mamre_pilgrim"),
+            (assign, ":walker_2", "trp_mamre_pilgrim_woman"),
+            # Existing campaigns can retain the original generic female face keys.
+            (try_for_range, ":alt", 0, 2),
+              (str_store_troop_face_keys, s61, ":walker_2", ":alt"),
+              (face_keys_get_face_texture, ":tex", s61),
+              (store_add, ":desired", 6, ":alt"),
+              (neq, ":tex", ":desired"),
+              (face_keys_set_face_texture, s61, ":desired"),
+              (troop_set_face_keys, ":walker_2", s61, ":alt"),
+            (try_end),
+          (else_try),
+            (party_get_slot, ":leader", "$g_encountered_party", slot_town_lord),
+            (party_get_slot, ":scene", "$g_encountered_party", slot_town_center),
+          (try_end),
           (set_jump_mission, "mt_religious_center"),
           (modify_visitors_at_site, ":scene"),
           (reset_visitors),
-
           (set_visitor, 1, ":leader"),
-
-          (set_visitor,2,":walker_1"),
+          (set_visitor, 2, ":walker_1"),
           (set_visitor,3,":walker_2"),
           (set_visitor,4,":walker_1"),
           (set_visitor,5,":walker_2"),

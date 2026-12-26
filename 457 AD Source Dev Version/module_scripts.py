@@ -9278,6 +9278,9 @@ scripts = [
           (eq, ":troop_no", "trp_king_companion_9"),
           (str_store_string, s0, "@King of the Kidarites."),
         (else_try),
+          (eq, ":troop_no", "trp_king_companion_10"),
+          (str_store_string, s0, "@Daughter of the Eastern Roman Emperor Theodosius II."),
+        (else_try),
           (is_between, ":troop_no", king_companions_begin, king_companions_end),
           (neg|troop_slot_eq, ":troop_no", slot_troop_occupation, slto_kingdom_hero),
           (str_store_string, s0, "@{s54} is a royal retainer."),
@@ -100607,6 +100610,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	(assign, ":new_party", reg0),
 	(party_add_leader, ":new_party", "trp_king_companion_9"),
 	(troop_set_slot, "trp_king_companion_9", slot_troop_leaded_party, ":new_party"),
+  (troop_set_slot, "trp_king_companion_10", slot_troop_culture, "fac_culture_empire"),
+	(troop_set_slot, "trp_king_companion_10", slot_troop_prisoner_of_party, "p_town_17"),
+	(party_force_add_prisoners, "p_town_17", "trp_king_companion_10", 1),
   ]),
 
 #madsci VC sea battle

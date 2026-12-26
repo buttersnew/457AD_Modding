@@ -100594,7 +100594,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	#madsci put special prisoners here
   (troop_set_slot, "trp_king_companion_7", slot_troop_religion, slot_religion_zurvanism),
   (troop_set_slot, "trp_king_companion_7", slot_troop_culture, "fac_culture_6"),
-  (troop_set_slot, "trp_king_companion_8", slot_troop_religion, slot_religion_christian_nestorian),
+  (troop_set_slot, "trp_king_companion_8", slot_troop_religion, slot_religion_christian_miaphysite),
   (troop_set_slot, "trp_king_companion_8", slot_troop_culture, "fac_culture_17"),
 	(troop_set_slot, "trp_king_companion_7", slot_troop_prisoner_of_party, "p_town_19"),
 	(party_force_add_prisoners, "p_town_19", "trp_king_companion_7", 1),

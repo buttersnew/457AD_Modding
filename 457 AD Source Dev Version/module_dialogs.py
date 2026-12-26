@@ -51136,7 +51136,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (encounter_attack),
 ]],
 
-  [party_tpl|pt_nero_rebel_army|plyr,"nero_rebel_army_talk_1", [], "Farewell, my Imperator.", "close_window",[]],
+  [party_tpl|pt_nero_rebel_army|plyr,"nero_rebel_army_talk_1", [], "Farewell, my Imperator.", "close_window",[(assign, "$g_leave_encounter", 1),]],
 
   [party_tpl|pt_nero_rebel_army,"start", [
   (eq,"$talk_context",tc_party_encounter),

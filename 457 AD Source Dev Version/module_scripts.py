@@ -5195,6 +5195,7 @@ scripts = [
   (troop_set_slot, "trp_king_companion_3", slot_troop_culture, "fac_culture_12"),
   (troop_set_slot, "trp_king_companion_3", slot_troop_religion, slot_religion_paganism),
   (troop_set_slot, "trp_king_companion_3", slot_troop_age, 36),
+(troop_set_slot, "trp_king_companion_12", slot_troop_age, 60),
 
   (troop_set_slot, "trp_tuldila", slot_troop_age, 37),
   (troop_set_note_available, "trp_tuldila", 0),

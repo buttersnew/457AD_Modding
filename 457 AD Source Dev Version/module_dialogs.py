@@ -21195,7 +21195,7 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
 ], #must have +20 relations
   "Ah, the Cynocephali. These warriors are not mere legends, but a part of our history as they granted us victory over the Assipitti when our kin just landed from the shores of Scandza. They are known for their wild ferocity on the battlefield, channeling the spirits of beasts to fight with unmatched strength and vigor.", "wolfmen_quest_intro_2",[]],
 [anyone, "wolfmen_quest_intro_1", [], #rebuked
-  "Ha, and you think I would freely share their secrets to someone like you? Begone, you fool! ^^(Relation too low)", "close_window",[]],
+  "Ha, and you think I would freely share their secrets to someone like you? Begone, you fool! ^^(Relation too low)", "close_window",[(try_begin,), (eq, "$talk_context", tc_party_encounter), (assign, "$g_leave_encounter", 1), (try_end,)]],
 
 [anyone|plyr, "wolfmen_quest_intro_2", [],
   "Your Majesty, is there a way to learn more about their whereabouts? Any guidance you can provide?", "wolfmen_quest_intro_3",[]],
@@ -22515,7 +22515,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 (neg|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_quarrelsome),
 (neg|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_martial),
 ],
-"Why would you say such a thing? To insult me like this, in spite of our friendship -- how much crueler is a knife in my back from an erstwhile friends, than the sword of a sworn foe. I do not know what game you are playing, but I want no part of it. Go away. I do not want to look at you.", "close_window",[
+"Why would you say such a thing? To insult me like this, in spite of our friendship -- how much crueler is a knife in my back from an erstwhile friends, than the sword of a sworn foe. I do not know what game you are playing, but I want no part of it. Go away. I do not want to look at you.", "close_window",[(try_begin,), (eq, "$talk_context", tc_party_encounter), (assign, "$g_leave_encounter", 1), (try_end,), 
 (call_script, "script_succeed_quest", "qst_denounce_lord"),
 ]],
 
@@ -22536,7 +22536,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 (this_or_next|troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_upstanding),
 (troop_slot_eq, "$g_talk_troop", slot_lord_reputation_type, lrep_goodnatured),
 ],
-"Hmf. Really? Is that your opinion, or did one of my rivals put those words in your mouth? Never mind. I will not play your game. Go away, and take your intrigues with you.", "close_window",[
+"Hmf. Really? Is that your opinion, or did one of my rivals put those words in your mouth? Never mind. I will not play your game. Go away, and take your intrigues with you.", "close_window",[(try_begin,), (eq, "$talk_context", tc_party_encounter), (assign, "$g_leave_encounter", 1), (try_end,), 
 (call_script, "script_succeed_quest", "qst_denounce_lord"),
 ]],
 
@@ -26190,7 +26190,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 ##diplomacy start+ next line, replace "he" with "{reg0?she:he}"
 "So you did -- and we have heard that {reg0?she:he} forced you to retract your words, and thus emerged from this affair looking stronger than before. You will forgive me, {sir/my lady}, if my gratitude to you is somewhat muted.", "close_window",
 ##diplomacy end+
-[
+[(try_begin,), (eq, "$talk_context", tc_party_encounter), (assign, "$g_leave_encounter", 1), (try_end,), 
 (call_script, "script_end_quest", "qst_denounce_lord"),
 
 ]],
@@ -26236,7 +26236,7 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 (check_quest_failed, "qst_intrigue_against_lord"),
 ],
 "So we hear -- but alas, {s5} seems not to have listened. Still, we are grateful to you for trying.", "close_window"  ,
-[
+[(try_begin,), (eq, "$talk_context", tc_party_encounter), (assign, "$g_leave_encounter", 1), (try_end,), 
 (call_script, "script_end_quest", "qst_intrigue_against_lord"),
 (quest_set_slot, "qst_intrigue_against_lord", slot_quest_dont_give_again_remaining_days, 30),
 #	(call_script, "script_troop_change_relation_with_troop", "$g_talk_troop", "trp_player", 2),
@@ -30525,7 +30525,7 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
     (neq, ":reputation_type", lrep_upstanding),
     #add in other relational strength, lrep checks
   ],
- "How dare you petition me on that {s43}'s behalf, {playername}? You try my patience...", "close_window", [
+ "How dare you petition me on that {s43}'s behalf, {playername}? You try my patience...", "close_window", [(try_begin,), (eq, "$talk_context", tc_party_encounter), (assign, "$g_leave_encounter", 1), (try_end,), 
     (call_script, "script_lord_comment_to_s43", "$g_talk_troop", "str_lord_insult_default"),
     (call_script, "script_troop_change_relation_with_troop", "$g_talk_troop", "trp_player", -1),
     (call_script, "script_change_troop_intrigue_impatience", "$g_talk_troop", 100),
@@ -31078,7 +31078,7 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
 
 [anyone,"lord_marriage_permission_engagement_date", [],
 "Unfortunately, there is one final complication -- there is no safe place to hold the wedding. Let us hold off on finalizing this, for the time being.", "close_window",
-[]],
+[(try_begin,), (eq, "$talk_context", tc_party_encounter), (assign, "$g_leave_encounter", 1), (try_end,)]],
 
 [anyone,"lord_marriage_permission_endowment_answer_delay", [
     (assign, ":strict_refusal", 0),
@@ -33695,7 +33695,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     # (party_slot_eq, ":quest_target_center", slot_town_lord, "$g_talk_troop"),
   ],
    "Are you out of your mind, {playername}? {reg10?Those were my peasants you buffoon:That village belonged to my {s11}}! {reg11?If this is the sort of behaviour I can expect from you, I worry for the future of our realm:I should have known better than to trust someone as zealous as yourself}. Take this blood money and begone...", "close_window",
-   [(call_script, "script_change_player_relation_with_troop", "$g_talk_troop", -3),
+   [(try_begin,), (eq, "$talk_context", tc_party_encounter), (assign, "$g_leave_encounter", 1), (try_end,), (call_script, "script_change_player_relation_with_troop", "$g_talk_troop", -3),
     (call_script, "script_troop_add_gold", "trp_player", 300),
     (call_script, "script_end_quest", "qst_hunt_down_fugitive"),
     ]],
@@ -51136,7 +51136,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (encounter_attack),
 ]],
 
-  [party_tpl|pt_nero_rebel_army|plyr,"nero_rebel_army_talk_1", [], "Farewell, my Imperator.", "close_window",[(assign, "$g_leave_encounter", 1),]],
+  [party_tpl|pt_nero_rebel_army|plyr,"nero_rebel_army_talk_1", [], "Farewell, my Imperator.", "close_window",[(assign, "$g_leave_encounter", 1)]],
 
   [party_tpl|pt_nero_rebel_army,"start", [
   (eq,"$talk_context",tc_party_encounter),

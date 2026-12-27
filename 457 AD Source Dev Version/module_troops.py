@@ -2438,7 +2438,7 @@ troops = [
    [itm_pitch_fork_1,itm_pitch_fork_2,itm_pitch_fork,itm_sickle,itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3]+tunics_persian_peasants+tunics_persian,
    def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,persian_face_1, persian_face_2],
 
-#madsci persian peasant is the last villager troop in this range, put new villagers before it
+# Last original male civilian. New profiles follow no_troop to preserve IDs.
 
 #MINOR CULTURES
 
@@ -5924,6 +5924,42 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 ]
 
 
+# Keep soldier, hero and fake NPC ranges intact. Build before upgrades mutate records.
+from civilian_profiles import civilian_profiles
+_civ_base = dict((t[0], t) for t in troops)
+tunics_hun = [itm_kaftan_hunnic_red, itm_kaftan_hunnic_blue, itm_kaftan_hunnic_green, itm_kaftan_hunnic_white]
+tunics_arab = [itm_sarranid_cloth_robe, itm_sarranid_cloth_robe_b]
+_civ_men, _civ_women, _civ_walkers = [], [], []
+for _culture, _name, _man, _woman, _base, _dress, _face, _wardrobe in civilian_profiles:
+  _male = list(_civ_base[_base])
+  _female = list(_civ_base[_wardrobe])
+  _faces = [globals()[_face + "_face_1"], globals()[_face + "_face_2"]]
+  _clothes = globals()[_dress]
+  if _man != _base:
+    _male[:3] = [_man, _name + " Peasant", _name + " Peasants"]
+    # Preserve the regional weapons and footwear, replacing the tunics.
+    _old_tunics = dict(roman_civilian=tunics_roman_peasant+tunics_roman_civilian,
+        germanic_civilian=tunics_common_1, farmer=tunics_generic_1+tunics_generic_2,
+        gothic_civilian=tunics_gothic_1+tunics_gothic_2, alan_civilian=tunics_alans_1,
+        pictish_civilian=tunics_pictish_1, caucasian_civilian=tunics_caucasian)
+    _male[7] = [item for item in _male[7] if item not in _old_tunics[_base]] + _clothes
+    _male[11:13] = _faces
+    _civ_men.append(_male)
+  _peasant = list(_civ_base["peasant_woman"])
+  _peasant[:3] = [_woman, _name + " Peasant Woman", _name + " Peasant Women"]
+  _peasant[7] = [itm_pitch_fork_1, itm_pitch_fork_2, itm_club, itm_sickle] + _female[7]
+  _peasant[11:13] = _female[11:13]
+  _civ_women.append(_peasant)
+  # Scene civilians never inherit weapons, upgrades or a military faction.
+  _walker = list(_civ_base["village_walker_1"])
+  _walker[:3] = [_man+"_walker", _name+" Civilian", _name+" Civilians"]
+  _walker[7] = shoes_generic + _clothes
+  _walker[11:13] = _faces
+  _female[:3] = [_woman+"_walker", _name+" Civilian", _name+" Civilians"]
+  _female[6] = fac_commoners
+  _civ_walkers.extend([_walker, _female])
+troops.extend(_civ_men + _civ_women + _civ_walkers)
+
 # Fail the build rather than export an accidentally inflated starting skill.
 # All 42 skill fields are four-bit values; higher unused bits must be zero.
 for _troop in troops:
@@ -6048,6 +6084,10 @@ upgrade(troops,"hunter_woman","fighter_woman")
 upgrade(troops,"fighter_woman","sword_sister")
 upgrade(troops,"refugee","follower_woman")
 upgrade(troops,"peasant_woman","follower_woman")
+for _profile in civilian_profiles:
+  upgrade(troops, _profile[3], "follower_woman")
+  if _profile[4] == "farmer":
+    upgrade(troops, _profile[2], "watchman")
 
 #romans - updated
 upgrade(troops,"tiro","pedes") #infantry

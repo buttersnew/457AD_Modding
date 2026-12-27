@@ -2063,7 +2063,7 @@ arena_masters_end      = "trp_town_1_armorer"
 
 #SB : replaced spelling of "gound"
 training_ground_trainers_begin    = "trp_trainer_1"
-training_ground_trainers_end      = "trp_trainer_1"
+training_ground_trainers_end      = trp_trainer_1 + 1  # exclusive, one shared trainer
 
 town_walkers_begin = "trp_town_walker_1"
 town_walkers_end = "trp_village_walker_1"
@@ -2074,6 +2074,11 @@ village_walkers_end   = "trp_spy_walker_1"
 spy_walkers_begin = "trp_spy_walker_1"
 spy_walkers_end = "trp_tournament_master"
 
+# Separate appended ranges preserve all historical IDs.
+local_men_begin = trp_romano_briton_civilian
+local_women_begin = trp_gothic_peasant_woman
+local_walkers_begin = trp_gothic_civilian_walker
+local_walkers_end = trp_iazyg_peasant_woman_walker + 1
 walkers_begin = town_walkers_begin
 walkers_end   = spy_walkers_end
 

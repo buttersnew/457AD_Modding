@@ -187,6 +187,16 @@ def feast_page_conditions(speaker):
     (gt, ":cursor", "$temp"),
   ]
 
+# Only ordinary scene walkers may use these early greetings. Keep spies,
+# quest actors, priests and campaign parties on their own dialogue paths.
+_scene_civilian = [
+    (this_or_next|eq, "$talk_context", tc_town_talk),
+    (eq, "$talk_context", tc_tavern_talk),
+    (this_or_next|is_between, "$g_talk_troop", local_walkers_begin, local_walkers_end),
+    (is_between, "$g_talk_troop", town_walkers_begin, village_walkers_end),
+    (store_current_scene, ":site"),
+]
+
 dialogs = [
 [anyone ,"start", [(store_conversation_troop, "$g_talk_troop"),
                (store_conversation_agent, "$g_talk_agent"),
@@ -480,8 +490,32 @@ dialogs = [
   [anyone, "start", [(eq, "$talk_context", tc_tavern_talk), (is_between, "$g_talk_troop", king_companions_begin, king_companions_end), (troop_slot_eq, "$g_talk_troop", slot_troop_occupation, 0), (neg|troop_slot_ge, "$g_talk_troop", slot_troop_embedded_party, 1)], "I am taking refuge here until I can return to service.", "historical_retainer_refuge", []],
   [anyone|plyr, "historical_retainer_refuge", [], "I wish you well.", "close_window", []],
 
+  # These must precede both the busy patron and the general town greetings.
+  [anyone, "start", _scene_civilian + [(eq, ":site", "scn_favianis")],
+   "Yes, what is it that you need?", "favianis_convo_1", [(assign, "$rumors_inquired", 0)]],
+  [anyone, "start", _scene_civilian + [
+    (this_or_next|eq, ":site", "scn_german_temple_1"),
+    (this_or_next|eq, ":site", "scn_german_temple_2"),
+    (this_or_next|eq, ":site", "scn_german_temple_3"),
+    (this_or_next|eq, ":site", "scn_celtic_stone_circle"),
+    (this_or_next|eq, ":site", "scn_roman_pagan_temple"),
+    (this_or_next|eq, ":site", "scn_siwa"),
+    (eq, ":site", "scn_pagan_grove"),
+   ], "You should speak with our priest.", "close_window", []],
+  [anyone, "start", _scene_civilian + [(eq, ":site", "scn_steppe_shrine")],
+   "You should speak with our shaman.", "close_window", []],
+  [anyone, "start", _scene_civilian + [(eq, ":site", "scn_fire_temple")],
+   "You should speak with our Moabadan-Moabad.", "close_window", []],
+  [anyone, "start", _scene_civilian + [
+    (this_or_next|eq, ":site", "scn_christian_monastery"),
+    (this_or_next|eq, ":site", "scn_christian_monastery_desert"),
+    (this_or_next|eq, ":site", "scn_fortified_monastery"),
+    (eq, ":site", "scn_arian_monastery"),
+   ], "Glory to God! You should speak to our abbot.", "close_window", []],
+
 ##Tavern commoner's dialog turned off
-  [anyone|plyr,"start",[(eq,"$talk_context",tc_tavern_talk),(is_between,"$g_talk_troop",walkers_begin,walkers_end)],
+  [anyone|plyr,"start",[(eq,"$talk_context",tc_tavern_talk),(this_or_next|is_between, "$g_talk_troop", local_walkers_begin, local_walkers_end),
+  (is_between,"$g_talk_troop",walkers_begin,walkers_end)],
    "This person looks quite busy. I think I shouldn't interrupt...","close_window",[]],
 ##Tavern random musicans dialog turned off
   [anyone|plyr,"start",[(eq,"$talk_context",tc_tavern_talk),(is_between,"$g_talk_troop","trp_musican_male","trp_musicans_end")],
@@ -3608,31 +3642,28 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [party_tpl|pt_looters|plyr,"looters_2", [[store_character_level,reg(1),"trp_player"],[ge,reg(1),4]], "You'll have nothing of mine but cold steel, scum.", "close_window",
 [[encounter_attack]]],
 
-[party_tpl|pt_village_farmers,"start", [(eq,"$talk_context",tc_party_encounter),
-                                    (agent_play_sound, "$g_talk_agent", "snd_encounter_farmers"),
-],
-#SB : commoner scripted title instead of "My {lord/lady}"
-"We're only poor farmers from the village of {s11}, {s0}. {reg1?We are taking our products to the market at {s12}.:We are returning from the market at {s12} back to our village.}", "village_farmer_talk",
-[(party_get_slot, ":target_center", "$g_encountered_party", slot_party_ai_object),
-(party_get_slot, ":home_center", "$g_encountered_party", slot_party_home_center),
-(assign, ":market_town", ":target_center"),
-(assign, ":outbound", 1),
-(try_begin),
-  (neg|is_between, ":target_center", towns_begin, towns_end),
-  (party_get_slot, ":market_town", "$g_encountered_party", slot_party_last_traded_center),
-  (assign, ":outbound", 0),
-(try_end),
-(str_store_party_name, s11, ":home_center"),
-(try_begin),
-  (is_between, ":market_town", towns_begin, towns_end),
-  (str_store_party_name, s12, ":market_town"),
-  (call_script, "script_dplmc_print_commoner_at_arg1_says_sir_madame_to_s0", ":market_town"),
-(else_try),
-  (str_store_string, s12, "@a nearby town"),
+[party_tpl|pt_village_farmers,"start", [
+  (eq, "$talk_context", tc_party_encounter),
+  (party_get_slot, ":home_center", "$g_encountered_party", slot_party_home_center),
+  (is_between, ":home_center", villages_begin, villages_end),
   (call_script, "script_dplmc_print_commoner_at_arg1_says_sir_madame_to_s0", ":home_center"),
-(try_end),
-(assign, reg1, ":outbound"),
-]],
+  (str_store_party_name, s11, ":home_center"),
+  (party_get_slot, ":market_town", "$g_encountered_party", slot_party_ai_object),
+  (assign, reg1, 1),
+  (try_begin),
+    (neg|is_between, ":market_town", towns_begin, towns_end),
+    (party_get_slot, ":market_town", "$g_encountered_party", slot_party_last_traded_center),
+    (assign, reg1, 0),
+  (try_end),
+  (try_begin),
+    (is_between, ":market_town", towns_begin, towns_end),
+    (str_store_party_name, s12, ":market_town"),
+  (else_try),
+    (str_store_string, s12, "@a nearby town"),
+  (try_end),
+  (agent_play_sound, "$g_talk_agent", "snd_encounter_farmers"),
+],
+"We're only poor farmers from the village of {s11}, {s0}. {reg1?We are taking our products to the market at {s12}.:We are returning from the market at {s12} back to our village.}", "village_farmer_talk", []],
 
 [anyone|plyr, "village_farmer_talk", [],
  "What business takes you on the road together?", "village_farmer_business", []],
@@ -5858,12 +5889,6 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 [
 ]],
 
-[anyone, "start",
-[
-(is_between, "$g_talk_troop", "trp_relative_of_merchant", "trp_relative_of_merchant"),
-],
-  "Oh -- thank the heavens... Thank the heavens... Am I safe?", "close_window",
-[]],
 
 
 [anyone,"start",
@@ -17955,6 +17980,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 # [trp_hired_blade, "event_triggered", [ #replace with townsman
 [anyone, "event_triggered", [
     (store_conversation_troop, "$map_talk_troop"),
+    (this_or_next|is_between, "$map_talk_troop", local_walkers_begin, local_walkers_end),
     (is_between, "$map_talk_troop", town_walkers_begin, town_walkers_end),
     (troop_get_slot, "$g_talk_troop", "$map_talk_troop", slot_troop_mission_object), #switching npc
     (troop_get_slot, ":mission", "$g_talk_troop", slot_troop_current_mission),
@@ -22765,18 +22791,6 @@ I'll send some men to take him to our prison with due haste.", "lord_pretalk", [
 ##diplomacy end+
 []],
 
-[anyone,"lord_husband_auto_recruit",
-[
-(is_between, "$g_encountered_party", centers_begin, centers_end),
-(neg|party_slot_eq, "$g_encountered_party", slot_town_lord, "$g_talk_troop"),
-##diplomacy start+ load relation text into s0
-(call_script, "script_dplmc_print_player_spouse_says_my_husband_wife_to_s0", "$g_talk_troop", 0),
-##diplomacy end+
-],
-##diplomacy start+ either gender PC can marry opposite-gender lords
-"Ask me again when we are outside of these walls, {s0}.", "lord_pretalk",
-##diplomacy end+
-[]],
 
 ##diplomacy start+  Do not always accept
 #(The spouse almost always should, but refuse in edge cases)
@@ -35766,22 +35780,26 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (else_try),
       (eq, "$random_quest_no", "qst_bring_back_runaway_serfs"),
       (quest_get_slot, ":quest_giver_center", "$random_quest_no", slot_quest_giver_center),
+      (quest_get_slot, ":serf_home", "$random_quest_no", slot_quest_object_center),
       (quest_get_slot, ":quest_target_center", "$random_quest_no", slot_quest_target_center),
       (quest_get_slot, ":quest_target_party_template", "$random_quest_no", slot_quest_target_party_template),
 
       (set_spawn_radius, 3),
       (spawn_around_party,":quest_giver_center",":quest_target_party_template"),
       (assign, "$qst_bring_back_runaway_serfs_party_1", reg0),
+      (call_script, "script_457_localize_villagers", "$qst_bring_back_runaway_serfs_party_1", ":serf_home"),
       (party_set_ai_behavior,"$qst_bring_back_runaway_serfs_party_1",ai_bhvr_travel_to_party),
       (party_set_ai_object,"$qst_bring_back_runaway_serfs_party_1",":quest_target_center"),
       (party_set_flags, "$qst_bring_back_runaway_serfs_party_1", pf_default_behavior, 0),
       (spawn_around_party,":quest_giver_center",":quest_target_party_template"),
       (assign, "$qst_bring_back_runaway_serfs_party_2", reg0),
+      (call_script, "script_457_localize_villagers", "$qst_bring_back_runaway_serfs_party_2", ":serf_home"),
       (party_set_ai_behavior,"$qst_bring_back_runaway_serfs_party_2",ai_bhvr_travel_to_party),
       (party_set_ai_object,"$qst_bring_back_runaway_serfs_party_2",":quest_target_center"),
       (party_set_flags, "$qst_bring_back_runaway_serfs_party_2", pf_default_behavior, 0),
       (spawn_around_party,":quest_giver_center",":quest_target_party_template"),
       (assign, "$qst_bring_back_runaway_serfs_party_3", reg0),
+      (call_script, "script_457_localize_villagers", "$qst_bring_back_runaway_serfs_party_3", ":serf_home"),
       (party_set_ai_behavior,"$qst_bring_back_runaway_serfs_party_3",ai_bhvr_travel_to_party),
       (party_set_ai_object,"$qst_bring_back_runaway_serfs_party_3",":quest_target_center"),
       (party_set_flags, "$qst_bring_back_runaway_serfs_party_3", pf_default_behavior, 0),
@@ -41268,13 +41286,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone|plyr,"runaway_serf_intro_1", [(quest_get_slot, ":lord", "qst_bring_back_runaway_serfs", slot_quest_giver_troop),
                                         (str_store_troop_name, s4, ":lord")],
-   "I have been sent by your {s4} whom you are running from. He will not punish you if you return now.", "runaway_serf_intro_2",[]],
+   "{s4} sent me to bring you back. Return now and you will not be punished.", "runaway_serf_intro_2",[]],
 
   [anyone,"runaway_serf_intro_2", [(quest_get_slot, ":target_center", "qst_bring_back_runaway_serfs", slot_quest_target_center),
                                    (str_store_party_name, s6, ":target_center"),
                                    (quest_get_slot, ":quest_object_center", "qst_bring_back_runaway_serfs", slot_quest_object_center),
                                    (str_store_party_name, s1, ":quest_object_center")],
-   "My good {sir/madam}. Our lives at our village {s1} was unbearable. We worked all day long and still went to bed hungry.\
+   "My good {sir/madam}. Life in our village of {s1} was unbearable. We worked all day long and still went to bed hungry.\
  We are going to {s6} to start a new life, where we will be treated like humans.", "runaway_serf_intro_3",[]],
 
   [anyone|plyr,"runaway_serf_intro_3", [(quest_get_slot, ":quest_object_center", "qst_bring_back_runaway_serfs", slot_quest_object_center),
@@ -41314,7 +41332,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [party_tpl|pt_runaway_serfs,"start", [(party_slot_eq, "$g_encountered_party", slot_town_castle, 0),
                                         (get_party_ai_object, ":cur_ai_object","$g_encountered_party"),
                                         (quest_get_slot, ":home_center", "qst_bring_back_runaway_serfs", slot_quest_object_center),
-                                        (neq, ":home_center", ":cur_ai_object")],
+                                        (neq, ":home_center", ":cur_ai_object"),
+                                        (str_store_party_name, s5, ":home_center")],
    "Good day {sir/madam}. We were heading back to {s5}, but I am afraid we lost our way.", "runaway_serf_talk_caught",[]],
 
   [anyone|plyr,"runaway_serf_talk_caught", [], "Do not test my patience. You are going back now!", "runaway_serf_go_back",[]],
@@ -41329,7 +41348,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone|plyr,"runaway_serf_talk_again_return", [], "Make haste now. The sooner you return the better.", "runaway_serf_talk_again_return_2",[]],
   [anyone|plyr,"runaway_serf_talk_again_return", [], "Good. Keep going.", "runaway_serf_talk_again_return_2",[]],
 
-  [anyone|plyr,"runaway_serf_talk_again_return_2", [], "Yes {sir/madam}. As you wish.", "close_window",[(assign, "$g_leave_encounter",1)]],
+  [anyone,"runaway_serf_talk_again_return_2", [], "Yes {sir/madam}. As you wish.", "close_window",[(assign, "$g_leave_encounter",1)]],
 
 
 
@@ -43951,6 +43970,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
                        (party_slot_eq, ":cur_village", slot_village_bound_center, "$g_encountered_party"),
                        (party_slot_ge, ":cur_village", slot_village_infested_by_bandits, 1),
                        (neg|party_slot_eq, ":cur_village", slot_village_infested_by_bandits, "trp_peasant_woman"),#not insurrection
+                       (neg|party_slot_eq, ":cur_village", slot_town_lord, "trp_player"),
                        (str_store_party_name, s1, ":cur_village"),
                        (quest_set_slot, "qst_eliminate_bandits_infesting_village", slot_quest_target_center, ":cur_village"),
                        (quest_set_slot, "qst_eliminate_bandits_infesting_village", slot_quest_current_state, 0),
@@ -43959,12 +43979,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
                        (quest_set_slot, "qst_eliminate_bandits_infesting_village", slot_quest_giver_center, ":cur_village"),
                        (assign, ":end_cond", 0),
                      (try_end),
+                     (eq, ":end_cond", 0),
                     #Player is a lord in this kingdom, or a notable lord is his own kingdom
                     (call_script, "script_dplmc_get_troop_standing_in_faction", "trp_player", "$g_encountered_party_faction"),
                     (this_or_next|gt, reg0, DPLMC_FACTION_STANDING_MEMBER),#i.e. not just a mercenary
                        (troop_slot_ge, "trp_player", slot_troop_renown, 600),
 
-                     (assign, "$temp", ":cur_village"),#Save the village for later use in the conversation
+                     (quest_get_slot, "$temp", "qst_eliminate_bandits_infesting_village", slot_quest_target_center),#Save the village for later use in the conversation
                      (assign, "$temp_2", 1),#Player is famous
 
 							(call_script, "script_dplmc_print_commoner_at_arg1_says_sir_madame_to_s0", "$g_encountered_party"),
@@ -43986,6 +44007,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
                        ##diplomacy begin
                        (neg|party_slot_eq, ":cur_village", slot_village_infested_by_bandits, "trp_peasant_woman"),
                        ##diplomacy_end
+                       (neg|party_slot_eq, ":cur_village", slot_town_lord, "trp_player"),
                        (str_store_party_name, s1, ":cur_village"),
                        (quest_set_slot, "qst_eliminate_bandits_infesting_village", slot_quest_target_center, ":cur_village"),
                        (quest_set_slot, "qst_eliminate_bandits_infesting_village", slot_quest_current_state, 0),
@@ -43994,9 +44016,10 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
                        (quest_set_slot, "qst_eliminate_bandits_infesting_village", slot_quest_giver_center, ":cur_village"),
                        (assign, ":end_cond", 0),
                      (try_end),
+                     (eq, ":end_cond", 0),
                      ##diplomacy start+ Save the village for use later in the conversation
-                     (assign, "$temp", ":cur_village"),
-                     (assign, "$temp_2", 1),#player is not a lord of this faction or a well-known lord of another faction
+                     (quest_get_slot, "$temp", "qst_eliminate_bandits_infesting_village", slot_quest_target_center),
+                     (assign, "$temp_2", 0),#player is not a lord of this faction or a well-known lord of another faction
                      ##diplomacy end+
                      ],
    "{My lord/Madam}, you look like a {man/lady} of the sword and someone who could help us.\
@@ -44198,6 +44221,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 		(else_try),
 		(this_or_next|eq, ":troop_type", "$g_talk_troop"),
 		(this_or_next|is_between, ":troop_type", heroes_begin, heroes_end),
+		(this_or_next|is_between, ":troop_type", local_walkers_begin, local_walkers_end),
 		(this_or_next|is_between, ":troop_type", walkers_begin, walkers_end),
 		(this_or_next|eq, ":troop_type", "trp_samaritan_zealot"),
 		(eq, ":troop_type", "trp_samaritan_rebel"),
@@ -44335,6 +44359,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 		(else_try),
 		(this_or_next|eq, ":troop_type", "$g_talk_troop"),
 		(this_or_next|is_between, ":troop_type", heroes_begin, heroes_end),
+		(this_or_next|is_between, ":troop_type", local_walkers_begin, local_walkers_end),
 		(this_or_next|is_between, ":troop_type", walkers_begin, walkers_end),
 		(this_or_next|eq, ":troop_type", "trp_armenian_rebel"),
 		(eq, ":troop_type", "trp_samaritan_rebel"),
@@ -47254,8 +47279,10 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (position_move_y, pos1, 500),
       (position_move_x, pos1, -50),
       (set_spawn_position, pos1),
+      (call_script, "script_457_center_civilian", "$current_town"),
+      (assign, ":villager", reg0),
       (try_for_range, ":unused", 0, 2),
-        (spawn_agent, "trp_farmer"),
+        (spawn_agent, ":villager"),
         (assign, ":agent", reg0),
         (agent_add_relation_with_agent, ":agent", "$alpha_animal", -1),
         (agent_add_relation_with_agent, ":player_agent", ":agent", 0),
@@ -50129,11 +50156,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ##                     ], "Stay away beggar!", "close_window",[]],
 
   [anyone,"start", [(eq, "$talk_context", 0),
+                    (this_or_next|is_between, "$g_talk_troop", local_walkers_begin, local_walkers_end),
                     (is_between,"$g_talk_troop",walkers_begin, walkers_end),
                     (party_slot_eq, "$current_town", slot_town_lord, "trp_player"),
                      ], "My {lord/lady}?", "town_dweller_talk",[(assign, "$welfare_inquired",0),(assign, "$rumors_inquired",0),(assign, "$info_inquired",0)]],
 
   [anyone,"start", [(eq, "$talk_context", 0),
+                    (this_or_next|is_between, "$g_talk_troop", local_walkers_begin, local_walkers_end),
                     (is_between,"$g_talk_troop",walkers_begin, walkers_end),
 					##diplomacy start+ replace {sir/madame} with {my lord/my lady} or {your highness} as appropriate
 					(call_script,"script_dplmc_print_subordinate_says_sir_madame_to_s0"),
@@ -55781,13 +55810,6 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 "haddingrs_revenge_victory_of_heorot_1", [
 ]],
 
-[trp_dani_haddingr, "start", [
-  (check_quest_active, "qst_haddingrs_revenge"),
-  (quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 28),
-],
-"Men, look upon what we have achieved. Heorot is ours, and with it, the throne of my forefathers. Today marks the dawn of a new era.",
-"haddingrs_revenge_victory_of_heorot_1", [
-]],
 [anyone|plyr,"haddingrs_revenge_victory_of_heorot_1", [
 ],
 "The hall is taken, Haddingr, but what of Svipdagr? He shall not let this go unanswered.",
@@ -56450,16 +56472,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 ]],
 
 
-[anyone, "start", [
-  (check_quest_active, "qst_haddingrs_revenge"),
-  (quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 16),
-],
-"Lord Haddingr! The woods are alive with warriors! The Aestii lie in wait-an ambush!",
-"haddingrs_revenge_ambush_1", [
-]],
+# Stage 16 also covers Haddingr's post-raid speech in the grove.
+# The ambush mission starts its conversation with the freeman.
 [trp_scandinavian_freeman, "start", [
   (check_quest_active, "qst_haddingrs_revenge"),
   (quest_slot_eq, "qst_haddingrs_revenge", slot_quest_current_state, 16),
+  (store_current_scene, ":scene"),
+  (eq, ":scene", "scn_haddingrs_aesti_ambush"),
 ],
 "Lord Haddingr! The woods are alive with warriors! The Aestii lie in wait-an ambush!",
 "haddingrs_revenge_ambush_1", [
@@ -57767,6 +57786,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone, "start", [
   (check_quest_active, "qst_finnsburh_quest_2"),
   (quest_slot_eq, "qst_finnsburh_quest_2", slot_quest_current_state, 11),
+    (store_current_scene, ":scene"),
+  (eq, ":scene", "scn_finns_hall_interior"),
   ],
    "Let us raise our cups to honor the fallen, to honor the victory and finally to honor the new Frisian king! "
    +"Yesterday was a bloody battle, but let us not think of yesterday. Tomorrow there may be a bloody battle again. But let us not think of tomorrow."
@@ -59270,7 +59291,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"start", [(store_conversation_troop, "$g_talk_troop"),(neq, "$g_talk_troop", "trp_severinus"),(neq, "$g_talk_troop", "trp_severinus_quest_npc_1"), #looking for procula
       (store_current_scene,":current_scene"),(eq,":current_scene","scn_favianis"),
-      ], "Yes, what is it that you need?", "favianis_convo_1",[]],
+      ], "Yes, what is it that you need?", "favianis_convo_1",[(assign, "$rumors_inquired", 0)]],
   [anyone|plyr, "favianis_convo_1", [],
    "Do you know a woman by the name of Procula?", "favianis_ask_about_procula_1", []],
   [anyone, "favianis_ask_about_procula_1", [],

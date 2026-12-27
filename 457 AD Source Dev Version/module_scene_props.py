@@ -5537,6 +5537,7 @@ scene_props = [
     (store_add, ":troop_slot", slot_center_walker_0_troop, ":rand"),
     (party_get_slot, ":troop", "$current_town", ":troop_slot"),
     (neg|troop_is_guarantee_horse, ":troop"), #avoid mounted walkers
+    (this_or_next|is_between, ":troop", local_walkers_begin, local_walkers_end),
     (is_between, ":troop", town_walkers_begin, town_walkers_end),#just in case
 
     (spawn_agent, ":troop"),
@@ -5594,6 +5595,7 @@ scene_props = [
     (store_add, ":troop_slot", slot_center_walker_0_troop, ":rand"),
     (party_get_slot, ":troop", "$current_town", ":troop_slot"),
     (neg|troop_is_guarantee_horse, ":troop"), #avoid mounted walkers
+    (this_or_next|is_between, ":troop", local_walkers_begin, local_walkers_end),
     (is_between, ":troop", town_walkers_begin, town_walkers_end),#just in case
 
     (spawn_agent, ":troop"),
@@ -5628,6 +5630,7 @@ scene_props = [
     (store_add, ":troop_slot", slot_center_walker_0_troop, ":rand"),
     (party_get_slot, ":troop", "$current_town", ":troop_slot"),
     (neg|troop_is_guarantee_horse, ":troop"), #avoid mounted walkers
+    (this_or_next|is_between, ":troop", local_walkers_begin, local_walkers_end),
     (is_between, ":troop", town_walkers_begin, town_walkers_end),#just in case
 
     (spawn_agent, ":troop"),
@@ -5885,5 +5888,6 @@ scene_props = [
     ]),
   ]),
 ("central_asia_fortress_wall_a",0,"central_asia_fortress_wall_a","bo_central_asia_fortress_wall_a",[]),
-("armenian_glkhatun_a",0,"armenian_glkhatun_a","bo_armenian_glkhatun_a",[]),
+("armenian_glkhatun_a",0,"glkhatun","bo_glkhatun_a",[]),
+("armenian_glkhatun_b",0,"glkhatun_b_1","bo_glkhatun_b_1",[]),
 ]

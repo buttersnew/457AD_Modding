@@ -2006,3 +2006,4 @@ spr_alano_tent_02 = 2004
 spr_door_a_dest = 2005
 spr_central_asia_fortress_wall_a = 2006
 spr_armenian_glkhatun_a = 2007
+spr_armenian_glkhatun_b = 2008

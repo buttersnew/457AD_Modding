@@ -30,7 +30,6 @@ event = ti_on_presentation_event_state_change
 hover = ti_on_presentation_mouse_enter_leave
 click = ti_on_presentation_mouse_press
 
-from civilian_profiles import civilian_profiles
 _civilian_tree_roots = [(try_begin,)]
 for _culture, _label, _man, _woman, _base, _dress, _face, _wardrobe in civilian_profiles:
   _civilian_tree_roots.extend([

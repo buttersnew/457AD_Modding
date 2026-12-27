@@ -8723,7 +8723,8 @@ TOTAL:  {reg5}"),
             (display_message, "@{s4} lost between 40 and 50% of its food reserves.", 0xFF0000),
           (try_end),
           (call_script, "script_change_center_prosperity", "$g_encountered_party", -5),
-          (party_add_members, "p_main_party", "trp_watchman", 1),
+          (call_script, "script_457_center_watchman", "$g_encountered_party"),
+          (party_add_members, "p_main_party", reg0, 1),
           (assign, "$g_traicion_interna", 4), #success
           (jump_to_menu,"mnu_siege_plan"),
       ]),
@@ -13447,6 +13448,7 @@ TOTAL:  {reg5}"),
           #add a party template to represent hiding villagers so we don't go empty-handed
           (party_add_template, "$current_town", "pt_village_defenders"),
           (call_script, "script_457_localize_villagers", "$current_town", "$current_town"),
+          (call_script, "script_457_localize_watchmen", "$current_town", "$current_town"),
           #add some smoke right away
           # (party_add_particle_system, "$current_town", "psys_map_village_fire"),
 
@@ -25258,7 +25260,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
           (call_script, "script_457_center_civilian", "$current_town"),
           (party_add_members, "$current_town", reg0, ":random"),
           (store_random_in_range, ":random",0, ":player_level"),
-          (party_add_members, "$current_town", "trp_watchman", ":random"),
+          (call_script, "script_457_center_watchman", "$current_town"),
+          (party_add_members, "$current_town", reg0, ":random"),
         (try_end),
       ]),
 
@@ -32249,7 +32252,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     [
       ("choice_09_1i",[],"He is welcome to our ranks.",
         [
-          (party_add_members, "p_main_party", "trp_watchman", 1),
+          (call_script, "script_457_center_watchman", "$g_encountered_party"),
+          (party_add_members, "p_main_party", reg0, 1),
           (call_script, "script_change_player_party_morale", -5),
           (change_screen_return),
         ]

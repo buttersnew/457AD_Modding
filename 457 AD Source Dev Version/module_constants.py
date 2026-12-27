@@ -4027,3 +4027,72 @@ if (len(rumour_entries) > rumour_capacity or
 slot_center_457_report_owner = 840
 slot_center_457_outbreak_id = 841
 slot_center_457_disaster_id = 842
+
+
+# Shared culture-specific civilian roster and upgrade mappings.
+# Ordered by culture ID. Append new records to preserve existing troop IDs.
+# Culture, label, man, woman, male combat base, clothing, face, female wardrobe.
+civilian_profiles = [
+    ('fac_culture_1', 'Gothic', 'gothic_civilian', 'gothic_peasant_woman', 'gothic_civilian', 'tunics_gothic_1', 'germanic', 'village_walker_2'),
+    ('fac_culture_2', 'Eastern Germanic', 'germanic_civilian', 'eastern_germanic_peasant_woman', 'germanic_civilian', 'tunics_eastern_germanic_1', 'germanic', 'village_walker_2'),
+    ('fac_culture_3', 'Romano-Briton', 'romano_briton_civilian', 'romano_briton_peasant_woman', 'roman_civilian', 'tunics_briton_1', 'briton', 'imperial_town_walker_2'),
+    ('fac_culture_4', 'North Sea Germanic', 'north_sea_germanic_civilian', 'north_sea_germanic_peasant_woman', 'germanic_civilian', 'tunics_northern_germanic_1', 'germanic', 'village_walker_2'),
+    ('fac_culture_5', 'Pictish', 'pictish_civilian', 'pictish_peasant_woman', 'pictish_civilian', 'tunics_pictish_1', 'celtic', 'pict_town_walker_2'),
+    ('fac_culture_6', 'Persian', 'persian_peasant', 'persian_peasant_woman', 'persian_peasant', 'tunics_persian_peasants', 'persian', 'sarranid_townswoman'),
+    ('fac_culture_empire', 'Roman', 'roman_civilian', 'roman_peasant_woman', 'roman_civilian', 'tunics_roman_peasant', 'roman', 'imperial_town_walker_2'),
+    ('fac_culture_7', 'Western Germanic', 'western_germanic_civilian', 'western_germanic_peasant_woman', 'germanic_civilian', 'tunics_western_germanic_1', 'germanic', 'village_walker_2'),
+    ('fac_culture_8', 'Caucasian', 'caucasian_civilian', 'caucasian_peasant_woman', 'caucasian_civilian', 'tunics_caucasian', 'caucaus', 'caucasian_townswoman'),
+    ('fac_culture_11', 'Romano-Mauri', 'romano_mauri_civilian', 'romano_mauri_peasant_woman', 'roman_civilian', 'tunics_mauri_1', 'mauri', 'mauri_town_walker_2'),
+    ('fac_culture_12', 'Hunnic', 'hunnic_civilian', 'hunnic_peasant_woman', 'hunnic_civilian', 'tunics_hun', 'hunnic', 'khergit_townswoman'),
+    ('fac_culture_15', 'Nubian', 'nubian_civilian', 'nubian_peasant_woman', 'nubian_civilian', 'tunics_nubians', 'nubian', 'nubian_townswoman'),
+    ('fac_culture_16', 'Caucasian Alan', 'alan_civilian', 'caucasian_alan_peasant_woman', 'alan_civilian', 'tunics_alans_1', 'sarmatian', 'khergit_townswoman'),
+    ('fac_culture_17', 'Armenian', 'armenian_civilian', 'armenian_peasant_woman', 'caucasian_civilian', 'tunics_caucasian', 'caucaus', 'caucasian_townswoman'),
+    ('fac_culture_18', 'Jewish', 'jewish_civilian', 'jewish_peasant_woman', 'farmer', 'tunics_roman_civilian', 'roman', 'sarranid_townswoman'),
+    ('fac_culture_19', 'Irish', 'irish_civilian', 'irish_peasant_woman', 'pictish_civilian', 'tunics_pictish_1', 'celtic', 'pict_town_walker_2'),
+    ('fac_culture_20', 'Slavic', 'slavic_civilian', 'slavic_peasant_woman', 'farmer', 'tunics_slavic_1', 'man', 'village_walker_2'),
+    ('fac_culture_21', 'Finnic', 'finnic_civilian', 'finnic_peasant_woman', 'farmer', 'tunics_common_1', 'man', 'village_walker_2'),
+    ('fac_culture_coptic', 'Coptic', 'coptic_civilian', 'coptic_peasant_woman', 'roman_civilian', 'tunics_coptic_1', 'coptic', 'imperial_town_walker_2'),
+    ('fac_culture_arabic', 'Arabic', 'arabic_civilian', 'arabic_peasant_woman', 'farmer', 'tunics_arab', 'arab', 'sarranid_townswoman'),
+    ('fac_culture_minor_1', 'Hispano-Roman', 'hispano_roman_civilian', 'hispano_roman_peasant_woman', 'roman_civilian', 'tunics_roman_peasant', 'roman', 'imperial_town_walker_2'),
+    ('fac_culture_minor_4', 'Frisian', 'frisian_civilian', 'frisian_peasant_woman', 'germanic_civilian', 'tunics_northern_germanic_2', 'germanic', 'village_walker_2'),
+    ('fac_culture_minor_5', 'Baltic', 'baltic_civilian', 'baltic_peasant_woman', 'farmer', 'tunics_slavic_1', 'man', 'village_walker_2'),
+    ('fac_culture_minor_6', 'Morden', 'morden_civilian', 'morden_peasant_woman', 'farmer', 'tunics_common_1', 'man', 'village_walker_2'),
+    ('fac_culture_minor_7', 'Scandzae', 'scandzae_civilian', 'scandzae_peasant_woman', 'germanic_civilian', 'tunics_northern_germanic_1', 'germanic', 'village_walker_2'),
+    ('fac_culture_minor_8', 'Tetraxitae Gothic', 'tetraxitae_gothic_civilian', 'tetraxitae_gothic_peasant_woman', 'gothic_civilian', 'tunics_crimean_goth_1', 'germanic', 'village_walker_2'),
+    ('fac_culture_minor_9', 'Western Alan', 'western_alan_civilian', 'western_alan_peasant_woman', 'alan_civilian', 'tunics_alans_1', 'sarmatian', 'khergit_townswoman'),
+    ('fac_culture_minor_10', 'Iazyg', 'iazyg_civilian', 'iazyg_peasant_woman', 'alan_civilian', 'tunics_alans_1', 'sarmatian', 'khergit_townswoman'),
+]
+
+# Party promotions follow local rosters, independently of borrowed clothing
+# or stats. Hunnic tribesmen already match the level of their skirmishers.
+# The Iazyg Vagabond (steppe_bandit) is the Iazyges' first-tier recruit.
+civilian_upgrades = {
+    "fac_culture_1": "gothic_skirmisher",
+    "fac_culture_2": "eastern_germanic_skirmisher",
+    "fac_culture_3": "briton_skirmisher",
+    "fac_culture_4": "northern_germanic_skirmisher",
+    "fac_culture_5": "pictish_skirmisher",
+    "fac_culture_6": "sassanid_levy",
+    "fac_culture_empire": "exculator",
+    "fac_culture_7": "western_germanic_skirmisher",
+    "fac_culture_8": "caucasian_skirmisher",
+    "fac_culture_11": "ferentarius_indiginae_africani",
+    "fac_culture_12": "hunnic_horse_archer",
+    "fac_culture_15": "nubian_bowman",
+    "fac_culture_16": "caucasian_alan_skirmisher",
+    "fac_culture_17": "armenian_slinger",
+    "fac_culture_18": "jewish_levy",
+    "fac_culture_19": "irish_skirmisher",
+    "fac_culture_20": "slav_skirmisher",
+    "fac_culture_21": "phinnoi_hunter",
+    "fac_culture_coptic": "coptic_youth",
+    "fac_culture_arabic": "arab_skirmisher",
+    "fac_culture_minor_1": "hibero_roman_rusticus",
+    "fac_culture_minor_4": "frisian_freeman",
+    "fac_culture_minor_5": "aestii_skirmisher",
+    "fac_culture_minor_6": "mordvin_skirmisher",
+    "fac_culture_minor_7": "scandinavian_freeman",
+    "fac_culture_minor_8": "crimean_gothic_skirmisher",
+    "fac_culture_minor_9": "pedes_alani",
+    "fac_culture_minor_10": "steppe_bandit",
+}

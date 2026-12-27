@@ -34663,24 +34663,8 @@ scripts = [
         (call_script, "script_cf_village_normal_cond", ":village_no"),
         #(party_add_template, ":village_no", "pt_village_defenders"),
 
-        # Retain the original guard exceptions independently of civilian dress.
-        (assign, ":watchman", "trp_watchman"),
-        (try_begin),
-          (party_get_slot, ":center_culture", ":village_no", slot_center_culture),
-          (this_or_next|eq, ":center_culture", "fac_culture_1"),
-          (this_or_next|eq, ":center_culture", "fac_culture_2"),
-          (this_or_next|eq, ":center_culture", "fac_culture_4"),
-          (this_or_next|eq, ":center_culture", "fac_culture_5"),
-          (this_or_next|eq, ":center_culture", "fac_culture_7"),
-          (this_or_next|eq, ":center_culture", "fac_culture_8"),
-          (this_or_next|eq, ":center_culture", "fac_culture_12"),
-          (this_or_next|eq, ":center_culture", "fac_culture_15"),
-          (eq, ":center_culture", "fac_culture_16"),
-          (store_faction_of_party, ":party_faction", ":village_no"),
-          (faction_get_slot, ":guard", ":party_faction", slot_faction_tier_1_troop),
-          (gt, ":guard", 0),
-          (assign, ":watchman", ":guard"),
-        (try_end),
+        (call_script, "script_457_center_watchman", ":village_no"),
+        (assign, ":watchman", reg0),
 
         (call_script, "script_457_center_civilian", ":village_no"),
         (assign, ":troop_to_use", reg0),
@@ -48448,6 +48432,7 @@ scripts = [
 	    (spawn_around_party, ":village_no", "pt_village_farmers"),
 	    (assign, ":new_party", reg0),
           (call_script, "script_457_localize_villagers", ":new_party", ":village_no"),
+          (call_script, "script_457_localize_watchmen", ":new_party", ":village_no"),
           (str_store_party_name, s10, ":new_party"),
           (str_store_party_name, s11, ":village_no"), #madsci give some info about where they are from
           (party_set_name, ":new_party", "@{s10} from {s11}"),
@@ -122290,7 +122275,6 @@ scripts.extend([
 ])
 
 # Generate lookup and scene slots from the same profiles as module_troops.
-from civilian_profiles import civilian_profiles
 _civ_lookup = [(try_begin,)]
 _civ_init = []
 for _profile in civilian_profiles:
@@ -122312,6 +122296,40 @@ _civ_lookup.extend([(assign, reg0, "trp_farmer"), (assign, reg1, "trp_peasant_wo
 
 # Return man in reg0 and woman in reg1. Faith stays with the party.
 scripts.extend([
+  # Resolve a locally appropriate low-tier infantry/guard, not a universal Roman troop.
+  # reg0: troop id. Culture is preferred over current owner for conquered centers.
+  ("457_center_watchman", [
+    (store_script_param_1, ":center"),
+    (assign, reg0, "trp_watchman"),
+    (party_get_slot, ":culture", ":center", slot_center_culture),
+    (try_begin),
+      (neg|is_between, ":culture", major_cultures_begin, minor_cultures_end),
+      (store_faction_of_party, ":owner", ":center"),
+      (faction_get_slot, ":culture", ":owner", slot_faction_culture),
+    (try_end),
+    (try_begin),
+      (is_between, ":culture", major_cultures_begin, minor_cultures_end),
+      (faction_get_slot, ":candidate", ":culture", slot_faction_tier_2_troop),
+      (gt, ":candidate", 0),
+      (assign, reg0, ":candidate"),
+    (try_end),
+  ]),
+
+  # Template parties are static; replace their watchman stack after spawning.
+  ("457_localize_watchmen", [
+    (store_script_param_1, ":party"),
+    (store_script_param_2, ":home"),
+    (call_script, "script_457_center_watchman", ":home"),
+    (assign, ":local", reg0),
+    (try_begin),
+      (neq, ":local", "trp_watchman"),
+      (party_count_companions_of_type, ":count", ":party", "trp_watchman"),
+      (gt, ":count", 0),
+      (party_remove_members, ":party", "trp_watchman", ":count"),
+      (party_add_members, ":party", ":local", ":count"),
+    (try_end),
+  ]),
+
   ("457_center_civilian", [
     (store_script_param_1, ":center"),
     (party_get_slot, ":culture", ":center", slot_center_culture),

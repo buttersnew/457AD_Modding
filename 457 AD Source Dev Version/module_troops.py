@@ -5918,6 +5918,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   ["mamre_pilgrim","Pilgrim of Mamre","Pilgrims of Mamre",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_jews,[itm_wrapping_boots,itm_nomad_boots,itm_sarranid_cloth_robe,itm_sarranid_cloth_robe_b,itm_woolen_cap_c],def_attrib|level(4),wp(60),knows_common,arab_face_1,arab_face_2],
   ["mamre_pilgrim_woman","Pilgrim of Mamre","Pilgrims of Mamre",tf_female|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_jews,[itm_sarranid_common_dress,itm_sarranid_common_dress_b,itm_wrapping_boots,itm_sarranid_felt_head_cloth],def_attrib|level(4),wp(60),knows_common,mamre_woman_face_1,mamre_woman_face_2],
 
+#do not place new troops after this
   ##diplomacy end
   ["no_troop","_","the place",tf_hero,0,0,fac_commoners,[],0,0,0,0,0],
   # Keep these regular troops outside the fake NPC range and preserve existing IDs.
@@ -5925,7 +5926,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
 
 # Keep soldier, hero and fake NPC ranges intact. Build before upgrades mutate records.
-from civilian_profiles import civilian_profiles, civilian_upgrades
+from module_constants import civilian_profiles, civilian_upgrades
 _civ_base = dict((t[0], t) for t in troops)
 tunics_hun = [itm_kaftan_hunnic_red, itm_kaftan_hunnic_blue, itm_kaftan_hunnic_green, itm_kaftan_hunnic_white]
 tunics_arab = [itm_sarranid_cloth_robe, itm_sarranid_cloth_robe_b]

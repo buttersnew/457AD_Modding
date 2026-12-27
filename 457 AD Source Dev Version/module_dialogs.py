@@ -2978,7 +2978,7 @@ If you would like to practice your horsemanship, you can take my horse here. The
 [anyone,"start",
 [
 (eq, "$talk_context", tc_prison_break),
-(troop_slot_eq, "$g_talk_troop", slot_troop_prisoner_of_party, "$g_encountered_party"),
+(troop_slot_eq, "$g_talk_troop", slot_troop_457_break_center, "$current_town"),
 (troop_slot_ge, "$g_talk_troop", slot_troop_mission_participation, mp_stay_out),
 ],
 "Is there a change of plans?", "lord_prison_break_confirm_3",[]],
@@ -2993,7 +2993,7 @@ If you would like to practice your horsemanship, you can take my horse here. The
  (troop_get_slot, reg2, "$g_talk_troop", slot_troop_prisoner_of_party),
  (display_message, "@{!}g_talk_troop = {reg0} , g_encountered_party = {reg1} , slot value = {reg2}"),
 (try_end),
-(troop_slot_eq, "$g_talk_troop", slot_troop_prisoner_of_party, "$g_encountered_party"),
+(troop_slot_eq, "$g_talk_troop", slot_troop_457_break_center, "$current_town"),
 ],
 "What's going on?", "lord_prison_break",[]],
 
@@ -19317,7 +19317,7 @@ Here, take this purse of {reg3} siliquae, as I promised. I hope we can travel to
 (str_clear, s14),
 (assign, ":end", heroes_end), #SB : loop breaking
 (try_for_range, ":other_prisoner", active_npcs_begin, ":end"),
-  (troop_slot_eq, ":other_prisoner", slot_troop_prisoner_of_party, "$g_encountered_party"),
+  (troop_slot_eq, ":other_prisoner", slot_troop_457_break_center, "$current_town"),
   (neq, ":other_prisoner", "$g_talk_troop"),
 
   (assign, ":granted_parole", 0),
@@ -40071,6 +40071,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    (assign, ":end_cond", heroes_end),
    (try_for_range, ":prisoner", active_npcs_begin, ":end_cond"),
      (troop_set_slot, ":prisoner", slot_troop_mission_participation, 0), #new
+     (troop_set_slot, ":prisoner", slot_troop_457_break_center, -1),
+     (troop_set_slot, ":prisoner", slot_troop_will_join_prison_break, 0),
    (try_end),
   ]],
 

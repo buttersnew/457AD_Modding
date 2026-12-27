@@ -1261,6 +1261,7 @@ mp_prison_break_fight                   = 2
 mp_prison_break_stand_back              = 3
 mp_prison_break_escaped                 = 4
 mp_prison_break_caught                  = 5
+mp_prison_break_pending                 = 6  # Released, awaiting conversation
 
 #Below are some constants to expand the political system a bit. The idea is to make quarrels less random, but instead make them serve a rational purpose -- as a disincentive to lords to seek
 
@@ -1321,6 +1322,7 @@ slot_troop_will_join_prison_break      = 161
 troop_slots_reserved_for_relations_start        = 165 # legacy unused marker
 
 slot_troop_embedded_party = 1400
+slot_troop_457_break_center = 1401  # Dungeon visitor in the current breakout
 slot_faction_description = 1449
 slot_faction_days_survived = 1450
 slot_troop_relations_begin = 1451
@@ -3133,6 +3135,7 @@ slot_party_skirmish_d8 = 368 # dedicated battle order; reset on mission start
 
 key_for_skirmish   = key_f8
 
+slot_team_457_forced_charge   = 338 # After all nine volley slots
 slot_team_d0_order_volley     = 329 # 9 division slots; after formation block 320..328
 
 key_for_volley   = key_f9

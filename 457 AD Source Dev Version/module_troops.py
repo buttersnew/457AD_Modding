@@ -2404,19 +2404,19 @@ troops = [
   #armed with a club, chipped axe, sword - roman cultures
   ["roman_civilian","Civis Armatura","Civites Armaturae",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
    [itm_straw_hat,itm_simple_shield_1,itm_simple_shield_2,(itm_club,imod_heavy),(itm_sword_khergit_3,imod_chipped),(itm_securis,imod_chipped)]+pannonian_hats+shoes_roman+tunics_roman_peasant+tunics_roman_civilian+hoods_roman_1+hoods_roman_2+hoods_roman_3,
-   def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,roman_face_1, roman_face_2],
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,roman_face_1, roman_face_2],
   #armed with a spear, old axe - germanic cultures
   ["germanic_civilian","Germanic Peasant (Gawjamann)","Germanic Peasants (Gawjamanni)",tf_guarantee_basic,0,0,fac_commoners,
    [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_5,itm_woolen_cap_4,itm_woolen_cap_b,itm_woolen_cap_6,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,itm_spear,(itm_hand_axe,imod_chipped),]+shoes_generic+tunics_common_1+hats_german,
-   def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,germanic_face_1, germanic_face_2],
   #armed with wooden javelins, clubs - gothic cultures
   ["gothic_civilian","Gothic Peasant (Thaurpja)","Gothic Peasants (Thaurpjans)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
    [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_5,itm_woolen_cap_4,itm_woolen_cap_b,itm_woolen_cap_6,itm_woolen_cap_1,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,(itm_club,imod_heavy),itm_wooden_javelin,itm_wooden_javelin]+shoes_generic+tunics_gothic_1+tunics_gothic_2,
-   def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,germanic_face_1, germanic_face_2],
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,germanic_face_1, germanic_face_2],
   #armed with simple bow, arrows, spear - alans
   ["alan_civilian","Alan Peasant","Alan Peasants",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_commoners,
    [itm_simple_shoes,itm_wrapping_boots,itm_hunter_boots,itm_nomad_boots,itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_spear,itm_hunting_bow,itm_roman_arrows_1,itm_roman_arrows_1]+tunics_alans_1,
-   def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,sarmatian_face_1, sarmatian_face_2],
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,sarmatian_face_1, sarmatian_face_2],
   #armed with a bow, arrows, seax - huns
   ["hunnic_civilian","Hunnic Tribesman","Hun Tribesmen",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_commoners,
    [itm_nomad_boots,itm_simple_shoes,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_green,itm_kaftan_hunnic_white,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_khergit_bow,itm_roman_arrows_1,itm_roman_arrows_1,itm_long_seax_2]+hats_huns,
@@ -2424,19 +2424,21 @@ troops = [
   #armed with an axe, shield - picts
   ["pictish_civilian","Pictish Peasant","Pictish Peasants",tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
    [itm_simple_shoes,itm_woolen_hose,itm_wrapping_boots,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,(itm_pict_axe_b,imod_chipped)]+tunics_pictish_1,
-   def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,celtic_face_1, celtic_face_2],
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,celtic_face_1, celtic_face_2],
   #armed with an axe, shield - caucasians
   ["caucasian_civilian","Caucasian Peasant","Caucasian Peasants",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_shield,0,0,fac_commoners,
    [itm_wrapping_boots,itm_simple_shoes,itm_nomad_boots,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_woolen_cap_1,itm_woolen_cap,itm_woolen_cap_2,itm_simple_shield_1,itm_simple_shield_2,(itm_bearded_axe_1,imod_chipped)]+tunics_caucasian,
-   def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,caucaus_face_1, caucaus_face_2],
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,caucaus_face_1, caucaus_face_2],
   #armed with a spear, shield - nubians
   ["nubian_civilian","Nubian Villager","Nubian Villagers",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_commoners,
    [itm_simple_shield_1,itm_simple_shield_2,itm_nubian_shield_1,itm_bamboo_spear]+tunics_nubians,
-   def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,nubian_face_1, nubian_face_2],
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,nubian_face_1, nubian_face_2],
   #armed with pitchforks
   ["persian_peasant","Persian Peasant","Persian Peasants",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm,0,0,fac_commoners,
    [itm_pitch_fork_1,itm_pitch_fork_2,itm_pitch_fork,itm_sickle,itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3]+tunics_persian_peasants+tunics_persian,
-   def_attrib_lvl_13|level(13),wp(100),knows_lvl_13,persian_face_1, persian_face_2],
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,persian_face_1, persian_face_2],
+
+#madsci persian peasant is the last villager troop in this range, put new villagers before it
 
 #MINOR CULTURES
 

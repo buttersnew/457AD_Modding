@@ -4887,6 +4887,9 @@ order_skirmish_triggers = [
 AI_triggers = [
   # Trigger file: AI_before_mission_start
   (ti_before_mission_start, 0, 0, [], [
+      (try_for_range, ":team", 0, 4),
+        (team_set_slot, ":team", slot_team_457_forced_charge, 0),
+      (try_end),
       (assign, "$ranged_clock", 0),
       (assign, "$clock_reset", 0),
       (assign, "$teams_last_fighting", 0),
@@ -9119,21 +9122,17 @@ convert_horse_props_to_living_horses,
 		(get_player_agent_no, ":player_agent"),
 		(agent_get_position, pos4, ":player_agent"),
 
-		(try_for_range, ":prisoner", active_npcs_begin, heroes_end),
-		  (troop_slot_ge, ":prisoner", slot_troop_mission_participation, mp_prison_break_fight),
-
-		  (str_store_troop_name, s4, ":prisoner"),
-		  (display_message, "str_s4_joins_prison_break"),
-
-		  (store_current_scene, ":cur_scene"), #this might be a better option?
-		  (modify_visitors_at_site, ":cur_scene"),
-
-          #<entry_no>,<troop_id>,<number_of_troops>, <team_no>, <group_no>),
-          #team no and group no are used in multiplayer mode only. default team in entry is used in single player mode
-          (store_current_scene, ":cur_scene"),
-          (modify_visitors_at_site, ":cur_scene"),
-          (add_visitors_to_current_scene, 24, ":prisoner", 1, 0, 0),
+        # Use the same dungeon roster for town and castle escapes.
+        (store_current_scene, ":cur_scene"),
+        (modify_visitors_at_site, ":cur_scene"),
+        (try_for_range, ":prisoner", active_npcs_begin, heroes_end),
+          (troop_slot_eq, ":prisoner", slot_troop_457_break_center, "$current_town"),
+          (this_or_next|troop_slot_eq, ":prisoner", slot_troop_mission_participation, mp_prison_break_fight),
+          (troop_slot_eq, ":prisoner", slot_troop_mission_participation, mp_prison_break_stand_back),
+          (str_store_troop_name, s4, ":prisoner"),
+          (display_message, "str_s4_joins_prison_break"),
           (troop_set_slot, ":prisoner", slot_troop_will_join_prison_break, 1),
+          (add_visitors_to_current_scene, 24, ":prisoner", 1, 0, 0),
         (try_end),
 	  ]),
 
@@ -10330,7 +10329,8 @@ convert_horse_props_to_living_horses,
 (get_player_agent_no, ":player_agent"),
 (agent_get_team, ":player_team", ":player_agent"),
 	(try_for_range, ":team", 0, 4),
-	(neq, ":team", ":player_team"),
+	(teams_are_enemies, ":team", ":player_team"),
+        (team_set_slot, ":team", slot_team_457_forced_charge, 1),
       	(call_script, "script_formation_end", ":team", grc_infantry),  #formations
       	(call_script, "script_formation_end", ":team", grc_archers), #formations
       	(call_script, "script_formation_end", ":team", grc_cavalry), #formations
@@ -11457,26 +11457,16 @@ convert_horse_props_to_living_horses,
         (get_player_agent_no, ":player_agent"),
         (agent_get_position, pos4, ":player_agent"),
 
-        # (try_for_range, ":prisoner", active_npcs_begin, kingdom_ladies_end),
-          # (troop_slot_ge, ":prisoner", slot_troop_mission_participation, 1),
-
-      #SB : redo loop
-        (party_get_num_prisoner_stacks, ":cap", "$current_town"),
-        (try_for_range, ":stack", 0, ":cap"),
-          (party_prisoner_stack_get_troop_id, ":prisoner", "$current_town", ":stack"),
-          (troop_is_hero, ":prisoner"),
-          (troop_slot_ge, ":prisoner", slot_troop_mission_participation, mp_prison_break_fight),
+        # Use the same dungeon roster for town and castle escapes.
+        (store_current_scene, ":cur_scene"),
+        (modify_visitors_at_site, ":cur_scene"),
+        (try_for_range, ":prisoner", active_npcs_begin, heroes_end),
+          (troop_slot_eq, ":prisoner", slot_troop_457_break_center, "$current_town"),
+          (this_or_next|troop_slot_eq, ":prisoner", slot_troop_mission_participation, mp_prison_break_fight),
+          (troop_slot_eq, ":prisoner", slot_troop_mission_participation, mp_prison_break_stand_back),
           (str_store_troop_name, s4, ":prisoner"),
           (display_message, "str_s4_joins_prison_break"),
-
-          (store_current_scene, ":cur_scene"), #this might be a better option?
-          (modify_visitors_at_site, ":cur_scene"),
-          #<entry_no>,<troop_id>,<number_of_troops>, <team_no>, <group_no>),
-          #team no and group no are used in multiplayer mode only. default team in entry is used in single player mode
-          (store_current_scene, ":cur_scene"),
-          (modify_visitors_at_site, ":cur_scene"),
-          # (assign, ":nearest_entry_no", 24),
-          (troop_set_slot, ":prisoner", slot_troop_will_join_prison_break, 1), #SB : moved up one
+          (troop_set_slot, ":prisoner", slot_troop_will_join_prison_break, 1),
           (add_visitors_to_current_scene, 24, ":prisoner", 1, 0, 0),
         (try_end),
 	  ]),

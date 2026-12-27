@@ -27273,6 +27273,13 @@ scripts = [
 	            (store_random_in_range, ":quest_target_amount", 5, 8),
                 #SB : add condition to have at least this many farmers remaining to show up
                 (party_count_members_of_type, ":num_villagers", ":giver_center_no", "trp_farmer"), #disallow peasant woman
+			(assign, ":end", "trp_persian_peasant"),
+			(val_add, ":end", 1),
+				(try_for_range, ":other_troops", "trp_roman_civilian", ":end"),
+             			(party_count_members_of_type, ":other_num_villagers", ":giver_center_no", ":other_troops"),
+				(gt, ":other_num_villagers", 0),
+				(val_add, ":num_villagers", ":other_num_villagers"),
+				(try_end),
                 (gt, ":num_villagers", ":quest_target_amount"), #+1 for village elder
 	            (assign, ":quest_target_center", ":giver_center_no"),
 	            (assign, ":quest_expiration_days", 20),
@@ -30462,6 +30469,11 @@ scripts = [
       (try_for_range, ":i_stack", 0, ":num_stacks"),
         (party_prisoner_stack_get_troop_id, ":stack_troop",":center_no",":i_stack"),
         (troop_is_hero, ":stack_troop"),
+        # Recursion visits the actual holder, which may be a visiting army.
+        (try_begin),
+          (eq, "$talk_context", tc_prison_break),
+          (troop_set_slot, ":stack_troop", slot_troop_prisoner_of_party, ":center_no"),
+        (try_end),
         (party_add_members, ":party_no_to_collect_heroes", ":stack_troop", 1),
       (try_end),
       (party_get_num_attached_parties, ":num_attached_parties", ":center_no"),
@@ -34849,15 +34861,58 @@ scripts = [
         (lt, ":party_size", ":ideal_size"),
         #SB : add restriction of not reinforcing while looted or infested
         (call_script, "script_cf_village_normal_cond", ":village_no"),
-        (party_add_template, ":village_no", "pt_village_defenders"),
+        #(party_add_template, ":village_no", "pt_village_defenders"),
+
+	(party_get_slot, ":center_culture", ":village_no", slot_center_culture),
+	(store_faction_of_party, ":party_faction", ":village_no"),
+	(faction_get_slot, ":watchman", ":party_faction", slot_faction_tier_1_troop),
+	(try_begin),
+	(le, ":watchman", 0),
+	(assign, ":watchman", "trp_watchman"),
+	(try_end),
+
+(try_begin),
+(eq, ":center_culture", "fac_culture_15"),
+(assign, ":troop_to_use", "trp_nubian_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_12"),
+(assign, ":troop_to_use", "trp_hunnic_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_5"),
+(assign, ":troop_to_use", "trp_pictish_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_16"),
+(assign, ":troop_to_use", "trp_alan_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_8"),
+(assign, ":troop_to_use", "trp_caucasian_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_1"),
+(assign, ":troop_to_use", "trp_gothic_civilian"),
+(else_try),
+(this_or_next|eq, ":center_culture", "fac_culture_2"),
+(this_or_next|eq, ":center_culture", "fac_culture_4"),
+(eq, ":center_culture", "fac_culture_7"),
+(assign, ":troop_to_use", "trp_germanic_civilian"),
+(else_try),
+(assign, ":troop_to_use", "trp_farmer"),
+(assign, ":watchman", "trp_watchman"),
+(try_end),
+
+(store_random_in_range, ":rnd", 10, 20),
+(party_add_members, ":village_no", ":troop_to_use", ":rnd"),
+(store_random_in_range, ":rnd", 1, 5),
+(party_add_members, ":village_no", ":watchman", ":rnd"),
+(store_random_in_range, ":rnd", 0, 4),
+(party_add_members, ":village_no", "trp_peasant_woman", ":rnd"),
 
         (try_begin), #SB : upgrade into watchmen, each template had at least 10 farmers
           (party_slot_ge, ":village_no", slot_center_has_watch_tower, 1),
-          (party_count_companions_of_type, ":count", ":village_no", "trp_watchman"),
+          (party_count_companions_of_type, ":count", ":village_no", ":troop_to_use"),
           (lt, ":count", 10),
           (store_random_in_range, ":random_no", 2, 5),
-          (party_add_members, ":village_no", "trp_watchman", ":random_no"),
-          (party_remove_members, ":village_no", "trp_farmer", ":random_no"),
+          (party_add_members, ":village_no", ":watchman", ":random_no"),
+          (party_remove_members, ":village_no", ":troop_to_use", ":random_no"),
         (try_end),
         (try_begin), #SB : add messenger
           (party_slot_ge, ":village_no", slot_center_has_messenger_post, 1),
@@ -35238,6 +35293,15 @@ scripts = [
                 (try_begin), #SB : enslavement mode
                     (eq, ":looter_party", "p_main_party"),
                     (party_slot_eq, ":village_no", slot_town_last_nearby_fire_time, 2), #enslavement mode
+
+			(assign, ":end_cond_troop", "trp_persian_peasant"),
+			(val_add, ":end_cond_troop", 1),
+			(try_for_range, ":troop_to_wound", "trp_roman_civilian", ":end_cond_troop"),
+			(party_count_members_of_type, ":other_num_villagers", ":village_no", ":troop_to_wound"),
+			(gt, ":other_num_villagers", 0),
+                    	(store_random_in_range, ":random_no", 1, 4),
+                    	(party_wound_members, ":village_no", ":troop_to_wound", ":random_no"),
+			(try_end),
 
                     #do some wounding first, in the first iteration all wounded from the initial encounter will be grabbed
                     (store_random_in_range, ":random_no", 1, 4), #0 to 2 up to 3 per iteration
@@ -42425,6 +42489,11 @@ scripts = [
 		(eq, ":prisoner_offered_parole", 0),
 
         (lt, ":cur_pos", 32), # spawn up to entry point 32
+        (try_begin),
+          (eq, "$talk_context", tc_prison_break),
+          (is_between, ":stack_troop", active_npcs_begin, heroes_end),
+          (troop_set_slot, ":stack_troop", slot_troop_457_break_center, ":center_no"),
+        (try_end),
         (set_visitor, ":cur_pos", ":stack_troop"),
         (val_add,":cur_pos", 1),
       (try_end),
@@ -67481,6 +67550,9 @@ scripts = [
 
         (agent_get_troop_id, ":troop_id", ":agent"),
         #SB : better range checks
+	(assign, ":end_cond", "trp_persian_peasant"),
+	(val_add, ":end_cond", 1),
+        (this_or_next|is_between, ":troop_id", "trp_roman_civilian", ":end_cond"),
         (this_or_next|eq, ":troop_id", "trp_farmer"), #farmers are "neutral"
         (neg|is_between, ":troop_id", soldiers_begin, soldiers_end), #but lie within this range
         (troop_slot_eq, ":troop_id", slot_troop_mission_participation, mp_unaware), #neutral prisoners?
@@ -88832,6 +88904,12 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
               (eq, ":is_firing", 0),  #probably because player team has retreated
               (assign, ":move_archers", 1),
             (try_end),
+          (else_try), # Close to weapon range even if there is no infantry to lead.
+            (eq, "$FormAI_AI_no_defense", 1),
+            (teams_are_enemies, ":team_no", "$fplayer_team_no"),
+            (eq, ":is_firing", 0),
+            (gt, ":distance_to_enemy", AI_charge_distance),
+            (assign, ":move_archers", 1),
           (else_try), #jockey phase
             (eq, "$FormAI_AI_no_defense", 0), #player hasn't set disallow defense option?
             (ge, ":decision_index", Hold_Point),  #not starting in a defensive position (see below)
@@ -88910,6 +88988,14 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
               (store_sub, ":distance_to_move", ":distance_to_enemy", ":shot_distance"),
               (store_div, ":hill_search_radius", ":shot_distance", 3),  #limit so as not to run into enemy
               (try_begin),
+                (eq, "$FormAI_AI_no_defense", 1),
+                (teams_are_enemies, ":team_no", "$fplayer_team_no"),
+                (lt, "$battle_phase", BP_Fight),
+                # Never back away or let a hill search undo the approach.
+                (val_max, ":distance_to_move", 0),
+                (assign, ":hill_search_radius", 0),
+              (try_end),
+              (try_begin),
                 (lt, "$battle_phase", BP_Fight),
                 (try_begin),
                   (this_or_next | eq, "$battle_phase", BP_Setup),
@@ -88922,6 +89008,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
             (position_move_y, ":bg_pos", ":distance_to_move", 0),
             (try_begin),
               (lt, "$battle_phase", BP_Fight),
+              (gt, ":hill_search_radius", 0),
               (copy_position, pos1, ":bg_pos"),
               (store_div, reg0, ":hill_search_radius", 100),
               (call_script, "script_find_high_ground_around_pos1_corrected", ":bg_pos", reg0),
@@ -89744,6 +89831,15 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
         (team_get_slot, ":ai_faction", ":ai_team", slot_team_faction),
         (try_begin),
+          # The field mission has already ended formations and ordered a charge.
+          (team_slot_eq, ":ai_team", slot_team_457_forced_charge, 1),
+          (teams_are_enemies, ":ai_team", "$fplayer_team_no"),
+          (team_get_movement_order, reg0, ":ai_team", grc_everyone),
+          (try_begin),
+            (neq, reg0, mordr_charge),
+            (team_give_order, ":ai_team", grc_everyone, mordr_charge),
+          (try_end),
+        (else_try),
           (neq, AI_for_kingdoms_only, 0),
           (neq, ":ai_faction", fac_deserters),  #deserters have military training
           (neq, ":ai_faction", fac_mountain_bandits), #scoti, frank and dena pirates have military training Chief anade

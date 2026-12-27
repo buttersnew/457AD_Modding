@@ -40,6 +40,17 @@ from compiler import *
 # Note: The first Menu is the initial character creation menu.
 ####################################################################################################################
 
+# Keep each menu block independent of registers changed by a conversation.
+find_next_escapee = [
+    (assign, ":rescued", -1),
+    (try_for_range, ":candidate", active_npcs_begin, heroes_end),
+      (eq, ":rescued", -1),
+      (troop_slot_eq, ":candidate", slot_troop_457_break_center, "$current_town"),
+      (troop_slot_eq, ":candidate", slot_troop_mission_participation, mp_prison_break_pending),
+      (assign, ":rescued", ":candidate"),
+    (try_end),
+]
+
 game_menus = [
 ("start_game_0",menu_text_color(0xFF000000)|mnf_disable_all_keys,
   ##diplomacy begin
@@ -11459,7 +11470,15 @@ TOTAL:  {reg5}"),
            ##diplmacy begin
             (eq, ":bandit_troop", "trp_peasant_woman"),
             #SB : preview actual amount of mercs
+
             (party_get_num_companions, reg8, "$current_town"),
+
+		(assign, ":end_cond", "trp_persian_peasant"),
+		(try_for_range, ":troops", "trp_roman_civilian", ":end_cond"),
+            	(party_count_members_of_type, ":amount", "$current_town", ":troops"),
+            	(val_sub, reg8, ":amount"),
+		(try_end),
+
             (party_count_members_of_type, ":amount", "$current_town", "trp_farmer"),
             (val_sub, reg8, ":amount"),
             (party_count_members_of_type, ":amount", "$current_town", "trp_peasant_woman"),
@@ -11747,11 +11766,40 @@ TOTAL:  {reg5}"),
 		(try_end),
 (store_div, "$battle_renown_value", "$qst_eliminate_bandits_infesting_village_num_bandits", 4),
 (val_clamp, "$battle_renown_value", 1, 10),
+
+(party_get_slot, ":center_culture", "$current_town", slot_center_culture),
+(try_begin),
+(eq, ":center_culture", "fac_culture_15"),
+(assign, ":troop_to_use", "trp_nubian_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_12"),
+(assign, ":troop_to_use", "trp_hunnic_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_5"),
+(assign, ":troop_to_use", "trp_pictish_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_16"),
+(assign, ":troop_to_use", "trp_alan_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_8"),
+(assign, ":troop_to_use", "trp_caucasian_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_1"),
+(assign, ":troop_to_use", "trp_gothic_civilian"),
+(else_try),
+(this_or_next|eq, ":center_culture", "fac_culture_2"),
+(this_or_next|eq, ":center_culture", "fac_culture_4"),
+(eq, ":center_culture", "fac_culture_7"),
+(assign, ":troop_to_use", "trp_germanic_civilian"),
+(else_try),
+(assign, ":troop_to_use", "trp_farmer"),
+(try_end),
+
         (party_get_slot, ":scene_to_use", "$current_town", slot_castle_exterior),
         (modify_visitors_at_site,":scene_to_use"),
         (reset_visitors),
         (set_visitors, 0, ":bandit_troop", "$qst_eliminate_bandits_infesting_village_num_bandits"),
-        (set_visitors, 2, "trp_farmer", "$qst_eliminate_bandits_infesting_village_num_villagers"),
+        (set_visitors, 2, ":troop_to_use", "$qst_eliminate_bandits_infesting_village_num_villagers"),
         (set_party_battle_mode),
         (set_battle_advantage, 0),
         (assign, "$g_battle_result", 0),
@@ -17743,6 +17791,13 @@ TOTAL:  {reg5}"),
         # (assign, ":num_villagers", ":max_bandits"),
         #SB : more accurate count
         (party_count_members_of_type, ":num_villagers", "$current_town", "trp_farmer"), #disallow peasant woman
+		(assign, ":end_cond", "trp_persian_peasant"),
+		(try_for_range, ":troops", "trp_roman_civilian", ":end_cond"),
+            	(party_count_members_of_type, ":amount", "$current_town", ":troops"),
+		(gt, ":amount", 0),
+            	(val_add, ":num_villagers", ":amount"),
+		(try_end),
+
         (val_min, ":num_villagers", ":max_bandits"), #dckplmc
         (set_visitors, 2, "trp_trainee_peasant", ":num_villagers"),
         (set_party_battle_mode),
@@ -17812,8 +17867,37 @@ TOTAL:  {reg5}"),
 	(le, ":recruit_troop", 0),
 	(assign, ":recruit_troop", "trp_manhunter"), #madsci failsafe
 	(try_end),
+
+(party_get_slot, ":center_culture", "$current_town", slot_center_culture),
+(try_begin),
+(eq, ":center_culture", "fac_culture_15"),
+(assign, ":troop_to_use", "trp_nubian_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_12"),
+(assign, ":troop_to_use", "trp_hunnic_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_5"),
+(assign, ":troop_to_use", "trp_pictish_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_16"),
+(assign, ":troop_to_use", "trp_alan_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_8"),
+(assign, ":troop_to_use", "trp_caucasian_civilian"),
+(else_try),
+(eq, ":center_culture", "fac_culture_1"),
+(assign, ":troop_to_use", "trp_gothic_civilian"),
+(else_try),
+(this_or_next|eq, ":center_culture", "fac_culture_2"),
+(this_or_next|eq, ":center_culture", "fac_culture_4"),
+(eq, ":center_culture", "fac_culture_7"),
+(assign, ":troop_to_use", "trp_germanic_civilian"),
+(else_try),
+(assign, ":troop_to_use", "trp_farmer"),
+(try_end),
+
      (party_add_members, "$current_town", ":recruit_troop", ":amount_trained"),
-     (party_remove_members, "$current_town", "trp_farmer", ":amount_trained"),
+     (party_remove_members, "$current_town", ":troop_to_use", ":amount_trained"),
 
      (call_script, "script_end_quest", "qst_train_peasants_against_bandits"),
      (call_script, "script_change_player_relation_with_center", "$current_town", 4),
@@ -18674,23 +18758,20 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     (str_clear, s11),
 	(set_background_mesh, "mesh_pic_escape_1"),
     (assign, ":at_least_one_escaper_caught", 0),
-    (assign, ":end_cond", heroes_end),
-    (try_for_range, ":prisoner", active_npcs_begin, ":end_cond"),
+    # Resolve every survivor before starting any conversation. Reopening this
+    # menu must never remove someone a second time (including a recaptured hero).
+    (try_for_range, ":prisoner", active_npcs_begin, heroes_end),
+      (troop_slot_eq, ":prisoner", slot_troop_457_break_center, "$current_town"),
       (try_begin),
         (troop_slot_eq, ":prisoner", slot_troop_mission_participation, mp_prison_break_escaped),
-        (assign, "$talk_context", tc_hero_freed),
-        (assign, reg14, ":prisoner"),
-        (call_script, "script_setup_troop_meeting", ":prisoner", -1),
-        (troop_set_slot, ":prisoner", slot_troop_mission_participation, -1),
-
-        (troop_get_slot, ":prison_center", ":prisoner", slot_troop_prisoner_of_party),
-		(try_begin),
-		(ge, ":prison_center", 0),
-        	(party_remove_prisoners, ":prison_center", ":prisoner", 1),
-		(try_end),
+        (troop_get_slot, ":holder", ":prisoner", slot_troop_prisoner_of_party),
+        (try_begin),
+          (gt, ":holder", 0),
+          (party_is_active, ":holder"),
+          (party_remove_prisoners, ":holder", ":prisoner", 1),
+        (try_end),
         (troop_set_slot, ":prisoner", slot_troop_prisoner_of_party, -1),
-
-        (assign, ":end_cond", -1), #maybe more than 1 should be able to escape?
+        (troop_set_slot, ":prisoner", slot_troop_mission_participation, mp_prison_break_pending),
       (else_try),
         (troop_slot_eq, ":prisoner", slot_troop_mission_participation, mp_prison_break_caught),
         (str_store_troop_name, s12, ":prisoner"),
@@ -18703,12 +18784,28 @@ goods, and books will never be sold. ^^You can change some settings here freely.
         (assign, ":at_least_one_escaper_caught", 1),
       (try_end),
 
-      (troop_set_slot, ":prisoner", slot_troop_mission_participation, 0), #new
     (try_end),
     ],
     [
-      ("continue",[],"Continue...",
+      ("speak_to_escapee", find_next_escapee + [
+          (ge, ":rescued", 0),
+          (str_store_troop_name, s13, ":rescued"),
+        ],"Speak to {s13}.",
+        find_next_escapee + [
+          (ge, ":rescued", 0),
+          (assign, reg14, ":rescued"),
+          (troop_set_slot, ":rescued", slot_troop_mission_participation, mp_unaware),
+          (assign, "$talk_context", tc_hero_freed),
+          (call_script, "script_setup_troop_meeting", ":rescued", -1),
+        ]),
+      ("continue", find_next_escapee + [(eq, ":rescued", -1)],"Continue...",
        [
+           (try_for_range, ":participant", active_npcs_begin, heroes_end),
+             (troop_slot_eq, ":participant", slot_troop_457_break_center, "$current_town"),
+             (troop_set_slot, ":participant", slot_troop_mission_participation, mp_unaware),
+             (troop_set_slot, ":participant", slot_troop_457_break_center, -1),
+             (troop_set_slot, ":participant", slot_troop_will_join_prison_break, 0),
+           (try_end),
            (assign,"$auto_menu",-1),
            (store_encountered_party,"$last_sneak_attempt_town"),
            (store_current_hours,"$last_sneak_attempt_time"),
@@ -35361,7 +35458,7 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (eq,"$cheat_mode",1),
 ],"{!}Cheat: Walk around the test scene.",
        [(set_jump_mission,"mt_ai_training"),
-        (jump_to_scene, "scn_maxi_roman_villa"),
+        (jump_to_scene, "scn_lair_steppe_bandits"),
         (change_screen_mission),
         ]
        ),

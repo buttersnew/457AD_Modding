@@ -97857,6 +97857,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (this_or_next|eq, ":troop", "trp_ostrogoth_guard"),
     #eastern germanic
     (this_or_next|eq, ":troop", "trp_eastern_germanic_mounted_warrior"),
+    (this_or_next|eq, ":troop", "trp_heruli_horseman"),
     (this_or_next|eq, ":troop", "trp_thuringian_horseman"),
     (this_or_next|eq, ":troop", "trp_charudes_retainer"),
     (this_or_next|eq, ":troop", "trp_langobard_retainer"),
@@ -97865,6 +97866,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (this_or_next|eq, ":troop", "trp_briton_horseman"),
     (this_or_next|eq, ":troop", "trp_briton_knight"),
     (this_or_next|eq, ":troop", "trp_pedes_secunda_britannica"),
+    (this_or_next|eq, ":troop", "trp_abulci"),
     (this_or_next|eq, ":troop", "trp_armorican_horseman"),
     (this_or_next|eq, ":troop", "trp_eques_votadini"),
     #northern germanic
@@ -97879,12 +97881,14 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (this_or_next|eq, ":troop", "trp_sassanid_cavalry"),
     (this_or_next|eq, ":troop", "trp_sassanid_bodyguard"),
     (this_or_next|eq, ":troop", "trp_sassanid_officer"),
+    (this_or_next|eq, ":troop", "trp_sassanid_guard_spearman"),
     (this_or_next|eq, ":troop", "trp_sassanid_roman_deserter"),
     (this_or_next|eq, ":troop", "trp_aghwan_nobleman"),
     (this_or_next|eq, ":troop", "trp_albanian_cavalry"),
     (this_or_next|eq, ":troop", "trp_hephthalite_mercenary"),
     #western germanic
     (this_or_next|eq, ":troop", "trp_western_germanic_horseman"),
+    (this_or_next|eq, ":troop", "trp_western_germanic_companion"),
     (this_or_next|eq, ":troop", "trp_burii_retainer"),
     (this_or_next|eq, ":troop", "trp_bucinobantes_oathgiver"),
     (this_or_next|eq, ":troop", "trp_chamavi_footman"),
@@ -97892,6 +97896,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     #caucasians
     (this_or_next|eq, ":troop", "trp_caucasian_nobleman"),
     (this_or_next|eq, ":troop", "trp_sarir_horseman"),
+    (this_or_next|eq, ":troop", "trp_aursa_rider"),
     #(this_or_next|eq, ":troop", "trp_adyghe_warrior"),
     (this_or_next|eq, ":troop", "trp_mazkut_cataphract"),
     (this_or_next|eq, ":troop", "trp_zikhes_retainer"),
@@ -97900,6 +97905,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (this_or_next|eq, ":troop", "trp_lekh_horseman"),
     #mauri
     (this_or_next|eq, ":troop", "trp_eques_romano_mauri"),
+    (this_or_next|eq, ":troop", "trp_pedes_mauri_tonantes_seniores"),
     #huns
     (this_or_next|eq, ":troop", "trp_hunnic_retainer"),
     (this_or_next|eq, ":troop", "trp_akatziri_retainer"),
@@ -97928,6 +97934,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (this_or_next|eq, ":troop", "trp_eques_batavi_seniores"),
     #ERE
     (this_or_next|eq, ":troop", "trp_pedes_regii_east"),
+    (this_or_next|eq, ":troop", "trp_miles_sagittarii_lecti"),
     (this_or_next|eq, ":troop", "trp_pedes_thraces"),
     (this_or_next|eq, ":troop", "trp_pedes_primi_theodosiani"),
     (this_or_next|eq, ":troop", "trp_pedes_victores"),
@@ -97959,6 +97966,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (this_or_next|eq, ":troop", "trp_aestii_companion"),
     (this_or_next|eq, ":troop", "trp_komi_warrior"),
     (this_or_next|eq, ":troop", "trp_scandinavian_retainer"),
+    (this_or_next|eq, ":troop", "trp_suiones_guard"),
+    (this_or_next|eq, ":troop", "trp_sitones_retainer"),
+    (this_or_next|eq, ":troop", "trp_dane_vanguard"),
     (this_or_next|eq, ":troop", "trp_scandinavian_comes"),
     (this_or_next|eq, ":troop", "trp_crimean_gothic_horseman"),
     (this_or_next|eq, ":troop", "trp_abasgian_nobleman"),
@@ -97970,6 +97980,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (this_or_next|eq, ":troop", "trp_phinnoi_horseman"),
     (this_or_next|eq, ":troop", "trp_mordvin_companion"),
     (this_or_next|eq, ":troop", "trp_sabir_cataphract"),
+    (this_or_next|eq, ":troop", "trp_steppe_cataphract"),
     (this_or_next|eq, ":troop", "trp_carpi_horseman"),
     (this_or_next|eq, ":troop", "trp_eques_alani_nobiles"),
     (this_or_next|eq, ":troop", "trp_venedi_nobleman"),

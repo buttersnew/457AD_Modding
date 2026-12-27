@@ -19138,7 +19138,9 @@ presentations = [
         (assign, ":c", 0),
 
             (eq, ":c", 0),
-            (try_begin), #AOR miles romani - Gaul, Italy, Noricum
+            (try_begin), #AOR miles romani - Gaul, Hispania, Italy, Noricum
+              (this_or_next|eq, "$current_town", "p_castle_145"),
+              (this_or_next|eq, "$current_town", "p_castle_93"),
               (this_or_next|eq, "$current_town", "p_castle_3"),
               (this_or_next|eq, "$current_town", "p_castle_4"),
               (this_or_next|eq, "$current_town", "p_castle_19"),
@@ -19202,6 +19204,7 @@ presentations = [
               (eq, ":troop", "trp_eques_symmachi_hunnorum"),
               (assign, ":c", 1),
             (else_try), #AOR western alans
+              (this_or_next|eq, "$current_town", "p_castle_143"),
               (this_or_next|eq, "$current_town", "p_castle_127"),
               (this_or_next|eq, "$current_town", "p_castle_8"),
               (this_or_next|eq, "$current_town", "p_castle_22"),
@@ -19242,16 +19245,23 @@ presentations = [
               (eq, ":troop", "trp_crimean_gothic_horseman"),
               (assign, ":c", 1),
             (else_try), #AOR arabs
+              (this_or_next|eq, "$current_town", "p_town_22"),
+              (this_or_next|eq, "$current_town", "p_castle_41"),
+              (this_or_next|eq, "$current_town", "p_castle_46"),
               (this_or_next|eq, "$current_town", "p_castle_128"),
               (this_or_next|eq, "$current_town", "p_castle_129"),
               (this_or_next|eq, "$current_town", "p_castle_112"),
               (this_or_next|eq, "$current_town", "p_castle_44"),
+              (this_or_next|eq, "$current_town", "p_castle_141"),
+              (this_or_next|eq, "$current_town", "p_town_54"),
               (eq, "$current_town", "p_castle_49"),
               (this_or_next|eq, ":troop", "trp_arab_skirmisher"),
               (this_or_next|eq, ":troop", "trp_arab_tribesman"),
               (eq, ":troop", "trp_arab_light_cavalry"),
               (assign, ":c", 1),
             (else_try), #AOR armenians
+              (this_or_next|eq, "$current_town", "p_castle_23"),
+              (this_or_next|eq, "$current_town", "p_castle_27"),
               (this_or_next|eq, "$current_town", "p_castle_48"),
               (this_or_next|eq, "$current_town", "p_castle_54"),
               (eq, "$current_town", "p_town_45"),
@@ -19304,6 +19314,8 @@ presentations = [
               (eq, ":troop", "trp_angle_hero"),
               (assign, ":c", 1),
             (else_try), #burii - suebi
+              (this_or_next|eq, "$current_town", "p_castle_145"),
+              (this_or_next|eq, "$current_town", "p_castle_93"),
               (this_or_next|eq, "$current_town", "p_castle_53"),
               (this_or_next|eq, "$current_town", "p_castle_60"),
               (eq, "$current_town", "p_town_23"),
@@ -19331,6 +19343,7 @@ presentations = [
               (eq, ":troop", "trp_parizi_warrior"),
               (assign, ":c", 1),
             (else_try), #roman deserters in sassanid service
+              (this_or_next|eq, "$current_town", "p_castle_43"),
               (this_or_next|eq, "$current_town", "p_castle_44"),
               (this_or_next|eq, "$current_town", "p_castle_45"),
               (this_or_next|eq, "$current_town", "p_castle_48"),
@@ -19339,6 +19352,7 @@ presentations = [
               (eq, ":troop", "trp_sassanid_roman_deserter"),
               (assign, ":c", 1),
             (else_try), #sassanid guard-spearmen
+              (this_or_next|eq, "$current_town", "p_town_28"),
               (eq, "$current_town", "p_town_19"),
               (eq, ":troop", "trp_sassanid_guard_spearman"),
               (assign, ":c", 1),
@@ -19350,6 +19364,10 @@ presentations = [
               (eq, ":troop", "trp_kurdish_slinger"),
               (assign, ":c", 1),
             (else_try), #chonites
+              (this_or_next|eq, "$current_town", "p_castle_121"),
+              (this_or_next|eq, "$current_town", "p_castle_122"),
+              (this_or_next|eq, "$current_town", "p_castle_139"),
+              (this_or_next|eq, "$current_town", "p_castle_140"),
               (this_or_next|eq, "$current_town", "p_castle_10"),
               (this_or_next|eq, "$current_town", "p_town_4"),
               (eq, "$current_town", "p_town_26"),
@@ -19466,10 +19484,12 @@ presentations = [
               (eq, ":troop", "trp_baiuvari_armati"),
               (assign, ":c", 1),
             (else_try), #armorican aor
+              (this_or_next|eq, "$current_town", "p_castle_7"),
               (eq, "$current_town", "p_castle_38"),
               (eq, ":troop", "trp_armorican_horseman"),
               (assign, ":c", 1),
             (else_try), #thuringian aor
+              (this_or_next|eq, "$current_town", "p_castle_146"),
               (this_or_next|eq, "$current_town", "p_castle_69"),
               (eq, "$current_town", "p_town_30"),
               (this_or_next|eq, ":troop", "trp_warenae_armatus"),
@@ -19499,12 +19519,14 @@ presentations = [
               (eq, ":troop", "trp_dycalidones_fanatic"),
               (assign, ":c", 1),
             (else_try), #saxon aor
+              (this_or_next|eq, "$current_town", "p_castle_73"),
               (this_or_next|eq, "$current_town", "p_castle_72"),
               (eq, "$current_town", "p_town_32"),
               (this_or_next|eq, ":troop", "trp_kouadoi_warrior"),
               (eq, ":troop", "trp_saxon_companion"),
               (assign, ":c", 1),
             (else_try), #lazika AOR
+              (this_or_next|eq, "$current_town", "p_castle_148"),
               (this_or_next|eq, "$current_town", "p_castle_64"),
               (eq, "$current_town", "p_town_27"),
               (this_or_next|eq, ":troop", "trp_suanian_archer"),
@@ -19546,6 +19568,10 @@ presentations = [
               (eq, ":troop", "trp_meotian_horseman"),
               (assign, ":c", 1),
             (else_try), #Gaetuli
+              (this_or_next|eq, "$current_town", "p_castle_144"),
+              (this_or_next|eq, "$current_town", "p_castle_78"),
+              (this_or_next|eq, "$current_town", "p_castle_98"),
+              (this_or_next|eq, "$current_town", "p_castle_99"),
               (this_or_next|eq, "$current_town", "p_castle_39"),
               (this_or_next|eq, "$current_town", "p_castle_40"),
               (this_or_next|eq, "$current_town", "p_town_46"),
@@ -19564,6 +19590,7 @@ presentations = [
               (eq, ":troop", "trp_jute_swordsman"),
               (assign, ":c", 1),
             (else_try), #burgundians
+              (this_or_next|eq, "$current_town", "p_castle_142"),
               (this_or_next|eq, "$current_town", "p_castle_14"),
               (eq, "$current_town", "p_town_16"),
               (this_or_next|eq, ":troop", "trp_burgundian_oathtaker"),
@@ -19612,7 +19639,69 @@ presentations = [
               (this_or_next|eq, ":troop", "trp_carpi_skirmisher"),
               (eq, ":troop", "trp_carpi_horseman"),
               (assign, ":c", 1),
+            (else_try), # Nubian and Blemmyan bowmen along the Nile and Red Sea
+              (this_or_next|eq, "$current_town", "p_town_42"),
+              (this_or_next|eq, "$current_town", "p_castle_80"),
+              (this_or_next|eq, "$current_town", "p_castle_81"),
+              (this_or_next|eq, "$current_town", "p_castle_130"),
+              (this_or_next|eq, "$current_town", "p_castle_131"),
+              (this_or_next|eq, "$current_town", "p_castle_132"),
+              (this_or_next|eq, "$current_town", "p_castle_133"),
+              (this_or_next|eq, "$current_town", "p_castle_135"),
+              (this_or_next|eq, "$current_town", "p_castle_136"),
+              (this_or_next|eq, "$current_town", "p_castle_149"),
+              (this_or_next|eq, "$current_town", "p_castle_150"),
+              (eq, "$current_town", "p_castle_151"),
+              (eq, ":troop", "trp_nubian_archer"),
+              (assign, ":c", 1),
+            (else_try), # Upper Egypt and the Nubian frontier
+              (this_or_next|eq, "$current_town", "p_town_56"),
+              (this_or_next|eq, "$current_town", "p_castle_9"),
+              (eq, "$current_town", "p_castle_138"),
+              (eq, ":troop", "trp_nubian_bowman"),
+              (assign, ":c", 1),
+            (else_try), # Fayum
+              (eq, "$current_town", "p_town_55"),
+              (eq, ":troop", "trp_roman_slinger"),
+              (assign, ":c", 1),
+            (else_try), # Anatolian provincial infantry
+              (this_or_next|eq, "$current_town", "p_town_39"),
+              (eq, "$current_town", "p_castle_24"),
+              (eq, ":troop", "trp_pedes"),
+              (assign, ":c", 1),
+            (else_try), # Pontic highlands
+              (eq, "$current_town", "p_castle_31"),
+              (this_or_next|eq, ":troop", "trp_tzanni_footman"),
+              (eq, ":troop", "trp_suanian_archer"),
+              (assign, ":c", 1),
+            (else_try), # Upper Mesopotamia
+              (eq, "$current_town", "p_castle_47"),
+              (this_or_next|eq, ":troop", "trp_armenian_slinger"),
+              (eq, ":troop", "trp_kurdish_javelinman"),
+              (assign, ":c", 1),
+            (else_try), # Saharan caravan routes
+              (this_or_next|eq, "$current_town", "p_castle_79"),
+              (this_or_next|eq, "$current_town", "p_castle_117"),
+              (eq, "$current_town", "p_castle_120"),
+              (eq, ":troop", "trp_african_mercenary"),
+              (assign, ":c", 1),
+            (else_try), # Garamantian frontier
+              (eq, "$current_town", "p_castle_97"),
+              (this_or_next|eq, ":troop", "trp_garamantian_warrior"),
+              (eq, ":troop", "trp_garamantian_horseman"),
+              (assign, ":c", 1),
+            (else_try), # Irish Sea raiders
+              (this_or_next|eq, "$current_town", "p_castle_100"),
+              (eq, "$current_town", "p_castle_101"),
+              (eq, ":troop", "trp_attecotti_raider"),
+              (assign, ":c", 1),
+            (else_try), # Brittonic levies of Segontium
+              (eq, "$current_town", "p_castle_102"),
+              (this_or_next|eq, ":troop", "trp_briton_footman"),
+              (eq, ":troop", "trp_briton_skirmisher"),
+              (assign, ":c", 1),
             (else_try), #warini
+              (this_or_next|eq, "$current_town", "p_castle_110"),
               (eq, "$current_town", "p_castle_109"),
               (eq, ":troop", "trp_warenae_armatus"),
               (assign, ":c", 1),
@@ -19754,6 +19843,10 @@ presentations = [
               (eq, ":troop", "trp_pedes_tertiani"),
               (assign, ":c", 1),
             (else_try), #roman marines/naval troops
+              (this_or_next|eq, "$current_town", "p_castle_32"),
+              (this_or_next|eq, "$current_town", "p_castle_35"),
+              (this_or_next|eq, "$current_town", "p_castle_61"),
+              (this_or_next|eq, "$current_town", "p_castle_118"),
               (this_or_next|eq, "$current_town", "p_town_6"),
               (this_or_next|eq, "$current_town", "p_town_7"),
               (this_or_next|eq, "$current_town", "p_town_9"),
@@ -19887,6 +19980,9 @@ presentations = [
               (eq, ":troop", "trp_african_mercenary"),
               (assign, ":c", 1),
             (else_try), #mordens
+              (this_or_next|eq, "$current_town", "p_castle_113"),
+              (this_or_next|eq, "$current_town", "p_castle_114"),
+              (this_or_next|eq, "$current_town", "p_castle_115"),
               (eq, "$current_town", "p_town_48"),
               (eq, ":troop", "trp_komi_warrior"),
               (assign, ":c", 1),

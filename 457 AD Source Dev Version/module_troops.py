@@ -5925,7 +5925,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
 
 
 # Keep soldier, hero and fake NPC ranges intact. Build before upgrades mutate records.
-from civilian_profiles import civilian_profiles
+from civilian_profiles import civilian_profiles, civilian_upgrades
 _civ_base = dict((t[0], t) for t in troops)
 tunics_hun = [itm_kaftan_hunnic_red, itm_kaftan_hunnic_blue, itm_kaftan_hunnic_green, itm_kaftan_hunnic_white]
 tunics_arab = [itm_sarranid_cloth_robe, itm_sarranid_cloth_robe_b]
@@ -6085,9 +6085,9 @@ upgrade(troops,"fighter_woman","sword_sister")
 upgrade(troops,"refugee","follower_woman")
 upgrade(troops,"peasant_woman","follower_woman")
 for _profile in civilian_profiles:
+  upgrade(troops, _profile[2], civilian_upgrades[_profile[0]])
+  # All cultures share the female healer line (party wound treatment).
   upgrade(troops, _profile[3], "follower_woman")
-  if _profile[4] == "farmer":
-    upgrade(troops, _profile[2], "watchman")
 
 #romans - updated
 upgrade(troops,"tiro","pedes") #infantry

@@ -122439,6 +122439,8 @@ scripts.extend([
       (is_between, ":culture", major_cultures_begin, minor_cultures_end),
       (faction_get_slot, reg0, ":culture", slot_faction_town_walker_male_troop),
       (faction_get_slot, reg1, ":culture", slot_faction_town_walker_female_troop),
+	(gt, reg0, 0),
+	(gt, reg1, 0), #madsci make sure they actually exist too
     (else_try),
       (assign, reg0, "trp_town_walker_1"),
       (assign, reg1, "trp_town_walker_2"),

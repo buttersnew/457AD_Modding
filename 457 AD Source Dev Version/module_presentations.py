@@ -30,6 +30,17 @@ event = ti_on_presentation_event_state_change
 hover = ti_on_presentation_mouse_enter_leave
 click = ti_on_presentation_mouse_press
 
+from civilian_profiles import civilian_profiles
+_civilian_tree_roots = [(try_begin,)]
+for _culture, _label, _man, _woman, _base, _dress, _face, _wardrobe in civilian_profiles:
+  _civilian_tree_roots.extend([
+    (eq, ":page_culture", _culture),
+    (assign, ":local_man", "trp_" + _man),
+    (assign, ":local_woman", "trp_" + _woman),
+    (else_try,),
+  ])
+_civilian_tree_roots[-1] = (try_end,)
+
 presentations = [
     #madsci - missing entries expected by game engine
     ("game_start",0,0,[]),
@@ -23316,9 +23327,18 @@ presentations = [
       #   (overlay_set_size, reg1, pos1),
       # (try_end),
 
+      # Only the nine original regional men are in the soldier range.
+      # Draw both party roots explicitly on their culture page, leaving
+      # walkers and the rest of the appended troop table out of the scan.
+      (assign, ":local_man", -1),
+      (assign, ":local_woman", -1),
+      (assign, ":local_recruit", -1),
+      (store_add, ":page_culture", major_cultures_begin, "$g_selected_page"),
+    ] + _civilian_tree_roots + [
       # detect_total_max_tier, calculate offset_x
       (assign, ":total_max_tier", 1),
       (try_for_range, ":cur_troop", soldiers_begin, soldiers_end),
+        (neg|is_between, ":cur_troop", "trp_roman_civilian", trp_persian_peasant + 1),
         (neg|troop_is_hero, ":cur_troop"),
         # can upgrade
         # (troop_get_upgrade_troop, ":upgrade_troop", ":cur_troop", 0),
@@ -23335,6 +23355,14 @@ presentations = [
           (gt, ":cur_max_tier", ":total_max_tier"),
           (assign, ":total_max_tier", ":cur_max_tier"),
         (try_end),
+      (try_end),
+      (try_begin),
+        (gt, ":local_man", 0),
+        (troop_get_upgrade_troop, ":local_recruit", ":local_man", 0),
+        (assign, reg0, ":total_max_tier"),
+        (call_script, "script_troop_tree_recursive_detect_max_tier", ":local_man", 1),
+        (call_script, "script_troop_tree_recursive_detect_max_tier", ":local_woman", 1),
+        (assign, ":total_max_tier", reg0),
       (try_end),
       (val_sub, ":total_max_tier", 1),
       (val_max, ":total_max_tier", 1),
@@ -23353,9 +23381,18 @@ presentations = [
 
       (assign, "$g_cur_slot_no", 0),
       (assign, reg2, 75),
+      (try_begin),
+        (gt, ":local_man", 0),
+        (call_script, "script_troop_tree_recursive_backtracking", ":local_man", 50, reg2, ":offset_x"),
+        (val_add, reg2, 160),
+        (call_script, "script_troop_tree_recursive_backtracking", ":local_woman", 50, reg2, ":offset_x"),
+        (val_add, reg2, 160),
+      (try_end),
       # find all root troops of selected faction
       (try_for_range, ":cur_troop", soldiers_begin, soldiers_end),
         (neq, ":cur_troop", "trp_black_khergit_horseman"),
+        (neq, ":cur_troop", ":local_recruit"), # already drawn under the local man
+        (neg|is_between, ":cur_troop", "trp_roman_civilian", trp_persian_peasant + 1),
         (neg|troop_is_hero, ":cur_troop"),
         (call_script, "script_cf_troop_is_no_prison_castle_guard", ":cur_troop"),
         # can upgrade

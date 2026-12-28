@@ -3274,7 +3274,7 @@ simple_triggers = [
          (assign, ":village_no", villages_begin),
        (try_end),
        (try_begin),
-         (neg|faction_slot_eq, "fac_culture_1", slot_faction_town_walker_male_troop, "trp_gothic_civilian_walker"),
+         (neg|troop_slot_eq, trp_culture_1, culture_roster_base + slot_faction_town_walker_male_troop, "trp_gothic_civilian_walker"),
          (call_script, "script_457_update_civilian_slots"),
        (try_end),
        (store_add, ":next_village", ":village_no", 1),
@@ -3985,13 +3985,13 @@ simple_triggers = [
                     (eq, "$players_kingdom", "fac_player_supporters_faction"),
                     (faction_get_slot, ":culture", "$players_kingdom", slot_faction_culture),
                     (try_begin),
-                        (eq, ":culture", "fac_culture_empire"),
+                        (eq, ":culture", trp_culture_empire),
                         (assign, ":new_icon", "icon_roman_army_e"),
                     (else_try),
-                        (eq, ":culture", "fac_culture_12"),
+                        (eq, ":culture", trp_culture_12),
                         (assign, ":new_icon", "icon_steppe_lord"),
                     (else_try),
-                        (eq, ":culture", "fac_culture_6"),
+                        (eq, ":culture", trp_culture_6),
                         (assign, ":new_icon", "icon_sassanid_lord"),
                     (else_try),
                         (assign, ":new_icon", "icon_regular_army"),
@@ -4988,18 +4988,12 @@ simple_triggers = [
             			(try_begin), #routed parties sometimes contain extraneous units, players may also give random stuff to reinforcements
               			(store_faction_of_troop, ":faction_no", ":troop_no"),
 				(neq, ":faction_no", ":cur_faction"),
-					(try_begin),
-					(is_between, ":faction_no", cultures_begin, cultures_end),
-					(assign, ":troop_culture", ":faction_no"),
-					(else_try),
-					(faction_get_slot, ":troop_culture", ":faction_no", slot_faction_culture),
-					(try_end),
-					(try_begin),
-					(is_between, ":cur_faction", cultures_begin, cultures_end),
-					(assign, ":cur_culture", ":cur_faction"),
-					(else_try),
-					(faction_get_slot, ":cur_culture", ":cur_faction", slot_faction_culture),
-					(try_end),
+                    (troop_get_slot, ":troop_culture", ":troop_no", slot_troop_native_culture),
+                    (try_begin),
+                      (le, ":troop_culture", 0),
+                      (faction_get_slot, ":troop_culture", ":faction_no", slot_faction_culture),
+                    (try_end),
+                    (faction_get_slot, ":cur_culture", ":cur_faction", slot_faction_culture),
 				(neq, ":troop_culture", ":cur_culture"),
               			(store_relation, ":cur_relation", ":cur_faction", ":faction_no"),
             			(try_end),
@@ -5249,7 +5243,7 @@ simple_triggers = [
                 (call_script, "script_fail_quest", ":cur_quest"),
                 (call_script, "script_end_quest", ":cur_quest"),
                 (disable_party, "p_noricum_refugee_camp"),
-                (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", -1),
+                (call_script, "script_change_player_relation_with_faith", slot_religion_christian_chalcedonian, -1),
                 (call_script, "script_change_player_honor", -1),
                 (display_message, "@You hear news that a refugee camp in Noricum was pillaged by Germanic raiders."),
               (else_try),
@@ -8036,7 +8030,7 @@ simple_triggers = [
 (call_script, "script_remove_hero_prisoners", "p_town_45"),
 (party_clear, "p_town_45"),
 (party_set_slot, "p_town_45", slot_center_religion, slot_religion_christian_miaphysite),
-(party_set_slot, "p_town_45", slot_center_culture, "fac_culture_17"),
+(party_set_slot, "p_town_45", slot_center_culture, trp_culture_17),
 (faction_set_slot, "fac_kingdom_31", slot_faction_state, sfs_active),
 (troop_set_slot, "trp_kingdom_31_lord", slot_troop_occupation, slto_kingdom_hero),
 (troop_set_note_available, "trp_kingdom_31_lord", 1),
@@ -8101,7 +8095,7 @@ simple_triggers = [
 	(try_end),
 (try_end),
 
-	(try_begin), #jewish rebellion if player isnt involved
+	(try_begin), #Israelite rebellion if player isnt involved
 	(eq, "$jewish_rebellion", 0),
 	(gt, "$total_days_passed", 250),
 	(party_slot_eq, "p_town_22", slot_center_is_besieged_by, -1),
@@ -8111,7 +8105,8 @@ simple_triggers = [
 	(set_relation, "fac_samaritan_rebels", ":faction", -50),
 		(try_begin),
 		(neq, ":faction", "$players_kingdom"),
-		(this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_18"),
+		(this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, trp_culture_18),
+		(this_or_next|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_samaritanism),
 		(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_judaism),
 		(call_script, "script_set_player_relation_with_faction", "fac_samaritan_rebels", 0),
 		(else_try),
@@ -8456,7 +8451,7 @@ simple_triggers = [
 (try_begin),
   (faction_slot_eq, ":faction_a", slot_faction_state, sfs_active),#active
   #barbarian
-  #(neg|faction_slot_eq, ":faction_a", slot_faction_culture, "fac_culture_7"),#not Roman
+  #(neg|faction_slot_eq, ":faction_a", slot_faction_culture, trp_culture_7),#not Roman
   (faction_get_slot, ":num_towns", ":faction_a", slot_faction_num_castles),
   (faction_get_slot, ":num_castles_a", ":faction_a", slot_faction_num_towns),
   (val_add, ":num_castles_a", ":num_towns"),
@@ -8481,7 +8476,7 @@ simple_triggers = [
 
     (lt, ":relation", -1),#they are at war
 
-    #(neg|faction_slot_eq, ":faction_b", slot_faction_culture, "fac_culture_7"),#not allowed for Romans
+    #(neg|faction_slot_eq, ":faction_b", slot_faction_culture, trp_culture_7),#not allowed for Romans
     (store_add, ":slot_war_damage_inflicted_on_a", ":faction_a", slot_faction_war_damage_inflicted_on_factions_begin),
     (val_sub, ":slot_war_damage_inflicted_on_a", kingdoms_begin),
     (faction_get_slot, ":war_damage_inflicted_by_b", ":faction_b", ":slot_war_damage_inflicted_on_a"),
@@ -8775,7 +8770,10 @@ simple_triggers = [
          		(eq, ":center_religion", slot_religion_zurvanism),
          		(jump_to_menu, "mnu_457_rest_sacred_fire"),
        			(else_try),
-         		(this_or_next|eq, ":center_religion", slot_religion_paganism),
+         		(is_between, ":center_religion", slot_religion_manichaeism, faith_count),
+                (call_script, "script_local_rest_event", ":center_religion"),
+            (else_try),
+                (this_or_next|eq, ":center_religion", slot_religion_paganism),
          		(eq, ":center_religion", slot_religion_roman_paganism),
          		(jump_to_menu, "mnu_457_rest_sacred_grove"),
        			(try_end),
@@ -8798,18 +8796,18 @@ simple_triggers = [
 		(else_try),
 		(eq, ":rng", 4), #cultural
 			(try_begin),
-         		(this_or_next|eq, ":center_culture", "fac_culture_1"),  # Gothic
-         		(this_or_next|eq, ":center_culture", "fac_culture_2"),  # Eastern Germanic
-         		(this_or_next|eq, ":center_culture", "fac_culture_4"),  # Northern Germanic
-         		(eq, ":center_culture", "fac_culture_7"),               # Western Germanic
+         		(this_or_next|eq, ":center_culture", trp_culture_1),  # Gothic
+         		(this_or_next|eq, ":center_culture", trp_culture_2),  # Eastern Germanic
+         		(this_or_next|eq, ":center_culture", trp_culture_4),  # Northern Germanic
+         		(eq, ":center_culture", trp_culture_7),               # Western Germanic
 			(jump_to_menu, "mnu_457_rest_germanic_feud"),
 			(else_try),
-         		(this_or_next|eq, ":center_culture", "fac_culture_11"), #romano-mauri
-         		(eq, ":center_culture", "fac_culture_3"), #romano-briton
+         		(this_or_next|eq, ":center_culture", trp_culture_11), #romano-mauri
+         		(eq, ":center_culture", trp_culture_3), #romano-briton
 			(jump_to_menu, "mnu_457_rest_roman_works"),
 			(else_try),
-         		(this_or_next|eq, ":center_culture", "fac_culture_empire"), #roman
-         		(eq, ":center_culture", "fac_culture_6"), #persian
+         		(this_or_next|eq, ":center_culture", trp_culture_empire), #roman
+         		(eq, ":center_culture", trp_culture_6), #persian
 			(jump_to_menu, "mnu_457_rest_persian_scribe"),
 			(try_end),
 		(try_end),
@@ -10056,9 +10054,9 @@ simple_triggers = [
 			(try_begin),
 			(eq, ":town_faction", "fac_player_supporters_faction"),
 			(faction_get_slot, ":player_culture", "fac_player_supporters_faction", slot_faction_culture),
-			(neq, ":player_culture", "fac_culture_empire"),
-			(neq, ":player_culture", "fac_culture_3"),
-			(neq, ":player_culture", "fac_culture_11"),
+			(neq, ":player_culture", trp_culture_empire),
+			(neq, ":player_culture", trp_culture_3),
+			(neq, ":player_culture", trp_culture_11),
 			(assign, ":player_barbarian_owner", 1),
 			(try_end),
 		(this_or_next|eq, ":player_barbarian_owner", 1),
@@ -10415,9 +10413,9 @@ simple_triggers = [
     	(eq, "$total_days_passed", 1),
 	(eq, "$flavour_britain_after_rome", 0),
 	(this_or_next|eq, "$g_king_start", 10),
-	(this_or_next|eq, "$background_answer_5", "fac_culture_3"),
-	(this_or_next|eq, "$background_answer_5", "fac_culture_5"),
-	(this_or_next|eq, "$background_answer_5", "fac_culture_19"),
+	(this_or_next|eq, "$background_answer_5", trp_culture_3),
+	(this_or_next|eq, "$background_answer_5", trp_culture_5),
+	(this_or_next|eq, "$background_answer_5", trp_culture_19),
 	(eq, "$players_kingdom", "fac_kingdom_13"),
 	(assign, "$flavour_britain_after_rome", 1),
 	(jump_to_menu, "mnu_flavour_britain_after_rome"),
@@ -10426,7 +10424,7 @@ simple_triggers = [
     	(eq, "$total_days_passed", 1),
     	(eq, "$flavour_hunnic_remnants", 0),
 	(this_or_next|eq, "$g_king_start", 9),
-	(this_or_next|eq, "$background_answer_5", "fac_culture_12"),
+	(this_or_next|eq, "$background_answer_5", trp_culture_12),
     	(eq, "$players_kingdom", "fac_kingdom_23"),
     	(assign, "$flavour_hunnic_remnants", 1),
     	(jump_to_menu, "mnu_flavour_hunnic_remnants"),
@@ -10435,7 +10433,7 @@ simple_triggers = [
 	(eq, "$total_days_passed", 1),
 	(eq, "$flavour_sasanian_empire", 0),
 	(this_or_next|eq, "$g_king_start", 6),
-	(this_or_next|eq, "$background_answer_5", "fac_culture_6"),
+	(this_or_next|eq, "$background_answer_5", trp_culture_6),
 	(eq, "$players_kingdom", "fac_kingdom_6"),
 	(assign, "$flavour_sasanian_empire", 1),
 	(jump_to_menu, "mnu_flavour_sasanian_empire"),
@@ -10662,8 +10660,8 @@ simple_triggers = [
     (map_free),
     # Dev 129: migrate the existing troop identity fields once for older saves.
     (try_begin),
-      (this_or_next|neg|troop_slot_eq, "trp_sea_raider", slot_troop_culture, "fac_culture_4"),
-      (neg|troop_slot_eq, "trp_sea_raider", slot_troop_religion, slot_religion_paganism),
+      (this_or_next|neg|troop_slot_eq, "trp_sea_raider", slot_troop_culture, trp_culture_4),
+      (neg|troop_slot_eq, "trp_sea_raider", slot_troop_religion, slot_religion_germanic_paganism),
       (call_script, "script_457_init_outlaw_identities"),
     (try_end),
     (eq, "$g_infinite_camping", 0),
@@ -10690,10 +10688,10 @@ simple_triggers = [
       (troop_slot_ge, "trp_player", slot_troop_renown, 20),
       (troop_get_slot, ":faith", "trp_player", slot_troop_religion),
       (troop_get_slot, ":culture", "trp_player", slot_troop_culture),
-      (this_or_next|eq, ":culture", "fac_culture_empire"),
-      (this_or_next|eq, ":culture", "fac_culture_3"),
-      (this_or_next|eq, ":culture", "fac_culture_11"),
-      (this_or_next|eq, ":culture", "fac_culture_minor_1"),
+      (this_or_next|eq, ":culture", trp_culture_empire),
+      (this_or_next|eq, ":culture", trp_culture_3),
+      (this_or_next|eq, ":culture", trp_culture_11),
+      (this_or_next|eq, ":culture", trp_culture_minor_1),
       (is_between, ":faith", slot_religion_christian_chalcedonian, slot_religion_paganism),
       (faction_slot_eq, "fac_kingdom_1", slot_faction_state, sfs_active),
       (neg|troop_slot_eq, "trp_chal_bishop_rome_1", slot_troop_occupation, dplmc_slto_dead),

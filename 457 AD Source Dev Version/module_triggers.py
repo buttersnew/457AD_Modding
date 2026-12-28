@@ -842,14 +842,14 @@ triggers = [
 (24, 0, ti_once, [  
     # (store_character_level, ":level", "trp_player"),
   (troop_slot_ge, "trp_player", slot_troop_renown, 100),
-  (store_relation, ":players_religion_relation", "fac_roman_pagans", "fac_player_faction"),
+  (call_script, "script_get_faith_relation", slot_religion_roman_paganism), (assign, ":players_religion_relation", reg0),
   (gt, ":players_religion_relation", 30), #positive relations
   (eq, "$roman_pagan_quest_started", 1),
   (neg|check_quest_active, "qst_roman_pagan_quest"),
   (eq, "$g_player_faith", 6),], #must be roman pagan
 [(jump_to_menu, "mnu_mithras_messenger"),]),
 
-(24,0,ti_once,[(store_character_level, ":level", "trp_player"),(ge, ":level", 10),(eq, "$g_player_faith", 5),],[ #unique germanic pagan location
+(24,0,ti_once,[(store_character_level, ":level", "trp_player"),(ge, ":level", 10),(eq, "$g_player_faith", slot_religion_germanic_paganism),],[ #unique germanic pagan location
   (enable_party, "p_donar_forest"),
 ]),
 
@@ -902,20 +902,20 @@ triggers = [
     (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 1, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
-    (eq, ":player_religion", slot_religion_paganism), #Germanic paganism
+    (eq, ":player_religion", slot_religion_germanic_paganism), #Germanic paganism
     (eq,"$g_paganism_dedication",1),
     (troop_raise_attribute, "trp_player",ca_strength,2),
     (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 2, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
-    (eq, ":player_religion", slot_religion_paganism), #Celtic paganism
+    (eq, ":player_religion", slot_religion_celtic_paganism), #Celtic paganism
     (eq,"$g_paganism_dedication",2),
     (troop_raise_attribute, "trp_player",ca_strength,1),
     (troop_raise_attribute, "trp_player",ca_agility,1),
     (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 3, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
-    (eq, ":player_religion", slot_religion_paganism), #Steppe paganism/Shamanism
+    (eq, ":player_religion", slot_religion_steppe_paganism), #Steppe paganism/Shamanism
     (eq,"$g_paganism_dedication",3),
     (troop_raise_attribute, "trp_player",ca_agility,2),
     (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 4, 0),
@@ -941,7 +941,7 @@ triggers = [
     (call_script, "script_add_notification_menu", "mnu_457_campaign_event", 7, 0),
     (assign,"$g_faith_stat_increase",1),
   (else_try),
-    (eq, ":player_religion", slot_religion_roman_paganism), #Egyptian paganism
+    (eq, ":player_religion", slot_religion_egyptian_paganism), #Egyptian paganism
     (eq,"$g_paganism_roman_dedication",2),
     (troop_raise_attribute, "trp_player",ca_strength,1),
     (troop_raise_attribute, "trp_player",ca_charisma,1),

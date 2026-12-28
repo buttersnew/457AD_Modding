@@ -2477,7 +2477,7 @@ strings = [
   #Don't change the order of the following strings!  (Refer to script_get_relevant_comment_to_s42 if you must)
   ("comment_marriage_normal_family",  "Congratulations on your marriage to my {s11} {s50}. You may now consider yourself part of the family!"),
   ("comment_marriage_normal",         "Congratulations on your marriage to {s50}. The news does credit to you both."),
-  ("comment_marriage_normal_nasty",   "Well -- I see that you have married {s50}. (reg4?She:He} was always a silly {reg4?girl:boy}, with appalling judgment."),
+  ("comment_marriage_normal_nasty",   "Well -- I see that you have married {s50}. {reg4?She:He} was always a silly {reg4?girl:boy}, with appalling judgment."),
 
   ("comment_marriage_elopement_family",  "Well... You somehow persuaded my {s11} {s50} to marry you. I don't know what you did to make {reg4?her:him} accept you, but our family will not forget this humiliation."),
   ("comment_marriage_elopement_liege",   "I hear that you have eloped with {s50}, against {reg4?her:his} family's wishes. I am not pleased. {reg4?Her:His} family are among the great lords of my realm, and I do not like to see them made to look like fools."),
@@ -4810,7 +4810,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
 ##diplomacy start+ fix gender of pronouns
   ("lord_defects_player",   "{s1} has renounced {reg4?her:his} allegiance to the {s3}. {reg4?She:He} has tentatively joined your kingdom. You may go to your court to receive a pledge, if you wish."),
   ("lord_defects_player_faction",   "{s1} has renounced {reg4?her:his} allegiance to the {s3}. {reg4?She:He} has tentatively joined your kingdom. You may go to your court to receive a pledge, if you wish."),
-  ("lord_indicted_player_faction", "By order of {s6}, {s4} of the {s5} has been indicted for treason. The lord has been stripped of all {reg4?her:his} properties, and has fled for {reg4?her:his} life. {reg4?She:He} wishes to join your kingdom. You may find {reg4?her:him} in your court to receive {reg?her:his} allegiance, if you wish it."),
+  ("lord_indicted_player_faction", "By order of {s6}, {s4} of the {s5} has been indicted for treason. The lord has been stripped of all {reg4?her:his} properties, and has fled for {reg4?her:his} life. {reg4?She:He} wishes to join your kingdom. You may find {reg4?her:him} in your court to receive {reg4?her:his} allegiance, if you wish it."),
 ##diplomacy end+
   ("lord_indicted_dialog_approach", "Greetings, {my lord/my lady}. You may have heard of my ill treatment at the hands of {s10}. You have a reputation as one who treats {his/her} vassals well, and if you will have me, I would be honored to pledge myself as your vassal."),
   ("lord_indicted_dialog_approach_yes", "And I would be honored to accept your pledge."),
@@ -6912,7 +6912,7 @@ Even in the last case, the player can make formations up to four lines by orderi
 ("culture_nubian","You_come_from_the_Nile_Valley._The_river_and_its_desert_frontiers_are_home_to_many_peoples,_including_the_Migi,_the_Blemmyae_and_the_communities_of_Makuria_and_Alodia._The_old_kingdom_of_Kush_has_fragmented,_but_its_traditions_live_on_in_local_courts,_crafts_and_sanctuaries._Greek_and_Roman_writers_use_names_that_do_not_always_match_those_used_at_home."),
 ("culture_caucasian_alan","You_are_an_Alan._Your_people,_called_Scyths_by_the_settled_men_of_the_south,_have_ever_been_masters_of_the_great_steppe._But_the_Huns,_who_swept_in_from_the_east_with_arrow_and_fire,_have_brought_much_suffering,_stealing_your_herds_and_richest_hunting_grounds,_extorting_tribute,_taking_slaves_and_forcing_you_back_to_the_foothills_of_the_mountains_and_the_shores_of_the_ocean."),
 ("culture_armenian","You_are_an_Armenian._Your_people_are_the_descendants_of_the_ancient_kingdoms_of_Urartu_and_Armenia,_a_proud_nation_that_has_stood_at_the_crossroads_of_empires._Once_ruled_by_the_mighty_Arsacid_dynasty,_Armenia_was_divided_between_the_Eastern_Roman_and_Sasanian_Empires._Now,_as_a_vassal_of_the_Sasanians,_your_people_cling_to_their_Christian_faith,_which_was_first_adopted_in_301_AD,_and_to_their_unique_identity._Despite_persecution_and_geopolitical_turmoil,_Armenia_remains_a_land_of_fierce_warriors,_wise_clergy,_and_resilient_families._You_live_in_a_time_when_the_memories_of_Vardan_Mamikonian's_sacrifice_at_Avarayr_inspire_your_people_to_stand_strong_against_any_oppression."),
-("culture_jew","You_are_a_Jew._Your_people_are_the_descendants_of_the_ancient_Israelites,_whose_kingdoms_of_Israel_and_Judah_once_flourished_in_the_hills_and_plains_of_the_Holy_Land._Centuries_of_exile,_displacement,_and_empires_have_scattered_your_community_across_the_Mediterranean,_but_their_identity_remains_unshaken._In_Palaestina,_your_people_suffer_under_Roman_rule,_facing_restrictions_and_persecutions._Despite_this,_your_tradition_endures_through_prayer,_study,_and a_tenacious_hope_for_redemption_and_freedom."),
+("culture_jew","You are an Israelite. As a child you heard stories of the ancient kingdoms of Israel and Judah. Your kin traded oil and grain along the roads of Palaestina, from the hills of Samaria to the shores of Galilee. At market you heard neighbours argue over Jerusalem and Mount Gerizim, then turn to the price of olives. You grew up among families who shared a past and kept different customs."),
 ("culture_irish","You_are_an_Irish._Since_the_world_was_made,_your_people_have_ruled_the_chill,_beautiful_island_of_Eriu._Wild_and_free,_you_look_with_contempt_on_your_weak_eastern_neighbours_who_tremble_behind_their_great_walls_and_towers_of_stone,_which_now_stand_abandoned_and_silent."),
 ("culture_slavic","You are Slavic. Your people who live beyond the northern Danube in the dense forests and cold plains, are a free and unruly folk."),
 ("culture_finnic","You are Finnic. The spirits and gods of the North look kindly on your ancestors, for that there is always enough food for them to make it through another winter."),
@@ -7169,7 +7169,7 @@ Even in the last case, the player can make formations up to four lines by orderi
   ("regnum_suevorum", "Regnum Suevorum"),
   ("mercenary", "Mercenary"),
   ("im_angry", "{playername}, I am not happy about how things are going."),
-  ("jewish_riot", "The Jews are rioting!"),
+  ("jewish_riot", "The Israelite uprising has begun!"),
   ("armenian_riot", "The Armenians are rioting!"),
 ("after_to_the_fall_of_s10_your_faithful_vassal_s9_has_invited_your_court_to_s11_nolord", "After to the loss of {s10}, your court will relocate to {s11}."),
   ("as_the_marshal_i_am_assembling_the_army_of_the_realm", "As the marshal, I am assembling the army of the realm."),
@@ -7311,7 +7311,7 @@ Even in the last case, the player can make formations up to four lines by orderi
 
 ("desc_donatist_christians", "Donatist Christians are a rigorist sect in North Africa who believe that the sanctity of the church depends on the purity of its members and clergy. They hold that sacraments administered by priests or bishops who had lapsed in faith during persecution (known as 'traditores') are invalid. The primary opposition to Donatism comes from the broader Catholic Church, notably figures like Augustine of Hippo, who argue that the validity of sacraments was not dependent on the moral purity of the clergy administering them.  This schism has led to significant religious and social tensions in North Africa with the Roman authorities often siding against the Donatists. Despite this, the Donatist movement persists."),
 
-("desc_pagans", "Various pagan beliefs and groups yet exist, even after the Christianization of much of Europe. Anglo-Saxon pagans practice a polytheistic belief system venerating deities such as Woden, Thunor, and Tiw. Their spirituality is deeply connected to nature and ancestral traditions. Germanic tribes engage in the worship of gods like Odin and Thor, with rituals centered around natural elements and warrior ethos. These practices could still be found among tribes such as the Goths and Vandals. These faiths often face persecution and mockery from mainstream beliefs and some would like to see them stamped out once and for all."),
+("desc_pagans", "This category covers local rites outside the named traditions. The Woodland Sanctuary welcomes visitors who wish to honour their ancestors or support the keeper of the grove."),
 
 ("desc_roman_pagans", "Greco-Roman pagans adhere to traditional polytheistic religions of ancient Greece and Rome, worshipping deities such as Zeus (Jupiter), Hera (Juno), and Athena (Minerva). Their beliefs encompass a rich tapestry of myths, rituals, and festivals integral to cultural and civic life and who would wish for Rome to return to the old ways. Christian leaders and emperors have implemented policies to suppress paganism, including the removal of symbols like the Altar of Victory from the Roman Senate and the prohibition of public sacrifices. Despite these efforts, paganism persists, especially in rural areas, leading to a religious landscape where traditional beliefs coexist with the expanding Christian faith."),
 
@@ -7334,3 +7334,48 @@ strings += [
   ("457_going_to_relieve_s10", "I am going to the relief of {s10}."),
   ("457_our_fortress_is_under_siege", "One of our fortresses is under siege."),
 ]
+
+strings.extend([
+    ("desc_manichaeism", "Mani taught that light and darkness are mingled in the world. The Elect devote themselves to prayer and a demanding discipline. Hearers support them with food and hospitality. In this campaign a small congregation gathers outside Ctesiphon."),
+    ("com_manichaeism", "{s1}^^Religion: Manichaeism"),
+    ("desc_samaritanism", "The Samaritan community keeps the Torah and holds Mount Gerizim sacred. In the campaign its priests and worshippers have their own standing. The armed rebels remain a separate political force."),
+    ("com_samaritanism", "{s1}^^Religion: Samaritanism"),
+    ("desc_germanic_paganism", "Families gather at sacred groves and oaks to keep oaths and make offerings. Names and customs vary across the Germanic peoples. Visit the Grove of Nerthus, Donar's Oak or Irminsul to dedicate yourself to these rites."),
+    ("com_germanic_paganism", "{s1}^^Religion: Germanic Paganism"),
+    ("desc_celtic_paganism", "The Stone Circle draws people who keep the rites of their ancestors. They ask for healing at springs and protection at sacred groves. This campaign groups several local traditions together."),
+    ("com_celtic_paganism", "{s1}^^Religion: Celtic Paganism"),
+    ("desc_egyptian_paganism", "At Siwa, worshippers keep the rites of Amun. Other families call on Isis for protection and healing. The old sanctuaries of Egypt have their own standing and clergy in this campaign."),
+    ("com_egyptian_paganism", "{s1}^^Religion: Egyptian Paganism"),
+    ("desc_steppe_paganism", "The peoples of the steppe follow varied local traditions. Some families honour their ancestors, others seek signs before a journey or make offerings under the open sky. Steppe Paganism is a broad campaign category. The particular beliefs of the Huns remain uncertain."),
+    ("com_steppe_paganism", "{s1}^^Religion: Steppe Paganism"),
+])
+strings.extend([
+    ("desc_finno_ugric_paganism", "Finno-Ugric Paganism groups the local traditions of the Phinnoi, Mordvins and their neighbours. A family may honour its ancestors by a lake or leave offerings in a grove. Each community keeps its own rites."),
+    ("com_finno_ugric_paganism", "{s1}^^Religion: Finno-Ugric Paganism"),
+    ("desc_slavic_paganism", "Slavic Paganism groups the traditions of the Sporoi and Veneti. Families remember their ancestors and gather to ask for rain, a good harvest and the safety of their households. Customs vary from village to village."),
+    ("com_slavic_paganism", "{s1}^^Religion: Slavic Paganism"),
+])
+
+# Character creation uses second-person biographies, separate from the camp report.
+strings.extend([
+    ("background_religion_manichaeism", "Your family followed the teachings of Mani. As a child you listened to hymns about the struggle between Light and Darkness. When the Elect came to your door, you helped lay out fruit and bread for them."),
+    ("background_religion_samaritanism", "You grew up in a Samaritan household. Each Sabbath you heard the words of the Torah. Your elders taught you to turn towards Mount Gerizim in prayer, and you longed to join the pilgrims climbing its slopes."),
+    ("background_religion_germanic_paganism", "Your elders told you tales of Wodan and the thunder god. At gatherings in the sacred grove you watched neighbours settle quarrels and swear oaths before the gods. You learned early how much a spoken promise could cost."),
+    ("background_religion_celtic_paganism", "Your family kept the old customs of the hills and springs. When illness struck your household, you carried a small offering to a sacred well and asked the powers of that place for healing."),
+    ("background_religion_egyptian_paganism", "Your family kept the rites of the old gods of Egypt. You helped tend the lamps before an image of Isis and learned the prayers your elders spoke for the dead, entrusting them to Osiris."),
+    ("background_religion_steppe_paganism", "Before a long journey your family would gather under the open sky to remember the dead and ask for safe passage. You learned the rites of your own camp and heard other riders tell of different customs around their fires."),
+    ("background_religion_finno_ugric_paganism", "Your family taught you to honour the spirits of the woods and waters. After a good catch you carried a share to a quiet grove. There your elders spoke the names of the kin who had fished those waters before you."),
+    ("background_religion_slavic_paganism", "You grew up hearing songs of the gods who watched over the fields and the hearth. Each harvest you helped bake bread from the first grain. Your family set aside a portion for the ancestors before sharing the rest with neighbours."),
+])
+
+# Player origins. Selected by key, independent of string table position.
+strings.extend([
+    ("culture_hispano_roman", "You are a Hispano-Roman. As a child you followed the mule tracks between the farms of Hispania and the market towns. At home the elders still argued over Roman law. On the road you learned to ask whose men held the next bridge."),
+    ("culture_frisian", "You are a Frisian. You grew up on the North Sea coast, where a change of wind could strand a trader for days. You learned to judge the tide, bargain over a cargo and stand beside your neighbours when unfamiliar sails appeared."),
+    ("culture_baltic", "You come from the Baltic shore. In winter you followed tracks through the woods. In spring you searched the strand for amber and watched merchants weigh it against silver. Their tales of distant markets first stirred your desire to travel."),
+    ("culture_mordvin", "You are a Mordvin. The forest paths and river crossings around Vele were your first roads. You learned to read a trail in wet leaves and cast a spear from the shelter of the trees. Now riders bring word of fighting beyond the woods."),
+    ("culture_scandzae", "You come from Scandza. Your earliest memories are of oars striking the water and smoke rising from the hall above the beach. You earned a place at the oar before you were trusted with a shield. Now you seek a crew of your own."),
+    ("culture_tetraxitae_gothic", "You are a Goth of the Tetraxitae. You grew up between the grazing lands and the trading ports of the Black Sea. Herdsmen taught you to ride, and the watchmen at the harbour taught you to keep a spear steady in a crowd."),
+    ("culture_western_alan", "You are an Alan of the West. Your family settled in Gaul, where you learned to ride along Roman roads and tend horses on the estates beside them. At night the older riders told of the long journey that brought your people here."),
+    ("culture_iazyg", "You are an Iazyg. On the plains near the Danube you learned to ride before you were strong enough to draw a full bow. You spent your youth guarding horses and watching the river crossings for the first sign of an approaching war band."),
+])

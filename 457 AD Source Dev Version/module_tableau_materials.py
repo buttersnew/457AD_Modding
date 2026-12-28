@@ -1536,3 +1536,13 @@ tableaus = [
 
   
 ]
+
+# Accept a mesh directly. The shared faction tableau still serves real factions.
+tableaus.append(("faith_banner", 0, "tableau_with_transparency", 1024, 1024, 0, 0, 200, 200, [
+    (store_script_param_1, ":banner"),
+    (set_fixed_point_multiplier, 100),
+    (init_position, pos1),
+    (position_set_y, pos1, 100),
+    (cur_tableau_add_mesh, ":banner", pos1, 0, 0),
+    (cur_tableau_set_camera_parameters, 0, 210, 210, 0, 100000),
+]))

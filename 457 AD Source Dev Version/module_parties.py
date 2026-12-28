@@ -650,8 +650,11 @@ parties = [
   ("village_348", "Sepphoris", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (85.00, -48.00), [], 70), # Levant expansion
   ("village_349", "Yilanli_Kale", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (224.00, 65.00), [], 110),
   ("village_350", "Shahdiz_Kala", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (222.00, 73.00), [], 110),
-  ("village_351", "Umm al-Jimal", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (98.00, -55.00), [], 110),
-  ("village_352", "Wadi Sirhan Camp", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (106.00, -64.00), [], 110),
+  ("village_351", "Umm_al-Jimal", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (98.00, -55.00), [], 110),
+  ("village_352", "Wadi_Sirhan_Camp", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (106.00, -64.00), [], 110),
+  ("village_353", "Flavia_Neapolis", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (87.5, -50.5), [], 110),
+  ("village_354", "Kashkar", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (159.0, -14.0), [], 110),
+  ("village_355", "Abrovan", icon_village_a|pf_village, no_menu, pt_none, fac_neutral, 0, ai_bhvr_hold, 0, (228.0, -34.0), [], 110),
   # == SPECIAL LOCATIONS ==
   ("salt_mine","Salt_Mine",icon_village_a|pf_disabled|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(14.2, -31),[]), 
   ("diocletians_palace","Old Palace",icon_village_snow_a|pf_is_static|pf_hide_defenders, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(-79.14, 34.56),[]),
@@ -900,27 +903,42 @@ parties = [
 
   # end minor faction villages
   # == RELIGIOUS SITES ==
-  ("religious_site_1","Monastery_of_Hippo_Regius",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_roman_christians,0,ai_bhvr_hold,0,(-158.97, -30.96),[]), #there were 3 during the time of St. Augustine, reasonable to assume they might have still be around, maybe under Arian control?
-  ("religious_site_2","Monastery_of_Stavrovouni",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_roman_christians,0,ai_bhvr_hold,0,(58.4,-32.38),[]), #miaphysite
-  ("religious_site_3","Monastery_of_Mor_Gabriel",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_roman_christians,0,ai_bhvr_hold,0,(91.22,9.02),[]), #miaphysite
-  ("religious_site_4","Monastery_of_Saint_Anthony",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_coptic_christians,0,ai_bhvr_hold,0,(60.98,-97.53),[]), #miaphysite
-  ("religious_site_5","Monastery_of_Saint_Thaddeus",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_coptic_christians,0,ai_bhvr_hold,0,(141.91,40.1),[]), #miaphysite
-  ("religious_site_6","Monastery_of_Saint_Matthew",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_coptic_christians,0,ai_bhvr_hold,0,(137.97,13.17),[]), #nestorian
-  ("religious_site_7","Grove_of_Nerthus",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_pagans,0,ai_bhvr_hold,0,(-128.07,163.56),[]), #germanic pagan
-  ("religious_site_8","Donar's_Oak",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_pagans,0,ai_bhvr_hold,0,(-138.54,105.63),[]), #germanic pagan
-  ("religious_site_9","Aphrodisias",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_roman_pagans,0,ai_bhvr_hold,0,(17.25,-3.84),[]), #greco-roman paganism
-  ("religious_site_10","Great_Fire_of_Adur_Farnbag",icon_temple|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_zoroastrians,0,ai_bhvr_hold,0,(236.84,-39.66),[]), #zoroastrian
-  ("religious_site_11","Great_Fire_of_Adur_Gushnap",icon_temple|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_zoroastrians,0,ai_bhvr_hold,0,(138.16,51.05),[]), #zoroastrian
-  ("religious_site_12","Monastery_of_Saint_Athanasius",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_roman_christians,0,ai_bhvr_hold,0,(-11.7, 47.01),[]), #non-chalcedonian
-  ("religious_site_13","Paromeos_Monastary",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_coptic_christians,0,ai_bhvr_hold,0,(43.91, -77.41),[]), #non-chalcedonian
-  ("religious_site_14","Irminsul",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_pagans,0,ai_bhvr_hold,0,(-156.34,132.32),[]), #pagan
-  ("religious_site_15","Monastery_of_Lerina",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_roman_christians,0,ai_bhvr_hold,0,(-165.82,36.74),[]), #non-chalcedonian
-  ("religious_site_16","Monastery_of_Saint_Martin",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_roman_christians,0,ai_bhvr_hold,0,(-210.1,72.77),[]), #non-chalcedonian
-  ("religious_site_17","Stone_Circle",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_pagans,0,ai_bhvr_hold,0,(-222.81,139.23),[]), #celtic pagan
-  ("religious_site_18","Altar_to_the_Skyfather",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_pagans,0,ai_bhvr_hold,0,(45.91, 112),[]), #shamanism
-  ("religious_site_19","Siwa",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_roman_pagans,0,ai_bhvr_hold,0,(16.22, -96.75),[]), #egyptian paganism
-  ("religious_site_20","Pagan_Temple",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_semitic_pagans,0,ai_bhvr_hold,0,(155.0,-48.0),[]), # reconstructed Arab pagan temple south of Al-Qadisiyya
-  ("religious_site_21","The_Holy_Oak_of_Mamre",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_jews,0,ai_bhvr_hold,0,(85.0,-61.0),[]), # Mamre, southwest of Jerusalem
+  ("religious_site_1","Monastery_of_Hippo_Regius",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-158.97, -30.96),[]), #there were 3 during the time of St. Augustine, reasonable to assume they might have still be around, maybe under Arian control?
+  ("religious_site_2","Monastery_of_Stavrovouni",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(58.4,-32.38),[]), #miaphysite
+  ("religious_site_3","Monastery_of_Mor_Gabriel",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(91.22,9.02),[]), #miaphysite
+  ("religious_site_4","Monastery_of_Saint_Anthony",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(60.98,-97.53),[]), #miaphysite
+  ("religious_site_5","Monastery_of_Saint_Thaddeus",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(141.91,40.1),[]), #miaphysite
+  ("religious_site_6","Monastery_of_Saint_Matthew",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(137.97,13.17),[]), #nestorian
+  ("religious_site_7","Grove_of_Nerthus",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-128.07,163.56),[]), #germanic pagan
+  ("religious_site_8","Donar's_Oak",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-138.54,105.63),[]), #germanic pagan
+  ("religious_site_9","Aphrodisias",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(17.25,-3.84),[]), #greco-roman paganism
+  ("religious_site_10","Great_Fire_of_Adur_Farnbag",icon_temple|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(236.84,-39.66),[]), #zoroastrian
+  ("religious_site_11","Great_Fire_of_Adur_Gushnap",icon_temple|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(138.16,51.05),[]), #zoroastrian
+  ("religious_site_12","Monastery_of_Saint_Athanasius",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-11.7, 47.01),[]), #non-chalcedonian
+  ("religious_site_13","Paromeos_Monastary",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(43.91, -77.41),[]), #non-chalcedonian
+  ("religious_site_14","Irminsul",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-156.34,132.32),[]), #pagan
+  ("religious_site_15","Monastery_of_Lerina",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-165.82,36.74),[]), #non-chalcedonian
+  ("religious_site_16","Monastery_of_Saint_Martin",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-210.1,72.77),[]), #non-chalcedonian
+  ("religious_site_17","Stone_Circle",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-222.81,139.23),[]), #celtic pagan
+  ("religious_site_18","Altar_to_the_Skyfather",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(45.91, 112),[]), #shamanism
+  ("religious_site_19","Siwa",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(16.22, -96.75),[]), #egyptian paganism
+  ("religious_site_20","Pagan_Temple",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(155.0,-48.0),[]), # reconstructed Arab pagan temple south of Al-Qadisiyya
+  ("religious_site_21","The_Holy_Oak_of_Mamre",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(85.0,-61.0),[]), # Mamre, southwest of Jerusalem
+  ("religious_site_22","Manichaean_Temple",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(147.0,-0.4),[]),
+  ("religious_site_23","Mount_Gerizim",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(84.3,-52.1),[]),
+  ("religious_site_24","Forest_Temple",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-39.5,169.5),[]),
+  ("religious_site_25","Lakeside_Grove",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(41.5,181.5),[]),
+  ("religious_site_26","Pagan_Shrine",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-53.5,159.5),[]),
+  ("religious_site_27","Manichaean_Shrine",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(124.0, 13.0),[]),
+  ("religious_site_28","Samaritan_Prayer_House",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(84.0, -44.0),[]),
+  ("religious_site_29","Sacred_Oak_Grove",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-121.2, 117.3),[]),
+  ("religious_site_30","Hilltop_Stone_Circle",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-254.4, 146.0),[]),
+  ("religious_site_31","Egyptian_Sanctuary",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(52.0, -109.0),[]),
+  ("religious_site_32","Steppe_Shrine",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(19.0, 109.0),[]),
+  ("religious_site_33","Forest_Grove",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(48.0, 159.0),[]),
+  ("religious_site_34","Harvest_Grove",icon_castle_snow_b|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(4.0, 117.9),[]),
+  ("religious_site_35","Donatist_Church_of_Vegesela",icon_castle_snow_a|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(-153.0, -49.0),[]),
+  ("religious_site_36","Fire_Temple_of_Zurwandad",icon_temple|pf_is_static|pf_always_visible|pf_hide_defenders, no_menu, pt_none, fac_commoners,0,ai_bhvr_hold,0,(232.0, -34.0),[]),
   ("religious_sites_end","religious_sites_end",pf_disabled|pf_is_static, no_menu, pt_none, fac_neutral,0,ai_bhvr_hold,0,(-118.47, 103.51),[]),
 
   #Philae - egyptian pagan temple

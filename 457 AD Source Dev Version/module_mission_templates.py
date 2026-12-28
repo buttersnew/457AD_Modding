@@ -9312,8 +9312,15 @@ convert_horse_props_to_living_horses,
 	(try_end),
 (call_script, "script_remove_hero_prisoners", "$current_town"),
 (party_clear, "$current_town"),
-(party_set_slot, "$current_town", slot_center_culture,  "fac_culture_18"),
-(party_set_slot, "$current_town", slot_center_religion, slot_religion_judaism),
+(party_set_slot, "$current_town", slot_center_culture,  trp_culture_18),
+# Both communities share the culture. A supporter of another faith
+# leaves the religious settlement to Justa and the Samaritan rebels.
+(try_begin),
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_judaism),
+    (party_set_slot, "$current_town", slot_center_religion, slot_religion_judaism),
+(else_try),
+    (party_set_slot, "$current_town", slot_center_religion, slot_religion_samaritanism),
+(try_end),
 (faction_set_slot, "fac_samaritan_rebels", slot_faction_state, sfs_active),
 (troop_set_note_available, "trp_jewish_agitator", 1),
 (call_script, "script_give_center_to_faction", "$current_town", "fac_samaritan_rebels"),
@@ -9366,7 +9373,7 @@ convert_horse_props_to_living_horses,
 (call_script, "script_remove_hero_prisoners", "$current_town"),
 (party_clear, "$current_town"),
 (party_set_slot, "$current_town", slot_center_religion, slot_religion_christian_miaphysite),
-(party_set_slot, "$current_town", slot_center_culture, "fac_culture_17"),
+(party_set_slot, "$current_town", slot_center_culture, trp_culture_17),
 (faction_set_slot, "fac_kingdom_31", slot_faction_state, sfs_active),
 (troop_set_note_available, "trp_armenian_agitator", 1),
 (troop_set_slot, "trp_kingdom_31_lord", slot_troop_occupation, slto_kingdom_hero),
@@ -30782,6 +30789,18 @@ def _457_combined_hit_trigger(handlers):
     (try_end),
   ]
   return (ti_on_agent_hit, 0, 0, [], operations)
+
+# Castle hall entries 16-18 are normally occupied by the court.
+# Keep the visitor indices aligned with the hall. No palace scripts or doors.
+mission_templates.append(("basilica_restituta", 0, -1,
+    "You enter Basilica Restituta.",
+    [(0, mtef_scene_source|mtef_team_0, af_override_horse|af_override_weapons|af_override_head, 0, 1, [])] +
+    [(entry, mtef_visitor_source|mtef_team_0, af_override_horse|af_override_weapons, 0, 1, [])
+     for entry in range(1,19)],
+    [
+        (ti_tab_pressed, 0, 0, [(neg|conversation_screen_is_active), (set_trigger_result, 1)], []),
+        (ti_on_leave_area, 0, 0, [], [(finish_mission, 0)]),
+    ]))
 
 # Expand shared trigger collections first, then replace only hit callbacks.
 # Missions without legacy hit logic get the same lightweight armour callback.

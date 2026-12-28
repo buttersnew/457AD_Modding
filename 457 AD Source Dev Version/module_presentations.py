@@ -31,7 +31,7 @@ hover = ti_on_presentation_mouse_enter_leave
 click = ti_on_presentation_mouse_press
 
 _civilian_tree_roots = [(try_begin,)]
-for _culture, _label, _man, _woman, _base, _dress, _face, _wardrobe in civilian_profiles:
+for _culture, _label, _man, _woman in civilian_profiles:
   _civilian_tree_roots.extend([
     (eq, ":page_culture", _culture),
     (assign, ":local_man", "trp_" + _man),
@@ -18429,10 +18429,10 @@ presentations = [
     (position_set_y, pos1, 800),
     (overlay_set_size, "$g_presentation_obj_region", pos1),
     (try_for_range, ":culture", major_cultures_begin, major_cultures_end),
-        (str_store_faction_name, s1, ":culture"),
+        (str_store_troop_name, s1, ":culture"),
         (overlay_add_item, "$g_presentation_obj_region", "@{s1}"),
     (try_end),
-    (store_sub, ":value", "$background_answer_5", "fac_culture_1"),
+    (store_sub, ":value", "$background_answer_5", trp_culture_1),
     (overlay_set_val, "$g_presentation_obj_region", ":value"),
     (val_sub, ":cur_y", 40),
 
@@ -18543,8 +18543,9 @@ presentations = [
     (position_set_x, pos1, 800),
     (position_set_y, pos1, 800),
     (overlay_set_size, "$g_presentation_obj_reason", pos1),
-    (try_for_range, ":religion", "fac_roman_christians", "fac_religion_end"),
-        (str_store_faction_name, s1, ":religion"),
+    (try_for_range, ":religion", 0, faith_count),
+        (call_script, "script_faith_details", ":religion"),
+        (str_store_string, s1, "@{s51}"),
         (overlay_add_item, "$g_presentation_obj_reason", "@{s1}"),
     (try_end),
     (assign, ":value", "$background_answer_4"),
@@ -18930,7 +18931,7 @@ presentations = [
     (else_try), ####### Culture #######
       (eq, ":object", "$g_presentation_obj_region"),
       (assign, "$g_presentation_obj_region", ":value"),
-      (store_add, "$background_answer_5", ":value", "fac_culture_1"),
+      (store_add, "$background_answer_5", ":value", trp_culture_1),
       (start_presentation, "prsnt_mcc_character_creation"),
     (try_end),
       ]),
@@ -19130,8 +19131,14 @@ presentations = [
         (overlay_set_color, reg1, 0x000000), #Black se ve bien
         (overlay_set_position, reg1, pos1),
         (overlay_set_size, reg1, pos2),
-        #gap
+        # The shared helper draws at y+15 and advances to y-30.
+        # Cancel its rise for the underline, then restore the normal row cursor.
+        (position_get_y, ":heading_y", pos1),
+        (store_sub, ":line_origin", ":heading_y", 15),
+        (position_set_y, pos1, ":line_origin"),
         (call_script, "script_prsnt_vc_menu_helper_gap"),
+        (store_sub, ":first_row_y", ":heading_y", 30),
+        (position_set_y, pos1, ":first_row_y"),
 
         ##first do officers:
         (try_for_range, ":troop", "trp_farmer", "trp_kidnapped_girl"),
@@ -19607,7 +19614,7 @@ presentations = [
               (troop_get_slot, ":player_religion", "trp_player", slot_troop_religion),
               (eq, ":player_religion", slot_religion_christian_miaphysite),
               (eq, "$current_town", "p_town_21"),
-              (neg|party_slot_eq, "$current_town", slot_center_culture, "fac_culture_coptic"),
+              (neg|party_slot_eq, "$current_town", slot_center_culture, trp_culture_coptic),
               (eq, ":troop", "trp_coptic_youth"),
               (assign, ":c", 1),
             (else_try), #cynocephalus
@@ -19708,12 +19715,12 @@ presentations = [
   ####################################################################
             #and now for the roman AOR!
             (else_try),
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_castle_18"),
               (eq, ":troop", "trp_miles_musculariorum"),
               (assign, ":c", 1),
             (else_try), #Quinta Macedonica
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_138"),
               (this_or_next|eq, "$current_town", "p_town_56"),
               (this_or_next|eq, "$current_town", "p_castle_9"),
@@ -19722,13 +19729,13 @@ presentations = [
               (eq, ":troop", "trp_pedes_quinta_macedonica"),
               (assign, ":c", 1),
             (else_try), #Tzaanni
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_23"),
               (eq, "$current_town", "p_castle_31"),
               (eq, ":troop", "trp_pedes_tzaanni"),
               (assign, ":c", 1),
             (else_try), #per illyricum
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_25"),
               (eq, "$current_town", "p_castle_52"),
               (this_or_next|eq, ":troop", "trp_pedes_lanciarii_iuniores"),
@@ -19736,41 +19743,41 @@ presentations = [
               (eq, ":troop", "trp_miles_sagittarii_lecti"),
               (assign, ":c", 1),
             (else_try), #Eastern Regii
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_26"),
               (this_or_next|eq, "$current_town", "p_castle_52"),
               (eq, "$current_town", "p_town_7"),
               (eq, ":troop", "trp_pedes_regii_east"),
               (assign, ":c", 1),
             (else_try), #Augustenses
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_13"),
               (this_or_next|eq, "$current_town", "p_castle_25"),
               (eq, "$current_town", "p_town_6"),
               (eq, ":troop", "trp_pedes_augustenses"),
               (assign, ":c", 1),
             (else_try), #Thraces
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_52"),
               (eq, "$current_town", "p_town_6"),
               (this_or_next|eq, ":troop", "trp_pedes_thraces"),
               (eq, ":troop", "trp_pedes_matiarii_iuniores"),
               (assign, ":c", 1),
             (else_try), #Scythae
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_town_21"),
               (eq, "$current_town", "p_town_39"),
               (eq, ":troop", "trp_pedes_scythae"),
               (assign, ":c", 1),
             (else_try), #Daci/comites
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_9"),
               (eq, "$current_town", "p_town_21"),
               (this_or_next|eq, ":troop", "trp_pedes_daci"),
               (eq, ":troop", "trp_comites_sagittarius_armeni"),
               (assign, ":c", 1),
             (else_try), #transtigritani + decima gemina
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_23"),
               (this_or_next|eq, "$current_town", "p_castle_27"),
               (eq, "$current_town", "p_town_38"),
@@ -19778,28 +19785,28 @@ presentations = [
               (eq, ":troop", "trp_pedes_decima_gemina"),
               (assign, ":c", 1),
             (else_try), #other ere troops
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_town_38"),
               (this_or_next|eq, ":troop", "trp_eques_tertii_stablesiani"),
               (eq, ":troop", "trp_eques_armigeri_seniores_orientales"),
               (assign, ":c", 1),
             (else_try), #other ere troops
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_castle_41"),
               (eq, ":troop", "trp_miles_primae_illyriciorum"),
               (assign, ":c", 1),
             (else_try), #other ere troops
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_town_36"),
               (eq, ":troop", "trp_pedes_theodosiaci"),
               (assign, ":c", 1),
             (else_try), #ravenna
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_town_13"),
               (eq, ":troop", "trp_miles_iuniorum_italicorum"),
               (assign, ":c", 1),
             (else_try), #MUM
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_20"),
               (this_or_next|eq, "$current_town", "p_town_8"),
               (this_or_next|eq, "$current_town", "p_town_11"),
@@ -19813,7 +19820,7 @@ presentations = [
               (eq, ":troop", "trp_comites_alani"),
               (assign, ":c", 1),
             (else_try), #gallia
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_12"),
               (this_or_next|eq, "$current_town", "p_castle_21"),
               (eq, "$current_town", "p_town_15"),
@@ -19823,7 +19830,7 @@ presentations = [
               (eq, ":troop", "trp_eques_batavi_seniores"),
               (assign, ":c", 1),
             (else_try), #dalmatia
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_town_9"),
               (this_or_next|eq, ":troop", "trp_pedes_lanciarii_lauriacenses"),
               (this_or_next|eq, ":troop", "trp_pedes_tertiani"),
@@ -19869,7 +19876,7 @@ presentations = [
               (eq, ":troop", "trp_roman_sailor"),
               (assign, ":c", 1),
             (else_try), #presentalis I
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_13"),
               (this_or_next|eq, "$current_town", "p_castle_25"),
               (this_or_next|eq, "$current_town", "p_castle_35"),
@@ -19879,7 +19886,7 @@ presentations = [
               (eq, ":troop", "trp_pedes_lanciarii_seniores"),
               (assign, ":c", 1),
             (else_try), #AOR limes arabica
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_41"),
               (this_or_next|eq, "$current_town", "p_castle_46"),
               (this_or_next|eq, "$current_town", "p_castle_137"),
@@ -19891,10 +19898,10 @@ presentations = [
               (eq, ":troop", "trp_dromodarius"),
               (assign, ":c", 1),
             (else_try), #Equites sexto Dalmatae
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_9"),
               (eq, "$current_town", "p_town_21"),
-              (neg|party_slot_eq, "$current_town", slot_center_culture, "fac_culture_coptic"),
+              (neg|party_slot_eq, "$current_town", slot_center_culture, trp_culture_coptic),
               (eq, ":troop", "trp_eques_sexto_dalmatae"),
               (assign, ":c", 1),
             #ROMAN AOR END
@@ -20077,8 +20084,14 @@ presentations = [
         (overlay_set_color, reg1, 0x000000), #Black se ve bien
         (overlay_set_position, reg1, pos1),
         (overlay_set_size, reg1, pos2),
-        #gap
+        # The shared helper draws at y+15 and advances to y-30.
+        # Cancel its rise for the underline, then restore the normal row cursor.
+        (position_get_y, ":heading_y", pos1),
+        (store_sub, ":line_origin", ":heading_y", 15),
+        (position_set_y, pos1, ":line_origin"),
         (call_script, "script_prsnt_vc_menu_helper_gap"),
+        (store_sub, ":first_row_y", ":heading_y", 30),
+        (position_set_y, pos1, ":first_row_y"),
 
         (party_get_slot, ":culture", "$g_encountered_party", slot_center_culture),#place this outside the loop
         (try_for_range, ":troop", "trp_farmer", "trp_kidnapped_girl"),
@@ -20088,7 +20101,7 @@ presentations = [
             (try_begin),
               (is_between, "$g_encountered_party",walled_centers_begin, walled_centers_end),
               (try_begin),
-                (eq, ":culture", "fac_culture_1"), #goths
+                (eq, ":culture", trp_culture_1), #goths
                 (this_or_next|eq, ":troop", "trp_gothic_freeman"),
                 (this_or_next|eq, ":troop", "trp_gothic_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_gothic_bowman"),
@@ -20096,14 +20109,14 @@ presentations = [
                 (eq, ":troop", "trp_gothic_centurion"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_2"), #vandals
+                (eq, ":culture", trp_culture_2), #vandals
                 (this_or_next|eq, ":troop", "trp_eastern_germanic_spearman"),
                 (this_or_next|eq, ":troop", "trp_eastern_germanic_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_eastern_germanic_bowman"),
                 (eq, ":troop", "trp_eastern_germanic_mounted_warrior"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_3"), #britons
+                (eq, ":culture", trp_culture_3), #britons
                 (this_or_next|eq, ":troop", "trp_briton_footman"),
                 (this_or_next|eq, ":troop", "trp_briton_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_imperial_signifer"),
@@ -20111,20 +20124,20 @@ presentations = [
                 (eq, ":troop", "trp_pedes_secunda_britannica"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_4"), #northern germanic
+                (eq, ":culture", trp_culture_4), #northern germanic
                 (this_or_next|eq, ":troop", "trp_northern_germanic_freeman"),
                 (this_or_next|eq, ":troop", "trp_northern_germanic_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_northern_germanic_bowman"),
                 (eq, ":troop", "trp_northern_germanic_horseman"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_5"), #pictish
+                (eq, ":culture", trp_culture_5), #pictish
                 (this_or_next|eq, ":troop", "trp_pictish_warrior"), #t1
                 (this_or_next|eq, ":troop", "trp_pictish_skirmisher"), #t3 inf.
                 (eq, ":troop", "trp_pictish_companion"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_6"), #sassanid - slightly different
+                (eq, ":culture", trp_culture_6), #sassanid - slightly different
                 (this_or_next|eq, ":troop", "trp_sassanid_levy"),
                 (this_or_next|eq, ":troop", "trp_sassanid_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_sassanid_horse_archer"),
@@ -20134,60 +20147,60 @@ presentations = [
                 (eq, ":troop", "trp_sassanid_standard_bearer"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_7"), #western germans
+                (eq, ":culture", trp_culture_7), #western germans
                 (this_or_next|eq, ":troop", "trp_western_germanic_freeman"), #t1
                 (this_or_next|eq, ":troop", "trp_western_germanic_skirmisher"), #t3 inf.
                 (this_or_next|eq, ":troop", "trp_western_germanic_bowman"),
                 (eq, ":troop", "trp_western_germanic_horseman"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_8"), #caucasians
+                (eq, ":culture", trp_culture_8), #caucasians
                 (this_or_next|eq, ":troop", "trp_caucasian_levy"), #t1
                 (this_or_next|eq, ":troop", "trp_caucasian_skirmisher"), #t3 inf.
                 (eq, ":troop", "trp_caucasian_nobleman"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_11"), #mauri
+                (eq, ":culture", trp_culture_11), #mauri
                 (this_or_next|eq, ":troop", "trp_ferentarius_indiginae_africani"),
                 (this_or_next|eq, ":troop", "trp_civis_armatura_mauri"),
                 (this_or_next|eq, ":troop", "trp_imperial_signifer"),
                 (eq, ":troop", "trp_eques_romano_mauri"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_12"), #hunnic - also different, entirely cav
+                (eq, ":culture", trp_culture_12), #hunnic - also different, entirely cav
                 #(this_or_next|eq, ":troop", "trp_hunnic_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_hunnic_horse_archer"), #t2
                 (eq, ":troop", "trp_hunnic_retainer"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_15"), #Nubian
+                (eq, ":culture", trp_culture_15), #Nubian
                 (this_or_next|eq, ":troop", "trp_nubian_tribesman"), #t1
                 (this_or_next|eq, ":troop", "trp_nubian_warrior"), #t1
                 (this_or_next|eq, ":troop", "trp_nubian_bowman"), #archer
                 (eq, ":troop", "trp_nubian_horseman"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_16"), #alan
+                (eq, ":culture", trp_culture_16), #alan
                 (this_or_next|eq, ":troop", "trp_caucasian_alan_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_caucasian_alan_footman"), #t2 inf.
                 (this_or_next|eq, ":troop", "trp_caucasian_alan_tribesman"), #archer
                 (eq, ":troop", "trp_caucasian_alan_retainer"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_17"), #armenian
+                (eq, ":culture", trp_culture_17), #armenian
                 (this_or_next|eq, ":troop", "trp_armenian_levy"), #t1
                 (this_or_next|eq, ":troop", "trp_armenian_footman"), #t2 inf.
                 (this_or_next|eq, ":troop", "trp_armenian_bowman"), #archer
                 (eq, ":troop", "trp_armenian_cavalry"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_18"), #jewish
+                (eq, ":culture", trp_culture_18), #Israelite
                 (this_or_next|eq, ":troop", "trp_jewish_levy"), #t1
                 (this_or_next|eq, ":troop", "trp_jewish_slinger"),
                 (eq, ":troop", "trp_jewish_footman"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_19"), #irish
+                (eq, ":culture", trp_culture_19), #irish
                 (this_or_next|eq, ":troop", "trp_irish_archer"), 
                 (this_or_next|eq, ":troop", "trp_irish_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_irish_follower"), 
@@ -20195,19 +20208,19 @@ presentations = [
                 (eq, ":troop", "trp_irish_warrior"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_20"), #slavic
+                (eq, ":culture", trp_culture_20), #slavic
                 (this_or_next|eq, ":troop", "trp_slav_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_slav_footman"), 
                 (eq, ":troop", "trp_slav_horseman"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_21"), #phinnoi or mordovians
+                (eq, ":culture", trp_culture_21), #phinnoi or mordovians
                 (this_or_next|eq, ":troop", "trp_phinnoi_warrior"), #t1
                 (this_or_next|eq, ":troop", "trp_phinnoi_hunter"), #t1
                 (eq, ":troop", "trp_phinnoi_horseman"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_empire"), #romans - this is where the fun begins!
+                (eq, ":culture", trp_culture_empire), #romans - this is where the fun begins!
                 (this_or_next|eq, ":troop", "trp_tiro"),
                 (this_or_next|eq, ":troop", "trp_exculator"),
                 (this_or_next|eq, ":troop", "trp_sagittarius"),
@@ -20224,18 +20237,18 @@ presentations = [
                 (eq, ":troop", "trp_centenarius"),
                 (assign, ":c", 1),
               (else_try), #minor cultures - hispano roman
-                (eq, ":culture", "fac_culture_minor_1"), #
+                (eq, ":culture", trp_culture_minor_1), #
                 (this_or_next|eq, ":troop", "trp_hibero_roman_venator"), #t1
                 (eq, ":troop", "trp_hibero_roman_rusticus"),
                 (assign, ":c", 1),
               #(else_try), #phinnoi
-                #(eq, ":culture", "fac_culture_minor_2"), #
+                #(eq, ":culture", trp_culture_minor_2), #
                 #(this_or_next|eq, ":troop", "trp_phinnoi_warrior"), #t1
                 #(this_or_next|eq, ":troop", "trp_phinnoi_hunter"), #t1
                 #(eq, ":troop", "trp_phinnoi_horseman"),
                 #(assign, ":c", 1),
               (else_try), #minor cultures
-                (eq, ":culture", "fac_culture_coptic"), #copts
+                (eq, ":culture", trp_culture_coptic), #copts
                 (this_or_next|eq, ":troop", "trp_coptic_youth"),
                 (this_or_next|eq, ":troop", "trp_coptic_watchman"),
                 (this_or_next|eq, ":troop", "trp_coptic_footman"),
@@ -20243,47 +20256,47 @@ presentations = [
                 (eq, ":troop", "trp_eques_sexto_dalmatae"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_arabic"),
+                (eq, ":culture", trp_culture_arabic),
                 (this_or_next|eq, ":troop", "trp_arab_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_arab_tribesman"),
                 (eq, ":troop", "trp_arab_light_cavalry"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_4"), 
+                (eq, ":culture", trp_culture_minor_4), 
                 (this_or_next|eq, ":troop", "trp_frisian_freeman"), #t1
                 (eq, ":troop", "trp_frisian_companion"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_5"), 
+                (eq, ":culture", trp_culture_minor_5), 
                 (this_or_next|eq, ":troop", "trp_aestii_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_aestii_tribesman"), #t1
                 (eq, ":troop", "trp_aestii_companion"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_6"), 
+                (eq, ":culture", trp_culture_minor_6), 
                 (this_or_next|eq, ":troop", "trp_mordvin_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_mordvin_footman"), #t1
                 (this_or_next|eq, ":troop", "trp_mordvin_mounted_skirmisher"), #t1
                 (eq, ":troop", "trp_mordvin_companion"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_7"), 
+                (eq, ":culture", trp_culture_minor_7), 
                 (eq, ":troop", "trp_scandinavian_freeman"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_8"), 
+                (eq, ":culture", trp_culture_minor_8), 
                 (this_or_next|eq, ":troop", "trp_crimean_gothic_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_crimean_gothic_freeman"), #t1
                 (eq, ":troop", "trp_crimean_gothic_horseman"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_9"), 
+                (eq, ":culture", trp_culture_minor_9), 
                 (this_or_next|eq, ":troop", "trp_pedes_alani"), #t1
                 (this_or_next|eq, ":troop", "trp_eques_alani_leves"), #t1
                 (eq, ":troop", "trp_eques_sagittarii_alani"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_10"), 
+                (eq, ":culture", trp_culture_minor_10), 
                 (this_or_next|eq, ":troop", "trp_steppe_bandit"), #t1
                 (this_or_next|eq, ":troop", "trp_steppe_rider"), #t1
                 (eq, ":troop", "trp_steppe_cataphract"),
@@ -20418,21 +20431,21 @@ presentations = [
                 (try_begin),
                   (is_between, "$g_encountered_party",walled_centers_begin, walled_centers_end),
                   (try_begin),
-                    (eq, ":culture", "fac_culture_1"), #goths
+                    (eq, ":culture", trp_culture_1), #goths
                     (this_or_next|eq, ":troop", "trp_gothic_freeman"),
                     (this_or_next|eq, ":troop", "trp_gothic_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_gothic_bowman"),
                     (eq, ":troop", "trp_gothic_horseman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_2"), #vandals
+                    (eq, ":culture", trp_culture_2), #vandals
                     (this_or_next|eq, ":troop", "trp_eastern_germanic_spearman"),
                     (this_or_next|eq, ":troop", "trp_eastern_germanic_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_eastern_germanic_bowman"),
                     (eq, ":troop", "trp_eastern_germanic_mounted_warrior"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_3"), #britons
+                    (eq, ":culture", trp_culture_3), #britons
                     (this_or_next|eq, ":troop", "trp_briton_footman"),
                     (this_or_next|eq, ":troop", "trp_briton_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_imperial_signifer"),
@@ -20440,20 +20453,20 @@ presentations = [
                     (eq, ":troop", "trp_pedes_secunda_britannica"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_4"), #northern germanic
+                    (eq, ":culture", trp_culture_4), #northern germanic
                     (this_or_next|eq, ":troop", "trp_northern_germanic_freeman"),
                     (this_or_next|eq, ":troop", "trp_northern_germanic_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_northern_germanic_bowman"),
                     (eq, ":troop", "trp_northern_germanic_horseman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_5"), #pictish
+                    (eq, ":culture", trp_culture_5), #pictish
                     (this_or_next|eq, ":troop", "trp_pictish_warrior"), #t1
                     (this_or_next|eq, ":troop", "trp_pictish_skirmisher"), #t3 inf.
                     (eq, ":troop", "trp_pictish_companion"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_6"), #sassanid - slightly different
+                    (eq, ":culture", trp_culture_6), #sassanid - slightly different
                     (this_or_next|eq, ":troop", "trp_sassanid_levy"),
                     (this_or_next|eq, ":troop", "trp_sassanid_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_sassanid_horse_archer"),
@@ -20463,60 +20476,60 @@ presentations = [
                     (eq, ":troop", "trp_sassanid_standard_bearer"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_7"), #western germans
+                    (eq, ":culture", trp_culture_7), #western germans
                     (this_or_next|eq, ":troop", "trp_western_germanic_freeman"), #t1
                     (this_or_next|eq, ":troop", "trp_western_germanic_skirmisher"), #t3 inf.
                     (this_or_next|eq, ":troop", "trp_western_germanic_bowman"),
                     (eq, ":troop", "trp_western_germanic_companion"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_8"), #caucasians
+                    (eq, ":culture", trp_culture_8), #caucasians
                     (this_or_next|eq, ":troop", "trp_caucasian_levy"), #t1
                     (this_or_next|eq, ":troop", "trp_caucasian_skirmisher"), #t3 inf.
                     (eq, ":troop", "trp_caucasian_nobleman"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_11"), #mauri
+                    (eq, ":culture", trp_culture_11), #mauri
                     (this_or_next|eq, ":troop", "trp_ferentarius_indiginae_africani"),
                     (this_or_next|eq, ":troop", "trp_civis_armatura_mauri"),
                     (this_or_next|eq, ":troop", "trp_imperial_signifer"),
                     (eq, ":troop", "trp_eques_romano_mauri"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_12"), #hunnic - also different, entirely cav
+                    (eq, ":culture", trp_culture_12), #hunnic - also different, entirely cav
                     #(this_or_next|eq, ":troop", "trp_hunnic_skirmisher"), #t1
                     (this_or_next|eq, ":troop", "trp_hunnic_horse_archer"), #t2
                     (eq, ":troop", "trp_hunnic_retainer"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_15"), #Nubian
+                    (eq, ":culture", trp_culture_15), #Nubian
                     (this_or_next|eq, ":troop", "trp_nubian_tribesman"), #t1
                     (this_or_next|eq, ":troop", "trp_nubian_warrior"), #t1
                     (this_or_next|eq, ":troop", "trp_nubian_bowman"), #archer
                     (eq, ":troop", "trp_nubian_horseman"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_16"), #alan
+                    (eq, ":culture", trp_culture_16), #alan
                     (this_or_next|eq, ":troop", "trp_caucasian_alan_skirmisher"), #t1
                     (this_or_next|eq, ":troop", "trp_caucasian_alan_footman"), #t2 inf.
                     (this_or_next|eq, ":troop", "trp_caucasian_alan_tribesman"), #archer
                     (eq, ":troop", "trp_caucasian_alan_retainer"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_17"), #armenian
+                    (eq, ":culture", trp_culture_17), #armenian
                     (this_or_next|eq, ":troop", "trp_armenian_levy"), #t1
                     (this_or_next|eq, ":troop", "trp_armenian_footman"), #t2 inf.
                     (this_or_next|eq, ":troop", "trp_armenian_bowman"), #archer
                     (eq, ":troop", "trp_armenian_cavalry"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_18"), #jewish
+                    (eq, ":culture", trp_culture_18), #Israelite
                     (this_or_next|eq, ":troop", "trp_jewish_levy"), #t1
                     (this_or_next|eq, ":troop", "trp_jewish_slinger"),
                     (eq, ":troop", "trp_jewish_footman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_19"), #irish
+                    (eq, ":culture", trp_culture_19), #irish
 		    (this_or_next|eq, ":troop", "trp_irish_archer"), 
                     (this_or_next|eq, ":troop", "trp_irish_skirmisher"), #t1
                     (this_or_next|eq, ":troop", "trp_irish_follower"),
@@ -20524,28 +20537,28 @@ presentations = [
                     (eq, ":troop", "trp_irish_warrior"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_20"), #slavic
+                    (eq, ":culture", trp_culture_20), #slavic
                     (this_or_next|eq, ":troop", "trp_slav_skirmisher"), #t1
                     (this_or_next|eq, ":troop", "trp_slav_footman"), 
                     (eq, ":troop", "trp_slav_horseman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_21"), #phinnoi or mordovians
+                    (eq, ":culture", trp_culture_21), #phinnoi or mordovians
                     (this_or_next|eq, ":troop", "trp_phinnoi_warrior"), #t1
                     (this_or_next|eq, ":troop", "trp_phinnoi_hunter"), #t1
                     (eq, ":troop", "trp_phinnoi_horseman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_coptic"),
+                    (eq, ":culture", trp_culture_coptic),
                     (this_or_next|eq, ":troop", "trp_coptic_guard"),
                     (eq, ":troop", "trp_eques_sexto_dalmatae"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_arabic"),
+                    (eq, ":culture", trp_culture_arabic),
                     (eq, ":troop", "trp_arab_heavy_cavalry"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_empire"), #romans - this is where the fun begins!
+                    (eq, ":culture", trp_culture_empire), #romans - this is where the fun begins!
                     (this_or_next|eq, ":troop", "trp_tiro"),
                     (this_or_next|eq, ":troop", "trp_exculator"),
                     (this_or_next|eq, ":troop", "trp_sagittarius"),
@@ -20567,9 +20580,9 @@ presentations = [
                 # Do not show a second Vexillarius entry under occupying-culture troops.
                 (try_begin),
                     (eq, ":troop", "trp_imperial_signifer"),
-                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, "fac_culture_empire"),
-                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, "fac_culture_3"),
-                    (party_slot_eq, "$g_encountered_party", slot_center_culture, "fac_culture_11"),
+                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, trp_culture_empire),
+                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, trp_culture_3),
+                    (party_slot_eq, "$g_encountered_party", slot_center_culture, trp_culture_11),
                     (assign, ":c", 0),
                 (try_end),
                 (eq, ":c", 1),
@@ -20924,7 +20937,7 @@ presentations = [
     (party_get_slot, ":center_culture", "$g_encountered_party", slot_center_culture),
 	(try_begin),
 	(gt, ":center_culture", 0),
-    	(str_store_faction_name, s61, ":center_culture"),
+    	(str_store_troop_name, s61, ":center_culture"),
 	(else_try),
 	(str_store_string, s61, "@unknown"),
 	(try_end),
@@ -21710,7 +21723,7 @@ presentations = [
                     (party_slot_eq, "$g_encountered_party", slot_center_culture, ":culture"),
                     (assign, ":c", 1),
                 (else_try),
-                    (str_store_faction_name, s44, ":culture"),
+                    (str_store_troop_name, s44, ":culture"),
                 (try_end),
                 (str_store_string, s44, "@({s44})"),
             (try_end),
@@ -22944,11 +22957,10 @@ presentations = [
 
         (store_faction_of_troop, reg0, "$temp_troop"),
         (faction_get_slot, ":culture", reg0, slot_faction_culture),
-        (str_store_faction_name, s1, ":culture"),
+        (str_store_troop_name, s1, ":culture"),
         (str_store_faction_name, s2, reg0),
-        (store_sub, ":string", ":culture", "fac_culture_1"),
-        (val_add, ":string", "str_culture_gothic"),
-        (str_store_string, s0, ":string"),
+        (call_script, "script_store_origin_biography", ":culture"),
+        (str_store_string_reg, s0, s10),
         (create_text_overlay, reg1, "@Your faction {s2} is of {s1} culture.^^{s0}", tf_scrollable_style_2),
         (position_set_x, pos1, 535),
         (position_set_y, pos1, 50),
@@ -23382,7 +23394,7 @@ presentations = [
       (overlay_add_item, "$g_presentation_obj_1", "@Eastern Roman Legions"),
       (try_for_range_backwards, ":page_no", 0, ":num_factions"),
         (store_add, ":faction_no", ":page_no", major_cultures_begin),
-        (str_store_faction_name, s0, ":faction_no"),
+        (str_store_troop_name, s0, ":faction_no"),
         (overlay_add_item, "$g_presentation_obj_1", s0),
       (try_end),
 

@@ -426,6 +426,172 @@ _457_battle_aftermath = [
              (try_end),
 ]
 
+# Biography strings may be anywhere in module_strings. Require one per faith.
+_mcc_faith_text = {
+    slot_religion_christian_chalcedonian: "str_background_religion_chalcedonian",
+    slot_religion_christian_arian: "str_background_religion_arianism",
+    slot_religion_christian_miaphysite: "str_background_religion_coptic",
+    slot_religion_christian_nestorian: "str_background_religion_nestorian",
+    slot_religion_christian_donatist: "str_background_religion_donatist",
+    slot_religion_paganism: "str_background_religion_paganism",
+    slot_religion_roman_paganism: "str_background_religion_roman_paganism",
+    slot_religion_zoroastrianism: "str_background_religion_zoroastrianism",
+    slot_religion_zurvanism: "str_background_religion_zurvanism",
+    slot_religion_judaism: "str_background_religion_judaism",
+    slot_religion_semitic_paganism: "str_background_religion_semitic_paganism",
+    slot_religion_manichaeism: "str_background_religion_manichaeism",
+    slot_religion_samaritanism: "str_background_religion_samaritanism",
+    slot_religion_germanic_paganism: "str_background_religion_germanic_paganism",
+    slot_religion_celtic_paganism: "str_background_religion_celtic_paganism",
+    slot_religion_egyptian_paganism: "str_background_religion_egyptian_paganism",
+    slot_religion_steppe_paganism: "str_background_religion_steppe_paganism",
+    slot_religion_finno_ugric_paganism: "str_background_religion_finno_ugric_paganism",
+    slot_religion_slavic_paganism: "str_background_religion_slavic_paganism",
+}
+assert set(_mcc_faith_text) == set(range(faith_count))
+_mcc_faith_paragraphs = []
+for _faith in range(faith_count):
+    if _faith:
+        _mcc_faith_paragraphs.append((else_try,))
+    _mcc_faith_paragraphs.extend([
+        (eq, "$background_answer_4", _faith),
+        (str_store_string, s2, _mcc_faith_text[_faith]),
+    ])
+
+# Normal and Lordly Sandbox use the same named descriptions and face presets.
+# Each profile names the biography suffix and the existing face preset suffix.
+_origin_text = {
+    trp_culture_1: ("gothic", "gothic"),
+    trp_culture_2: ("eastgermanic", "eastgermanic"),
+    trp_culture_3: ("romanobriton", "romanobriton"),
+    trp_culture_4: ("northgermanic", "northgermanic"),
+    trp_culture_5: ("pictish", "pictish"),
+    trp_culture_6: ("sassanid", "sassanid"),
+    trp_culture_empire: ("roman", "roman"),
+    trp_culture_7: ("westerngermanic", "westerngermanic"),
+    trp_culture_8: ("caucasian", "caucasian"),
+    trp_culture_11: ("romanmauri", "romanmauri"),
+    trp_culture_12: ("hunnic", "hunnic"),
+    trp_culture_15: ("nubian", "nubian"),
+    trp_culture_16: ("caucasian_alan", "caucasian_alan"),
+    trp_culture_17: ("armenian", "armenian"),
+    trp_culture_18: ("jew", "jewish"), # Legacy biography and face keys for both Israelite traditions.
+    trp_culture_19: ("irish", "irish"),
+    trp_culture_20: ("slavic", "slavic"),
+    trp_culture_21: ("finnic", "finnic"),
+    trp_culture_coptic: ("coptic", "coptic"),
+    trp_culture_arabic: ("arabic", "arabic"),
+    trp_culture_minor_1: ("hispano_roman", "roman"),
+    trp_culture_minor_4: ("frisian", "northgermanic"),
+    trp_culture_minor_5: ("baltic", "slavic"),
+    trp_culture_minor_6: ("mordvin", "finnic"),
+    trp_culture_minor_7: ("scandzae", "northgermanic"),
+    trp_culture_minor_8: ("tetraxitae_gothic", "gothic"),
+    trp_culture_minor_9: ("western_alan", "caucasian_alan"),
+    trp_culture_minor_10: ("iazyg", "caucasian_alan"),
+}
+assert set(_origin_text) == set(range(major_cultures_begin, major_cultures_end))
+_origin_bio = [(store_script_param_1, ":culture"), (str_clear, s10), (try_begin,)]
+_origin_face = [(store_script_param_1, ":culture"), (try_begin,)]
+for _culture in sorted(_origin_text):
+    _bio, _face = _origin_text[_culture]
+    if _culture != major_cultures_begin:
+        _origin_bio.append((else_try,))
+        _origin_face.append((else_try,))
+    _origin_bio.extend([(eq, ":culture", _culture), (str_store_string, s10, "str_culture_"+_bio)])
+    _origin_face.extend([
+        (eq, ":culture", _culture),
+        (try_begin,),
+            (eq, "$character_gender", tf_female),
+            (str_store_string, s0, "str_face_culture_"+_face+"_female"),
+        (else_try,),
+            (str_store_string, s0, "str_face_culture_"+_face),
+        (try_end,),
+        (troop_set_face_keys, "trp_player", s0, 0),
+    ])
+_origin_bio.append((try_end,))
+_origin_face.append((try_end,))
+
+# Regional starts use nearby walled centers. The existing scorer still decides
+# between candidates and supplies a fallback if neither center is active.
+# Culture, random-start faith, centers, proficiencies (+15/+10/+5), skills.
+_regional_starts = [
+    (trp_culture_minor_1, slot_religion_christian_chalcedonian, "p_castle_4", "p_castle_60",
+     ("onehand","polearm","throwing"), ("shield","trade","tactics")),
+    (trp_culture_minor_4, slot_religion_germanic_paganism, "p_castle_59", "p_castle_67",
+     ("polearm","onehand","throwing"), ("trade","shield","athletics")),
+    (trp_culture_minor_5, slot_religion_paganism, "p_castle_103", "p_castle_107",
+     ("archery","throwing","polearm"), ("tracking","spotting","trade")),
+    (trp_culture_minor_6, slot_religion_finno_ugric_paganism, "p_castle_113", "p_castle_114",
+     ("throwing","polearm","archery"), ("powerthrow","tracking","pathfinding")),
+    (trp_culture_minor_7, slot_religion_germanic_paganism, "p_castle_70", "p_castle_68",
+     ("onehand","polearm","twohand"), ("shield","looting","powerstrike")),
+    (trp_culture_minor_8, slot_religion_christian_arian, "p_town_36", "p_town_44",
+     ("polearm","throwing","onehand"), ("riding","powerthrow","shield")),
+    (trp_culture_minor_9, slot_religion_paganism, "p_town_15", "p_town_16",
+     ("polearm","onehand","archery"), ("riding","tactics","weaponmaster")),
+    (trp_culture_minor_10, slot_religion_steppe_paganism, "p_castle_5", "p_town_10",
+     ("archery","polearm","onehand"), ("riding","horsearchery","powerdraw")),
+]
+assert [r[0] for r in _regional_starts] == list(range(regional_origins_begin, major_cultures_end))
+_regional_faith, _regional_bonus, _regional_location = [], [], [(try_begin,)]
+for _culture, _faith, _first, _second, _weapons, _skills in _regional_starts:
+    _match = (eq, "$background_answer_5", _culture)
+    _regional_faith.extend([(else_try,), _match, (assign, "$background_answer_4", _faith)])
+    _regional_bonus.extend([(else_try,), _match])
+    _regional_bonus.extend([(val_add, ":prof_"+key, amount) for key, amount in zip(_weapons, (15,10,5))])
+    _regional_bonus.extend([(val_add, ":skill_"+key, 1) for key in _skills])
+    if _culture != regional_origins_begin:
+        _regional_location.append((else_try,))
+    _regional_location.extend([_match, (this_or_next|eq, ":center", _first), (eq, ":center", _second),
+                               (val_add, ":score", 60)]) # maximum unweighted score elsewhere is 52
+_regional_location.append((try_end,))
+
+_regional_building_style = [
+    # Reuse the same building artwork and terminology in both menus.
+    # Only the local style changes. The builder retains their own identity.
+    (try_begin),
+        (eq, ":culture", trp_culture_minor_1),
+        (assign, ":culture", trp_culture_empire),
+    (else_try),
+        (this_or_next|eq, ":culture", trp_culture_minor_4),
+        (this_or_next|eq, ":culture", trp_culture_minor_7),
+        (eq, ":culture", trp_culture_minor_8),
+        (assign, ":culture", trp_culture_4),
+    (else_try),
+        (this_or_next|eq, ":culture", trp_culture_minor_5),
+        (eq, ":culture", trp_culture_minor_6),
+        (assign, ":culture", trp_culture_8),
+    (else_try),
+        (this_or_next|eq, ":culture", trp_culture_minor_9),
+        (eq, ":culture", trp_culture_minor_10),
+        (assign, ":culture", trp_culture_16),
+    (try_end),
+]
+
+_generic_site_init = []
+_site_visitors = [(store_script_param_1, ":site"), (try_begin,)]
+for _number, _faith, _culture, _scene in generic_religious_sites:
+    _party = "p_religious_site_%d" % _number
+    _keeper, _man, _woman = ["trp_site_%d_%s" % (_number, role)
+                              for role in ("keeper", "pilgrim", "pilgrim_woman")]
+    for _person in (_keeper, _man, _woman):
+        _generic_site_init.extend([
+            (troop_set_slot, _person, slot_troop_religion, _faith),
+            (troop_set_slot, _person, slot_troop_culture, _culture),
+        ])
+    _generic_site_init.extend([
+        (party_set_slot, _party, slot_center_religion, _faith),
+        (party_set_slot, _party, slot_center_culture, _culture),
+        (party_set_slot, _party, slot_town_center, _scene),
+        (party_set_slot, _party, slot_town_lord, _keeper),
+        (party_add_leader, _party, _keeper),
+    ])
+    if _party != generic_sites_begin:
+        _site_visitors.append((else_try,))
+    _site_visitors.extend([(eq, ":site", _party), (assign, reg1, _man), (assign, reg2, _woman)])
+_site_visitors.append((try_end,))
+
 scripts = [
 
 
@@ -433,6 +599,7 @@ scripts = [
   # This script is called when a new game is started
   # INPUT: none
 ("game_start",[
+  (call_script, "script_init_native_cultures"),
   (assign, "$g_457_seeding_map", 1),
 (faction_set_slot, "fac_player_supporters_faction", slot_faction_state, sfs_inactive),
 (assign, "$FormAI_AI_no_defense", 1),#disable it right away
@@ -711,361 +878,361 @@ scripts = [
     #t1: skirmisher
     #t2: infantry
     #t3: cavalry (if any!)
-    (faction_set_slot, "fac_culture_1",  slot_faction_tier_1_troop, "trp_gothic_skirmisher"),
-    (faction_set_slot, "fac_culture_1",  slot_faction_tier_2_troop, "trp_gothic_freeman"),
-    (faction_set_slot, "fac_culture_1",  slot_faction_tier_3_troop, "trp_gothic_mounted_skirmisher"),
-    (faction_set_slot, "fac_culture_1",  slot_faction_tier_4_troop, "trp_gothic_footman"),
-    (faction_set_slot, "fac_culture_1",  slot_faction_tier_5_troop, "trp_gothic_companion"),
+    (troop_set_slot, trp_culture_1,  culture_roster_base + slot_faction_tier_1_troop, "trp_gothic_skirmisher"),
+    (troop_set_slot, trp_culture_1,  culture_roster_base + slot_faction_tier_2_troop, "trp_gothic_freeman"),
+    (troop_set_slot, trp_culture_1,  culture_roster_base + slot_faction_tier_3_troop, "trp_gothic_mounted_skirmisher"),
+    (troop_set_slot, trp_culture_1,  culture_roster_base + slot_faction_tier_4_troop, "trp_gothic_footman"),
+    (troop_set_slot, trp_culture_1,  culture_roster_base + slot_faction_tier_5_troop, "trp_gothic_companion"),
 
-    (faction_set_slot, "fac_culture_2", slot_faction_tier_1_troop, "trp_eastern_germanic_skirmisher"),
-    (faction_set_slot, "fac_culture_2", slot_faction_tier_2_troop, "trp_eastern_germanic_spearman"),
-    (faction_set_slot, "fac_culture_2", slot_faction_tier_3_troop, "trp_eastern_germanic_mounted_skirmisher"),
-    (faction_set_slot, "fac_culture_2", slot_faction_tier_4_troop, "trp_eastern_germanic_mounted_warrior"),
-    (faction_set_slot, "fac_culture_2", slot_faction_tier_5_troop, "trp_eastern_germanic_companion"),
+    (troop_set_slot, trp_culture_2, culture_roster_base + slot_faction_tier_1_troop, "trp_eastern_germanic_skirmisher"),
+    (troop_set_slot, trp_culture_2, culture_roster_base + slot_faction_tier_2_troop, "trp_eastern_germanic_spearman"),
+    (troop_set_slot, trp_culture_2, culture_roster_base + slot_faction_tier_3_troop, "trp_eastern_germanic_mounted_skirmisher"),
+    (troop_set_slot, trp_culture_2, culture_roster_base + slot_faction_tier_4_troop, "trp_eastern_germanic_mounted_warrior"),
+    (troop_set_slot, trp_culture_2, culture_roster_base + slot_faction_tier_5_troop, "trp_eastern_germanic_companion"),
 
-    (faction_set_slot, "fac_culture_3", slot_faction_tier_1_troop, "trp_briton_skirmisher"),
-    (faction_set_slot, "fac_culture_3", slot_faction_tier_2_troop, "trp_briton_footman"),
-    (faction_set_slot, "fac_culture_3", slot_faction_tier_3_troop, "trp_briton_horseman"),
-    (faction_set_slot, "fac_culture_3", slot_faction_tier_4_troop, "trp_briton_infantry"),
-    (faction_set_slot, "fac_culture_3", slot_faction_tier_5_troop, "trp_briton_companion"),
+    (troop_set_slot, trp_culture_3, culture_roster_base + slot_faction_tier_1_troop, "trp_briton_skirmisher"),
+    (troop_set_slot, trp_culture_3, culture_roster_base + slot_faction_tier_2_troop, "trp_briton_footman"),
+    (troop_set_slot, trp_culture_3, culture_roster_base + slot_faction_tier_3_troop, "trp_briton_horseman"),
+    (troop_set_slot, trp_culture_3, culture_roster_base + slot_faction_tier_4_troop, "trp_briton_infantry"),
+    (troop_set_slot, trp_culture_3, culture_roster_base + slot_faction_tier_5_troop, "trp_briton_companion"),
 
-    (faction_set_slot, "fac_culture_4", slot_faction_tier_1_troop, "trp_northern_germanic_skirmisher"),
-    (faction_set_slot, "fac_culture_4", slot_faction_tier_2_troop, "trp_northern_germanic_freeman"),
-    (faction_set_slot, "fac_culture_4", slot_faction_tier_3_troop, "trp_northern_germanic_horseman"),
-    (faction_set_slot, "fac_culture_4", slot_faction_tier_4_troop, "trp_northern_germanic_warrior"),
-    (faction_set_slot, "fac_culture_4", slot_faction_tier_5_troop, "trp_northern_germanic_companion"),
+    (troop_set_slot, trp_culture_4, culture_roster_base + slot_faction_tier_1_troop, "trp_northern_germanic_skirmisher"),
+    (troop_set_slot, trp_culture_4, culture_roster_base + slot_faction_tier_2_troop, "trp_northern_germanic_freeman"),
+    (troop_set_slot, trp_culture_4, culture_roster_base + slot_faction_tier_3_troop, "trp_northern_germanic_horseman"),
+    (troop_set_slot, trp_culture_4, culture_roster_base + slot_faction_tier_4_troop, "trp_northern_germanic_warrior"),
+    (troop_set_slot, trp_culture_4, culture_roster_base + slot_faction_tier_5_troop, "trp_northern_germanic_companion"),
 
-    (faction_set_slot, "fac_culture_5", slot_faction_tier_1_troop, "trp_pictish_skirmisher"),
-    (faction_set_slot, "fac_culture_5", slot_faction_tier_2_troop, "trp_pictish_warrior"),
-    (faction_set_slot, "fac_culture_5", slot_faction_tier_3_troop, "trp_pictish_companion"), #in order for freelancer to work, must be t3 to be cav
-    (faction_set_slot, "fac_culture_5", slot_faction_tier_4_troop, "trp_pictish_warrior"),
-    (faction_set_slot, "fac_culture_5", slot_faction_tier_5_troop, "trp_pictish_companion"),
+    (troop_set_slot, trp_culture_5, culture_roster_base + slot_faction_tier_1_troop, "trp_pictish_skirmisher"),
+    (troop_set_slot, trp_culture_5, culture_roster_base + slot_faction_tier_2_troop, "trp_pictish_warrior"),
+    (troop_set_slot, trp_culture_5, culture_roster_base + slot_faction_tier_3_troop, "trp_pictish_companion"), #in order for freelancer to work, must be t3 to be cav
+    (troop_set_slot, trp_culture_5, culture_roster_base + slot_faction_tier_4_troop, "trp_pictish_warrior"),
+    (troop_set_slot, trp_culture_5, culture_roster_base + slot_faction_tier_5_troop, "trp_pictish_companion"),
 
-    (faction_set_slot, "fac_culture_6", slot_faction_tier_1_troop, "trp_sassanid_skirmisher"),
-    (faction_set_slot, "fac_culture_6", slot_faction_tier_2_troop, "trp_sassanid_levy"),
-    (faction_set_slot, "fac_culture_6", slot_faction_tier_3_troop, "trp_sassanid_cavalry"),
-    (faction_set_slot, "fac_culture_6", slot_faction_tier_4_troop, "trp_sassanid_cavalry"),
-    (faction_set_slot, "fac_culture_6", slot_faction_tier_5_troop, "trp_sassanid_cataphract"),
+    (troop_set_slot, trp_culture_6, culture_roster_base + slot_faction_tier_1_troop, "trp_sassanid_skirmisher"),
+    (troop_set_slot, trp_culture_6, culture_roster_base + slot_faction_tier_2_troop, "trp_sassanid_levy"),
+    (troop_set_slot, trp_culture_6, culture_roster_base + slot_faction_tier_3_troop, "trp_sassanid_cavalry"),
+    (troop_set_slot, trp_culture_6, culture_roster_base + slot_faction_tier_4_troop, "trp_sassanid_cavalry"),
+    (troop_set_slot, trp_culture_6, culture_roster_base + slot_faction_tier_5_troop, "trp_sassanid_cataphract"),
 
-    (faction_set_slot, "fac_culture_empire", slot_faction_tier_1_troop, "trp_exculator"),
-    (faction_set_slot, "fac_culture_empire", slot_faction_tier_2_troop, "trp_tiro"),
-    (faction_set_slot, "fac_culture_empire", slot_faction_tier_3_troop, "trp_pedes"),
-    (faction_set_slot, "fac_culture_empire", slot_faction_tier_4_troop, "trp_eques_stablesiani"),
-    (faction_set_slot, "fac_culture_empire", slot_faction_tier_5_troop, "trp_bucellarius"),
+    (troop_set_slot, trp_culture_empire, culture_roster_base + slot_faction_tier_1_troop, "trp_exculator"),
+    (troop_set_slot, trp_culture_empire, culture_roster_base + slot_faction_tier_2_troop, "trp_tiro"),
+    (troop_set_slot, trp_culture_empire, culture_roster_base + slot_faction_tier_3_troop, "trp_pedes"),
+    (troop_set_slot, trp_culture_empire, culture_roster_base + slot_faction_tier_4_troop, "trp_eques_stablesiani"),
+    (troop_set_slot, trp_culture_empire, culture_roster_base + slot_faction_tier_5_troop, "trp_bucellarius"),
 
-    (faction_set_slot, "fac_culture_7", slot_faction_tier_1_troop, "trp_western_germanic_skirmisher"),
-    (faction_set_slot, "fac_culture_7", slot_faction_tier_2_troop, "trp_western_germanic_freeman"),
-    (faction_set_slot, "fac_culture_7", slot_faction_tier_3_troop, "trp_western_germanic_freeman"),
-    (faction_set_slot, "fac_culture_7", slot_faction_tier_4_troop, "trp_western_germanic_retainer"),
-    (faction_set_slot, "fac_culture_7", slot_faction_tier_5_troop, "trp_western_germanic_companion"),
+    (troop_set_slot, trp_culture_7, culture_roster_base + slot_faction_tier_1_troop, "trp_western_germanic_skirmisher"),
+    (troop_set_slot, trp_culture_7, culture_roster_base + slot_faction_tier_2_troop, "trp_western_germanic_freeman"),
+    (troop_set_slot, trp_culture_7, culture_roster_base + slot_faction_tier_3_troop, "trp_western_germanic_freeman"),
+    (troop_set_slot, trp_culture_7, culture_roster_base + slot_faction_tier_4_troop, "trp_western_germanic_retainer"),
+    (troop_set_slot, trp_culture_7, culture_roster_base + slot_faction_tier_5_troop, "trp_western_germanic_companion"),
 
-    (faction_set_slot, "fac_culture_8", slot_faction_tier_1_troop, "trp_caucasian_skirmisher"),
-    (faction_set_slot, "fac_culture_8", slot_faction_tier_2_troop, "trp_caucasian_levy"),
-    (faction_set_slot, "fac_culture_8", slot_faction_tier_3_troop, "trp_caucasian_nobleman"),
-    (faction_set_slot, "fac_culture_8", slot_faction_tier_4_troop, "trp_caucasian_footman"),
-    (faction_set_slot, "fac_culture_8", slot_faction_tier_5_troop, "trp_caucasian_cataphract"),
+    (troop_set_slot, trp_culture_8, culture_roster_base + slot_faction_tier_1_troop, "trp_caucasian_skirmisher"),
+    (troop_set_slot, trp_culture_8, culture_roster_base + slot_faction_tier_2_troop, "trp_caucasian_levy"),
+    (troop_set_slot, trp_culture_8, culture_roster_base + slot_faction_tier_3_troop, "trp_caucasian_nobleman"),
+    (troop_set_slot, trp_culture_8, culture_roster_base + slot_faction_tier_4_troop, "trp_caucasian_footman"),
+    (troop_set_slot, trp_culture_8, culture_roster_base + slot_faction_tier_5_troop, "trp_caucasian_cataphract"),
 
-    (faction_set_slot, "fac_culture_11", slot_faction_tier_1_troop, "trp_ferentarius_indiginae_africani"),
-    (faction_set_slot, "fac_culture_11", slot_faction_tier_2_troop, "trp_civis_armatura_mauri"),
-    (faction_set_slot, "fac_culture_11", slot_faction_tier_3_troop, "trp_pedes_limitis_mauri"),
-    (faction_set_slot, "fac_culture_11", slot_faction_tier_4_troop, "trp_eques_romano_mauri"),
-    (faction_set_slot, "fac_culture_11", slot_faction_tier_5_troop, "trp_eques_cataphractarii_mauri"),
+    (troop_set_slot, trp_culture_11, culture_roster_base + slot_faction_tier_1_troop, "trp_ferentarius_indiginae_africani"),
+    (troop_set_slot, trp_culture_11, culture_roster_base + slot_faction_tier_2_troop, "trp_civis_armatura_mauri"),
+    (troop_set_slot, trp_culture_11, culture_roster_base + slot_faction_tier_3_troop, "trp_pedes_limitis_mauri"),
+    (troop_set_slot, trp_culture_11, culture_roster_base + slot_faction_tier_4_troop, "trp_eques_romano_mauri"),
+    (troop_set_slot, trp_culture_11, culture_roster_base + slot_faction_tier_5_troop, "trp_eques_cataphractarii_mauri"),
 
-    (faction_set_slot, "fac_culture_12", slot_faction_tier_1_troop, "trp_hunnic_skirmisher"),
-    (faction_set_slot, "fac_culture_12", slot_faction_tier_2_troop, "trp_crimean_gothic_freeman"), #allow the player to start as infantry
-    (faction_set_slot, "fac_culture_12", slot_faction_tier_3_troop, "trp_hunnic_horse_archer"),
-    (faction_set_slot, "fac_culture_12", slot_faction_tier_4_troop, "trp_hunnic_retainer"),
-    (faction_set_slot, "fac_culture_12", slot_faction_tier_5_troop, "trp_hunnic_veteran"),
+    (troop_set_slot, trp_culture_12, culture_roster_base + slot_faction_tier_1_troop, "trp_hunnic_skirmisher"),
+    (troop_set_slot, trp_culture_12, culture_roster_base + slot_faction_tier_2_troop, "trp_crimean_gothic_freeman"), #allow the player to start as infantry
+    (troop_set_slot, trp_culture_12, culture_roster_base + slot_faction_tier_3_troop, "trp_hunnic_horse_archer"),
+    (troop_set_slot, trp_culture_12, culture_roster_base + slot_faction_tier_4_troop, "trp_hunnic_retainer"),
+    (troop_set_slot, trp_culture_12, culture_roster_base + slot_faction_tier_5_troop, "trp_hunnic_veteran"),
 
-    (faction_set_slot, "fac_culture_15", slot_faction_tier_1_troop, "trp_nubian_bowman"),
-    (faction_set_slot, "fac_culture_15", slot_faction_tier_2_troop, "trp_nubian_tribesman"),
-    (faction_set_slot, "fac_culture_15", slot_faction_tier_3_troop, "trp_nubian_archer"),
-    (faction_set_slot, "fac_culture_15", slot_faction_tier_4_troop, "trp_nubian_warrior"),
-    (faction_set_slot, "fac_culture_15", slot_faction_tier_5_troop, "trp_nubian_horseman"),
+    (troop_set_slot, trp_culture_15, culture_roster_base + slot_faction_tier_1_troop, "trp_nubian_bowman"),
+    (troop_set_slot, trp_culture_15, culture_roster_base + slot_faction_tier_2_troop, "trp_nubian_tribesman"),
+    (troop_set_slot, trp_culture_15, culture_roster_base + slot_faction_tier_3_troop, "trp_nubian_archer"),
+    (troop_set_slot, trp_culture_15, culture_roster_base + slot_faction_tier_4_troop, "trp_nubian_warrior"),
+    (troop_set_slot, trp_culture_15, culture_roster_base + slot_faction_tier_5_troop, "trp_nubian_horseman"),
 
-    (faction_set_slot, "fac_culture_16", slot_faction_tier_1_troop, "trp_caucasian_alan_skirmisher"),
-    (faction_set_slot, "fac_culture_16", slot_faction_tier_2_troop, "trp_caucasian_alan_footman"),
-    (faction_set_slot, "fac_culture_16", slot_faction_tier_3_troop, "trp_caucasian_alan_retainer"),
-    (faction_set_slot, "fac_culture_16", slot_faction_tier_4_troop, "trp_caucasian_alan_tribesman"),
-    (faction_set_slot, "fac_culture_16", slot_faction_tier_5_troop, "trp_caucasian_alan_companion"),
+    (troop_set_slot, trp_culture_16, culture_roster_base + slot_faction_tier_1_troop, "trp_caucasian_alan_skirmisher"),
+    (troop_set_slot, trp_culture_16, culture_roster_base + slot_faction_tier_2_troop, "trp_caucasian_alan_footman"),
+    (troop_set_slot, trp_culture_16, culture_roster_base + slot_faction_tier_3_troop, "trp_caucasian_alan_retainer"),
+    (troop_set_slot, trp_culture_16, culture_roster_base + slot_faction_tier_4_troop, "trp_caucasian_alan_tribesman"),
+    (troop_set_slot, trp_culture_16, culture_roster_base + slot_faction_tier_5_troop, "trp_caucasian_alan_companion"),
 
-    (faction_set_slot, "fac_culture_17", slot_faction_tier_1_troop, "trp_armenian_slinger"),
-    (faction_set_slot, "fac_culture_17", slot_faction_tier_2_troop, "trp_armenian_levy"),
-    (faction_set_slot, "fac_culture_17", slot_faction_tier_3_troop, "trp_armenian_cavalry"),
-    (faction_set_slot, "fac_culture_17", slot_faction_tier_4_troop, "trp_armenian_footman"),
-    (faction_set_slot, "fac_culture_17", slot_faction_tier_5_troop, "trp_armenian_cataphract"),
+    (troop_set_slot, trp_culture_17, culture_roster_base + slot_faction_tier_1_troop, "trp_armenian_slinger"),
+    (troop_set_slot, trp_culture_17, culture_roster_base + slot_faction_tier_2_troop, "trp_armenian_levy"),
+    (troop_set_slot, trp_culture_17, culture_roster_base + slot_faction_tier_3_troop, "trp_armenian_cavalry"),
+    (troop_set_slot, trp_culture_17, culture_roster_base + slot_faction_tier_4_troop, "trp_armenian_footman"),
+    (troop_set_slot, trp_culture_17, culture_roster_base + slot_faction_tier_5_troop, "trp_armenian_cataphract"),
 
-    (faction_set_slot, "fac_culture_18", slot_faction_tier_1_troop, "trp_jewish_levy"),
-    (faction_set_slot, "fac_culture_18", slot_faction_tier_2_troop, "trp_jewish_slinger"),
-    (faction_set_slot, "fac_culture_18", slot_faction_tier_3_troop, "trp_jewish_footman"),
-    (faction_set_slot, "fac_culture_18", slot_faction_tier_4_troop, "trp_jewish_footman"),
-    (faction_set_slot, "fac_culture_18", slot_faction_tier_5_troop, "trp_jewish_footman"),
+    (troop_set_slot, trp_culture_18, culture_roster_base + slot_faction_tier_1_troop, "trp_jewish_levy"),
+    (troop_set_slot, trp_culture_18, culture_roster_base + slot_faction_tier_2_troop, "trp_jewish_slinger"),
+    (troop_set_slot, trp_culture_18, culture_roster_base + slot_faction_tier_3_troop, "trp_jewish_footman"),
+    (troop_set_slot, trp_culture_18, culture_roster_base + slot_faction_tier_4_troop, "trp_jewish_footman"),
+    (troop_set_slot, trp_culture_18, culture_roster_base + slot_faction_tier_5_troop, "trp_jewish_footman"),
 
-    (faction_set_slot, "fac_culture_19", slot_faction_tier_1_troop, "trp_irish_skirmisher"),
-    (faction_set_slot, "fac_culture_19", slot_faction_tier_2_troop, "trp_irish_warrior"),
-    (faction_set_slot, "fac_culture_19", slot_faction_tier_3_troop, "trp_irish_companion"),
-    (faction_set_slot, "fac_culture_19", slot_faction_tier_4_troop, "trp_irish_follower"),
-    (faction_set_slot, "fac_culture_19", slot_faction_tier_5_troop, "trp_irish_companion"),
+    (troop_set_slot, trp_culture_19, culture_roster_base + slot_faction_tier_1_troop, "trp_irish_skirmisher"),
+    (troop_set_slot, trp_culture_19, culture_roster_base + slot_faction_tier_2_troop, "trp_irish_warrior"),
+    (troop_set_slot, trp_culture_19, culture_roster_base + slot_faction_tier_3_troop, "trp_irish_companion"),
+    (troop_set_slot, trp_culture_19, culture_roster_base + slot_faction_tier_4_troop, "trp_irish_follower"),
+    (troop_set_slot, trp_culture_19, culture_roster_base + slot_faction_tier_5_troop, "trp_irish_companion"),
 
-    (faction_set_slot, "fac_culture_20",  slot_faction_tier_1_troop, "trp_slav_skirmisher"),
-    (faction_set_slot, "fac_culture_20",  slot_faction_tier_2_troop, "trp_slav_skirmisher"),
-    (faction_set_slot, "fac_culture_20",  slot_faction_tier_3_troop, "trp_slav_footman"),
-    (faction_set_slot, "fac_culture_20",  slot_faction_tier_4_troop, "trp_slav_footman"),
-    (faction_set_slot, "fac_culture_20",  slot_faction_tier_5_troop, "trp_slav_horseman"),
+    (troop_set_slot, trp_culture_20,  culture_roster_base + slot_faction_tier_1_troop, "trp_slav_skirmisher"),
+    (troop_set_slot, trp_culture_20,  culture_roster_base + slot_faction_tier_2_troop, "trp_slav_skirmisher"),
+    (troop_set_slot, trp_culture_20,  culture_roster_base + slot_faction_tier_3_troop, "trp_slav_footman"),
+    (troop_set_slot, trp_culture_20,  culture_roster_base + slot_faction_tier_4_troop, "trp_slav_footman"),
+    (troop_set_slot, trp_culture_20,  culture_roster_base + slot_faction_tier_5_troop, "trp_slav_horseman"),
 
-    (faction_set_slot, "fac_culture_21",  slot_faction_tier_1_troop, "trp_phinnoi_warrior"),
-    (faction_set_slot, "fac_culture_21",  slot_faction_tier_2_troop, "trp_phinnoi_hunter"),
-    (faction_set_slot, "fac_culture_21",  slot_faction_tier_3_troop, "trp_phinnoi_warrior"),
-    (faction_set_slot, "fac_culture_21",  slot_faction_tier_4_troop, "trp_phinnoi_horseman"),
-    (faction_set_slot, "fac_culture_21",  slot_faction_tier_5_troop, "trp_phinnoi_retainer"),
+    (troop_set_slot, trp_culture_21,  culture_roster_base + slot_faction_tier_1_troop, "trp_phinnoi_warrior"),
+    (troop_set_slot, trp_culture_21,  culture_roster_base + slot_faction_tier_2_troop, "trp_phinnoi_hunter"),
+    (troop_set_slot, trp_culture_21,  culture_roster_base + slot_faction_tier_3_troop, "trp_phinnoi_warrior"),
+    (troop_set_slot, trp_culture_21,  culture_roster_base + slot_faction_tier_4_troop, "trp_phinnoi_horseman"),
+    (troop_set_slot, trp_culture_21,  culture_roster_base + slot_faction_tier_5_troop, "trp_phinnoi_retainer"),
 
     #Minor cultures start
-    (faction_set_slot, "fac_culture_minor_1",  slot_faction_tier_1_troop, "trp_latro_vasconius"),
-    (faction_set_slot, "fac_culture_minor_1",  slot_faction_tier_2_troop, "trp_hibero_roman_venator"),
-    (faction_set_slot, "fac_culture_minor_1",  slot_faction_tier_3_troop, "trp_hibero_roman_rusticus"),
-    (faction_set_slot, "fac_culture_minor_1",  slot_faction_tier_4_troop, "trp_eques_cantabri"),
-    (faction_set_slot, "fac_culture_minor_1",  slot_faction_tier_5_troop, "trp_hibero_roman_defensor"),
+    (troop_set_slot, trp_culture_minor_1,  culture_roster_base + slot_faction_tier_1_troop, "trp_latro_vasconius"),
+    (troop_set_slot, trp_culture_minor_1,  culture_roster_base + slot_faction_tier_2_troop, "trp_hibero_roman_venator"),
+    (troop_set_slot, trp_culture_minor_1,  culture_roster_base + slot_faction_tier_3_troop, "trp_hibero_roman_rusticus"),
+    (troop_set_slot, trp_culture_minor_1,  culture_roster_base + slot_faction_tier_4_troop, "trp_eques_cantabri"),
+    (troop_set_slot, trp_culture_minor_1,  culture_roster_base + slot_faction_tier_5_troop, "trp_hibero_roman_defensor"),
 
-    #(faction_set_slot, "fac_culture_minor_2",  slot_faction_tier_1_troop, "trp_phinnoi_warrior"),
-    #(faction_set_slot, "fac_culture_minor_2",  slot_faction_tier_2_troop, "trp_phinnoi_hunter"),
-    #(faction_set_slot, "fac_culture_minor_2",  slot_faction_tier_3_troop, "trp_phinnoi_warrior"),
-    #(faction_set_slot, "fac_culture_minor_2",  slot_faction_tier_4_troop, "trp_phinnoi_horseman"),
-    #(faction_set_slot, "fac_culture_minor_2",  slot_faction_tier_5_troop, "trp_phinnoi_retainer"),
+    #(troop_set_slot, trp_culture_minor_2,  culture_roster_base + slot_faction_tier_1_troop, "trp_phinnoi_warrior"),
+    #(troop_set_slot, trp_culture_minor_2,  culture_roster_base + slot_faction_tier_2_troop, "trp_phinnoi_hunter"),
+    #(troop_set_slot, trp_culture_minor_2,  culture_roster_base + slot_faction_tier_3_troop, "trp_phinnoi_warrior"),
+    #(troop_set_slot, trp_culture_minor_2,  culture_roster_base + slot_faction_tier_4_troop, "trp_phinnoi_horseman"),
+    #(troop_set_slot, trp_culture_minor_2,  culture_roster_base + slot_faction_tier_5_troop, "trp_phinnoi_retainer"),
 
-    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_1_troop, "trp_coptic_youth"),
-    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_2_troop, "trp_coptic_watchman"),
-    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_3_troop, "trp_coptic_footman"),
-    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_4_troop, "trp_coptic_guard"),
-    (faction_set_slot, "fac_culture_coptic",  slot_faction_tier_5_troop, "trp_eques_sexto_dalmatae"),
-    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_1_troop, "trp_arab_skirmisher"),
-    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_2_troop, "trp_arab_tribesman"),
-    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_3_troop, "trp_arab_light_cavalry"),
-    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_4_troop, "trp_arab_light_cavalry"),
-    (faction_set_slot, "fac_culture_arabic", slot_faction_tier_5_troop, "trp_arab_heavy_cavalry"),
+    (troop_set_slot, trp_culture_coptic,  culture_roster_base + slot_faction_tier_1_troop, "trp_coptic_youth"),
+    (troop_set_slot, trp_culture_coptic,  culture_roster_base + slot_faction_tier_2_troop, "trp_coptic_watchman"),
+    (troop_set_slot, trp_culture_coptic,  culture_roster_base + slot_faction_tier_3_troop, "trp_coptic_footman"),
+    (troop_set_slot, trp_culture_coptic,  culture_roster_base + slot_faction_tier_4_troop, "trp_coptic_guard"),
+    (troop_set_slot, trp_culture_coptic,  culture_roster_base + slot_faction_tier_5_troop, "trp_eques_sexto_dalmatae"),
+    (troop_set_slot, trp_culture_arabic, culture_roster_base + slot_faction_tier_1_troop, "trp_arab_skirmisher"),
+    (troop_set_slot, trp_culture_arabic, culture_roster_base + slot_faction_tier_2_troop, "trp_arab_tribesman"),
+    (troop_set_slot, trp_culture_arabic, culture_roster_base + slot_faction_tier_3_troop, "trp_arab_light_cavalry"),
+    (troop_set_slot, trp_culture_arabic, culture_roster_base + slot_faction_tier_4_troop, "trp_arab_light_cavalry"),
+    (troop_set_slot, trp_culture_arabic, culture_roster_base + slot_faction_tier_5_troop, "trp_arab_heavy_cavalry"),
 
-    (faction_set_slot, "fac_culture_minor_4",  slot_faction_tier_1_troop, "trp_frisian_freeman"),
-    (faction_set_slot, "fac_culture_minor_4",  slot_faction_tier_2_troop, "trp_frisian_freeman"),
-    (faction_set_slot, "fac_culture_minor_4",  slot_faction_tier_3_troop, "trp_frisian_freeman"),
-    (faction_set_slot, "fac_culture_minor_4",  slot_faction_tier_4_troop, "trp_frisian_companion"),
-    (faction_set_slot, "fac_culture_minor_4",  slot_faction_tier_5_troop, "trp_frisian_companion"),
+    (troop_set_slot, trp_culture_minor_4,  culture_roster_base + slot_faction_tier_1_troop, "trp_frisian_freeman"),
+    (troop_set_slot, trp_culture_minor_4,  culture_roster_base + slot_faction_tier_2_troop, "trp_frisian_freeman"),
+    (troop_set_slot, trp_culture_minor_4,  culture_roster_base + slot_faction_tier_3_troop, "trp_frisian_freeman"),
+    (troop_set_slot, trp_culture_minor_4,  culture_roster_base + slot_faction_tier_4_troop, "trp_frisian_companion"),
+    (troop_set_slot, trp_culture_minor_4,  culture_roster_base + slot_faction_tier_5_troop, "trp_frisian_companion"),
 
-    (faction_set_slot, "fac_culture_minor_5",  slot_faction_tier_1_troop, "trp_aestii_skirmisher"),
-    (faction_set_slot, "fac_culture_minor_5",  slot_faction_tier_2_troop, "trp_aestii_skirmisher"),
-    (faction_set_slot, "fac_culture_minor_5",  slot_faction_tier_3_troop, "trp_aestii_tribesman"),
-    (faction_set_slot, "fac_culture_minor_5",  slot_faction_tier_4_troop, "trp_aestii_tribesman"),
-    (faction_set_slot, "fac_culture_minor_5",  slot_faction_tier_5_troop, "trp_aestii_companion"),
+    (troop_set_slot, trp_culture_minor_5,  culture_roster_base + slot_faction_tier_1_troop, "trp_aestii_skirmisher"),
+    (troop_set_slot, trp_culture_minor_5,  culture_roster_base + slot_faction_tier_2_troop, "trp_aestii_skirmisher"),
+    (troop_set_slot, trp_culture_minor_5,  culture_roster_base + slot_faction_tier_3_troop, "trp_aestii_tribesman"),
+    (troop_set_slot, trp_culture_minor_5,  culture_roster_base + slot_faction_tier_4_troop, "trp_aestii_tribesman"),
+    (troop_set_slot, trp_culture_minor_5,  culture_roster_base + slot_faction_tier_5_troop, "trp_aestii_companion"),
 
-    (faction_set_slot, "fac_culture_minor_6",  slot_faction_tier_1_troop, "trp_mordvin_skirmisher"),
-    (faction_set_slot, "fac_culture_minor_6",  slot_faction_tier_2_troop, "trp_mordvin_skirmisher"),
-    (faction_set_slot, "fac_culture_minor_6",  slot_faction_tier_3_troop, "trp_mordvin_mounted_skirmisher"),
-    (faction_set_slot, "fac_culture_minor_6",  slot_faction_tier_4_troop, "trp_mordvin_footman"),
-    (faction_set_slot, "fac_culture_minor_6",  slot_faction_tier_5_troop, "trp_mordvin_companion"),
+    (troop_set_slot, trp_culture_minor_6,  culture_roster_base + slot_faction_tier_1_troop, "trp_mordvin_skirmisher"),
+    (troop_set_slot, trp_culture_minor_6,  culture_roster_base + slot_faction_tier_2_troop, "trp_mordvin_skirmisher"),
+    (troop_set_slot, trp_culture_minor_6,  culture_roster_base + slot_faction_tier_3_troop, "trp_mordvin_mounted_skirmisher"),
+    (troop_set_slot, trp_culture_minor_6,  culture_roster_base + slot_faction_tier_4_troop, "trp_mordvin_footman"),
+    (troop_set_slot, trp_culture_minor_6,  culture_roster_base + slot_faction_tier_5_troop, "trp_mordvin_companion"),
 
-    (faction_set_slot, "fac_culture_minor_7",  slot_faction_tier_1_troop, "trp_scandinavian_freeman"),
-    (faction_set_slot, "fac_culture_minor_7",  slot_faction_tier_2_troop, "trp_scandinavian_freeman"),
-    (faction_set_slot, "fac_culture_minor_7",  slot_faction_tier_3_troop, "trp_scandinavian_retainer"),
-    (faction_set_slot, "fac_culture_minor_7",  slot_faction_tier_4_troop, "trp_scandinavian_retainer"),
-    (faction_set_slot, "fac_culture_minor_7",  slot_faction_tier_5_troop, "trp_scandinavian_comes"),
+    (troop_set_slot, trp_culture_minor_7,  culture_roster_base + slot_faction_tier_1_troop, "trp_scandinavian_freeman"),
+    (troop_set_slot, trp_culture_minor_7,  culture_roster_base + slot_faction_tier_2_troop, "trp_scandinavian_freeman"),
+    (troop_set_slot, trp_culture_minor_7,  culture_roster_base + slot_faction_tier_3_troop, "trp_scandinavian_retainer"),
+    (troop_set_slot, trp_culture_minor_7,  culture_roster_base + slot_faction_tier_4_troop, "trp_scandinavian_retainer"),
+    (troop_set_slot, trp_culture_minor_7,  culture_roster_base + slot_faction_tier_5_troop, "trp_scandinavian_comes"),
 
-    (faction_set_slot, "fac_culture_minor_8",  slot_faction_tier_1_troop, "trp_crimean_gothic_skirmisher"),
-    (faction_set_slot, "fac_culture_minor_8",  slot_faction_tier_2_troop, "trp_crimean_gothic_mounted_skirmisher"),
-    (faction_set_slot, "fac_culture_minor_8",  slot_faction_tier_3_troop, "trp_crimean_gothic_freeman"),
-    (faction_set_slot, "fac_culture_minor_8",  slot_faction_tier_4_troop, "trp_crimean_gothic_warrior"),
-    (faction_set_slot, "fac_culture_minor_8",  slot_faction_tier_5_troop, "trp_crimean_gothic_companion"),
+    (troop_set_slot, trp_culture_minor_8,  culture_roster_base + slot_faction_tier_1_troop, "trp_crimean_gothic_skirmisher"),
+    (troop_set_slot, trp_culture_minor_8,  culture_roster_base + slot_faction_tier_2_troop, "trp_crimean_gothic_mounted_skirmisher"),
+    (troop_set_slot, trp_culture_minor_8,  culture_roster_base + slot_faction_tier_3_troop, "trp_crimean_gothic_freeman"),
+    (troop_set_slot, trp_culture_minor_8,  culture_roster_base + slot_faction_tier_4_troop, "trp_crimean_gothic_warrior"),
+    (troop_set_slot, trp_culture_minor_8,  culture_roster_base + slot_faction_tier_5_troop, "trp_crimean_gothic_companion"),
 
-    (faction_set_slot, "fac_culture_minor_9",  slot_faction_tier_1_troop, "trp_pedes_alani"), #madsci placeholders
-    (faction_set_slot, "fac_culture_minor_9",  slot_faction_tier_2_troop, "trp_eques_alani_leves"),
-    (faction_set_slot, "fac_culture_minor_9",  slot_faction_tier_3_troop, "trp_eques_sagittarii_alani"),
-    (faction_set_slot, "fac_culture_minor_9",  slot_faction_tier_4_troop, "trp_eques_alani_nobiles"),
-    (faction_set_slot, "fac_culture_minor_9",  slot_faction_tier_5_troop, "trp_eques_alani_nobiles"),
+    (troop_set_slot, trp_culture_minor_9,  culture_roster_base + slot_faction_tier_1_troop, "trp_pedes_alani"), #madsci placeholders
+    (troop_set_slot, trp_culture_minor_9,  culture_roster_base + slot_faction_tier_2_troop, "trp_eques_alani_leves"),
+    (troop_set_slot, trp_culture_minor_9,  culture_roster_base + slot_faction_tier_3_troop, "trp_eques_sagittarii_alani"),
+    (troop_set_slot, trp_culture_minor_9,  culture_roster_base + slot_faction_tier_4_troop, "trp_eques_alani_nobiles"),
+    (troop_set_slot, trp_culture_minor_9,  culture_roster_base + slot_faction_tier_5_troop, "trp_eques_alani_nobiles"),
 
-    (faction_set_slot, "fac_culture_minor_10",  slot_faction_tier_1_troop, "trp_steppe_rider"),
-    (faction_set_slot, "fac_culture_minor_10",  slot_faction_tier_2_troop, "trp_steppe_rider"),
-    (faction_set_slot, "fac_culture_minor_10",  slot_faction_tier_3_troop, "trp_steppe_rider"),
-    (faction_set_slot, "fac_culture_minor_10",  slot_faction_tier_4_troop, "trp_steppe_rider"),
-    (faction_set_slot, "fac_culture_minor_10",  slot_faction_tier_5_troop, "trp_steppe_rider"),
+    (troop_set_slot, trp_culture_minor_10,  culture_roster_base + slot_faction_tier_1_troop, "trp_steppe_rider"),
+    (troop_set_slot, trp_culture_minor_10,  culture_roster_base + slot_faction_tier_2_troop, "trp_steppe_rider"),
+    (troop_set_slot, trp_culture_minor_10,  culture_roster_base + slot_faction_tier_3_troop, "trp_steppe_rider"),
+    (troop_set_slot, trp_culture_minor_10,  culture_roster_base + slot_faction_tier_4_troop, "trp_steppe_rider"),
+    (troop_set_slot, trp_culture_minor_10,  culture_roster_base + slot_faction_tier_5_troop, "trp_steppe_rider"),
 
     (call_script, "script_457_init_civilians"),
 # Factions:
-    (faction_set_slot, "fac_kingdom_1",  slot_faction_culture, "fac_culture_empire"),
+    (faction_set_slot, "fac_kingdom_1",  slot_faction_culture, trp_culture_empire),
     (faction_set_slot, "fac_kingdom_1",  slot_faction_leader, "trp_kingdom_1_lord"),
     (troop_set_slot, "trp_kingdom_1_lord", slot_troop_renown, 2000),
 
-    (faction_set_slot, "fac_kingdom_2",  slot_faction_culture, "fac_culture_empire"),
+    (faction_set_slot, "fac_kingdom_2",  slot_faction_culture, trp_culture_empire),
     (faction_set_slot, "fac_kingdom_2",  slot_faction_leader, "trp_kingdom_2_lord"),
     (troop_set_slot, "trp_kingdom_2_lord", slot_troop_renown, 2000),
 
-    (faction_set_slot, "fac_kingdom_3",  slot_faction_culture, "fac_culture_1"),
+    (faction_set_slot, "fac_kingdom_3",  slot_faction_culture, trp_culture_1),
     (faction_set_slot, "fac_kingdom_3",  slot_faction_leader, "trp_kingdom_3_lord"),
     (troop_set_slot, "trp_kingdom_3_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_4",  slot_faction_culture, "fac_culture_1"),
+    (faction_set_slot, "fac_kingdom_4",  slot_faction_culture, trp_culture_1),
     (faction_set_slot, "fac_kingdom_4",  slot_faction_leader, "trp_kingdom_4_lord"),
     (troop_set_slot, "trp_kingdom_4_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_5",  slot_faction_culture, "fac_culture_5"),
+    (faction_set_slot, "fac_kingdom_5",  slot_faction_culture, trp_culture_5),
     (faction_set_slot, "fac_kingdom_5",  slot_faction_leader, "trp_kingdom_5_lord"),
     (troop_set_slot, "trp_kingdom_5_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_6",  slot_faction_culture, "fac_culture_6"),
+    (faction_set_slot, "fac_kingdom_6",  slot_faction_culture, trp_culture_6),
     (faction_set_slot, "fac_kingdom_6",  slot_faction_leader, "trp_kingdom_6_lord"),
     (troop_set_slot, "trp_kingdom_6_lord", slot_troop_renown, 2000),
 
-    (faction_set_slot, "fac_kingdom_7",  slot_faction_culture, "fac_culture_7"),
+    (faction_set_slot, "fac_kingdom_7",  slot_faction_culture, trp_culture_7),
     (faction_set_slot, "fac_kingdom_7",  slot_faction_leader, "trp_kingdom_7_lord"),
     (troop_set_slot, "trp_kingdom_7_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_8",  slot_faction_culture, "fac_culture_7"),
+    (faction_set_slot, "fac_kingdom_8",  slot_faction_culture, trp_culture_7),
     #(faction_set_slot, "fac_kingdom_8",  slot_faction_leader, "trp_kingdom_8_lord"),
     (faction_set_slot, "fac_kingdom_8",  slot_faction_leader, "trp_aioulf"), #madsci
     (troop_set_slot, "trp_kingdom_8_lord", slot_troop_renown, 1200),
     (troop_set_slot, "trp_aioulf", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_9",  slot_faction_culture, "fac_culture_7"),
+    (faction_set_slot, "fac_kingdom_9",  slot_faction_culture, trp_culture_7),
     (faction_set_slot, "fac_kingdom_9",  slot_faction_leader, "trp_kingdom_9_lord"),
     (troop_set_slot, "trp_kingdom_9_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_10",  slot_faction_culture, "fac_culture_7"),
+    (faction_set_slot, "fac_kingdom_10",  slot_faction_culture, trp_culture_7),
     (faction_set_slot, "fac_kingdom_10",  slot_faction_leader, "trp_kingdom_10_lord"),
     (troop_set_slot, "trp_kingdom_10_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_11",  slot_faction_culture, "fac_culture_1"),
+    (faction_set_slot, "fac_kingdom_11",  slot_faction_culture, trp_culture_1),
     (faction_set_slot, "fac_kingdom_11",  slot_faction_leader, "trp_kingdom_11_lord"),
     (troop_set_slot, "trp_kingdom_11_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_12",  slot_faction_culture, "fac_culture_4"),
+    (faction_set_slot, "fac_kingdom_12",  slot_faction_culture, trp_culture_4),
     (faction_set_slot, "fac_kingdom_12",  slot_faction_leader, "trp_kingdom_12_lord"),
     (troop_set_slot, "trp_kingdom_12_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_13",  slot_faction_culture, "fac_culture_3"),
+    (faction_set_slot, "fac_kingdom_13",  slot_faction_culture, trp_culture_3),
     (faction_set_slot, "fac_kingdom_13",  slot_faction_leader, "trp_kingdom_13_lord"),
     (troop_set_slot, "trp_kingdom_13_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_14",  slot_faction_culture, "fac_culture_1"),
+    (faction_set_slot, "fac_kingdom_14",  slot_faction_culture, trp_culture_1),
     (faction_set_slot, "fac_kingdom_14",  slot_faction_leader, "trp_kingdom_14_lord"),
     (troop_set_slot, "trp_kingdom_14_lord", slot_troop_renown, 1500),
 
-    (faction_set_slot, "fac_kingdom_15",  slot_faction_culture, "fac_culture_2"),
+    (faction_set_slot, "fac_kingdom_15",  slot_faction_culture, trp_culture_2),
     (faction_set_slot, "fac_kingdom_15",  slot_faction_leader, "trp_kingdom_15_lord"),
     (troop_set_slot, "trp_kingdom_15_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_16",  slot_faction_culture, "fac_culture_8"),
+    (faction_set_slot, "fac_kingdom_16",  slot_faction_culture, trp_culture_8),
     (faction_set_slot, "fac_kingdom_16",  slot_faction_leader, "trp_kingdom_16_lord"),
     (troop_set_slot, "trp_kingdom_16_lord", slot_troop_renown, 1200),
 
-    (faction_set_slot, "fac_kingdom_17",  slot_faction_culture, "fac_culture_2"),
+    (faction_set_slot, "fac_kingdom_17",  slot_faction_culture, trp_culture_2),
     (faction_set_slot, "fac_kingdom_17",  slot_faction_leader, "trp_kingdom_17_lord"),
     (troop_set_slot, "trp_kingdom_17_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_18",  slot_faction_culture, "fac_culture_2"),
+    (faction_set_slot, "fac_kingdom_18",  slot_faction_culture, trp_culture_2),
     (faction_set_slot, "fac_kingdom_18",  slot_faction_leader, "trp_kingdom_18_lord"),
     (troop_set_slot, "trp_kingdom_18_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_19",  slot_faction_culture, "fac_culture_4"),
+    (faction_set_slot, "fac_kingdom_19",  slot_faction_culture, trp_culture_4),
     (faction_set_slot, "fac_kingdom_19",  slot_faction_leader, "trp_kingdom_19_lord"),
     (troop_set_slot, "trp_kingdom_19_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_20",  slot_faction_culture, "fac_culture_7"),
+    (faction_set_slot, "fac_kingdom_20",  slot_faction_culture, trp_culture_7),
     (faction_set_slot, "fac_kingdom_20",  slot_faction_leader, "trp_kingdom_20_lord"),
     (troop_set_slot, "trp_kingdom_20_lord", slot_troop_renown, 1400),
 
-    (faction_set_slot, "fac_kingdom_21",  slot_faction_culture, "fac_culture_2"), #eastern germanic
+    (faction_set_slot, "fac_kingdom_21",  slot_faction_culture, trp_culture_2), #eastern germanic
     (faction_set_slot, "fac_kingdom_21",  slot_faction_leader, "trp_kingdom_21_lord"),
     (troop_set_slot, "trp_kingdom_21_lord", slot_troop_renown, 1200),
 
-    (faction_set_slot, "fac_kingdom_22",  slot_faction_culture, "fac_culture_11"),
+    (faction_set_slot, "fac_kingdom_22",  slot_faction_culture, trp_culture_11),
     (faction_set_slot, "fac_kingdom_22",  slot_faction_leader, "trp_kingdom_22_lord"),
     (troop_set_slot, "trp_kingdom_22_lord", slot_troop_renown, 1400),
 
-    (faction_set_slot, "fac_kingdom_23",  slot_faction_culture, "fac_culture_12"),
+    (faction_set_slot, "fac_kingdom_23",  slot_faction_culture, trp_culture_12),
     (faction_set_slot, "fac_kingdom_23",  slot_faction_leader, "trp_kingdom_23_lord"),
     (troop_set_slot, "trp_kingdom_23_lord", slot_troop_renown, 1400),
 
-    (faction_set_slot, "fac_kingdom_24",  slot_faction_culture, "fac_culture_8"),
+    (faction_set_slot, "fac_kingdom_24",  slot_faction_culture, trp_culture_8),
     (faction_set_slot, "fac_kingdom_24",  slot_faction_leader, "trp_kingdom_24_lord"),
     (troop_set_slot, "trp_kingdom_24_lord", slot_troop_renown, 1200),
 
-    (faction_set_slot, "fac_kingdom_25",  slot_faction_culture, "fac_culture_15"),
+    (faction_set_slot, "fac_kingdom_25",  slot_faction_culture, trp_culture_15),
     (faction_set_slot, "fac_kingdom_25",  slot_faction_leader, "trp_kingdom_25_lord"),
     (troop_set_slot, "trp_kingdom_25_lord", slot_troop_renown, 1200),
 
-    (faction_set_slot, "fac_kingdom_26",  slot_faction_culture, "fac_culture_15"),
+    (faction_set_slot, "fac_kingdom_26",  slot_faction_culture, trp_culture_15),
     (faction_set_slot, "fac_kingdom_26",  slot_faction_leader, "trp_kingdom_26_lord"),
     (troop_set_slot, "trp_kingdom_26_lord", slot_troop_renown, 1000),
 
-    (faction_set_slot, "fac_kingdom_27",  slot_faction_culture, "fac_culture_16"),
+    (faction_set_slot, "fac_kingdom_27",  slot_faction_culture, trp_culture_16),
     (faction_set_slot, "fac_kingdom_27",  slot_faction_leader, "trp_kingdom_27_lord"),
     (troop_set_slot, "trp_kingdom_27_lord", slot_troop_renown, 1500),
 
-    (faction_set_slot, "fac_kingdom_28",  slot_faction_culture, "fac_culture_8"),
+    (faction_set_slot, "fac_kingdom_28",  slot_faction_culture, trp_culture_8),
     (faction_set_slot, "fac_kingdom_28",  slot_faction_leader, "trp_kingdom_28_lord"),
     (troop_set_slot, "trp_kingdom_28_lord", slot_troop_renown, 1300),
 
-    (faction_set_slot, "fac_kingdom_29",  slot_faction_culture, "fac_culture_4"),
+    (faction_set_slot, "fac_kingdom_29",  slot_faction_culture, trp_culture_4),
     (faction_set_slot, "fac_kingdom_29",  slot_faction_leader, "trp_kingdom_29_lord"),
     (troop_set_slot, "trp_kingdom_29_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_30",  slot_faction_culture, "fac_culture_7"),
+    (faction_set_slot, "fac_kingdom_30",  slot_faction_culture, trp_culture_7),
     (faction_set_slot, "fac_kingdom_30",  slot_faction_leader, "trp_kingdom_30_lord"),
     (troop_set_slot, "trp_kingdom_30_lord", slot_troop_renown, 1200),
 
-    (faction_set_slot, "fac_kingdom_31",  slot_faction_culture, "fac_culture_17"),
+    (faction_set_slot, "fac_kingdom_31",  slot_faction_culture, trp_culture_17),
     (faction_set_slot, "fac_kingdom_31",  slot_faction_leader, "trp_kingdom_31_lord"),
     (troop_set_slot, "trp_kingdom_31_lord", slot_troop_renown, 1200),
 
-    (faction_set_slot, "fac_kingdom_32",  slot_faction_culture, "fac_culture_19"),
+    (faction_set_slot, "fac_kingdom_32",  slot_faction_culture, trp_culture_19),
     (faction_set_slot, "fac_kingdom_32",  slot_faction_leader, "trp_irish_king"),
     (troop_set_slot, "trp_irish_king", slot_troop_renown, 1600),
         (troop_set_slot, "trp_irish_king", slot_troop_religion, slot_religion_christian_chalcedonian),
 
-    (faction_set_slot, "fac_kingdom_33",  slot_faction_culture, "fac_culture_20"),
+    (faction_set_slot, "fac_kingdom_33",  slot_faction_culture, trp_culture_20),
     (faction_set_slot, "fac_kingdom_33",  slot_faction_leader, "trp_kingdom_33_lord"),
     (troop_set_slot, "trp_kingdom_33_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_34",  slot_faction_culture, "fac_culture_20"),
+    (faction_set_slot, "fac_kingdom_34",  slot_faction_culture, trp_culture_20),
     (faction_set_slot, "fac_kingdom_34",  slot_faction_leader, "trp_kingdom_34_lord"),
     (troop_set_slot, "trp_kingdom_34_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_35",  slot_faction_culture, "fac_culture_minor_6"),
+    (faction_set_slot, "fac_kingdom_35",  slot_faction_culture, trp_culture_minor_6),
     (faction_set_slot, "fac_kingdom_35",  slot_faction_leader, "trp_kingdom_35_lord"),
     (troop_set_slot, "trp_kingdom_35_lord", slot_troop_renown, 1600),
 
-    (faction_set_slot, "fac_kingdom_36",  slot_faction_culture, "fac_culture_12"),
+    (faction_set_slot, "fac_kingdom_36",  slot_faction_culture, trp_culture_12),
     (faction_set_slot, "fac_kingdom_36",  slot_faction_leader, "trp_kingdom_36_lord"),
     (troop_set_slot, "trp_kingdom_36_lord", slot_troop_renown, 1400),
-    (faction_set_slot, "fac_kingdom_37", slot_faction_culture, "fac_culture_arabic"),
+    (faction_set_slot, "fac_kingdom_37", slot_faction_culture, trp_culture_arabic),
     (faction_set_slot, "fac_kingdom_37", slot_faction_leader, "trp_kingdom_37_lord"),
     (troop_set_slot, "trp_kingdom_37_lord", slot_troop_renown, 1400),
-    (faction_set_slot, "fac_kingdom_38", slot_faction_culture, "fac_culture_15"),
+    (faction_set_slot, "fac_kingdom_38", slot_faction_culture, trp_culture_15),
     (faction_set_slot, "fac_kingdom_38", slot_faction_leader, "trp_kingdom_38_lord"),
     (troop_set_slot, "trp_kingdom_38_lord", slot_troop_renown, 950),
-    (faction_set_slot, "fac_kingdom_39", slot_faction_culture, "fac_culture_15"),
+    (faction_set_slot, "fac_kingdom_39", slot_faction_culture, trp_culture_15),
     (faction_set_slot, "fac_kingdom_39", slot_faction_leader, "trp_kingdom_39_lord"),
     (troop_set_slot, "trp_kingdom_39_lord", slot_troop_renown, 850),
-    (faction_set_slot, "fac_kingdom_40", slot_faction_culture, "fac_culture_12"),
+    (faction_set_slot, "fac_kingdom_40", slot_faction_culture, trp_culture_12),
     (faction_set_slot, "fac_kingdom_40", slot_faction_leader, "trp_kingdom_40_lord"),
     (troop_set_slot, "trp_kingdom_40_lord", slot_troop_renown, 760),
-    (faction_set_slot, "fac_kingdom_41", slot_faction_culture, "fac_culture_arabic"),
+    (faction_set_slot, "fac_kingdom_41", slot_faction_culture, trp_culture_arabic),
     (faction_set_slot, "fac_kingdom_41", slot_faction_leader, "trp_kingdom_41_lord"),
     (troop_set_slot, "trp_kingdom_41_lord", slot_troop_renown, 450),
 
-    (faction_set_slot, "fac_minor_aestii",  slot_faction_culture, "fac_culture_minor_5"),
-    (faction_set_slot, "fac_minor_garamantians",  slot_faction_culture, "fac_culture_11"),
-    (faction_set_slot, "fac_minor_dani",  slot_faction_culture, "fac_culture_minor_7"),
+    (faction_set_slot, "fac_minor_aestii",  slot_faction_culture, trp_culture_minor_5),
+    (faction_set_slot, "fac_minor_garamantians",  slot_faction_culture, trp_culture_11),
+    (faction_set_slot, "fac_minor_dani",  slot_faction_culture, trp_culture_minor_7),
 
-    (faction_set_slot, "fac_hunimund_suebi",  slot_faction_culture, "fac_culture_7"),
+    (faction_set_slot, "fac_hunimund_suebi",  slot_faction_culture, trp_culture_7),
     (faction_set_slot, "fac_hunimund_suebi",  slot_faction_leader, "trp_suebi_king"),
     (troop_set_slot, "trp_suebi_king", slot_troop_renown, 1000),
 
-    (assign, ":player_faction_culture", "fac_culture_empire"),
+    (assign, ":player_faction_culture", trp_culture_empire),
     (faction_set_slot, "fac_player_supporters_faction",  slot_faction_culture, ":player_faction_culture"),
 
     (faction_set_slot, "fac_rebel_kingdom_1",  slot_faction_leader, "trp_rebel_knight_1_1"),
     (faction_set_slot, "fac_rebel_kingdom_2",  slot_faction_leader, "trp_rebel_knight_2_1"),
     (faction_set_slot, "fac_rebel_kingdom_3",  slot_faction_leader, "trp_rebel_knight_3_1"),
-    (faction_set_slot, "fac_rebel_kingdom_1",  slot_faction_culture, "fac_culture_empire"), #roman
-    (faction_set_slot, "fac_rebel_kingdom_2",  slot_faction_culture, "fac_culture_empire"),
-    (faction_set_slot, "fac_rebel_kingdom_3",  slot_faction_culture, "fac_culture_empire"),
+    (faction_set_slot, "fac_rebel_kingdom_1",  slot_faction_culture, trp_culture_empire), #roman
+    (faction_set_slot, "fac_rebel_kingdom_2",  slot_faction_culture, trp_culture_empire),
+    (faction_set_slot, "fac_rebel_kingdom_3",  slot_faction_culture, trp_culture_empire),
 
 
     #OLIVER ATTENTION
@@ -1077,7 +1244,7 @@ scripts = [
         (faction_get_slot, ":culture", ":npc_faction", slot_faction_culture),
         	(try_begin),
 		(le, ":culture", 0),
-		(assign, ":culture", "fac_culture_empire"), #default if nothing better is available
+		(assign, ":culture", trp_culture_empire), #default if nothing better is available
 		(try_end),
         	(troop_set_slot, ":npc", slot_troop_culture, ":culture"),
 
@@ -1183,6 +1350,9 @@ scripts = [
     (party_set_slot, "p_village_350", slot_village_bound_center, "p_castle_139"),
     (party_set_slot, "p_village_351", slot_village_bound_center, "p_castle_141"),
     (party_set_slot, "p_village_352", slot_village_bound_center, "p_castle_141"),
+    (party_set_slot, "p_village_353", slot_village_bound_center, "p_town_22"),
+    (party_set_slot, "p_village_354", slot_village_bound_center, "p_town_19"),
+    (party_set_slot, "p_village_355", slot_village_bound_center, "p_castle_43"),
     # Reserve Vesontio for Andematunum and Macomades for Thagaste.
     (party_set_slot, "p_village_84", slot_village_bound_center, "p_castle_142"),
     (party_set_slot, "p_village_93", slot_village_bound_center, "p_castle_143"),
@@ -1559,10 +1729,6 @@ scripts = [
     (call_script, "script_give_center_to_faction_aux", "p_village_168", ":town_faction"),
 
 
-    (party_set_slot, "p_village_169", slot_village_bound_center, "p_castle_96"),
-    (store_faction_of_party, ":town_faction", "p_castle_96"),
-    (call_script, "script_give_center_to_faction_aux", "p_village_169", ":town_faction"),
-
     (party_set_slot, "p_village_288", slot_village_bound_center, "p_castle_69"),
     (store_faction_of_party, ":town_faction", "p_castle_69"),
     (call_script, "script_give_center_to_faction_aux", "p_village_288", ":town_faction"),
@@ -1886,8 +2052,6 @@ scripts = [
         (party_set_slot,":town_no", slot_town_merchant, ":cur_object_no"),
         (store_add, ":cur_object_no", "trp_town_1_horse_merchant", ":offset"),
         (party_set_slot,":town_no", slot_town_horse_merchant, ":cur_object_no"),
-        (store_add, ":cur_object_no", "scn_town_1_center", ":offset"),
-        (party_set_slot,":town_no", slot_town_center, ":cur_object_no"),
         # (party_set_slot,":town_no", slot_town_reinforcement_party_template, "pt_center_reinforcements"),
     (try_end),
 
@@ -1896,7 +2060,7 @@ scripts = [
          
         #default roman castle, overwrite for exceptions
         #all roman / post roman castle exteriors are assigned individually below, but may be listed here for assigning interiors
-        (party_set_slot,":castle_no", slot_town_castle, "scn_castle_34_exterior"),
+        (party_set_slot,":castle_no", slot_castle_exterior, "scn_castle_34_exterior"),
         (party_set_slot,":castle_no", slot_town_castle, "scn_castle_34_interior"),
         (party_set_slot,":castle_no", slot_town_prison, "scn_castle_34_prison"),     
 
@@ -1981,8 +2145,7 @@ scripts = [
             (this_or_next|eq, ":castle_no", "p_castle_67"),
             (this_or_next|eq, ":castle_no", "p_castle_68"),
             (this_or_next|eq, ":castle_no", "p_castle_90"),
-            (this_or_next|eq, ":castle_no", "p_castle_91"),
-            (eq, ":castle_no", "p_castle_92"),
+            (eq, ":castle_no", "p_castle_91"),
             (party_set_slot,":castle_no", slot_castle_exterior, "scn_castle_67_exterior"),
             (party_set_slot,":castle_no", slot_town_castle, "scn_castle_67_interior"),
             (party_set_slot,":castle_no", slot_town_prison, "scn_castle_67_prison"),
@@ -2369,12 +2532,6 @@ scripts = [
     (val_add, ":desc_string", 1),
     (try_end),
 
-    (assign, ":desc_string", "str_desc_roman_christians"),
-    (try_for_range, ":fac", religions_begin, religions_end),
-    (faction_set_slot, ":fac", slot_faction_description, ":desc_string"),
-    (val_add, ":desc_string", 1),
-    (try_end),
-
     (try_for_range, ":kingdom_hero", active_npcs_begin, active_npcs_end),
         (this_or_next|troop_slot_eq, ":kingdom_hero", slot_troop_occupation, slto_kingdom_hero),
         (troop_slot_eq, ":kingdom_hero", slot_troop_occupation, slto_inactive_pretender),
@@ -2677,25 +2834,6 @@ scripts = [
 	    (gt, ":cur_faction_banner", 0),
       (add_faction_note_tableau_mesh, ":faction_no", "tableau_faction_note_mesh_banner_religion"),
 	  (try_end),
-  (try_end),
-
-  #madsci religion banner placeholders
-  (faction_set_slot, "fac_roman_christians", slot_faction_banner, "mesh_banner_religion01"),
-  (faction_set_slot, "fac_arian_christians", slot_faction_banner, "mesh_banner_religion03"),
-  (faction_set_slot, "fac_coptic_christians", slot_faction_banner, "mesh_banner_religion05"),
-  (faction_set_slot, "fac_nestorian_christians", slot_faction_banner, "mesh_banner_religion07"),
-  (faction_set_slot, "fac_donatist_christians", slot_faction_banner, "mesh_banner_religion08"),
-  (faction_set_slot, "fac_pagans", slot_faction_banner, "mesh_banner_religion02"),
-  (faction_set_slot, "fac_roman_pagans", slot_faction_banner, "mesh_banner_religion06"),
-  (faction_set_slot, "fac_zoroastrians", slot_faction_banner, "mesh_banner_religion04"),
-  (faction_set_slot, "fac_zurvanism", slot_faction_banner, "mesh_banner_religion09"),
-  (faction_set_slot, "fac_jews", slot_faction_banner, "mesh_banner_religion10"),
-  (faction_set_slot, "fac_semitic_pagans", slot_faction_banner, "mesh_banner_religion12"),
-
-  (try_for_range, ":faction_no","fac_roman_christians", "fac_religion_end"),
-	  (faction_get_slot, ":cur_faction_banner", ":faction_no", slot_faction_banner),
-	  (gt, ":cur_faction_banner", 0),
-    (add_faction_note_tableau_mesh, ":faction_no", "tableau_faction_note_mesh_banner_religion"), #madsci
   (try_end),
 
 	#madsci we will give lords the father or king's banner if they don't have one
@@ -3002,6 +3140,9 @@ scripts = [
     (call_script, "script_give_center_to_faction_aux", "p_village_350", "fac_kingdom_40"),
     (call_script, "script_give_center_to_faction_aux", "p_village_351", "fac_kingdom_41"),
     (call_script, "script_give_center_to_faction_aux", "p_village_352", "fac_kingdom_41"),
+    (call_script, "script_give_center_to_faction_aux", "p_village_353", "fac_kingdom_2"),
+    (call_script, "script_give_center_to_faction_aux", "p_village_354", "fac_kingdom_6"),
+    (call_script, "script_give_center_to_faction_aux", "p_village_355", "fac_kingdom_6"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_145", "fac_kingdom_8"),
     (call_script, "script_give_center_to_faction_aux", "p_village_123", "fac_kingdom_8"),
     (call_script, "script_give_center_to_faction_aux", "p_castle_146", "fac_kingdom_18"),
@@ -3228,6 +3369,14 @@ scripts = [
     (call_script, "script_give_center_to_lord", "p_village_350", "trp_knight_40_2", 0),
     (call_script, "script_give_center_to_lord", "p_village_351", "trp_knight_41_1", 0),
     (call_script, "script_give_center_to_lord", "p_village_352", "trp_knight_41_2", 0),
+    (call_script, "script_give_center_to_lord", "p_village_353", "trp_knight_2_11", 0),
+    (call_script, "script_give_center_to_lord", "p_village_354", "trp_kingdom_6_lord", 0),
+    (party_get_slot, ":bishapur_lord", "p_castle_43", slot_town_lord),
+    (try_begin),
+      (lt, ":bishapur_lord", 0),
+      (assign, ":bishapur_lord", "trp_knight_6_1"),
+    (try_end),
+    (call_script, "script_give_center_to_lord", "p_village_355", ":bishapur_lord", 0),
     (call_script, "script_give_center_to_lord", "p_town_43", "trp_kingdom_27_lord", 0),
     (call_script, "script_give_center_to_lord", "p_town_44", "trp_kingdom_23_lord", 0),
 
@@ -3397,149 +3546,152 @@ scripts = [
     (try_end),
 
     ##set special culture for centers
-    (party_set_slot, "p_town_55", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_town_56", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_castle_134", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_castle_135", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_castle_136", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_331", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_332", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_333", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_334", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_335", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_336", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_337", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_338", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_339", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_340", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_341", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_342", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_343", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_344", slot_center_culture, "fac_culture_15"),
-    (party_set_slot, "p_village_345", slot_center_culture, "fac_culture_15"),
-    # Levant cultures: Jewish recruitment remains independent of political ownership.
-    (party_set_slot, "p_village_346", slot_center_culture, "fac_culture_empire"), # Damascus
-    (party_set_slot, "p_village_347", slot_center_culture, "fac_culture_18"), # Tiberias
-    (party_set_slot, "p_village_348", slot_center_culture, "fac_culture_18"), # Sepphoris
+    (party_set_slot, "p_town_55", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_town_56", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_castle_134", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_castle_135", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_castle_136", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_331", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_332", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_333", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_334", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_335", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_336", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_337", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_338", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_339", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_340", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_341", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_342", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_343", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_344", slot_center_culture, trp_culture_15),
+    (party_set_slot, "p_village_345", slot_center_culture, trp_culture_15),
+    # Levant cultures: Israelite recruitment remains independent of political ownership.
+    (party_set_slot, "p_village_346", slot_center_culture, trp_culture_empire), # Damascus
+    (party_set_slot, "p_village_347", slot_center_culture, trp_culture_18), # Tiberias
+    (party_set_slot, "p_village_348", slot_center_culture, trp_culture_18), # Sepphoris
     # Egyptian and Arabian regional cultures; political ownership is unchanged.
-    (party_set_slot, "p_town_21", slot_center_culture, "fac_culture_empire"), # Alexandria: mixed imperial urban recruitment
-    (party_set_slot, "p_castle_9", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_castle_137", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_104", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_109", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_92", slot_center_culture, "fac_culture_coptic"), # Paraetonium
-    (party_set_slot, "p_village_189", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_212", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_village_251", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_castle_138", slot_center_culture, "fac_culture_coptic"),
-    (party_set_slot, "p_castle_139", slot_center_culture, "fac_culture_12"),
-    (party_set_slot, "p_castle_140", slot_center_culture, "fac_culture_12"),
-    (party_set_slot, "p_castle_141", slot_center_culture, "fac_culture_arabic"),
-    (party_set_slot, "p_village_349", slot_center_culture, "fac_culture_12"),
-    (party_set_slot, "p_village_350", slot_center_culture, "fac_culture_12"),
-    (party_set_slot, "p_village_351", slot_center_culture, "fac_culture_arabic"),
-    (party_set_slot, "p_village_352", slot_center_culture, "fac_culture_arabic"),
-    (party_set_slot, "p_village_256", slot_center_culture, "fac_culture_coptic"), # Philae, Roman Egyptian frontier
-    (party_set_slot, "p_castle_44", slot_center_culture, "fac_culture_arabic"),
-    (party_set_slot, "p_castle_49", slot_center_culture, "fac_culture_arabic"),
-    (party_set_slot, "p_castle_112", slot_center_culture, "fac_culture_arabic"),
-    (party_set_slot, "p_village_95", slot_center_culture, "fac_culture_arabic"),
-    (party_set_slot, "p_village_114", slot_center_culture, "fac_culture_arabic"),
-    (party_set_slot, "p_village_137", slot_center_culture, "fac_culture_arabic"),
-    (party_set_slot, "p_village_295", slot_center_culture, "fac_culture_arabic"),
-    #(party_set_slot, "p_village_1", slot_center_culture, "fac_culture_minor_9"), #western alan
-    (party_set_slot, "p_village_1", slot_center_culture, "fac_culture_2"), #eastern germanic for now
-    (party_set_slot, "p_village_16", slot_center_culture, "fac_culture_empire"), #roman
-    (party_set_slot, "p_village_39", slot_center_culture, "fac_culture_minor_1"), #cantabarian
-    (party_set_slot, "p_village_50", slot_center_culture, "fac_culture_empire"), #roman
-    #(party_set_slot, "p_village_54", slot_center_culture, "fac_culture_coptic"), #noricum
-    (party_set_slot, "p_village_67", slot_center_culture, "fac_culture_empire"), #roman
-    (party_set_slot, "p_village_80", slot_center_culture, "fac_culture_minor_1"), #cantabarian
-    #(party_set_slot, "p_village_115", slot_center_culture, "fac_culture_minor_9"), #western alan
-    (party_set_slot, "p_village_115", slot_center_culture, "fac_culture_7"), #western germanic for now
-    #(party_set_slot, "p_village_116", slot_center_culture, "fac_culture_coptic"), #noricum
-    (party_set_slot, "p_village_122", slot_center_culture, "fac_culture_empire"), #roman
-    (party_set_slot, "p_village_130", slot_center_culture, "fac_culture_empire"), #roman
-    (party_set_slot, "p_village_132", slot_center_culture, "fac_culture_empire"), #roman
-    (party_set_slot, "p_village_133", slot_center_culture, "fac_culture_empire"), #roman
-    #(party_set_slot, "p_village_144", slot_center_culture, "fac_culture_minor_9"), #western alan
-    (party_set_slot, "p_village_144", slot_center_culture, "fac_culture_2"), #eastern germanic for now
-    #(party_set_slot, "p_village_145", slot_center_culture, "fac_culture_minor_9"), #western alan
-    (party_set_slot, "p_village_145", slot_center_culture, "fac_culture_2"), #eastern germanic for now
-    (party_set_slot, "p_village_151", slot_center_culture, "fac_culture_minor_4"), #frisian
-    (party_set_slot, "p_village_153", slot_center_culture, "fac_culture_minor_4"), #frisian
-    (party_set_slot, "p_village_176", slot_center_culture, "fac_culture_minor_4"), #frisian
-    #(party_set_slot, "p_village_227", slot_center_culture, "fac_culture_coptic"), #noricum
-    (party_set_slot, "p_village_229", slot_center_culture, "fac_culture_minor_8"), #crimean goth
-    (party_set_slot, "p_village_231", slot_center_culture, "fac_culture_minor_8"), #crimean goth
-    (party_set_slot, "p_village_232", slot_center_culture, "fac_culture_minor_8"), #crimean goth
-    (party_set_slot, "p_village_242", slot_center_culture, "fac_culture_minor_1"), #cantabarian
-    (party_set_slot, "p_village_243", slot_center_culture, "fac_culture_empire"), #roman
-    (party_set_slot, "p_village_244", slot_center_culture, "fac_culture_empire"), #roman
-    (party_set_slot, "p_town_45", slot_center_culture, "fac_culture_17"), #dvin armenian
-    (party_set_slot, "p_town_22", slot_center_culture, "fac_culture_18"), #jerusalem jewish
-    (party_set_slot, "p_village_21", slot_center_culture, "fac_culture_17"),
-    (party_set_slot, "p_town_54", slot_center_culture, "fac_culture_arabic"),
+    (party_set_slot, "p_town_21", slot_center_culture, trp_culture_empire), # Alexandria: mixed imperial urban recruitment
+    (party_set_slot, "p_castle_9", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_castle_137", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_104", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_109", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_92", slot_center_culture, trp_culture_coptic), # Paraetonium
+    (party_set_slot, "p_village_189", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_212", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_village_251", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_castle_138", slot_center_culture, trp_culture_coptic),
+    (party_set_slot, "p_castle_139", slot_center_culture, trp_culture_12),
+    (party_set_slot, "p_castle_140", slot_center_culture, trp_culture_12),
+    (party_set_slot, "p_castle_141", slot_center_culture, trp_culture_arabic),
+    (party_set_slot, "p_village_349", slot_center_culture, trp_culture_12),
+    (party_set_slot, "p_village_350", slot_center_culture, trp_culture_12),
+    (party_set_slot, "p_village_351", slot_center_culture, trp_culture_arabic),
+    (party_set_slot, "p_village_352", slot_center_culture, trp_culture_arabic),
+    (party_set_slot, "p_village_353", slot_center_culture, trp_culture_18),
+    (party_set_slot, "p_village_354", slot_center_culture, trp_culture_6),
+    (party_set_slot, "p_village_355", slot_center_culture, trp_culture_6),
+    (party_set_slot, "p_village_256", slot_center_culture, trp_culture_coptic), # Philae, Roman Egyptian frontier
+    (party_set_slot, "p_castle_44", slot_center_culture, trp_culture_arabic),
+    (party_set_slot, "p_castle_49", slot_center_culture, trp_culture_arabic),
+    (party_set_slot, "p_castle_112", slot_center_culture, trp_culture_arabic),
+    (party_set_slot, "p_village_95", slot_center_culture, trp_culture_arabic),
+    (party_set_slot, "p_village_114", slot_center_culture, trp_culture_arabic),
+    (party_set_slot, "p_village_137", slot_center_culture, trp_culture_arabic),
+    (party_set_slot, "p_village_295", slot_center_culture, trp_culture_arabic),
+    #(party_set_slot, "p_village_1", slot_center_culture, trp_culture_minor_9), #western alan
+    (party_set_slot, "p_village_1", slot_center_culture, trp_culture_2), #eastern germanic for now
+    (party_set_slot, "p_village_16", slot_center_culture, trp_culture_empire), #roman
+    (party_set_slot, "p_village_39", slot_center_culture, trp_culture_minor_1), #cantabarian
+    (party_set_slot, "p_village_50", slot_center_culture, trp_culture_empire), #roman
+    #(party_set_slot, "p_village_54", slot_center_culture, trp_culture_coptic), #noricum
+    (party_set_slot, "p_village_67", slot_center_culture, trp_culture_empire), #roman
+    (party_set_slot, "p_village_80", slot_center_culture, trp_culture_minor_1), #cantabarian
+    #(party_set_slot, "p_village_115", slot_center_culture, trp_culture_minor_9), #western alan
+    (party_set_slot, "p_village_115", slot_center_culture, trp_culture_7), #western germanic for now
+    #(party_set_slot, "p_village_116", slot_center_culture, trp_culture_coptic), #noricum
+    (party_set_slot, "p_village_122", slot_center_culture, trp_culture_empire), #roman
+    (party_set_slot, "p_village_130", slot_center_culture, trp_culture_empire), #roman
+    (party_set_slot, "p_village_132", slot_center_culture, trp_culture_empire), #roman
+    (party_set_slot, "p_village_133", slot_center_culture, trp_culture_empire), #roman
+    #(party_set_slot, "p_village_144", slot_center_culture, trp_culture_minor_9), #western alan
+    (party_set_slot, "p_village_144", slot_center_culture, trp_culture_2), #eastern germanic for now
+    #(party_set_slot, "p_village_145", slot_center_culture, trp_culture_minor_9), #western alan
+    (party_set_slot, "p_village_145", slot_center_culture, trp_culture_2), #eastern germanic for now
+    (party_set_slot, "p_village_151", slot_center_culture, trp_culture_minor_4), #frisian
+    (party_set_slot, "p_village_153", slot_center_culture, trp_culture_minor_4), #frisian
+    (party_set_slot, "p_village_176", slot_center_culture, trp_culture_minor_4), #frisian
+    #(party_set_slot, "p_village_227", slot_center_culture, trp_culture_coptic), #noricum
+    (party_set_slot, "p_village_229", slot_center_culture, trp_culture_minor_8), #crimean goth
+    (party_set_slot, "p_village_231", slot_center_culture, trp_culture_minor_8), #crimean goth
+    (party_set_slot, "p_village_232", slot_center_culture, trp_culture_minor_8), #crimean goth
+    (party_set_slot, "p_village_242", slot_center_culture, trp_culture_minor_1), #cantabarian
+    (party_set_slot, "p_village_243", slot_center_culture, trp_culture_empire), #roman
+    (party_set_slot, "p_village_244", slot_center_culture, trp_culture_empire), #roman
+    (party_set_slot, "p_town_45", slot_center_culture, trp_culture_17), #dvin armenian
+    (party_set_slot, "p_town_22", slot_center_culture, trp_culture_18), # Hierosolyma, Israelite culture
+    (party_set_slot, "p_village_21", slot_center_culture, trp_culture_17),
+    (party_set_slot, "p_town_54", slot_center_culture, trp_culture_arabic),
 
     #indigenoi / rebel towns this is important because this faction does not have its own culture!!!
-    (party_set_slot, "p_castle_97", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_village_267", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_castle_98", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_village_268", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_castle_99", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_village_269", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_town_46", slot_center_culture, "fac_culture_11"),
-    (party_set_slot, "p_village_284", slot_center_culture,  "fac_culture_1"),
-    (party_set_slot, "p_village_285", slot_center_culture,  "fac_culture_1"),
-    (party_set_slot, "p_castle_104", slot_center_culture, "fac_culture_21"), # Jaervi
-    (party_set_slot, "p_village_287", slot_center_culture, "fac_culture_21"), # Walka
-    (party_set_slot, "p_castle_106", slot_center_culture,  "fac_culture_1"), # Petrodava
-    # (party_set_slot, "p_castle_108", slot_center_culture,  "fac_culture_minor_6"), # Mustajoki
-    #(party_set_slot, "p_castle_112", slot_center_culture, "fac_culture_empire"), #placeholder
-    (party_set_slot, "p_village_298", slot_center_culture, "fac_culture_21"),
-    (party_set_slot, "p_village_299", slot_center_culture, "fac_culture_21"),
-    (party_set_slot, "p_village_300", slot_center_culture, "fac_culture_21"),
-    (party_set_slot, "p_castle_120", slot_center_culture, "fac_culture_11"),
+    (party_set_slot, "p_castle_97", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_village_267", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_castle_98", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_village_268", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_castle_99", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_village_269", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_town_46", slot_center_culture, trp_culture_11),
+    (party_set_slot, "p_village_284", slot_center_culture,  trp_culture_1),
+    (party_set_slot, "p_village_285", slot_center_culture,  trp_culture_1),
+    (party_set_slot, "p_castle_104", slot_center_culture, trp_culture_21), # Jaervi
+    (party_set_slot, "p_village_287", slot_center_culture, trp_culture_21), # Walka
+    (party_set_slot, "p_castle_106", slot_center_culture,  trp_culture_1), # Petrodava
+    # (party_set_slot, "p_castle_108", slot_center_culture,  trp_culture_minor_6), # Mustajoki
+    #(party_set_slot, "p_castle_112", slot_center_culture, trp_culture_empire), #placeholder
+    (party_set_slot, "p_village_298", slot_center_culture, trp_culture_21),
+    (party_set_slot, "p_village_299", slot_center_culture, trp_culture_21),
+    (party_set_slot, "p_village_300", slot_center_culture, trp_culture_21),
+    (party_set_slot, "p_castle_120", slot_center_culture, trp_culture_11),
 
     #poland/e germania - eastern germanic
-    (party_set_slot, "p_village_289", slot_center_culture,  "fac_culture_2"),
-    (party_set_slot, "p_village_290", slot_center_culture,  "fac_culture_2"),
-    (party_set_slot, "p_village_282", slot_center_culture,  "fac_culture_2"),
-    (party_set_slot, "p_village_294", slot_center_culture,  "fac_culture_2"),
-    (party_set_slot, "p_castle_109", slot_center_culture,  "fac_culture_2"),
-    (party_set_slot, "p_castle_110", slot_center_culture,  "fac_culture_2"),
+    (party_set_slot, "p_village_289", slot_center_culture,  trp_culture_2),
+    (party_set_slot, "p_village_290", slot_center_culture,  trp_culture_2),
+    (party_set_slot, "p_village_282", slot_center_culture,  trp_culture_2),
+    (party_set_slot, "p_village_294", slot_center_culture,  trp_culture_2),
+    (party_set_slot, "p_castle_109", slot_center_culture,  trp_culture_2),
+    (party_set_slot, "p_castle_110", slot_center_culture,  trp_culture_2),
 
-    (party_set_slot, "p_castle_105", slot_center_culture, "fac_culture_20"), # Praesidium Antium
-    (party_set_slot, "p_village_288", slot_center_culture,  "fac_culture_11"), # Viritium
-    (party_set_slot, "p_village_289", slot_center_culture,  "fac_culture_2"), # Scurgum
-    (party_set_slot, "p_village_290", slot_center_culture,  "fac_culture_2"), # Rugium
-    (party_set_slot, "p_village_291", slot_center_culture,  "fac_culture_2"), # Leucaristus
-    (party_set_slot, "p_village_282", slot_center_culture,  "fac_culture_2"), # Leucaristus
-    (party_set_slot, "p_village_292", slot_center_culture,  "fac_culture_11"), # Budorgis
-    (party_set_slot, "p_village_293", slot_center_culture,  "fac_culture_11"), # Naharvalorum Lucus
-    (party_set_slot, "p_village_294", slot_center_culture,  "fac_culture_2"), # Carrodunum
+    (party_set_slot, "p_castle_105", slot_center_culture, trp_culture_20), # Praesidium Antium
+    (party_set_slot, "p_village_288", slot_center_culture,  trp_culture_11), # Viritium
+    (party_set_slot, "p_village_289", slot_center_culture,  trp_culture_2), # Scurgum
+    (party_set_slot, "p_village_290", slot_center_culture,  trp_culture_2), # Rugium
+    (party_set_slot, "p_village_291", slot_center_culture,  trp_culture_2), # Leucaristus
+    (party_set_slot, "p_village_282", slot_center_culture,  trp_culture_2), # Leucaristus
+    (party_set_slot, "p_village_292", slot_center_culture,  trp_culture_11), # Budorgis
+    (party_set_slot, "p_village_293", slot_center_culture,  trp_culture_11), # Naharvalorum Lucus
+    (party_set_slot, "p_village_294", slot_center_culture,  trp_culture_2), # Carrodunum
 
     # slavs & mordvinians
-    (party_set_slot, "p_castle_147", slot_center_culture,  "fac_culture_20"), # Tur
-    (party_set_slot, "p_village_275", slot_center_culture,  "fac_culture_20"), # Navarum
-    (party_set_slot, "p_village_276", slot_center_culture,  "fac_culture_20"), # Navarum
-    (party_set_slot, "p_town_47", slot_center_culture, "fac_culture_20"), # Niossum
-    (party_set_slot, "p_castle_103", slot_center_culture, "fac_culture_20"), # Askaukalis
-    (party_set_slot, "p_castle_107", slot_center_culture,  "fac_culture_20"), # Droguva
+    (party_set_slot, "p_castle_147", slot_center_culture,  trp_culture_20), # Tur
+    (party_set_slot, "p_village_275", slot_center_culture,  trp_culture_20), # Navarum
+    (party_set_slot, "p_village_276", slot_center_culture,  trp_culture_20), # Navarum
+    (party_set_slot, "p_town_47", slot_center_culture, trp_culture_20), # Niossum
+    (party_set_slot, "p_castle_103", slot_center_culture, trp_culture_20), # Askaukalis
+    (party_set_slot, "p_castle_107", slot_center_culture,  trp_culture_20), # Droguva
 
-    (party_set_slot, "p_town_48", slot_center_culture,  "fac_culture_21"), # Mustajoki
-    (party_set_slot, "p_castle_115", slot_center_culture,  "fac_culture_minor_6"), # Potmo
-    (party_set_slot, "p_village_294", slot_center_culture,  "fac_culture_2"), # Naraj
+    (party_set_slot, "p_town_48", slot_center_culture,  trp_culture_21), # Mustajoki
+    (party_set_slot, "p_castle_115", slot_center_culture,  trp_culture_minor_6), # Potmo
+    (party_set_slot, "p_village_294", slot_center_culture,  trp_culture_2), # Naraj
 
 	#mauri
-    (party_set_slot, "p_town_50", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_castle_79", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_village_240", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_village_304", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_village_305", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_village_306", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_village_307", slot_center_culture,  "fac_culture_11"),
-    (party_set_slot, "p_village_308", slot_center_culture,  "fac_culture_11"),
+    (party_set_slot, "p_town_50", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_castle_79", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_village_240", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_village_304", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_village_305", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_village_306", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_village_307", slot_center_culture,  trp_culture_11),
+    (party_set_slot, "p_village_308", slot_center_culture,  trp_culture_11),
 
 
     # Wait for the default cultures and all settlement-specific overrides.
@@ -3844,6 +3996,9 @@ scripts = [
     (party_set_slot, "p_village_350", slot_castle_exterior, "scn_village_eastern_2"),
     (party_set_slot, "p_village_351", slot_castle_exterior, "scn_village_desert_1"),
     (party_set_slot, "p_village_352", slot_castle_exterior, "scn_village_desert_2"),
+    (party_set_slot, "p_village_353", slot_castle_exterior, "scn_village_roman_2"),
+    (party_set_slot, "p_village_354", slot_castle_exterior, "scn_village_eastern_1"),
+    (party_set_slot, "p_village_355", slot_castle_exterior, "scn_village_eastern_2"),
     (party_set_slot,"p_village_13", slot_castle_exterior, "scn_village_13"),
     (party_set_slot,"p_village_14", slot_castle_exterior, "scn_village_14"),
     (party_set_slot,"p_village_29", slot_castle_exterior, "scn_village_roman_2"), #post roman
@@ -4029,6 +4184,9 @@ scripts = [
   (call_script, "script_initialize_economic_information"),
     (party_set_slot, "p_village_351", slot_town_prosperity, 29),
     (party_set_slot, "p_village_352", slot_town_prosperity, 21),
+    (party_set_slot, "p_village_353", slot_town_prosperity, 46),
+    (party_set_slot, "p_village_354", slot_town_prosperity, 43),
+    (party_set_slot, "p_village_355", slot_town_prosperity, 35),
   (try_for_range, ":village_no", villages_begin, villages_end),
       (call_script, "script_refresh_village_merchant_inventory", ":village_no"),
   (try_end),
@@ -4446,7 +4604,7 @@ scripts = [
       (this_or_next|eq, ":faction_no", "fac_kingdom_26"),
       (this_or_next|eq, ":faction_no", "fac_kingdom_38"),
       (eq, ":faction_no", "fac_kingdom_39"),
-      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_roman_paganism), #set due to the mysteries of ISIS and whatnot
+      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_egyptian_paganism),
     (else_try),
       (this_or_next|eq, ":faction_no", "fac_kingdom_28"), #Arran
     (this_or_next|eq, ":faction_no", "fac_kingdom_41"),
@@ -4461,6 +4619,32 @@ scripts = [
     (else_try),
       (eq, ":faction_no", "fac_minor_garamantians"),
       (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_christian_donatist),
+    (else_try),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_7"),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_10"),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_12"),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_17"),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_18"),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_19"),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_20"),
+      (eq, ":faction_no", "fac_kingdom_29"),
+      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_germanic_paganism),
+    (else_try),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_5"),
+      (eq, ":faction_no", "fac_kingdom_32"),
+      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_celtic_paganism),
+    (else_try),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_23"),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_27"),
+      (eq, ":faction_no", "fac_kingdom_40"),
+      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_steppe_paganism),
+    (else_try),
+      (this_or_next|eq, ":faction_no", "fac_kingdom_33"),
+      (eq, ":faction_no", "fac_kingdom_34"),
+      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_slavic_paganism),
+    (else_try),
+      (eq, ":faction_no", "fac_kingdom_35"),
+      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_finno_ugric_paganism),
     (else_try),
       (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_paganism),
     (try_end),
@@ -4501,7 +4685,7 @@ scripts = [
           # Other initialized faiths (including Miaphysite) must not silently
           # fall back to the default slot value of Chalcedonian Christianity.
           (faction_get_slot, ":faith", ":faction_no", slot_faction_religion),
-          (is_between, ":faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+          (is_between, ":faith", slot_religion_christian_chalcedonian, faith_count),
           (party_set_slot, ":center_no", slot_center_religion, ":faith"),
       (else_try),
               (this_or_next|eq, ":faction_no", "fac_kingdom_3"), #ostrogoths
@@ -4559,12 +4743,12 @@ scripts = [
   (party_set_slot,"p_village_229",slot_center_religion, slot_religion_christian_chalcedonian), # Roman christianity
   (party_set_slot,"p_village_251",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_castle_138",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
-  (party_set_slot,"p_village_256",slot_center_religion, slot_religion_roman_paganism), # Philae: Isis sanctuary still active in 457; mixed population abstracted
+  (party_set_slot,"p_village_256",slot_center_religion, slot_religion_egyptian_paganism), # Philae: Isis sanctuary still active in 457; mixed population abstracted
     (party_set_slot, "p_town_55", slot_center_religion, slot_religion_christian_miaphysite),
     (party_set_slot, "p_town_56", slot_center_religion, slot_religion_christian_miaphysite),
     (party_set_slot, "p_castle_134", slot_center_religion, slot_religion_christian_miaphysite),
-    (party_set_slot, "p_castle_135", slot_center_religion, slot_religion_roman_paganism),
-    (party_set_slot, "p_castle_136", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_castle_135", slot_center_religion, slot_religion_egyptian_paganism),
+    (party_set_slot, "p_castle_136", slot_center_religion, slot_religion_egyptian_paganism),
     (party_set_slot, "p_village_331", slot_center_religion, slot_religion_christian_miaphysite),
     (party_set_slot, "p_village_332", slot_center_religion, slot_religion_christian_miaphysite),
     (party_set_slot, "p_village_333", slot_center_religion, slot_religion_christian_miaphysite),
@@ -4574,26 +4758,29 @@ scripts = [
     (party_set_slot, "p_village_337", slot_center_religion, slot_religion_christian_chalcedonian),
     (party_set_slot, "p_village_338", slot_center_religion, slot_religion_christian_chalcedonian),
     (party_set_slot, "p_village_339", slot_center_religion, slot_religion_christian_chalcedonian),
-    (party_set_slot, "p_village_340", slot_center_religion, slot_religion_roman_paganism),
-    (party_set_slot, "p_village_341", slot_center_religion, slot_religion_roman_paganism),
-    (party_set_slot, "p_village_342", slot_center_religion, slot_religion_roman_paganism),
-    (party_set_slot, "p_village_343", slot_center_religion, slot_religion_roman_paganism),
-    (party_set_slot, "p_village_344", slot_center_religion, slot_religion_roman_paganism),
-    (party_set_slot, "p_village_345", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_village_340", slot_center_religion, slot_religion_egyptian_paganism),
+    (party_set_slot, "p_village_341", slot_center_religion, slot_religion_egyptian_paganism),
+    (party_set_slot, "p_village_342", slot_center_religion, slot_religion_egyptian_paganism),
+    (party_set_slot, "p_village_343", slot_center_religion, slot_religion_egyptian_paganism),
+    (party_set_slot, "p_village_344", slot_center_religion, slot_religion_egyptian_paganism),
+    (party_set_slot, "p_village_345", slot_center_religion, slot_religion_egyptian_paganism),
     # One religion per settlement is the mod abstraction; these were mixed urban populations.
     (party_set_slot, "p_village_346", slot_center_religion, slot_religion_christian_miaphysite), # Damascus
     (party_set_slot, "p_village_347", slot_center_religion, slot_religion_judaism), # Tiberias
     (party_set_slot, "p_village_348", slot_center_religion, slot_religion_judaism), # Sepphoris
-    (party_set_slot, "p_castle_139", slot_center_religion, slot_religion_paganism),
-    (party_set_slot, "p_castle_140", slot_center_religion, slot_religion_paganism),
+    (party_set_slot, "p_castle_139", slot_center_religion, slot_religion_steppe_paganism),
+    (party_set_slot, "p_castle_140", slot_center_religion, slot_religion_steppe_paganism),
     (party_set_slot, "p_castle_141", slot_center_religion, slot_religion_christian_miaphysite),
-    (party_set_slot, "p_village_349", slot_center_religion, slot_religion_paganism),
-    (party_set_slot, "p_village_350", slot_center_religion, slot_religion_paganism),
+    (party_set_slot, "p_village_349", slot_center_religion, slot_religion_steppe_paganism),
+    (party_set_slot, "p_village_350", slot_center_religion, slot_religion_steppe_paganism),
     (party_set_slot, "p_village_351", slot_center_religion, slot_religion_christian_miaphysite),
     (party_set_slot, "p_village_352", slot_center_religion, slot_religion_christian_miaphysite),
+    (party_set_slot, "p_village_353", slot_center_religion, slot_religion_samaritanism),
+    (party_set_slot, "p_village_354", slot_center_religion, slot_religion_manichaeism),
+    (party_set_slot, "p_village_355", slot_center_religion, slot_religion_zurvanism),
   # Older Nile cults persist despite the Christian-leaning Migi court.
-  (party_set_slot, "p_village_255", slot_center_religion, slot_religion_roman_paganism), # Ballana
-  (party_set_slot, "p_village_323", slot_center_religion, slot_religion_roman_paganism), # Qustul
+  (party_set_slot, "p_village_255", slot_center_religion, slot_religion_egyptian_paganism), # Ballana
+  (party_set_slot, "p_village_323", slot_center_religion, slot_religion_egyptian_paganism), # Qustul
   (party_set_slot,"p_village_264",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_village_265",slot_center_religion, slot_religion_christian_miaphysite), # Miaphysite Christianity
   (party_set_slot,"p_castle_3",slot_center_religion, slot_religion_christian_chalcedonian), # Roman christianity
@@ -4631,7 +4818,7 @@ scripts = [
   (party_set_slot,"p_town_45",slot_center_religion, slot_religion_christian_miaphysite),
   (party_set_slot,"p_town_49",slot_center_religion, slot_religion_christian_arian),
   (party_set_slot,"p_town_20",slot_center_religion, slot_religion_christian_nestorian),
-    (party_set_slot, "p_town_42", slot_center_religion, slot_religion_roman_paganism),
+    (party_set_slot, "p_town_42", slot_center_religion, slot_religion_egyptian_paganism),
   (party_set_slot,"p_castle_47",slot_center_religion, slot_religion_christian_nestorian),
 
   #donatism
@@ -4673,55 +4860,65 @@ scripts = [
   (party_set_slot,"p_village_308",slot_center_religion, slot_religion_christian_donatist),
 
   #manually set up pagan villages for indiginae
-  (party_set_slot,"p_castle_104",slot_center_religion, slot_religion_paganism),
+  (party_set_slot,"p_castle_104",slot_center_religion, slot_religion_finno_ugric_paganism),
   (party_set_slot,"p_castle_106",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_town_48",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_castle_109",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_castle_110",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_castle_115",slot_center_religion, slot_religion_paganism),
+  (party_set_slot,"p_town_48",slot_center_religion, slot_religion_finno_ugric_paganism),
+  (party_set_slot,"p_castle_109",slot_center_religion, slot_religion_germanic_paganism),
+  (party_set_slot,"p_castle_110",slot_center_religion, slot_religion_germanic_paganism),
+  (party_set_slot,"p_castle_115",slot_center_religion, slot_religion_finno_ugric_paganism),
 
-  (party_set_slot,"p_village_282",slot_center_religion, slot_religion_paganism),
+  (party_set_slot,"p_village_282",slot_center_religion, slot_religion_germanic_paganism),
   (party_set_slot,"p_village_284",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_village_287",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_village_289",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_village_290",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_village_294",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_village_298",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_village_299",slot_center_religion, slot_religion_paganism),
-  (party_set_slot,"p_village_300",slot_center_religion, slot_religion_paganism),
+  (party_set_slot,"p_village_287",slot_center_religion, slot_religion_finno_ugric_paganism),
+  (party_set_slot,"p_village_289",slot_center_religion, slot_religion_germanic_paganism),
+  (party_set_slot,"p_village_290",slot_center_religion, slot_religion_germanic_paganism),
+  (party_set_slot,"p_village_294",slot_center_religion, slot_religion_germanic_paganism),
+  (party_set_slot,"p_village_298",slot_center_religion, slot_religion_finno_ugric_paganism),
+  (party_set_slot,"p_village_299",slot_center_religion, slot_religion_finno_ugric_paganism),
+  (party_set_slot,"p_village_300",slot_center_religion, slot_religion_finno_ugric_paganism),
+  # Keep the Slavic settlement assignments explicit during campaign initialization.
+  (party_set_slot, "p_castle_105", slot_center_religion, slot_religion_slavic_paganism),
+  (party_set_slot, "p_castle_107", slot_center_religion, slot_religion_slavic_paganism),
+  (party_set_slot, "p_castle_147", slot_center_religion, slot_religion_slavic_paganism),
+  (party_set_slot, "p_village_275", slot_center_religion, slot_religion_slavic_paganism),
+  (party_set_slot, "p_village_276", slot_center_religion, slot_religion_slavic_paganism),
 
 
+  (party_set_slot, "p_village_291", slot_center_religion, slot_religion_germanic_paganism),
+  (party_set_slot, "p_town_47", slot_center_religion, slot_religion_slavic_paganism),
+  (party_set_slot, "p_castle_103", slot_center_religion, slot_religion_slavic_paganism),
+  (party_set_slot, "p_village_283", slot_center_religion, slot_religion_slavic_paganism),
    #INITIALIZE LORD RELIGION
+  (try_for_range, ":place", centers_begin, centers_end),
+    (party_slot_eq, ":place", slot_center_religion, slot_religion_paganism),
+    # Preserve the local Carpi tradition even under a different pagan ruler.
+    (neq, ":place", "p_castle_106"),
+    (neq, ":place", "p_village_284"),
+    (store_faction_of_party, ":realm", ":place"),
+    (faction_get_slot, ":tradition", ":realm", slot_faction_religion),
+    (is_between, ":tradition", slot_religion_germanic_paganism, faith_count),
+    (party_set_slot, ":place", slot_center_religion, ":tradition"),
+  (try_end),
+  # The elder is unique to the village. Shared troop templates keep their own faith.
+  (try_for_range, ":place", villages_begin, villages_end),
+    (party_get_slot, ":elder", ":place", slot_town_elder),
+    (is_between, ":elder", village_elders_begin, village_elders_end),
+    (party_get_slot, ":local_faith", ":place", slot_center_religion),
+    (troop_set_slot, ":elder", slot_troop_religion, ":local_faith"),
+    (party_get_slot, ":local_culture", ":place", slot_center_culture),
+    (troop_set_slot, ":elder", slot_troop_culture, ":local_culture"),
+  (try_end),
   (try_for_range, ":cur_troop", "trp_kingdom_1_lord", "trp_heroes_end"),
       (store_faction_of_troop, ":faction_no", ":cur_troop"),
-      (try_begin),
-          (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_christian_chalcedonian),
-          (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_christian_chalcedonian), # christian
-      (else_try),
-          (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_paganism),
-          (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_paganism), #pagan
-      (else_try),
-          (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_christian_arian),
-          (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_christian_arian), #arian
-      (else_try),
-          (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_semitic_paganism),
-          (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_semitic_paganism),
-      (else_try),
-          (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_zoroastrianism),
-          (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_zoroastrianism), #zoroastrianism
-      (else_try),
-          (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_christian_miaphysite),
-          (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_christian_miaphysite),
-      (else_try),
-          (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_roman_paganism),
-          (troop_set_slot, ":cur_troop", slot_troop_religion, slot_religion_roman_paganism),
-      (try_end),
+      (faction_get_slot, ":court_faith", ":faction_no", slot_faction_religion),
+      (is_between, ":court_faith", 0, faith_count),
+      (troop_set_slot, ":cur_troop", slot_troop_religion, ":court_faith"),
   (try_end),
 
   (troop_set_slot, "trp_knight_1_1", slot_troop_religion, slot_religion_christian_arian), # Arian - Ricimer
   (troop_set_slot, "trp_knight_1_4", slot_troop_religion, slot_religion_roman_paganism), # Roman paganism - marcellinus
   (troop_set_slot, "trp_knight_1_8", slot_troop_religion, slot_religion_christian_arian),
-  (troop_set_slot, "trp_knight_1_9", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_knight_1_9", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_kingdom_1_lady_4", slot_troop_religion, slot_religion_roman_paganism), # Roman paganism - marcellinus's wife + daughter in this case
   (troop_set_slot, "trp_kingdom_1_lady_6", slot_troop_religion, slot_religion_roman_paganism), # Roman paganism - marcellinus's wife + daughter in this case
   (troop_set_slot, "trp_knight_2_1", slot_troop_religion, slot_religion_roman_paganism), # Roman paganism - anthemius - is unknown if he truely was, however he was suspected of being a pagan or pagan sympathizer
@@ -4738,11 +4935,11 @@ scripts = [
   (troop_set_slot, "trp_knight_7_1", slot_troop_religion, slot_religion_christian_chalcedonian), # Christian - Paul
   (troop_set_slot, "trp_kingdom_15_lady_1", slot_troop_religion, slot_religion_christian_chalcedonian), #Eudocia was a chalcedonian christian, married to an arian
   (troop_set_slot, "trp_knight_16_5", slot_troop_religion, slot_religion_zoroastrianism), # Zoroastrian - Varksen
-  (troop_set_slot, "trp_knight_25_3", slot_troop_religion, slot_religion_roman_paganism), # Silko: gameplay reconstruction; old cults
+  (troop_set_slot, "trp_knight_25_3", slot_troop_religion, slot_religion_egyptian_paganism), # Silko: gameplay reconstruction; old cults
   (troop_set_slot, "trp_kingdom_25_lady_4", slot_troop_religion, slot_religion_christian_chalcedonian), # Mnipilde
   (troop_set_slot, "trp_kingdom_25_lady_5", slot_troop_religion, slot_religion_christian_chalcedonian), # Asta
-  (troop_set_slot, "trp_kingdom_26_lady_2", slot_troop_religion, slot_religion_roman_paganism), # fictional
-  (troop_set_slot, "trp_kingdom_26_lady_3", slot_troop_religion, slot_religion_roman_paganism), # fictional
+  (troop_set_slot, "trp_kingdom_26_lady_2", slot_troop_religion, slot_religion_egyptian_paganism), # fictional
+  (troop_set_slot, "trp_kingdom_26_lady_3", slot_troop_religion, slot_religion_egyptian_paganism), # fictional
   (troop_set_slot, "trp_kingdom_2_pretender", slot_troop_religion, slot_religion_christian_arian), # patricus
 
   (troop_set_slot, "trp_knight_6_1", slot_troop_religion, slot_religion_zurvanism), # Zurvanism
@@ -4765,21 +4962,23 @@ scripts = [
 
   (troop_set_slot, "trp_knight_bagadua_1", slot_troop_religion, slot_religion_christian_chalcedonian),
 
-  (troop_set_slot, "trp_wayland", slot_troop_culture, "fac_culture_3"),
-  (troop_set_slot, "trp_tuldila", slot_troop_culture, "fac_culture_12"),
-  (troop_set_slot, "trp_tuldila", slot_troop_religion, slot_religion_paganism),
-  (troop_set_slot, "trp_attila", slot_troop_culture, "fac_culture_12"),
-  (troop_set_slot, "trp_attila", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_wayland", slot_troop_culture, trp_culture_3),
+  (troop_set_slot, "trp_tuldila", slot_troop_culture, trp_culture_12),
+  (troop_set_slot, "trp_tuldila", slot_troop_religion, slot_religion_steppe_paganism),
+  (troop_set_slot, "trp_attila", slot_troop_culture, trp_culture_12),
+  (troop_set_slot, "trp_attila", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_vandalarius", slot_troop_religion, slot_religion_christian_arian),
-  (troop_set_slot, "trp_angles_offa", slot_troop_religion, slot_religion_paganism),
-  (troop_set_slot, "trp_angles_freawine", slot_troop_religion, slot_religion_paganism),
-  (troop_set_slot, "trp_angles_sigegeat", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_angles_offa", slot_troop_religion, slot_religion_germanic_paganism),
+  (troop_set_slot, "trp_angles_freawine", slot_troop_religion, slot_religion_germanic_paganism),
+  (troop_set_slot, "trp_angles_sigegeat", slot_troop_religion, slot_religion_germanic_paganism),
 
   #setting up priests (does it matter, maybe, maybe not?)
   (troop_set_slot, "trp_roman_priest", slot_troop_religion, slot_religion_christian_chalcedonian),
   (troop_set_slot, "trp_arian_priest", slot_troop_religion, slot_religion_christian_arian),
   (troop_set_slot, "trp_pagan_priest", slot_troop_religion, slot_religion_paganism),
   (troop_set_slot, "trp_zoroastrian_priest", slot_troop_religion, slot_religion_zoroastrianism),
+  (troop_set_slot, "trp_zurvanite_priest", slot_troop_religion, slot_religion_zurvanism),
+  (troop_set_slot, "trp_zurvanite_priest", slot_troop_culture, trp_culture_6),
   (troop_set_slot, "trp_coptic_priest", slot_troop_religion, slot_religion_christian_miaphysite),
   (troop_set_slot, "trp_nestorian_priest", slot_troop_religion, slot_religion_christian_nestorian),
 
@@ -4836,11 +5035,6 @@ scripts = [
 
   #minor factions
   (try_for_range, ":faction_no", minor_kingdoms_begin, minor_kingdoms_end),
-      (faction_set_note_available, ":faction_no", 1),
-  (try_end),
-
-  #religions
-  (try_for_range, ":faction_no", "fac_roman_christians", "fac_religion_end"),
       (faction_set_note_available, ":faction_no", 1),
   (try_end),
 
@@ -4931,54 +5125,54 @@ scripts = [
   (call_script, "script_init_king_companions"),
 
   # Historical character roster: overrides after stock religion/companion initialization.
-  (troop_set_slot, "trp_knight_23_6", slot_troop_culture, "fac_culture_16"), # Madakos, Alan
-  (troop_set_slot, "trp_knight_23_7", slot_troop_culture, "fac_culture_minor_8"), # Hariulfus, Crimean Goth
-  (troop_set_slot, "trp_knight_3_10", slot_troop_culture, "fac_culture_minor_1"),
-  (troop_set_slot, "trp_kingdom_37_lord", slot_troop_culture, "fac_culture_arabic"),
-  (troop_set_slot, "trp_knight_37_1", slot_troop_culture, "fac_culture_arabic"),
-    (troop_set_slot, "trp_kingdom_40_lord", slot_troop_culture, "fac_culture_12"),
-    (troop_set_slot, "trp_kingdom_40_lord", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_knight_40_1", slot_troop_culture, "fac_culture_12"),
-    (troop_set_slot, "trp_knight_40_1", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_knight_40_2", slot_troop_culture, "fac_culture_12"),
-    (troop_set_slot, "trp_knight_40_2", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_kingdom_41_lord", slot_troop_culture, "fac_culture_arabic"),
+  (troop_set_slot, "trp_knight_23_6", slot_troop_culture, trp_culture_16), # Madakos, Alan
+  (troop_set_slot, "trp_knight_23_7", slot_troop_culture, trp_culture_minor_8), # Hariulfus, Crimean Goth
+  (troop_set_slot, "trp_knight_3_10", slot_troop_culture, trp_culture_minor_1),
+  (troop_set_slot, "trp_kingdom_37_lord", slot_troop_culture, trp_culture_arabic),
+  (troop_set_slot, "trp_knight_37_1", slot_troop_culture, trp_culture_arabic),
+    (troop_set_slot, "trp_kingdom_40_lord", slot_troop_culture, trp_culture_12),
+    (troop_set_slot, "trp_kingdom_40_lord", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_knight_40_1", slot_troop_culture, trp_culture_12),
+    (troop_set_slot, "trp_knight_40_1", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_knight_40_2", slot_troop_culture, trp_culture_12),
+    (troop_set_slot, "trp_knight_40_2", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_kingdom_41_lord", slot_troop_culture, trp_culture_arabic),
     (troop_set_slot, "trp_kingdom_41_lord", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_knight_41_1", slot_troop_culture, "fac_culture_arabic"),
+    (troop_set_slot, "trp_knight_41_1", slot_troop_culture, trp_culture_arabic),
     (troop_set_slot, "trp_knight_41_1", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_knight_41_2", slot_troop_culture, "fac_culture_arabic"),
+    (troop_set_slot, "trp_knight_41_2", slot_troop_culture, trp_culture_arabic),
     (troop_set_slot, "trp_knight_41_2", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_kingdom_41_lady_1", slot_troop_culture, "fac_culture_arabic"),
+    (troop_set_slot, "trp_kingdom_41_lady_1", slot_troop_culture, trp_culture_arabic),
     (troop_set_slot, "trp_kingdom_41_lady_1", slot_troop_religion, slot_religion_christian_miaphysite),
-  (troop_set_slot, "trp_knight_2_13", slot_troop_culture, "fac_culture_1"),
+  (troop_set_slot, "trp_knight_2_13", slot_troop_culture, trp_culture_1),
   (troop_set_slot, "trp_knight_2_13", slot_troop_religion, slot_religion_christian_arian),
   (troop_set_note_available, "trp_knight_2_13", 1),
-  (troop_set_slot, "trp_knight_2_14", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_knight_2_14", slot_troop_culture, trp_culture_empire),
   (troop_set_slot, "trp_knight_2_14", slot_troop_religion, slot_religion_christian_chalcedonian),
   (troop_set_note_available, "trp_knight_2_14", 1),
-  (troop_set_slot, "trp_king_companion_5", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_king_companion_5", slot_troop_culture, trp_culture_empire),
   (troop_set_slot, "trp_king_companion_5", slot_troop_religion, slot_religion_christian_chalcedonian),
   (troop_set_slot, "trp_king_companion_5", slot_troop_age, 30),
   (troop_set_note_available, "trp_king_companion_5", 1),
-  (troop_set_slot, "trp_king_companion_6", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_king_companion_6", slot_troop_culture, trp_culture_empire),
   (troop_set_slot, "trp_king_companion_6", slot_troop_religion, slot_religion_christian_chalcedonian),
   (troop_set_slot, "trp_king_companion_6", slot_troop_age, 27),
   (troop_set_note_available, "trp_king_companion_6", 1),
-  (troop_set_slot, "trp_historical_orestes", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_historical_orestes", slot_troop_culture, trp_culture_empire),
   (troop_set_slot, "trp_historical_orestes", slot_troop_religion, slot_religion_christian_chalcedonian),
   (troop_set_slot, "trp_historical_orestes", slot_troop_age, 37),
   (troop_set_note_available, "trp_historical_orestes", 1),
   (troop_set_slot, "trp_historical_orestes", slot_troop_prisoner_of_party, -1),
   (troop_set_slot, "trp_historical_orestes", slot_troop_leaded_party, -1),
   (add_troop_note_tableau_mesh, "trp_historical_orestes", "tableau_troop_note_mesh"),
-  (troop_set_slot, "trp_historical_arvandus", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_historical_arvandus", slot_troop_culture, trp_culture_empire),
   (troop_set_slot, "trp_historical_arvandus", slot_troop_religion, slot_religion_christian_chalcedonian),
   (troop_set_slot, "trp_historical_arvandus", slot_troop_age, 35),
   (troop_set_note_available, "trp_historical_arvandus", 1),
   (troop_set_slot, "trp_historical_arvandus", slot_troop_prisoner_of_party, -1),
   (troop_set_slot, "trp_historical_arvandus", slot_troop_leaded_party, -1),
   (add_troop_note_tableau_mesh, "trp_historical_arvandus", "tableau_troop_note_mesh"),
-  (troop_set_slot, "trp_historical_tonantius", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_historical_tonantius", slot_troop_culture, trp_culture_empire),
   (troop_set_slot, "trp_historical_tonantius", slot_troop_religion, slot_religion_christian_chalcedonian),
   (troop_set_slot, "trp_historical_tonantius", slot_troop_age, 47),
   (troop_set_note_available, "trp_historical_tonantius", 1),
@@ -4986,7 +5180,7 @@ scripts = [
   (troop_set_slot, "trp_historical_tonantius", slot_troop_leaded_party, -1),
   (add_troop_note_tableau_mesh, "trp_historical_tonantius", "tableau_troop_note_mesh"),
 
-  (troop_set_slot, "trp_historical_narsai", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_historical_narsai", slot_troop_culture, trp_culture_empire),
   (troop_set_slot, "trp_historical_narsai", slot_troop_religion, slot_religion_christian_nestorian),
   (troop_set_slot, "trp_historical_narsai", slot_troop_age, 55),
   (troop_set_note_available, "trp_historical_narsai", 1),
@@ -4994,8 +5188,8 @@ scripts = [
   (troop_set_slot, "trp_historical_narsai", slot_troop_leaded_party, -1),
   (add_troop_note_tableau_mesh, "trp_historical_narsai", "tableau_troop_note_mesh"),
 
-  (troop_set_slot, "trp_king_companion_3", slot_troop_culture, "fac_culture_12"),
-  (troop_set_slot, "trp_king_companion_3", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_king_companion_3", slot_troop_culture, trp_culture_12),
+  (troop_set_slot, "trp_king_companion_3", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_king_companion_3", slot_troop_age, 36),
 (troop_set_slot, "trp_king_companion_12", slot_troop_age, 60),
 
@@ -5983,6 +6177,12 @@ scripts = [
       #SB : align start faction culture
       (party_relocate_near_party, "p_main_party", "$g_starting_town", 2),
       (party_get_slot, ":player_faction_culture", "$g_starting_town", slot_center_culture),
+      # A nearby host town need not belong to the player's own people.
+      (try_begin),
+        (troop_get_slot, ":origin", "trp_player", slot_troop_culture),
+        (is_between, ":origin", regional_origins_begin, major_cultures_end),
+        (assign, ":player_faction_culture", ":origin"),
+      (try_end),
       (faction_set_slot, "fac_player_supporters_faction",  slot_faction_culture, ":player_faction_culture"),
       (faction_set_slot, "fac_player_faction",  slot_faction_culture, ":player_faction_culture"),
       (party_set_morale, "p_main_party", 100),
@@ -8585,12 +8785,11 @@ scripts = [
       (store_script_param_1, ":troop_no"),
 
       (store_troop_faction, ":faction_no", ":troop_no"),
-	(try_begin),
-	(is_between, ":faction_no", cultures_begin, cultures_end),
-	(assign, ":faction_culture", ":faction_no"),
-	(else_try),
-	(faction_get_slot, ":faction_culture", ":faction_no", slot_faction_culture),
-	(try_end),
+      (troop_get_slot, ":faction_culture", ":troop_no", slot_troop_native_culture),
+      (try_begin),
+        (le, ":faction_culture", 0),
+        (faction_get_slot, ":faction_culture", ":faction_no", slot_faction_culture),
+      (try_end),
 
       (try_begin),
         (is_between, ":faction_no", npc_kingdoms_begin, npc_kingdoms_end),
@@ -8963,6 +9162,11 @@ scripts = [
       (else_try),
         (store_troop_faction, ":troop_faction", ":troop_no"),
       (try_end),
+      (troop_get_slot, ":native_culture", ":troop_no", slot_troop_native_culture),
+      (try_begin),
+        (neq, ":troop_faction", "fac_commoners"),
+        (assign, ":native_culture", 0),
+      (try_end),
       (str_clear, s49),
 
 	  #Family notes
@@ -9156,6 +9360,30 @@ scripts = [
           (else_try),
           (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_semitic_paganism),
           (str_store_string, s0, "@{s0} ^Religion: Semitic Paganism"),
+          (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_manichaeism),
+          (str_store_string, s0, "@{s0} ^Religion: Manichaeism"),
+          (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_samaritanism),
+          (str_store_string, s0, "@{s0} ^Religion: Samaritanism"),
+          (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_germanic_paganism),
+          (str_store_string, s0, "@{s0} ^Religion: Germanic Paganism"),
+          (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_celtic_paganism),
+          (str_store_string, s0, "@{s0} ^Religion: Celtic Paganism"),
+          (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_egyptian_paganism),
+          (str_store_string, s0, "@{s0} ^Religion: Egyptian Paganism"),
+          (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_steppe_paganism),
+          (str_store_string, s0, "@{s0} ^Religion: Steppe Paganism"),
+          (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_finno_ugric_paganism),
+          (str_store_string, s0, "@{s0} ^Religion: Finno-Ugric Paganism"),
+          (else_try),
+          (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_slavic_paganism),
+          (str_store_string, s0, "@{s0} ^Religion: Slavic Paganism"),
         (else_try),
           (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_zurvanism),
           (str_store_string, s0, "@{s0} ^Religion: Zurvanite Zoroastrianism"),
@@ -9169,13 +9397,15 @@ scripts = [
 	(this_or_next|eq, ":troop_faction", "fac_armenian_rebels"),
 	(this_or_next|eq, ":troop_faction", "fac_samaritan_rebels"),
 	(this_or_next|eq, ":troop_faction", "fac_indigenoi"),
-        (this_or_next|is_between, ":troop_faction", cultures_begin, minor_cultures_end),
+        (this_or_next|gt, ":native_culture", 0),
         (is_between, ":troop_faction", minor_kingdoms_begin, minor_kingdoms_end),
         (neq, ":troop_no", "trp_player"),
         (try_begin),
           (eq, ":note_index", 0),
 	(try_begin),
-	(neg|is_between, ":troop_faction", cultures_begin, minor_cultures_end),
+        (gt, ":native_culture", 0),
+        (str_store_troop_name, s56, ":native_culture"),
+        (else_try),
 	(this_or_next|faction_slot_eq, ":troop_faction", slot_faction_state, sfs_active),
         (is_between, ":troop_faction", minor_kingdoms_begin, minor_kingdoms_end),
           (str_store_faction_name_link, s56, ":troop_faction"),
@@ -9187,7 +9417,7 @@ scripts = [
              	(troop_slot_eq, ":troop_no", slot_troop_occupation, dplmc_slto_dead),
              	(str_store_string, s0, "str_s54_is_deceased"),
 		(else_try),
-		(is_between, ":troop_faction", cultures_begin, minor_cultures_end),
+        (gt, ":native_culture", 0),
           	(str_store_string, s0, "@{s54} is a member the {s56} nobility."),
 		(else_try),
 		(neq, ":troop_faction", "fac_indigenoi"), #these guys are not supposed to have a leader but the faction still needs a leader for scripts
@@ -9231,6 +9461,30 @@ scripts = [
             (else_try),
             (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_semitic_paganism),
             (str_store_string, s29, "@Religion: Semitic Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_manichaeism),
+            (str_store_string, s29, "@Religion: Manichaeism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_samaritanism),
+            (str_store_string, s29, "@Religion: Samaritanism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_germanic_paganism),
+            (str_store_string, s29, "@Religion: Germanic Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_celtic_paganism),
+            (str_store_string, s29, "@Religion: Celtic Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_egyptian_paganism),
+            (str_store_string, s29, "@Religion: Egyptian Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_steppe_paganism),
+            (str_store_string, s29, "@Religion: Steppe Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_finno_ugric_paganism),
+            (str_store_string, s29, "@Religion: Finno-Ugric Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_slavic_paganism),
+            (str_store_string, s29, "@Religion: Slavic Paganism"),
           (else_try),
             (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_zurvanism),
             (str_store_string, s29, "@Religion: Zurvanite Zoroastrianism"),
@@ -9458,6 +9712,30 @@ scripts = [
             (else_try),
             (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_semitic_paganism),
             (str_store_string, s29, "@Semitic Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_manichaeism),
+            (str_store_string, s29, "@Manichaeism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_samaritanism),
+            (str_store_string, s29, "@Samaritanism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_germanic_paganism),
+            (str_store_string, s29, "@Germanic Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_celtic_paganism),
+            (str_store_string, s29, "@Celtic Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_egyptian_paganism),
+            (str_store_string, s29, "@Egyptian Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_steppe_paganism),
+            (str_store_string, s29, "@Steppe Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_finno_ugric_paganism),
+            (str_store_string, s29, "@Finno-Ugric Paganism"),
+          (else_try),
+            (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_slavic_paganism),
+            (str_store_string, s29, "@Slavic Paganism"),
           (else_try),
             (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_zurvanism),
             (str_store_string, s29, "@Zurvanite Zoroastrianism"),
@@ -9716,15 +9994,11 @@ scripts = [
         (str_store_string, s0, "@This settlement has been destroyed.", 0),
 	(else_try),
 	(is_between, ":center_no", religious_sites_begin, religious_sites_end), #madsci
-	(store_faction_of_party, ":town_faction", ":center_no"),
-	(str_store_party_name_link, s3, ":center_no"),
-	(str_store_faction_name_link, s2, ":town_faction"),
-		(try_begin),
-		(gt, ":town_faction", kingdoms_begin),
-        	(str_store_string, s0, "@{s3} is a religious site of the {s2}.", 0),
-		(else_try),
-        	(str_store_string, s0, "@{s3} is a religious site.", 0),
-		(try_end),
+    (party_get_slot, ":faith", ":center_no", slot_center_religion),
+    (call_script, "script_faith_details", ":faith"),
+    (str_store_party_name_link, s3, ":center_no"),
+    (str_store_string, s0, "@{s3} is a religious site of the {s51}."),
+
 	(else_try),
         (str_store_string, s0, "@{s2}Its prosperity is: {s50}", 0),
           (str_clear, s29),
@@ -9760,6 +10034,30 @@ scripts = [
             (party_slot_eq, ":center_no", slot_center_religion, slot_religion_semitic_paganism),
             (str_store_string, s29, "@Religion: Semitic Paganism"),
           (else_try),
+            (party_slot_eq, ":center_no", slot_center_religion, slot_religion_manichaeism),
+            (str_store_string, s29, "@Religion: Manichaeism"),
+          (else_try),
+            (party_slot_eq, ":center_no", slot_center_religion, slot_religion_samaritanism),
+            (str_store_string, s29, "@Religion: Samaritanism"),
+          (else_try),
+            (party_slot_eq, ":center_no", slot_center_religion, slot_religion_germanic_paganism),
+            (str_store_string, s29, "@Religion: Germanic Paganism"),
+          (else_try),
+            (party_slot_eq, ":center_no", slot_center_religion, slot_religion_celtic_paganism),
+            (str_store_string, s29, "@Religion: Celtic Paganism"),
+          (else_try),
+            (party_slot_eq, ":center_no", slot_center_religion, slot_religion_egyptian_paganism),
+            (str_store_string, s29, "@Religion: Egyptian Paganism"),
+          (else_try),
+            (party_slot_eq, ":center_no", slot_center_religion, slot_religion_steppe_paganism),
+            (str_store_string, s29, "@Religion: Steppe Paganism"),
+          (else_try),
+            (party_slot_eq, ":center_no", slot_center_religion, slot_religion_finno_ugric_paganism),
+            (str_store_string, s29, "@Religion: Finno-Ugric Paganism"),
+          (else_try),
+            (party_slot_eq, ":center_no", slot_center_religion, slot_religion_slavic_paganism),
+            (str_store_string, s29, "@Religion: Slavic Paganism"),
+          (else_try),
             (party_slot_eq, ":center_no", slot_center_religion, slot_religion_zurvanism),
             (str_store_string, s29, "@Religion: Zurvanite Zoroastrianism"),
 	(else_try),
@@ -9768,7 +10066,7 @@ scripts = [
 	(try_begin),
 	(party_get_slot, ":culture", ":center_no", slot_center_culture),
 	(gt, ":culture", 0),
-	(str_store_faction_name, s27, ":culture"),
+	(str_store_troop_name, s27, ":culture"),
 	(str_store_string, s27, "@Culture: {s27} ^"),
 	(else_try),
 	(str_store_string, s27, "@Culture: Unknown"),
@@ -9951,6 +10249,30 @@ scripts = [
             (eq, ":lord_religion", slot_religion_semitic_paganism),
             (str_store_string, s6, "str_com_semitic_paganism"),
           (else_try),
+            (eq, ":lord_religion", slot_religion_manichaeism),
+            (str_store_string, s6, "str_com_manichaeism"),
+          (else_try),
+            (eq, ":lord_religion", slot_religion_samaritanism),
+            (str_store_string, s6, "str_com_samaritanism"),
+          (else_try),
+            (eq, ":lord_religion", slot_religion_germanic_paganism),
+            (str_store_string, s6, "str_com_germanic_paganism"),
+          (else_try),
+            (eq, ":lord_religion", slot_religion_celtic_paganism),
+            (str_store_string, s6, "str_com_celtic_paganism"),
+          (else_try),
+            (eq, ":lord_religion", slot_religion_egyptian_paganism),
+            (str_store_string, s6, "str_com_egyptian_paganism"),
+          (else_try),
+            (eq, ":lord_religion", slot_religion_steppe_paganism),
+            (str_store_string, s6, "str_com_steppe_paganism"),
+          (else_try),
+            (eq, ":lord_religion", slot_religion_finno_ugric_paganism),
+            (str_store_string, s6, "str_com_finno_ugric_paganism"),
+          (else_try),
+            (eq, ":lord_religion", slot_religion_slavic_paganism),
+            (str_store_string, s6, "str_com_slavic_paganism"),
+          (else_try),
             (eq, ":lord_religion", slot_religion_zurvanism),
             (str_store_string, s6, "str_com_zurvanism"),
 	(else_try),
@@ -9960,7 +10282,7 @@ scripts = [
 	(try_begin),
 	(faction_get_slot, ":culture", ":faction_no", slot_faction_culture),
 	(gt, ":culture", 0),
-	(str_store_faction_name, s8, ":culture"),
+	(str_store_troop_name, s8, ":culture"),
 	(str_store_string, s6, "@{s6} ^Culture: {s8}"),
 	(else_try),
 	(str_store_string, s6, "@{s6} ^Their culture is not known."),
@@ -9982,166 +10304,6 @@ scripts = [
 #(str_store_string, s0, "@The {s5} are a minor faction. ^^{s8} ^^Their ruler is {s10}.{s6} ^^{s11} ^^{s12}"),
 (str_store_string, s0, "@{s8} ^^Their ruler is {s10}.{s6} ^^{s11} ^^{s12}"),
 (try_end),
-(set_trigger_result, 1),
-(else_try),
-(eq, ":note_index", 1),
-(str_clear, s0),
-(set_trigger_result, 1),
-(try_end),
-(else_try),
-        (is_between, ":faction_no", "fac_roman_christians", "fac_religion_end"), #madsci religions
-(try_begin),
-(eq, ":note_index", 0),
-(assign, ":factions", 0),
-	(try_for_range_backwards, ":fac", kingdoms_begin, kingdoms_end),
-	(neq, ":fac", ":faction_no"),
-	(faction_slot_eq, ":fac", slot_faction_state, sfs_active),
-	(faction_get_slot, ":lord_religion", ":fac", slot_faction_religion),
-          (try_begin),
-            (eq, ":lord_religion", slot_religion_christian_chalcedonian),
-            (assign, ":religion_faction", "fac_roman_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_arian),
-            (assign, ":religion_faction", "fac_arian_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_miaphysite),
-            (assign, ":religion_faction", "fac_coptic_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_nestorian),
-            (assign, ":religion_faction", "fac_nestorian_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_donatist),
-            (assign, ":religion_faction", "fac_donatist_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_paganism),
-            (assign, ":religion_faction", "fac_pagans"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_zoroastrianism),
-            (assign, ":religion_faction", "fac_zoroastrians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_zurvanism),
-            (assign, ":religion_faction", "fac_zurvanism"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_roman_paganism),
-            (assign, ":religion_faction", "fac_roman_pagans"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_judaism),
-            (assign, ":religion_faction", "fac_jews"),
-            (else_try),
-            (eq, ":lord_religion", slot_religion_semitic_paganism),
-            (assign, ":religion_faction", "fac_semitic_pagans"),
-	  (else_try),
-            (assign, ":religion_faction", 0),
-          (try_end),
-	(eq, ":religion_faction", ":faction_no"),
-            (try_begin),
-              (eq, ":factions", 0),
-              (str_store_faction_name_link, s10, ":fac"),
-            (else_try),
-              (eq, ":factions", 1),
-              (str_store_faction_name_link, s8, ":fac"),
-              (str_store_string, s10, "@{s8} and {s10}"),
-            (else_try),
-              (str_store_faction_name_link, s8, ":fac"),
-              (str_store_string, s10, "@{!}{s8}, {s10}"),
-            (try_end),
-	(val_add, ":factions", 1),
-	(try_end),
-(assign, ":lords", 0),
-	(try_for_range_backwards, ":lord", heroes_begin, heroes_end),
-        (this_or_next|troop_slot_eq, ":lord", slot_troop_occupation, slto_kingdom_hero),
-        (troop_slot_eq, ":lord", slot_troop_occupation, slto_inactive_pretender),
-	(troop_get_slot, ":lord_religion", ":lord", slot_troop_religion),
-          (try_begin),
-            (eq, ":lord_religion", slot_religion_christian_chalcedonian),
-            (assign, ":religion_faction", "fac_roman_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_arian),
-            (assign, ":religion_faction", "fac_arian_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_miaphysite),
-            (assign, ":religion_faction", "fac_coptic_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_nestorian),
-            (assign, ":religion_faction", "fac_nestorian_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_donatist),
-            (assign, ":religion_faction", "fac_donatist_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_paganism),
-            (assign, ":religion_faction", "fac_pagans"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_zoroastrianism),
-            (assign, ":religion_faction", "fac_zoroastrians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_zurvanism),
-            (assign, ":religion_faction", "fac_zurvanism"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_roman_paganism),
-            (assign, ":religion_faction", "fac_roman_pagans"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_judaism),
-            (assign, ":religion_faction", "fac_jews"),
-            (else_try),
-            (eq, ":lord_religion", slot_religion_semitic_paganism),
-            (assign, ":religion_faction", "fac_semitic_pagans"),
-	  (else_try),
-            (assign, ":religion_faction", 0),
-          (try_end),
-	(eq, ":religion_faction", ":faction_no"),
-            (try_begin),
-              (eq, ":lords", 0),
-              (str_store_troop_name_link, s6, ":lord"),
-            (else_try),
-              (eq, ":lords", 1),
-              (str_store_troop_name_link, s5, ":lord"),
-              (str_store_string, s6, "@{s5} and {s6}"),
-            (else_try),
-              (str_store_troop_name_link, s5, ":lord"),
-              (str_store_string, s6, "@{!}{s5}, {s6}"),
-            (try_end),
-	(val_add, ":lords", 1),
-	(try_end),
-(try_begin),
-(eq, ":factions", 0),
-(str_store_string, s10, "@none"),
-(try_end),
-(try_begin),
-(eq, ":lords", 0),
-(str_store_string, s6, "@none"),
-(try_end),
-(str_store_faction_name, s5, ":faction_no"),
-	(faction_get_slot, ":description", ":faction_no", slot_faction_description),
-	(try_begin),
-      	(gt, ":description", 0),
-      	(str_store_string, s5, ":description"),
-    	(else_try), #madsci failsafe
-      	(str_store_string, s5, "@{s5} is a religion."),
-    	(try_end),
-(assign, ":religious_centers", 0),
-	(try_for_range_backwards, ":religious_center", religious_sites_begin, religious_sites_end),
-	(store_faction_of_party, ":party_faction", ":religious_center"),
-	(eq, ":party_faction", ":faction_no"),
-            (try_begin),
-              (eq, ":religious_centers", 0),
-              (str_store_party_name_link, s11, ":religious_center"),
-            (else_try),
-              (eq, ":religious_centers", 1),
-              (str_store_party_name_link, s8, ":religious_center"),
-              (str_store_string, s11, "@{s8} and {s11}"),
-            (else_try),
-              (str_store_party_name_link, s8, ":religious_center"),
-              (str_store_string, s11, "@{!}{s8}, {s11}"),
-            (try_end),
-	(val_add, ":religious_centers", 1),
-	(try_end),
-	(try_begin),
-	(eq, ":religious_centers", 0),
-	(str_store_string, s11, "@none."),
-	(else_try),
-	(str_store_string, s11, "@{s11}."),
-	(try_end),
-(str_store_string, s0, "@{s5} ^^Kingdoms: {s10}. ^^Notable followers: {s6}. ^^Religious sites: {s11}"),
 (set_trigger_result, 1),
 (else_try),
 (eq, ":note_index", 1),
@@ -10201,6 +10363,30 @@ scripts = [
             (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_semitic_paganism),
             (str_store_string, s6, "str_com_semitic_paganism"),
           (else_try),
+            (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_manichaeism),
+            (str_store_string, s6, "str_com_manichaeism"),
+          (else_try),
+            (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_samaritanism),
+            (str_store_string, s6, "str_com_samaritanism"),
+          (else_try),
+            (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_germanic_paganism),
+            (str_store_string, s6, "str_com_germanic_paganism"),
+          (else_try),
+            (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_celtic_paganism),
+            (str_store_string, s6, "str_com_celtic_paganism"),
+          (else_try),
+            (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_egyptian_paganism),
+            (str_store_string, s6, "str_com_egyptian_paganism"),
+          (else_try),
+            (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_steppe_paganism),
+            (str_store_string, s6, "str_com_steppe_paganism"),
+          (else_try),
+            (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_finno_ugric_paganism),
+            (str_store_string, s6, "str_com_finno_ugric_paganism"),
+          (else_try),
+            (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_slavic_paganism),
+            (str_store_string, s6, "str_com_slavic_paganism"),
+          (else_try),
             (faction_slot_eq, ":faction_no", slot_faction_religion, slot_religion_zurvanism),
             (str_store_string, s6, "str_com_zurvanism"),
           (try_end),
@@ -10208,7 +10394,7 @@ scripts = [
 	(try_begin),
 	(faction_get_slot, ":culture", ":faction_no", slot_faction_culture),
 	(gt, ":culture", 0),
-	(str_store_faction_name, s8, ":culture"),
+	(str_store_troop_name, s8, ":culture"),
 	(str_store_string, s6, "@{s6} ^Culture: {s8} ^"),
 	(else_try),
 	(str_store_string, s6, "@{s6} ^Their culture is not known. ^"),
@@ -12904,39 +13090,39 @@ scripts = [
     (try_for_range, ":faction_no", kingdoms_begin, kingdoms_end),
       (faction_get_slot, ":culture", ":faction_no", slot_faction_culture),
 
-      (faction_get_slot, ":troop", ":culture",  slot_faction_tier_1_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_tier_1_troop),
       (faction_set_slot, ":faction_no",  slot_faction_tier_1_troop, ":troop"),
-      (faction_get_slot, ":troop", ":culture",  slot_faction_tier_2_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_tier_2_troop),
       (faction_set_slot, ":faction_no",  slot_faction_tier_2_troop, ":troop"),
-      (faction_get_slot, ":troop", ":culture",  slot_faction_tier_3_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_tier_3_troop),
       (faction_set_slot, ":faction_no",  slot_faction_tier_3_troop, ":troop"),
-      (faction_get_slot, ":troop", ":culture",  slot_faction_tier_4_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_tier_4_troop),
       (faction_set_slot, ":faction_no",  slot_faction_tier_4_troop, ":troop"),
-      (faction_get_slot, ":troop", ":culture",  slot_faction_tier_5_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_tier_5_troop),
       (faction_set_slot, ":faction_no",  slot_faction_tier_5_troop, ":troop"),
 
-      (faction_get_slot, ":troop", ":culture",  slot_faction_town_walker_male_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_town_walker_male_troop),
       (faction_set_slot, ":faction_no",  slot_faction_town_walker_male_troop, ":troop"),
-      (faction_get_slot, ":troop", ":culture",  slot_faction_town_walker_female_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_town_walker_female_troop),
       (faction_set_slot, ":faction_no",  slot_faction_town_walker_female_troop, ":troop"),
-      (faction_get_slot, ":troop", ":culture",  slot_faction_village_walker_male_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_village_walker_male_troop),
       (faction_set_slot, ":faction_no",  slot_faction_village_walker_male_troop, ":troop"),
-      (faction_get_slot, ":troop", ":culture",  slot_faction_village_walker_female_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_village_walker_female_troop),
       (faction_set_slot, ":faction_no",  slot_faction_village_walker_female_troop, ":troop"),
-      (faction_get_slot, ":troop", ":culture",  slot_faction_town_spy_male_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_town_spy_male_troop),
       (faction_set_slot, ":faction_no",  slot_faction_town_spy_male_troop, ":troop"),
-      (faction_get_slot, ":troop", ":culture",  slot_faction_town_spy_female_troop),
+      (troop_get_slot, ":troop", ":culture",  culture_roster_base + slot_faction_town_spy_female_troop),
       (faction_set_slot, ":faction_no",  slot_faction_town_spy_female_troop, ":troop"),
 
-      (faction_get_slot, ":pt", ":culture",  slot_faction_reinforcements_a),
+      (troop_get_slot, ":pt", ":culture",  culture_roster_base + slot_faction_reinforcements_a),
       (faction_set_slot, ":faction_no",  slot_faction_reinforcements_a, ":pt"),
-      (faction_get_slot, ":pt", ":culture",  slot_faction_reinforcements_b),
+      (troop_get_slot, ":pt", ":culture",  culture_roster_base + slot_faction_reinforcements_b),
       (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, ":pt"),
-      (faction_get_slot, ":pt", ":culture",  slot_faction_reinforcements_c),
+      (troop_get_slot, ":pt", ":culture",  culture_roster_base + slot_faction_reinforcements_c),
       (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, ":pt"),
 
       (try_begin),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_1"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_1),
 
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_gothic_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_gothic_footman"),
@@ -12947,7 +13133,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_1_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_1_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_2"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_2),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_eastern_germanic_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_eastern_germanic_companion"),
@@ -12958,7 +13144,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_2_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_2_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_3"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_3),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_briton_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_briton_companion"),
@@ -12969,7 +13155,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_3_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_3_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_4"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_4),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_northern_germanic_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_northern_germanic_companion"),
@@ -12980,7 +13166,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_4_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_4_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_5"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_5),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_pictish_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_pictish_warrior"),
@@ -12991,7 +13177,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_5_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_5_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_6"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_6),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_sassanid_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_sassanid_armored_footman"), #SB : fix this
@@ -13002,7 +13188,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_6_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_6_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_7"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_7),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_western_germanic_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_western_germanic_retainer"),
@@ -13013,7 +13199,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_7_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_7_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_empire"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_empire),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_roman_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_bucellarius"),
@@ -13024,7 +13210,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_empire_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_empire_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_8"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_8),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_caucasian_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_caucasian_nobleman"),
@@ -13035,7 +13221,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_8_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_8_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_11"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_11),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_mauri_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_eques_cataphractarii_mauri"),
@@ -13046,7 +13232,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_11_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_11_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_12"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_12),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_hunnic_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_hunnic_veteran"),
@@ -13057,7 +13243,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_12_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_12_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_15"), #nubians
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_15), #nubians
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_nubian_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_nubian_horseman"),
@@ -13074,7 +13260,7 @@ scripts = [
           (faction_set_slot, ":faction_no", slot_faction_reinforcements_c, "pt_blemmyan_reinforcements_c"),
         (try_end),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_16"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_16),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_caucasian_alan_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_caucasian_alan_companion"),
@@ -13085,7 +13271,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_16_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_16_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_17"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_17),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_caucasian_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_armenian_cataphract"),
@@ -13096,7 +13282,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_17_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_17_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_18"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_18),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_roman_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_jewish_footman"),
@@ -13107,7 +13293,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_kingdom_18_reinforcements_a"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_18_reinforcements_a"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_19"),
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_19),
 
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_pictish_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_irish_warrior"),
@@ -13119,7 +13305,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_kingdom_32_reinforcements_c"),
 
     (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_20"), #slavs - uses eastern germans as deserters, messengers + guards
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_20), #slavs - uses eastern germans as deserters, messengers + guards
 
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_slavic_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_slav_horseman"),
@@ -13130,7 +13316,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_20_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_20_reinforcements_c"),
     (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_21"), # phinnoi
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_21), # phinnoi
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_northern_germanic_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_phinnoi_retainer"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_northern_germanic_messenger"),
@@ -13141,7 +13327,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_21_reinforcements_c"),
     #minor cultures
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_1"), # cantabrians - uses roman troops for deserters, messengers + guards
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_minor_1), # cantabrians - uses roman troops for deserters, messengers + guards
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_roman_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_hibero_roman_defensor"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_roman_messenger"),
@@ -13151,7 +13337,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_1_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_1_reinforcements_c"),
       #(else_try),
-        #(faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_2"), # phinnoi
+        #(faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_minor_2), # phinnoi
         #(faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_northern_germanic_deserter"),
         #(faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_phinnoi_retainer"),
         #(faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_northern_germanic_messenger"),
@@ -13161,7 +13347,7 @@ scripts = [
         #(faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_2_reinforcements_b"),
         #(faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_2_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_coptic"), # copts - uses roman troops for deserters, messengers + guards
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_coptic), # copts - uses roman troops for deserters, messengers + guards
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_roman_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_coptic_guard"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_roman_messenger"),
@@ -13171,7 +13357,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_3_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_3_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_arabic"), # Arabic: existing Lakhmid reinforcement pool; shared service troops
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_arabic), # Arabic: existing Lakhmid reinforcement pool; shared service troops
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_arab_bandit"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_arab_tribesman"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_arab_light_cavalry"),
@@ -13181,7 +13367,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_knight_6_6_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_knight_6_6_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_4"), # frisian
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_minor_4), # frisian
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_northern_germanic_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_frisian_companion"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_northern_germanic_messenger"),
@@ -13191,7 +13377,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_4_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_4_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_5"), # baltic
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_minor_5), # baltic
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_eastern_germanic_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_aestii_companion"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_eastern_germanic_messenger"),
@@ -13201,7 +13387,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_5_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_5_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_6"), # mordvins
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_minor_6), # mordvins
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_eastern_germanic_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_mordvin_companion"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_eastern_germanic_messenger"),
@@ -13211,7 +13397,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_6_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_6_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_7"), # scandzae
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_minor_7), # scandzae
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_northern_germanic_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_scandinavian_comes"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_northern_germanic_messenger"),
@@ -13221,7 +13407,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_7_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_7_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_8"), # tetraxitae gothic
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_minor_8), # tetraxitae gothic
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_gothic_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_crimean_gothic_warrior"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_gothic_messenger"),
@@ -13231,7 +13417,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_8_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_8_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_9"), # caucasian
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_minor_9), # caucasian
         (faction_set_slot, ":faction_no", slot_faction_deserter_troop, "trp_caucasian_alan_deserter"),
         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_eques_alani_nobiles"),
         (faction_set_slot, ":faction_no", slot_faction_messenger_troop, "trp_caucasian_alan_messenger"),
@@ -13241,7 +13427,7 @@ scripts = [
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_b, "pt_culture_minor_9_reinforcements_b"),
         (faction_set_slot, ":faction_no",  slot_faction_reinforcements_c, "pt_culture_minor_9_reinforcements_c"),
       (else_try),
-        (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_minor_10"), # iazyges - uses eastern germans as deserters, messengers + guards
+        (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_minor_10), # iazyges - uses eastern germans as deserters, messengers + guards
         (faction_set_slot, ":faction_no",  slot_faction_deserter_troop, "trp_eastern_germanic_deserter"),
         (faction_set_slot, ":faction_no",  slot_faction_guard_troop, "trp_steppe_rider"),
         (faction_set_slot, ":faction_no",  slot_faction_messenger_troop, "trp_eastern_germanic_messenger"),
@@ -15482,13 +15668,37 @@ scripts = [
     (party_set_slot, "p_village_351", slot_center_acres_olives, 0),
     (party_set_slot, "p_village_351", slot_center_fishing_fleet, 0),
     (party_set_slot, "p_village_352", slot_center_acres_grain, 120),
+    (party_set_slot, "p_village_353", slot_center_acres_grain, 780),
+    (party_set_slot, "p_village_354", slot_center_acres_grain, 1350),
+    (party_set_slot, "p_village_355", slot_center_acres_grain, 620),
     (party_set_slot, "p_village_352", slot_center_head_sheep, 300),
+    (party_set_slot, "p_village_353", slot_center_head_sheep, 150),
+    (party_set_slot, "p_village_354", slot_center_head_sheep, 100),
+    (party_set_slot, "p_village_355", slot_center_head_sheep, 240),
     (party_set_slot, "p_village_352", slot_center_head_cattle, 20),
+    (party_set_slot, "p_village_353", slot_center_head_cattle, 55),
+    (party_set_slot, "p_village_354", slot_center_head_cattle, 95),
+    (party_set_slot, "p_village_355", slot_center_head_cattle, 45),
     (party_set_slot, "p_village_352", slot_center_household_gardens, 2),
+    (party_set_slot, "p_village_353", slot_center_household_gardens, 24),
+    (party_set_slot, "p_village_354", slot_center_household_gardens, 20),
+    (party_set_slot, "p_village_355", slot_center_household_gardens, 11),
     (party_set_slot, "p_village_352", slot_center_acres_dates, 60),
+    (party_set_slot, "p_village_353", slot_center_acres_dates, 0),
+    (party_set_slot, "p_village_354", slot_center_acres_dates, 280),
+    (party_set_slot, "p_village_355", slot_center_acres_dates, 45),
     (party_set_slot, "p_village_352", slot_center_acres_vineyard, 0),
+    (party_set_slot, "p_village_353", slot_center_acres_vineyard, 180),
+    (party_set_slot, "p_village_354", slot_center_acres_vineyard, 30),
+    (party_set_slot, "p_village_355", slot_center_acres_vineyard, 110),
     (party_set_slot, "p_village_352", slot_center_acres_olives, 0),
+    (party_set_slot, "p_village_353", slot_center_acres_olives, 270),
+    (party_set_slot, "p_village_354", slot_center_acres_olives, 0),
+    (party_set_slot, "p_village_355", slot_center_acres_olives, 30),
     (party_set_slot, "p_village_352", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_353", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_354", slot_center_fishing_fleet, 0),
+    (party_set_slot, "p_village_355", slot_center_fishing_fleet, 0),
    #Initialize pastureland
     (try_for_range, ":center", centers_begin, centers_end),
         (party_get_slot, ":head_cattle", ":center", slot_center_head_cattle),
@@ -22298,8 +22508,17 @@ scripts = [
             (this_or_next|eq, ":stack_troop", "trp_jewish_rabbi"),
             (this_or_next|eq, ":stack_troop", "trp_semitic_pagan_priest"),
             (this_or_next|eq, ":stack_troop", "trp_zoroastrian_priest"),
+            (this_or_next|eq, ":stack_troop", "trp_zurvanite_priest"),
 		(this_or_next|eq, ":stack_troop", "trp_nestorian_priest"),
 		(this_or_next|eq, ":stack_troop", "trp_donatist_priest"),
+            (this_or_next|eq, ":stack_troop", "trp_manichaeism_guide"),
+            (this_or_next|eq, ":stack_troop", "trp_samaritanism_guide"),
+            (this_or_next|eq, ":stack_troop", "trp_germanic_paganism_guide"),
+            (this_or_next|eq, ":stack_troop", "trp_celtic_paganism_guide"),
+            (this_or_next|eq, ":stack_troop", "trp_egyptian_paganism_guide"),
+            (this_or_next|eq, ":stack_troop", "trp_steppe_paganism_guide"),
+            (this_or_next|eq, ":stack_troop", "trp_finno_ugric_paganism_guide"),
+            (this_or_next|eq, ":stack_troop", "trp_slavic_paganism_guide"),
             (eq, ":stack_troop", "trp_roman_pagan_priest"),
 
             (party_stack_get_size, ":stack_size", ":party", ":i"),
@@ -34886,8 +35105,8 @@ scripts = [
 	(else_try),
 		(eq, ":fac_no", "fac_player_supporters_faction"),
 		(faction_get_slot, ":player_faction_culture", "fac_player_supporters_faction", slot_faction_culture),
-		(this_or_next|eq, ":player_faction_culture", "fac_culture_11"),
-		(eq, ":player_faction_culture", "fac_culture_empire"),
+		(this_or_next|eq, ":player_faction_culture", trp_culture_11),
+		(eq, ":player_faction_culture", trp_culture_empire),
             (assign, ":normal_village_icon", "icon_village_snow_a"),
             (assign, ":burnt_village_icon", "icon_village_snow_burnt_a"),
             (assign, ":deserted_village_icon", "icon_village_snow_deserted_a"),
@@ -34928,12 +35147,12 @@ scripts = [
         (else_try),
 		(eq, ":fac_no", "fac_player_supporters_faction"),
 		(faction_get_slot, ":player_faction_culture", "fac_player_supporters_faction", slot_faction_culture),
-		(this_or_next|eq, ":player_faction_culture", "fac_culture_6"),
-		(this_or_next|eq, ":player_faction_culture", "fac_culture_17"),
-		(this_or_next|eq, ":player_faction_culture", "fac_culture_18"),
-		(this_or_next|eq, ":player_faction_culture", "fac_culture_arabic"),
-		(this_or_next|eq, ":player_faction_culture", "fac_culture_coptic"),
-		(eq, ":player_faction_culture", "fac_culture_15"),
+		(this_or_next|eq, ":player_faction_culture", trp_culture_6),
+		(this_or_next|eq, ":player_faction_culture", trp_culture_17),
+		(this_or_next|eq, ":player_faction_culture", trp_culture_18),
+		(this_or_next|eq, ":player_faction_culture", trp_culture_arabic),
+		(this_or_next|eq, ":player_faction_culture", trp_culture_coptic),
+		(eq, ":player_faction_culture", trp_culture_15),
             (assign, ":normal_village_icon", "icon_village_c"),
             (assign, ":burnt_village_icon", "icon_village_burnt_c"),
             (assign, ":deserted_village_icon", "icon_village_deserted_c"),
@@ -38867,47 +39086,9 @@ scripts = [
           (try_end),
         (try_end),
         #factors in the player's relations with the lords religion
-        (try_begin),
-          (assign, ":religion_faction", "fac_neutral"),
-
-          (troop_get_slot, ":lord_religion", ":troop_no", slot_troop_religion),
-          (try_begin),
-            (eq, ":lord_religion", slot_religion_christian_chalcedonian),
-            (assign, ":religion_faction", "fac_roman_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_arian),
-            (assign, ":religion_faction", "fac_arian_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_miaphysite),
-            (assign, ":religion_faction", "fac_coptic_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_nestorian),
-            (assign, ":religion_faction", "fac_nestorian_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_christian_donatist),
-            (assign, ":religion_faction", "fac_donatist_christians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_paganism),
-            (assign, ":religion_faction", "fac_pagans"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_zoroastrianism),
-            (assign, ":religion_faction", "fac_zoroastrians"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_zurvanism),
-            (assign, ":religion_faction", "fac_zurvanism"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_roman_paganism),
-            (assign, ":religion_faction", "fac_roman_pagans"),
-          (else_try),
-            (eq, ":lord_religion", slot_religion_judaism),
-            (assign, ":religion_faction", "fac_jews"),
-            (else_try),
-            (eq, ":lord_religion", slot_religion_semitic_paganism),
-            (assign, ":religion_faction", "fac_semitic_pagans"),
-          (try_end),
-          (store_relation, ":religion_relations", ":religion_faction", "fac_player_faction"),
-          (val_div, ":religion_relations", 5),
-        (try_end),
+        (troop_get_slot, ":lord_religion", ":troop_no", slot_troop_religion),
+        (call_script, "script_get_faith_relation", ":lord_religion"),
+        (store_div, ":religion_relations", reg0, 5),
 
         (val_add, ":effective_relation", ":religion_relations"),
         (val_add, ":effective_relation", ":honor_bonus"),
@@ -40773,14 +40954,14 @@ scripts = [
     (is_between, ":faction_1", kingdoms_begin, kingdoms_end),
     (party_get_slot, ":count", ":center_1", slot_party_457_neighbor_count),
     (try_begin),
-      (neg|is_between, ":count", 1, slot_party_457_diplo_loss_begin - slot_party_457_neighbor_list + 2),
+      (neg|is_between, ":count", 1, slot_party_457_neighbor_list_end - slot_party_457_neighbor_list + 2),
       (assign, ":count", 0),
       (store_add, ":already_done", ":center_1", 1),
       (try_for_range, ":center_2", ":already_done", centers_end),
         (party_is_active, ":center_2"),
         (store_distance_to_party_from_party, ":distance", ":center_2", ":center_1"),
         (lt, ":distance", 25),
-        (lt, ":count", slot_party_457_diplo_loss_begin - slot_party_457_neighbor_list),
+        (lt, ":count", slot_party_457_neighbor_list_end - slot_party_457_neighbor_list),
         (store_add, ":edge_slot", slot_party_457_neighbor_list, ":count"),
         (party_set_slot, ":center_1", ":edge_slot", ":center_2"),
         (val_add, ":count", 1),
@@ -46033,7 +46214,7 @@ scripts = [
        (try_end),
        (try_begin),
          (neg|is_between, ":center_culture", major_cultures_begin, minor_cultures_end),
-         (assign, ":center_culture", "fac_culture_empire"),
+         (assign, ":center_culture", trp_culture_empire),
        (try_end),
        (store_random_in_range, ":walker_troop_slot", 0, 2),
        (try_begin),
@@ -46047,14 +46228,16 @@ scripts = [
          (assign,":original_walker_slot",":walker_troop_slot"),
          (val_add,":walker_troop_slot",4), # select spy troop id slot
        (try_end),
-       (faction_get_slot, ":walker_troop_id", ":center_culture", ":walker_troop_slot"),
+       (store_add, ":record_field", culture_roster_base, ":walker_troop_slot"),
+       (troop_get_slot, ":walker_troop_id", ":center_culture", ":record_field"),
 	(try_begin),
 	(le, ":walker_troop_id", 0),
 	(assign, ":walker_troop_id", "trp_town_walker_1"), #madsci failsafe
 	(try_end),
        (try_begin),
          (eq,":walker_type", walkert_spy),
-         (faction_get_slot, ":original_walker", ":center_culture", ":original_walker_slot"),
+         (store_add, ":record_field", culture_roster_base, ":original_walker_slot"),
+         (troop_get_slot, ":original_walker", ":center_culture", ":record_field"),
          # Count only clothing available to the local model. A hat is optional.
          (troop_clear_inventory, ":walker_troop_id"),
          (store_random_in_range, ":spy_item_type", itp_type_head_armor, itp_type_hand_armor),
@@ -46158,20 +46341,11 @@ scripts = [
         (try_end),
 
         (try_begin),
-            (is_between, "$g_encountered_party", "p_religious_site_1", "p_religious_site_7"),
-            (set_visitors,":entry_no", "trp_monk",2),
-        (else_try),
-            (is_between, "$g_encountered_party", "p_religious_site_7", "p_religious_site_9"),
-            (set_visitors,":entry_no", "trp_pagan_priest",2),
-        (else_try),
-            (eq, "$g_encountered_party", "p_religious_site_20"),
-            (set_visitors, ":entry_no", "trp_semitic_pagan_priest", 2),
-        (else_try),
-            (eq, "$g_encountered_party", "p_religious_site_21"),
-            (set_visitors, ":entry_no", "trp_mamre_pilgrim", 2),
-        (else_try),
-            (is_between, "$g_encountered_party", "p_religious_site_10", religious_sites_end),
-            (set_visitors,":entry_no", "trp_zoroastrian_priest",2),
+            (is_between, "$g_encountered_party", religious_sites_begin, religious_sites_end),
+            (party_get_slot, ":faith", "$g_encountered_party", slot_center_religion),
+            (call_script, "script_faith_details", ":faith"),
+            (gt, reg1, 0),
+            (set_visitors, ":entry_no", reg1, 2),
         (try_end),
     (try_end),
 ]),
@@ -49415,7 +49589,7 @@ scripts = [
         (assign, ":troop_no", -1),
         (party_get_slot, ":center_culture", ":town_no", slot_center_culture),
         (try_begin),
-          (eq, ":center_culture", "fac_culture_6"),
+          (eq, ":center_culture", trp_culture_6),
           (store_random_in_range, ":troop_no", "trp_sassanid_roman_deserter", "trp_sassanid_standard_bearer"),
         (else_try),
           (this_or_next|eq, ":town_no", "p_town_27"),
@@ -49480,21 +49654,26 @@ scripts = [
     (try_begin),
         #(neg|is_between, ":center_culture", cultures_begin, cultures_end),
         (neg|is_between, ":center_culture", cultures_begin, minor_cultures_end), #madsci bug fix
-        (store_faction_of_party, ":center_culture", ":center_no"),
+        (store_faction_of_party, ":owner", ":center_no"),
+        (faction_get_slot, ":center_culture", ":owner", slot_faction_culture),
+        (try_begin),
+          (neg|is_between, ":center_culture", cultures_begin, minor_cultures_end),
+          (assign, ":center_culture", trp_culture_empire),
+        (try_end),
     (try_end),
 
     (try_begin), #40% skirm, 50% inf, 10% cav
         (store_random_in_range, ":rand", 0, 10),
         (try_begin), #skirmishers
             (is_between, ":rand", 0, 3),
-            (faction_get_slot, ":skirmisher_troop", ":center_culture", slot_faction_tier_1_troop),
+            (troop_get_slot, ":skirmisher_troop", ":center_culture", culture_roster_base + slot_faction_tier_1_troop),
             (assign, ":volunteer_troop", ":skirmisher_troop"),
         (else_try),
             (is_between, ":rand", 3, 9),
-            (faction_get_slot, ":infantry_troop", ":center_culture", slot_faction_tier_2_troop),
+            (troop_get_slot, ":infantry_troop", ":center_culture", culture_roster_base + slot_faction_tier_2_troop),
             (assign, ":volunteer_troop", ":infantry_troop"),
         (else_try),
-            (faction_get_slot, ":cavalry_troop", ":center_culture", slot_faction_tier_3_troop),
+            (troop_get_slot, ":cavalry_troop", ":center_culture", culture_roster_base + slot_faction_tier_3_troop),
             (assign, ":volunteer_troop", ":cavalry_troop"),
         (try_end),
     (try_end),
@@ -49680,9 +49859,14 @@ scripts = [
        (party_get_slot, ":center_culture", ":center_no", slot_center_culture),
     		(try_begin),
         	(neg|is_between, ":center_culture", cultures_begin, minor_cultures_end), #madsci bug fix
-        	(store_faction_of_party, ":center_culture", ":center_no"),
+        (store_faction_of_party, ":owner", ":center_no"),
+        (faction_get_slot, ":center_culture", ":owner", slot_faction_culture),
+        (try_begin),
+          (neg|is_between, ":center_culture", cultures_begin, minor_cultures_end),
+          (assign, ":center_culture", trp_culture_empire),
+        (try_end),
     		(try_end),
-       (faction_get_slot, ":volunteer_troop", ":center_culture", slot_faction_tier_1_troop),
+       (troop_get_slot, ":volunteer_troop", ":center_culture", culture_roster_base + slot_faction_tier_1_troop),
 		(try_begin),
 		(le, ":volunteer_troop", 0),
 		(assign, ":volunteer_troop", "trp_manhunter"), #madsci use generic mercenary if faction troop isnt found
@@ -49779,7 +49963,9 @@ scripts = [
 		  ##diplomacy start+ Remove the "you can't go home again" condition if the player owns the town
 		  (assign, ":veto", 0),
 		  	(try_begin),
-			(this_or_next|eq, ":troop_religion", slot_religion_paganism),
+			(this_or_next|is_between, ":troop_religion", slot_religion_germanic_paganism, faith_count),
+            (this_or_next|is_between, ":faction_religion", slot_religion_germanic_paganism, faith_count),
+            (this_or_next|eq, ":troop_religion", slot_religion_paganism),
 			(eq, ":faction_religion", slot_religion_paganism),
 			(neq, ":troop_religion", ":faction_religion"),
 			(assign, ":veto", 1),
@@ -52318,13 +52504,13 @@ scripts = [
         (troop_get_slot, ":culture", ":builder", slot_troop_culture),
     (try_end),
     (try_begin),
-        (neg|is_between, ":culture", "fac_culture_1", "fac_culture_minor_1"),
+        (neg|is_between, ":culture", major_cultures_begin, major_cultures_end),
         (store_faction_of_party, ":faction", ":center_no"),
         (faction_get_slot, ":culture", ":faction", slot_faction_culture),
     (try_end),
     (try_begin),
         (ge, "$cheat_mode", 1),
-        (str_store_faction_name, s50, ":culture"),
+        (str_store_troop_name, s50, ":culture"),
         (try_begin),
             (ge, ":builder", 0),
             (str_store_troop_name, s51, ":builder"),
@@ -52333,6 +52519,7 @@ scripts = [
         (try_end),
         #(display_message, "@culture of building: {s50}, build by {s51}."),
     (try_end),
+] + _regional_building_style + [
     (try_begin),
         (eq, ":improvement_no", slot_center_has_irigation),
         (assign, ":string_name", "str_irigation_name_rome"),
@@ -52359,37 +52546,37 @@ scripts = [
         (eq, ":improvement_no", slot_center_has_sewers),
 
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_sewers_name_rome"),
             (assign, ":string_description", "str_sewers_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"), #armenian
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17), #armenian
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_sewers_name_eastern"),
             (assign, ":string_description", "str_sewers_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_sewers_name_germanic"),
             (assign, ":string_description", "str_sewers_description_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_sewers_name_nomadic"),
             (assign, ":string_description", "str_sewers_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_sewers_name_british"),
             (assign, ":string_description", "str_sewers_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_sewers_name_dacian"),
             (assign, ":string_description", "str_sewers_description_dacian"),
 	(else_try), #madsci use generic strings if better are not found
@@ -52405,37 +52592,37 @@ scripts = [
         (eq, ":improvement_no", slot_center_has_industry),
 
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_mills_name_rome"),
             (assign, ":string_description", "str_mills_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_mills_name_eastern"),
             (assign, ":string_description", "str_mills_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_mills_name_germanic"),
             (assign, ":string_description", "str_mills_description_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_mills_name_nomadic"),
             (assign, ":string_description", "str_mills_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_mills_name_british"),
             (assign, ":string_description", "str_mills_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_mills_name_dacian"),
             (assign, ":string_description", "str_mills_description_dacian"),
 	(else_try),
@@ -52451,37 +52638,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_loom),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_looms_name_rome"),
             (assign, ":string_description", "str_looms_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_looms_name_eastern"),
             (assign, ":string_description", "str_looms_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_looms_name_germanic"),
             (assign, ":string_description", "str_looms_description_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-             (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+             (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_looms_name_nomadic"),
             (assign, ":string_description", "str_looms_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_looms_name_british"),
             (assign, ":string_description", "str_looms_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_looms_name_dacian"),
             (assign, ":string_description", "str_looms_description_dacian"),
 	(else_try),
@@ -52496,37 +52683,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_smith),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_smithies_name_rome"),
             (assign, ":string_description", "str_smithies_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_smithies_name_eastern"),
             (assign, ":string_description", "str_smithies_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_smithies_name_germanic"),
             (assign, ":string_description", "str_smithies_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_smithies_name_nomadic"),
             (assign, ":string_description", "str_smithies_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_smithies_name_british"),
             (assign, ":string_description", "str_smithies_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_smithies_name_dacian"),
             (assign, ":string_description", "str_smithies_description_dacian"),
 	(else_try),
@@ -52546,37 +52733,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_roads),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_roads_name_rome"),
             (assign, ":string_description", "str_roads_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_roads_name_eastern"),
             (assign, ":string_description", "str_roads_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_roads_name_germanic"),
             (assign, ":string_description", "str_roads_description_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_roads_name_nomadic"),
             (assign, ":string_description", "str_roads_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_roads_name_british"),
             (assign, ":string_description", "str_roads_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_roads_name_dacian"),
             (assign, ":string_description", "str_roads_description_dacian"),
 	(else_try),
@@ -52590,37 +52777,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_hosptial),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_hospital_name_rome"),
             (assign, ":string_description", "str_hospital_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_hospital_name_eastern"),
             (assign, ":string_description", "str_hospital_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_hospital_name_germanic"),
             (assign, ":string_description", "str_hospital_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_hospital_name_nomadic"),
             (assign, ":string_description", "str_hospital_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_hospital_name_british"),
             (assign, ":string_description", "str_hospital_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_hospital_name_dacian"),
             (assign, ":string_description", "str_hospital_description_dacian"),
 	(else_try),
@@ -52634,37 +52821,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_port),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_habour_name_rome"),
             (assign, ":string_description", "str_habour_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_habour_name_eastern"),
             (assign, ":string_description", "str_sewers_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_habour_name_germanic"),
             (assign, ":string_description", "str_habour_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_habour_name_nomadic"),
             (assign, ":string_description", "str_habour_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_habour_name_british"),
             (assign, ":string_description", "str_habour_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_habour_name_dacian"),
             (assign, ":string_description", "str_habour_description_dacian"),
 	(else_try),
@@ -52678,37 +52865,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_farms),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_farming_name_rome"),
             (assign, ":string_description", "str_farming_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_farming_name_eastern"),
             (assign, ":string_description", "str_farming_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_farming_name_germanic"),
             (assign, ":string_description", "str_farming_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_farming_name_nomadic"),
             (assign, ":string_description", "str_farming_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_farming_name_british"),
             (assign, ":string_description", "str_farming_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_farming_name_dacian"),
             (assign, ":string_description", "str_farming_description_dacian"),
 	(else_try),
@@ -52722,37 +52909,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_cattle),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_pasture_name_rome"),
             (assign, ":string_description", "str_pasture_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_pasture_name_eastern"),
             (assign, ":string_description", "str_pasture_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_pasture_name_germanic"),
             (assign, ":string_description", "str_pasture_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_pasture_name_nomadic"),
             (assign, ":string_description", "str_pasture_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_pasture_name_british"),
             (assign, ":string_description", "str_pasture_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_pasture_name_dacian"),
             (assign, ":string_description", "str_pasture_description_dacian"),
 	(else_try),
@@ -52766,37 +52953,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_trader),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_trader_name_rome"),
             (assign, ":string_description", "str_trader_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_trader_name_eastern"),
             (assign, ":string_description", "str_trader_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_trader_name_germanic"),
             (assign, ":string_description", "str_trader_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_trader_name_nomadic"),
             (assign, ":string_description", "str_trader_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_trader_name_british"),
             (assign, ":string_description", "str_trader_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_trader_name_dacian"),
             (assign, ":string_description", "str_trader_description_dacian"),
 	(else_try),
@@ -52846,37 +53033,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_fire_fighter),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_firefighters_name_rome"),
             (assign, ":string_description", "str_firefighters_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_firefighters_name_eastern"),
             (assign, ":string_description", "str_firefighters_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_firefighters_name_germanic"),
             (assign, ":string_description", "str_firefighters_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_firefighters_name_nomadic"),
             (assign, ":string_description", "str_firefighters_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_firefighters_name_british"),
             (assign, ":string_description", "str_firefighters_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_firefighters_name_dacian"),
             (assign, ":string_description", "str_firefighters_description_dacian"),
 	(else_try),
@@ -52896,37 +53083,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_school),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_school_name_rome"),
             (assign, ":string_description", "str_school_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_school_name_eastern"),
             (assign, ":string_description", "str_school_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_school_name_germanic"),
             (assign, ":string_description", "str_school_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_school_name_nomadic"),
             (assign, ":string_description", "str_school_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_school_name_british"),
             (assign, ":string_description", "str_school_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_school_name_dacian"),
             (assign, ":string_description", "str_school_description_dacian"),
 	(else_try),
@@ -52952,37 +53139,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_forum),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_forum_name_rome"),
             (assign, ":string_description", "str_forum_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_forum_name_eastern"),
             (assign, ":string_description", "str_forum_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_forum_name_germanic"),
             (assign, ":string_description", "str_forum_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_forum_name_nomadic"),
             (assign, ":string_description", "str_forum_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_forum_name_british"),
             (assign, ":string_description", "str_forum_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_forum_name_dacian"),
             (assign, ":string_description", "str_forum_description_dacian"),
 	(else_try),
@@ -52996,6 +53183,13 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_temple),
 
+         # A completed or queued temple keeps its founding faith after conversion.
+         (try_begin),
+           (this_or_next|party_slot_ge, ":center_no", slot_center_has_temple, 1),
+           (this_or_next|party_slot_eq, ":center_no", slot_center_current_improvement, slot_center_has_temple),
+           (party_slot_eq, ":center_no", slot_center_current_improvement_2, slot_center_has_temple),
+           (party_get_slot, ":religion", ":center_no", slot_center_has_temple_god),
+         (try_end),
          (try_begin),
            (eq, ":religion", slot_religion_christian_chalcedonian),
            (str_store_string, s0, "@Chalcedonian Basilica"),
@@ -53042,6 +53236,10 @@ scripts = [
            (str_store_string, s1, "@A Donatist Basilica converts the population to Donatist Christianity. It also slowly increases prosperity over time."),
            (assign, reg0, 8000),
          (else_try),
+           (is_between, ":religion", slot_religion_manichaeism, faith_count),
+           (call_script, "script_local_worship_building", ":religion"),
+           (assign, reg0, 8000),
+         (else_try),
            (eq, ":religion", slot_religion_semitic_paganism),
            (str_store_string, s0, "@Pagan Temple"),
            (str_store_string, s1, "@A sanctuary for the traditional gods converts the population to Semitic Paganism. It also slowly increases prosperity over time."),
@@ -53062,37 +53260,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_theatre),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_theatre_name_rome"),
             (assign, ":string_description", "str_theatre_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_theatre_name_eastern"),
             (assign, ":string_description", "str_theatre_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_theatre_name_germanic"),
             (assign, ":string_description", "str_theatre_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_theatre_name_nomadic"),
             (assign, ":string_description", "str_theatre_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_theatre_name_british"),
             (assign, ":string_description", "str_theatre_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_theatre_name_dacian"),
             (assign, ":string_description", "str_theatre_description_dacian"),
 	(else_try),
@@ -53106,37 +53304,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_water),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_public_baths_name_rome"),
             (assign, ":string_description", "str_public_baths_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_public_baths_name_eastern"),
             (assign, ":string_description", "str_public_baths_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_public_baths_name_germanic"),
             (assign, ":string_description", "str_public_baths_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_public_baths_name_nomadic"),
             (assign, ":string_description", "str_public_baths_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_public_baths_name_british"),
             (assign, ":string_description", "str_public_baths_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_public_baths_name_dacian"),
             (assign, ":string_description", "str_public_baths_description_dacian"),
 	(else_try),
@@ -53150,37 +53348,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_triumph),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_triumphal_arch_name_rome"),
             (assign, ":string_description", "str_triumphal_arch_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_triumphal_arch_name_eastern"),
             (assign, ":string_description", "str_triumphal_arch_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_triumphal_arch_name_germanic"),
             (assign, ":string_description", "str_triumphal_arch_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_triumphal_arch_name_nomadic"),
             (assign, ":string_description", "str_triumphal_arch_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_triumphal_arch_name_british"),
             (assign, ":string_description", "str_triumphal_arch_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_triumphal_arch_name_dacian"),
             (assign, ":string_description", "str_triumphal_arch_description_dacian"),
 	(else_try),
@@ -53194,37 +53392,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_has_barracks),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_barracks_name_rome"),
             (assign, ":string_description", "str_barracks_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_barracks_name_eastern"),
             (assign, ":string_description", "str_barracks_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_barracks_name_germanic"),
             (assign, ":string_description", "str_barracks_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_barracks_name_nomadic"),
             (assign, ":string_description", "str_barracks_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_barracks_name_british"),
             (assign, ":string_description", "str_barracks_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_barracks_name_dacian"),
             (assign, ":string_description", "str_barracks_description_dacian"),
 	(else_try),
@@ -53238,37 +53436,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_change_culture_village),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_culture_name_rome"),
             (assign, ":string_description", "str_culture_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_culture_name_eastern"),
             (assign, ":string_description", "str_culture_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_culture_name_germanic"),
             (assign, ":string_description", "str_culture_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_culture_name_nomadic"),
             (assign, ":string_description", "str_culture_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_culture_name_british"),
             (assign, ":string_description", "str_culture_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_culture_name_dacian"),
             (assign, ":string_description", "str_culture_description_dacian"),
 	(else_try),
@@ -53282,37 +53480,37 @@ scripts = [
     (else_try),
         (eq, ":improvement_no", slot_center_change_culture_town),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_18"), #jewish
-            (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            (eq, ":culture", "fac_culture_empire"),#roman
+            (this_or_next|eq, ":culture", trp_culture_18), #Israelite
+            (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            (eq, ":culture", trp_culture_empire),#roman
             (assign, ":string_name", "str_culture_name_rome"),
             (assign, ":string_description", "str_culture_description_rome"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_6"),#sassanid
-            (eq, ":culture", "fac_culture_15"),#nubian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_6),#sassanid
+            (eq, ":culture", trp_culture_15),#nubian
             (assign, ":string_name", "str_culture_name_eastern"),
             (assign, ":string_description", "str_culture_description_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, ":string_name", "str_culture_name_germanic"),
             (assign, ":string_description", "str_culture_description_germanic"),
         (else_try),
-                        (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-                         (eq, ":culture", "fac_culture_16"),#Alan
+                        (this_or_next|eq, ":culture", trp_culture_12),#Hun
+                         (eq, ":culture", trp_culture_16),#Alan
             (assign, ":string_name", "str_culture_name_nomadic"),
             (assign, ":string_description", "str_culture_description_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, ":string_name", "str_culture_name_british"),
             (assign, ":string_description", "str_culture_description_british"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, ":string_name", "str_culture_name_dacian"),
             (assign, ":string_description", "str_culture_description_dacian"),
 	(else_try),
@@ -53344,13 +53542,13 @@ scripts = [
         (troop_get_slot, ":culture", ":builder", slot_troop_culture),
     (try_end),
     (try_begin),
-        (neg|is_between, ":culture", "fac_culture_1", "fac_culture_minor_1"),
+        (neg|is_between, ":culture", major_cultures_begin, major_cultures_end),
         (store_faction_of_party, ":faction", ":center_no"),
         (faction_get_slot, ":culture", ":faction", slot_faction_culture),
     (try_end),
     (try_begin),
         (ge, "$cheat_mode", 1),
-        (str_store_faction_name, s50, ":culture"),
+        (str_store_troop_name, s50, ":culture"),
         (try_begin),
             (ge, ":builder", 0),
             (str_store_troop_name, s51, ":builder"),
@@ -53359,38 +53557,39 @@ scripts = [
         (try_end),
         #(display_message, "@culture of building: {s50}, build by {s51}."),
     (try_end),
+] + _regional_building_style + [
     (try_begin),
         (eq, ":improvement_no", slot_center_has_irigation),
         (assign, reg0, "str_pic_settlement_irigation"),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_manor),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_manor_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_manor_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_manor_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_manor_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_manor_dacian"),
         (else_try),#fallback
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_manor"),
         (try_end),
     (else_try),
@@ -53399,125 +53598,125 @@ scripts = [
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_sewers),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_sewers_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_sewers_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_sewers_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_sewers_barbarian"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_sewers_barbarian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_sewers"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_industry),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_industry_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_industry_barbarian"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_industry_grain"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_industry_barbarian"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_industry_grain"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_industry"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_loom),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_loom_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_loom_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_loom_celtic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_loom_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_loom_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_loom"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_smith),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_smithy_generic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_smithy_barbarian"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_smithy_barbarian"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_smithy_barbarian"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_smithy_generic"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_smithy"),
         (try_end),
     (else_try),
@@ -53526,187 +53725,187 @@ scripts = [
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_roads),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_roads_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_roads_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_roads_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_roads_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_roads_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_roads"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_hosptial),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_hospital_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_hospital_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_hospital_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_hospital_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_hospital_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_hospital"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_port),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_port_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_port_barbarian"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_port_barbarian"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_port_barbarian"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_port_barbarian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_port"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_farms),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_farms_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_farms_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_farms_celtic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_farms_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_farms_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_farms"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_cattle),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_cattle"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_cattle"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_cattle"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_cattle"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_cattle"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_cattle"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_trader),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_trader_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_trader_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_trader_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_trader_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_trader_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_trader"),
         (try_end),
     (else_try),
@@ -53730,32 +53929,32 @@ scripts = [
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_fire_fighter),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_fire_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_fire_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_fire_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_fire_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_fire_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_fire"),
         (try_end),
     (else_try),
@@ -53764,32 +53963,32 @@ scripts = [
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_school),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_school_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_school_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_school_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_school_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_school_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_school"),
         (try_end),
     (else_try),
@@ -53801,216 +54000,216 @@ scripts = [
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_forum),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_forum_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_forum_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_forum_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_forum_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_forum_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_forum"),
         (try_end),
     (else_try),
         (eq, ":improvement_no", slot_center_has_temple),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_temple_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_temple_barbarian"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_temple_barbarian"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_temple_barbarian"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_temple_barbarian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_temple"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_theatre),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_theatre_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_theatre_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun#
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun#
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_theatre_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_theatre_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_theatre_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_theatre"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_water),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_water_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_water_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_water_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_water_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_water_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_water"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_triumph),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_triumph_eastern"),
         (else_try),
-            (eq, ":culture", "fac_culture_4"),#Germanic
+            (eq, ":culture", trp_culture_4),#Germanic
             (assign, reg0, "str_pic_settlement_triumph_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_triumph_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_triumph_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_triumph_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_triumph"),
         (try_end),
     (else_try),#DONE
         (eq, ":improvement_no", slot_center_has_barracks),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_barracks_eastern"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_barracks_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_barracks_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_barracks_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_barracks_dacian"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_barracks"),
         (try_end),
     (else_try),#DONE
         (this_or_next|eq, ":improvement_no", slot_center_change_culture_village),
         (eq, ":improvement_no", slot_center_change_culture_town),
         (try_begin),
-            (this_or_next|eq, ":culture", "fac_culture_17"),
-            (this_or_next|eq, ":culture", "fac_culture_8"),#eastern
-            (this_or_next|eq, ":culture", "fac_culture_6"),#eastern
-            (eq, ":culture", "fac_culture_15"),#eastern
+            (this_or_next|eq, ":culture", trp_culture_17),
+            (this_or_next|eq, ":culture", trp_culture_8),#eastern
+            (this_or_next|eq, ":culture", trp_culture_6),#eastern
+            (eq, ":culture", trp_culture_15),#eastern
             (assign, reg0, "str_pic_settlement_changeculture_armenian"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_1"),#Gothic
-            (this_or_next|eq, ":culture", "fac_culture_4"),#Northern Germanic
-            (this_or_next|eq, ":culture", "fac_culture_7"),#West Germanic
-            (eq, ":culture", "fac_culture_2"),#East Germanic
+            (this_or_next|eq, ":culture", trp_culture_1),#Gothic
+            (this_or_next|eq, ":culture", trp_culture_4),#Northern Germanic
+            (this_or_next|eq, ":culture", trp_culture_7),#West Germanic
+            (eq, ":culture", trp_culture_2),#East Germanic
             (assign, reg0, "str_pic_settlement_changeculture_germanic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_12"),#Hun
-            (eq, ":culture", "fac_culture_16"),#Alan
+            (this_or_next|eq, ":culture", trp_culture_12),#Hun
+            (eq, ":culture", trp_culture_16),#Alan
             (assign, reg0, "str_pic_settlement_changeculture_nomadic"),
         (else_try),
-            (this_or_next|eq, ":culture", "fac_culture_19"), #irish
-            (eq, ":culture", "fac_culture_5"),#Pictish
+            (this_or_next|eq, ":culture", trp_culture_19), #irish
+            (eq, ":culture", trp_culture_5),#Pictish
             (assign, reg0, "str_pic_settlement_changeculture_celtic"),
         (else_try),
-            (eq, ":culture", "fac_culture_8"),#Caucasian
+            (eq, ":culture", trp_culture_8),#Caucasian
             (assign, reg0, "str_pic_settlement_changeculture"),
         (else_try),
-            # (this_or_next|eq, ":culture", "fac_culture_3"),#romano british
-            # (this_or_next|eq, ":culture", "fac_culture_11"),#romano mauri
-            # (eq, ":culture", "fac_culture_empire"),#roman
+            # (this_or_next|eq, ":culture", trp_culture_3),#romano british
+            # (this_or_next|eq, ":culture", trp_culture_11),#romano mauri
+            # (eq, ":culture", trp_culture_empire),#roman
             (assign, reg0, "str_pic_settlement_changeculture"),
         (try_end),
     (try_end),
@@ -54424,6 +54623,7 @@ scripts = [
     		(troop_set_slot, "trp_npc1", slot_troop_original_faction, 0),
     		(troop_set_slot, "trp_npc1", slot_lord_reputation_type, lrep_roguish), #
         (troop_set_slot, "trp_npc1", slot_troop_religion, slot_religion_judaism),
+        (troop_set_slot, "trp_npc1", slot_troop_culture, trp_culture_18),
 
 
         (troop_set_slot, "trp_npc2", slot_troop_morality_type, tmt_humanitarian), #marnid
@@ -54494,7 +54694,7 @@ scripts = [
     		(troop_set_slot, "trp_npc5", slot_troop_town_with_contacts, "p_town_44"), #chersoneos
     		(troop_set_slot, "trp_npc5", slot_troop_original_faction, "fac_kingdom_23"),
     		(troop_set_slot, "trp_npc5", slot_lord_reputation_type, lrep_cunning), #
-        (troop_set_slot, "trp_npc5", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, "trp_npc5", slot_troop_religion, slot_religion_steppe_paganism),
 
 
 
@@ -54532,7 +54732,7 @@ scripts = [
     		(troop_set_slot, "trp_npc7", slot_troop_town_with_contacts, "p_town_2"), #tihr
     		(troop_set_slot, "trp_npc7", slot_troop_original_faction, 0), #swadia
     		(troop_set_slot, "trp_npc7", slot_lord_reputation_type, lrep_custodian), #
-        (troop_set_slot, "trp_npc7", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, "trp_npc7", slot_troop_religion, slot_religion_germanic_paganism),
 
 
 
@@ -54587,7 +54787,7 @@ scripts = [
     		(troop_set_slot, "trp_npc10", slot_troop_town_with_contacts, "p_town_30"), #Aregalia - former lombard lands
     		(troop_set_slot, "trp_npc10", slot_troop_original_faction, "fac_kingdom_17"), #rhodoks
     		(troop_set_slot, "trp_npc10", slot_lord_reputation_type, lrep_benefactor), #
-        (troop_set_slot, "trp_npc10", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, "trp_npc10", slot_troop_religion, slot_religion_germanic_paganism),
 
 
 
@@ -54715,7 +54915,7 @@ scripts = [
         (troop_set_slot, "trp_npc17", slot_troop_town_with_contacts, "p_town_31"), #jelkala
         (troop_set_slot, "trp_npc17", slot_troop_original_faction, "fac_kingdom_17"), #rhodoks
         (troop_set_slot, "trp_npc17", slot_lord_reputation_type, lrep_benefactor), #
-        (troop_set_slot, "trp_npc17", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, "trp_npc17", slot_troop_religion, slot_religion_germanic_paganism),
 
         (troop_set_slot, "trp_npc18", slot_troop_morality_type, tmt_aristocratic), #khaetag
         (troop_set_slot, "trp_npc18", slot_troop_morality_value, 2),
@@ -54849,7 +55049,7 @@ scripts = [
       	(troop_set_slot, "trp_npc25", slot_troop_town_with_contacts, "p_town_12"),
       	(troop_set_slot, "trp_npc25", slot_troop_original_faction, "fac_minor_iazyges"),
       	(troop_set_slot, "trp_npc25", slot_lord_reputation_type, lrep_benefactor),
-      	(troop_set_slot, "trp_npc25", slot_troop_religion, slot_religion_paganism),
+      	(troop_set_slot, "trp_npc25", slot_troop_religion, slot_religion_steppe_paganism),
       	(troop_set_slot, "trp_npc25", slot_troop_father, "trp_iazyg_king"),
 
         (troop_set_slot, "trp_npc26", slot_troop_morality_type, tmt_egalitarian),
@@ -54884,7 +55084,7 @@ scripts = [
     	(troop_set_slot, "trp_npc27", slot_troop_town_with_contacts, "p_town_47"),
     	(troop_set_slot, "trp_npc27", slot_troop_original_faction, 0),
     	(troop_set_slot, "trp_npc27", slot_lord_reputation_type, lrep_upstanding),
-        (troop_set_slot, "trp_npc27", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, "trp_npc27", slot_troop_religion, slot_religion_finno_ugric_paganism),
 
 	(troop_set_slot, "trp_npc28", slot_troop_morality_type, tmt_honest), #firenz
         (troop_set_slot, "trp_npc28", slot_troop_morality_value, 2),  #beheshtur
@@ -63171,22 +63371,22 @@ scripts = [
         (troop_slot_eq, ":lady_no", slot_lord_reputation_type, lrep_ambitious),
         (neg|troop_slot_ge, ":lady_no", slot_troop_age, 40),
         (try_begin),
-            (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_empire"),
+            (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_empire),
             (store_random_in_range, ":dress", "itm_roman_noble_dress_sleeveless_1", "itm_lady_dress_ruby"),
         (else_try),
-            (this_or_next|faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_17"),
-            (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_6"),
+            (this_or_next|faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_17),
+            (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_6),
             (store_random_in_range, ":dress", "itm_khergit_lady_dress", "itm_sarranid_common_dress"),
         (else_try),
             (store_random_in_range, ":dress", "itm_dress_1", "itm_roman_noble_dress_1"),
         (try_end),
 	  (else_try),
         (try_begin),
-            (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_empire"),
+            (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_empire),
             (store_random_in_range, ":dress", "itm_roman_noble_dress_1", "itm_roman_noble_dress_sleeveless_1"),
         (else_try),
-            (this_or_next|faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_17"),
-            (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_6"),
+            (this_or_next|faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_17),
+            (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_6),
             (store_random_in_range, ":dress", "itm_sarranid_lady_dress", "itm_sarranid_cloth_robe"),
         (else_try),
             (store_random_in_range, ":dress", "itm_lady_dress_ruby", "itm_sarranid_lady_dress"),
@@ -65468,8 +65668,8 @@ scripts = [
     (assign, ":explainer_string", "str_empty_string"),
     (try_begin),
     (neq, ":actor_faction", ":target_faction"),
-    (is_between, ":actor_faction", 0, "fac_religion_end"),
-    (is_between, ":target_faction", 0, "fac_religion_end"),
+    (is_between, ":actor_faction", 0, dplmc_factions_end),
+    (is_between, ":target_faction", 0, dplmc_factions_end),
     (faction_get_slot, ":actor_leader", ":actor_faction", slot_faction_leader),
     (faction_get_slot, ":target_leader", ":target_faction", slot_faction_leader),
     (ge, ":actor_leader", 0),
@@ -65538,9 +65738,9 @@ scripts = [
 
     #MOTO chief cultural antipathy
     (faction_get_slot, ":kingdom_culture", ":actor_faction", slot_faction_culture),
-    (faction_get_slot, ":recruit_type", ":kingdom_culture", slot_faction_tier_1_troop),
+    (troop_get_slot, ":recruit_type", ":kingdom_culture", culture_roster_base + slot_faction_tier_1_troop),
     (faction_get_slot, ":kingdom_culture", ":target_faction", slot_faction_culture),
-    (faction_get_slot, ":recruit_type_2", ":kingdom_culture", slot_faction_tier_1_troop),
+    (troop_get_slot, ":recruit_type_2", ":kingdom_culture", culture_roster_base + slot_faction_tier_1_troop),
     (try_begin),
         (eq, ":recruit_type", ":recruit_type_2"),
         (assign, ":cultural_antipathy", 0),
@@ -67173,7 +67373,7 @@ scripts = [
 
 	(try_begin),
 	(is_between, ":faction_no", cultures_begin, minor_cultures_end),
-	(str_store_faction_name, s10, ":faction_no"),
+        (str_store_troop_name, s10, ":faction_no"),
 	(else_try),
 		(eq, ":faction_no", "fac_player_supporters_faction"),
 		(str_store_string, s10, "str_rebel"),
@@ -70013,12 +70213,18 @@ scripts = [
 		(val_add, ":cur_town", towns_begin),
 		(is_between, ":cur_town", towns_begin, towns_end),
 		(troop_clear_inventory, ":cur_merchant"),
-			(try_begin), #madsci bug fix
-			(party_get_slot, ":cur_faction", ":cur_town", slot_center_culture),
-			(gt, ":cur_faction", 0),
-			(else_try),
-			(store_faction_of_party, ":cur_faction", ":cur_town"),
-			(try_end),
+        (party_get_slot, ":market", ":cur_town", slot_center_culture),
+        (try_begin),
+          (neg|is_between, ":market", major_cultures_begin, minor_cultures_end),
+          (store_faction_of_party, ":owner", ":cur_town"),
+          (faction_get_slot, ":market", ":owner", slot_faction_culture),
+        (try_end),
+        (try_begin),
+          (neg|is_between, ":market", major_cultures_begin, minor_cultures_end),
+          (assign, ":market", trp_culture_empire),
+        (try_end),
+        (store_sub, ":cur_faction", ":market", major_cultures_begin),
+        (val_add, ":cur_faction", market_tag_base),
 		(troop_add_merchandise_with_faction, ":cur_merchant", ":cur_faction", itp_type_body_armor, 16),
 		(troop_add_merchandise_with_faction, ":cur_merchant", ":cur_faction", itp_type_head_armor, 16),
 		(troop_add_merchandise_with_faction, ":cur_merchant", ":cur_faction", itp_type_foot_armor, 8),
@@ -70065,12 +70271,18 @@ scripts = [
 	    (val_add, ":cur_town", towns_begin),
 		(is_between, ":cur_town", towns_begin, towns_end),
 	  (troop_clear_inventory, ":cur_merchant"),
-			(try_begin), #madsci bug fix
-			(party_get_slot, ":cur_faction", ":cur_town", slot_center_culture),
-			(gt, ":cur_faction", 0),
-			(else_try),
-			(store_faction_of_party, ":cur_faction", ":cur_town"),
-			(try_end),
+        (party_get_slot, ":market", ":cur_town", slot_center_culture),
+        (try_begin),
+          (neg|is_between, ":market", major_cultures_begin, minor_cultures_end),
+          (store_faction_of_party, ":owner", ":cur_town"),
+          (faction_get_slot, ":market", ":owner", slot_faction_culture),
+        (try_end),
+        (try_begin),
+          (neg|is_between, ":market", major_cultures_begin, minor_cultures_end),
+          (assign, ":market", trp_culture_empire),
+        (try_end),
+        (store_sub, ":cur_faction", ":market", major_cultures_begin),
+        (val_add, ":cur_faction", market_tag_base),
       (troop_add_merchandise_with_faction, ":cur_merchant", ":cur_faction", itp_type_one_handed_wpn, 6),
       (troop_add_merchandise_with_faction, ":cur_merchant", ":cur_faction", itp_type_two_handed_wpn, 1),
       (troop_add_merchandise_with_faction, ":cur_merchant", ":cur_faction", itp_type_polearm, 6),
@@ -70122,12 +70334,18 @@ scripts = [
       (store_sub, ":cur_town", ":cur_merchant", horse_merchants_begin),
       (val_add, ":cur_town", towns_begin),
 	(is_between, ":cur_town", towns_begin, towns_end),
-			(try_begin), #madsci bug fix
-			(party_get_slot, ":cur_faction", ":cur_town", slot_center_culture),
-			(gt, ":cur_faction", 0),
-			(else_try),
-			(store_faction_of_party, ":cur_faction", ":cur_town"),
-			(try_end),
+        (party_get_slot, ":market", ":cur_town", slot_center_culture),
+        (try_begin),
+          (neg|is_between, ":market", major_cultures_begin, minor_cultures_end),
+          (store_faction_of_party, ":owner", ":cur_town"),
+          (faction_get_slot, ":market", ":owner", slot_faction_culture),
+        (try_end),
+        (try_begin),
+          (neg|is_between, ":market", major_cultures_begin, minor_cultures_end),
+          (assign, ":market", trp_culture_empire),
+        (try_end),
+        (store_sub, ":cur_faction", ":market", major_cultures_begin),
+        (val_add, ":cur_faction", market_tag_base),
       (troop_add_merchandise_with_faction,":cur_merchant", ":cur_faction",itp_type_horse,5),
       (troop_ensure_inventory_space,":cur_merchant",65),
       (troop_sort_inventory, ":cur_merchant"),
@@ -82845,7 +83063,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
 #       #sarranid "castle" guard replace with regular troop
 #       (try_for_range, ":faction_no", kingdoms_begin, kingdoms_end),
-#         (faction_slot_eq, ":faction_no", slot_faction_culture, "fac_culture_6"),
+#         (faction_slot_eq, ":faction_no", slot_faction_culture, trp_culture_6),
 #         (faction_slot_eq, ":faction_no", slot_faction_guard_troop, "trp_sassanid_castle_guard"),
 #         (faction_set_slot, ":faction_no", slot_faction_guard_troop, "trp_sassanid_armored_footman"),
 #       (try_end),
@@ -84792,71 +85010,71 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
       #assign default formation
       (try_begin),
-        (eq, ":culture", fac_culture_1), #Goths
+        (eq, ":culture", trp_culture_1), #Goths
         (assign, reg0, formation_shield), #shield wall
       (else_try),
-        (eq, ":culture", fac_culture_2), #Vandals
+        (eq, ":culture", trp_culture_2), #Vandals
         (assign, reg0, formation_shield),  #shield wall
       (else_try),
-        (eq, ":culture", fac_culture_3), #Aluai
+        (eq, ":culture", trp_culture_3), #Aluai
         (assign, reg0, formation_shield), #Lack of infantry means they must stay tight
       (else_try),
-        (eq, ":culture", fac_culture_4), #Saxons
+        (eq, ":culture", trp_culture_4), #Saxons
         (assign, reg0, formation_shield),  #germanic shield wall
       (else_try),
-        (eq, ":culture", fac_culture_5), #Picts, veterans in front
+        (eq, ":culture", trp_culture_5), #Picts, veterans in front
         (assign, reg0, formation_ranks), #Mix of weapons, however very small shields
       (else_try),
-        (eq, ":culture", fac_culture_6), #Sassanid
+        (eq, ":culture", trp_culture_6), #Sassanid
         (assign, reg0, formation_shield), #Use of large shields allow for effective shieldwall
       (else_try),
-        (eq, ":culture", fac_culture_empire), #Western Empire/Eastern Empire
+        (eq, ":culture", trp_culture_empire), #Western Empire/Eastern Empire
         (assign, reg0, formation_shield), #Romans used rank formation
       (else_try),
-        (eq, ":culture", fac_culture_8), #iberia
+        (eq, ":culture", trp_culture_8), #iberia
         (assign, reg0, formation_shield), #shield wall
       (else_try),
-        (eq, ":culture", fac_culture_7), #Langobard
+        (eq, ":culture", trp_culture_7), #Langobard
         (assign, reg0, formation_shield),  #shield wall
       (else_try),
-        (eq, ":culture", fac_culture_11), #Mauri
+        (eq, ":culture", trp_culture_11), #Mauri
         (assign, reg0, formation_shield),  #shield wall
       (else_try),
-        (eq, ":culture", fac_culture_12), #huns
+        (eq, ":culture", trp_culture_12), #huns
         (assign, reg0, formation_wedge),  #wedge?
       (else_try),
-        (eq, ":culture", fac_culture_15), #eastern germanic
+        (eq, ":culture", trp_culture_15), #eastern germanic
         (assign, reg0, formation_ranks),  #shield wall
       (else_try),
-        (eq, ":culture", fac_culture_16), #eastern germanic
+        (eq, ":culture", trp_culture_16), #eastern germanic
         (assign, reg0, formation_wedge),  #shield wall
       (else_try),
-        (eq, ":culture", fac_culture_17), #Sassanid
+        (eq, ":culture", trp_culture_17), #Sassanid
         (assign, reg0, formation_shield), #Use of large shields allow for effective shieldwall
       (else_try),
-        (eq, ":culture", fac_culture_18),
+        (eq, ":culture", trp_culture_18),
         (assign, reg0, formation_shield), #Use of large shields allow for effective shieldwall
       (else_try),
-        (eq, ":culture", fac_culture_19),
+        (eq, ":culture", trp_culture_19),
         (assign, reg0, formation_ranks), #Mix of weapons, however very small shields
       (else_try),
-        (eq, ":culture", fac_culture_20),
+        (eq, ":culture", trp_culture_20),
         (assign, reg0, formation_ranks), #Mix of weapons, however very small shields
       (else_try),
-        (eq, ":culture", fac_culture_coptic),
+        (eq, ":culture", trp_culture_coptic),
         (assign, reg0, formation_shield),
       (else_try),
-        (eq, ":culture", fac_culture_arabic),
+        (eq, ":culture", trp_culture_arabic),
         (assign, reg0, formation_ranks),
       (else_try),
-        (eq, ":culture", fac_culture_21),
+        (eq, ":culture", trp_culture_21),
         (assign, reg0, formation_ranks), #Mix of weapons, however very small shields
       (else_try),
         (this_or_next | eq, ":ffaction", fac_player_supporters_faction),
         (eq, ":ffaction", fac_player_faction),  #independent player
         (assign, reg0, formation_ranks),
       (else_try),
-        (is_between, ":culture", minor_cultures_begin,minor_cultures_end),
+        (is_between, ":culture", regional_origins_begin, major_cultures_end), # preserve shield formation
         (assign, reg0, formation_shield),
       (else_try),
         (is_between, ":ffaction", minor_kingdoms_begin,minor_kingdoms_end),
@@ -89903,13 +90121,13 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (eq, ":tier", slot_faction_tier_3_troop),
       (faction_get_slot, ":culture", ":troop_faction", slot_faction_culture),
       (try_begin),
-        (eq, ":culture", "fac_culture_empire"), (assign, reg1, "trp_eques_scutarii"),
+        (eq, ":culture", trp_culture_empire), (assign, reg1, "trp_eques_scutarii"),
       (else_try),
-        (eq, ":culture", "fac_culture_11"), (assign, reg1, "trp_eques_romano_mauri"),
+        (eq, ":culture", trp_culture_11), (assign, reg1, "trp_eques_romano_mauri"),
       (else_try),
-        (eq, ":culture", "fac_culture_15"), (assign, reg1, "trp_nubian_horseman"),
+        (eq, ":culture", trp_culture_15), (assign, reg1, "trp_nubian_horseman"),
       (else_try),
-        (eq, ":culture", "fac_culture_20"), (assign, reg1, "trp_slav_horseman"),
+        (eq, ":culture", trp_culture_20), (assign, reg1, "trp_slav_horseman"),
       (try_end),
     (try_end),
 	(try_begin), #madsci failsafe
@@ -92913,7 +93131,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (assign, "$background_answer_2", 0),
     (assign, "$background_answer_3", 0),
     (assign, "$background_answer_4", 0),
-    (assign, "$background_answer_5", "fac_culture_1"),
+    (assign, "$background_answer_5", trp_culture_1),
 	(assign, "$g_player_faith", "$background_answer_4"),
 	(troop_set_slot, "trp_player", slot_troop_religion, "$background_answer_4"),
 	(faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, "$background_answer_4"),
@@ -92925,7 +93143,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     	(store_random_in_range, "$background_type", 0, 4),
     	(store_random_in_range, "$background_answer_2", 0, 3),
     	(store_random_in_range, "$background_answer_3", 0, 4),
-    	(store_random_in_range, "$background_answer_4", 0, 6),
+    	(store_random_in_range, "$background_answer_4", 0, faith_count),
     	(store_random_in_range, "$background_answer_5", major_cultures_begin, major_cultures_end),
 
 		(try_begin),
@@ -92935,41 +93153,41 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 		(try_end),
 
 		(try_begin), #madsci rig this so that ridiculous combinations are not possible
-		(eq, "$background_answer_5", "fac_culture_arabic"),
+		(eq, "$background_answer_5", trp_culture_arabic),
 		(assign, "$background_answer_4", slot_religion_semitic_paganism),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_coptic"),
+		(eq, "$background_answer_5", trp_culture_coptic),
 		(assign, "$background_answer_4", slot_religion_christian_miaphysite),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_6"),
+		(eq, "$background_answer_5", trp_culture_6),
 		(assign, "$background_answer_4", 7),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_15"),
-		(assign, "$background_answer_4", 6),
+		(eq, "$background_answer_5", trp_culture_15),
+		(assign, "$background_answer_4", slot_religion_egyptian_paganism),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_12"),
-		(assign, "$background_answer_4", 5),
+		(eq, "$background_answer_5", trp_culture_12),
+		(assign, "$background_answer_4", slot_religion_steppe_paganism),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_5"),
-		(assign, "$background_answer_4", 5),
+		(eq, "$background_answer_5", trp_culture_5),
+		(assign, "$background_answer_4", slot_religion_celtic_paganism),
 		(else_try),
-		(this_or_next|eq, "$background_answer_5", "fac_culture_3"),
-		(this_or_next|eq, "$background_answer_5", "fac_culture_8"),
-		(this_or_next|eq, "$background_answer_5", "fac_culture_11"),
-		(eq, "$background_answer_5", "fac_culture_empire"),
+		(this_or_next|eq, "$background_answer_5", trp_culture_3),
+		(this_or_next|eq, "$background_answer_5", trp_culture_8),
+		(this_or_next|eq, "$background_answer_5", trp_culture_11),
+		(eq, "$background_answer_5", trp_culture_empire),
 		(eq, "$background_answer_4", 5),
 		(assign, "$background_answer_4", 6),
 		(else_try),
-		(this_or_next|eq, "$background_answer_5", "fac_culture_1"),
-		(this_or_next|eq, "$background_answer_5", "fac_culture_2"),
-		(this_or_next|eq, "$background_answer_5", "fac_culture_4"),
-		(eq, "$background_answer_5", "fac_culture_7"),
+		(this_or_next|eq, "$background_answer_5", trp_culture_1),
+		(this_or_next|eq, "$background_answer_5", trp_culture_2),
+		(this_or_next|eq, "$background_answer_5", trp_culture_4),
+		(eq, "$background_answer_5", trp_culture_7),
 		(this_or_next|eq, "$background_answer_4", 2),
 		(this_or_next|eq, "$background_answer_4", 3),
 		(eq, "$background_answer_4", 4),
-		(assign, "$background_answer_4", 5),
+		(assign, "$background_answer_4", slot_religion_germanic_paganism),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_17"),
+		(eq, "$background_answer_5", trp_culture_17),
 			(try_begin),
 			(eq, "$background_answer_4", 5),
 			(assign, "$background_answer_4", 7),
@@ -92977,37 +93195,46 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 			(assign, "$background_answer_4", 0),
 			(try_end),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_18"),
-		(assign, "$background_answer_4", 9),
+		(eq, "$background_answer_5", trp_culture_18),
+		(store_random_in_range, ":israelite_roll", 0, 2),
+        (try_begin),
+            (eq, ":israelite_roll", 0),
+            (assign, "$background_answer_4", slot_religion_judaism),
+        (else_try),
+            (assign, "$background_answer_4", slot_religion_samaritanism),
+        (try_end),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_19"),
-		(assign, "$background_answer_4", 5),
+		(eq, "$background_answer_5", trp_culture_19),
+		(assign, "$background_answer_4", slot_religion_celtic_paganism),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_16"),
-		(assign, "$background_answer_4", 5),
+		(eq, "$background_answer_5", trp_culture_16),
+		(assign, "$background_answer_4", slot_religion_steppe_paganism),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_8"),
+		(eq, "$background_answer_5", trp_culture_8),
 		(assign, "$background_answer_4", 0),
 		(else_try),
-		(this_or_next|eq, "$background_answer_5", "fac_culture_21"),
-		(eq, "$background_answer_5", "fac_culture_20"),
-		(assign, "$background_answer_4", 5),
+		(eq, "$background_answer_5", trp_culture_21),
+		(assign, "$background_answer_4", slot_religion_finno_ugric_paganism),
 		(else_try),
-		(eq, "$background_answer_5", "fac_culture_11"),
+		(eq, "$background_answer_5", trp_culture_20),
+		(assign, "$background_answer_4", slot_religion_slavic_paganism),
+		(else_try),
+		(eq, "$background_answer_5", trp_culture_11),
 		(assign, "$background_answer_4", 4),
+] + _regional_faith + [
 		(else_try),
-		(neq, "$background_answer_5", "fac_culture_arabic"),
+		(neq, "$background_answer_5", trp_culture_arabic),
 		(eq, "$background_answer_4", slot_religion_semitic_paganism),
 		(assign, "$background_answer_4", 0),
 		(else_try),
-		(neq, "$background_answer_5", "fac_culture_18"),
+		(neq, "$background_answer_5", trp_culture_18),
 		(eq, "$background_answer_4", 9),
 		(assign, "$background_answer_4", 0),
 		(else_try),
 		(eq, "$background_answer_4", 4),
-		(neq, "$background_answer_5", "fac_culture_empire"),
-		(neq, "$background_answer_5", "fac_culture_11"),
-		(neq, "$background_answer_5", "fac_culture_7"),
+		(neq, "$background_answer_5", trp_culture_empire),
+		(neq, "$background_answer_5", trp_culture_11),
+		(neq, "$background_answer_5", trp_culture_7),
 		(assign, "$background_answer_4", 0),
 		(try_end),
 	(assign, "$g_player_faith", "$background_answer_4"),
@@ -93079,15 +93306,17 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (str_clear, s1),
     (assign, reg3, "$character_gender"),
     #culture
-    (store_sub, ":string", "$background_answer_5", "fac_culture_1"),
-    (val_add, ":string", "str_culture_gothic"),
-    (str_store_string, s2, ":string"),
-    (str_store_string,s1,"@{s2}"),
-    ## religion
-    (assign, ":string", "$background_answer_4"),
-    (val_add, ":string", "str_background_religion_chalcedonian"),
-    (str_store_string, s2, ":string"),
-    (str_store_string,s1,"@{s1}^^{s2}"),
+    (call_script, "script_store_origin_biography", "$background_answer_5"),
+    (str_store_string_reg, s1, s10),
+    # Resolve the selected faith directly. Preserve reg3 for gendered text.
+    (str_clear, s2),
+    (try_begin,),
+] + _mcc_faith_paragraphs + [
+    (try_end,),
+    (try_begin,),
+        (is_between, "$background_answer_4", 0, faith_count),
+        (str_store_string, s1, "@{s1}^^{s2}"),
+    (try_end,),
     #background
     (str_store_party_name, s0, "$g_starting_town"),
     (store_add, ":string", "$background_type", "str_background_slave"),
@@ -93324,10 +93553,16 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (val_add, ":strength", 1),
         (val_add, ":skill_persuasion", 1),
     (else_try),
+        (this_or_next|eq, "$background_answer_4", slot_religion_germanic_paganism),
+        (this_or_next|eq, "$background_answer_4", slot_religion_celtic_paganism),
+        (this_or_next|eq, "$background_answer_4", slot_religion_steppe_paganism),
+        (this_or_next|eq, "$background_answer_4", slot_religion_finno_ugric_paganism),
+        (this_or_next|eq, "$background_answer_4", slot_religion_slavic_paganism),
         (eq,"$background_answer_4", slot_religion_paganism),
         (val_add, ":strength", 2),
         (val_add, ":skill_powerstrike", 1),
     (else_try),
+        (this_or_next|eq, "$background_answer_4", slot_religion_egyptian_paganism),
         (eq,"$background_answer_4", slot_religion_roman_paganism),
         (val_add, ":charisma", 1),
         (val_add, ":strength", 1),
@@ -93348,9 +93583,13 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (eq,"$background_answer_4", slot_religion_judaism),
         (val_add, ":intelligence", 1),
         (val_add, ":skill_trade", 1),
-    #(else_try),
-    #    (eq,"$background_answer_4", slot_religion_manichaeism),
-    #    (val_add, ":intelligence", 2),
+    (else_try),
+        (eq, "$background_answer_4", slot_religion_manichaeism),
+        (val_add, ":intelligence", 2),
+    (else_try),
+        (eq, "$background_answer_4", slot_religion_samaritanism),
+        (val_add, ":intelligence", 1),
+        (val_add, ":skill_persuasion", 1),
     (else_try),
         (val_add, ":strength", 1),
         (val_add, ":agility", 1),
@@ -93365,7 +93604,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (try_end),
 
     (try_begin), #Starting region benefits
-        (eq, "$background_answer_5", "fac_culture_1"), #Gothic
+        (eq, "$background_answer_5", trp_culture_1), #Gothic
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_twohand", 5),
@@ -93373,7 +93612,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_looting", 1),
         (assign, ":skill_weaponmaster", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_2"), #Eastern Germanic
+        (eq, "$background_answer_5", trp_culture_2), #Eastern Germanic
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93381,7 +93620,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_looting", 1),
         (assign, ":skill_powerstrike", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_3"), #Romano-Briton
+        (eq, "$background_answer_5", trp_culture_3), #Romano-Briton
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_archery", 10),
         (val_add, ":prof_throwing", 5),
@@ -93389,7 +93628,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_spotting", 1),
         (assign, ":skill_pathfinding", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_4"), #Northern Germanic
+        (eq, "$background_answer_5", trp_culture_4), #Northern Germanic
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93397,7 +93636,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_looting", 1),
         (assign, ":skill_tracking", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_5"), # Pictish
+        (eq, "$background_answer_5", trp_culture_5), # Pictish
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93405,7 +93644,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_looting", 1),
         (assign, ":skill_shield", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_6"), # Sassanid
+        (eq, "$background_answer_5", trp_culture_6), # Sassanid
         (val_add, ":prof_archery", 15),
         (val_add, ":prof_polearm", 10),
         (val_add, ":prof_onehand", 5),
@@ -93413,7 +93652,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_riding", 1),
         (assign, ":skill_horsearchery", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_empire"), # Roman
+        (eq, "$background_answer_5", trp_culture_empire), # Roman
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93421,7 +93660,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_engineer", 1),
         (assign, ":skill_inventorymanagement", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_7"), # Western Germanic
+        (eq, "$background_answer_5", trp_culture_7), # Western Germanic
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93429,7 +93668,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_leadership", 1),
         (assign, ":skill_trainer", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_8"), # Caucasian
+        (eq, "$background_answer_5", trp_culture_8), # Caucasian
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93437,7 +93676,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_pathfinding", 1),
         (assign, ":skill_trade", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_11"), # Romano-Mauri
+        (eq, "$background_answer_5", trp_culture_11), # Romano-Mauri
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93445,13 +93684,13 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_riding", 1),
         (assign, ":skill_trade", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_12"), # Hunnic
+        (eq, "$background_answer_5", trp_culture_12), # Hunnic
         (val_add, ":prof_archery", 30),
         (assign, ":skill_riding", 2),
         (assign, ":skill_horsearchery", 1),
         (assign, ":horse", -1),#can get horse
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_15"), # Nubian
+        (eq, "$background_answer_5", trp_culture_15), # Nubian
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93459,13 +93698,13 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_prisonmanagement", 1),
         (assign, ":skill_trade", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_16"), # Caucasian Alan
+        (eq, "$background_answer_5", trp_culture_16), # Caucasian Alan
         (val_add, ":prof_archery", 30),
         (assign, ":skill_riding", 2),
         (assign, ":skill_horsearchery", 1),
         (assign, ":horse", -1),#can get horse
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_17"), # Armenian
+        (eq, "$background_answer_5", trp_culture_17), # Armenian
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93473,7 +93712,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_pathfinding", 1),
         (assign, ":skill_trade", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_18"), # Jewish
+        (eq, "$background_answer_5", trp_culture_18), # Israelite
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93481,7 +93720,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_looting", 1),
         (assign, ":skill_trade", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_19"), #Irish
+        (eq, "$background_answer_5", trp_culture_19), #Irish
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93489,7 +93728,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_looting", 1),
         (assign, ":skill_shield", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_20"), #Slavic
+        (eq, "$background_answer_5", trp_culture_20), #Slavic
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93497,7 +93736,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_looting", 1),
         (assign, ":skill_shield", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_21"), #Finnic
+        (eq, "$background_answer_5", trp_culture_21), #Finnic
         (val_add, ":prof_polearm", 15),
         (val_add, ":prof_onehand", 10),
         (val_add, ":prof_throwing", 5),
@@ -93505,19 +93744,20 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":skill_pathfinding", 1),
         (assign, ":skill_shield", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_coptic"),
+        (eq, "$background_answer_5", trp_culture_coptic),
         (val_add, ":prof_polearm", 10),
         (val_add, ":prof_archery", 10),
         (assign, ":skill_trade", 1),
         (assign, ":skill_woundtreatment", 1),
         (assign, ":skill_inventorymanagement", 1),
     (else_try),
-        (eq, "$background_answer_5", "fac_culture_arabic"),
+        (eq, "$background_answer_5", trp_culture_arabic),
         (val_add, ":prof_polearm", 10),
         (val_add, ":prof_archery", 10),
         (assign, ":skill_riding", 1),
         (assign, ":skill_pathfinding", 1),
         (assign, ":skill_trade", 1),
+] + _regional_bonus + [
     (else_try),
         (display_message, "@ERROR: No valid culture designated."),
     (try_end),
@@ -93720,16 +93960,14 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, "$background_answer_4"),
 
         # Starting religious relations (only when the character is finalized).
-        # Religion IDs match the ordered religious factions in module_factions.py.
         (try_begin),
-            (store_add, ":starting_religion_faction", "fac_roman_christians", "$background_answer_4"),
-            (is_between, ":starting_religion_faction", "fac_roman_christians", "fac_religion_end"),
-            (store_relation, ":starting_religion_relation", ":starting_religion_faction", "fac_player_supporters_faction"),
+            (is_between, "$background_answer_4", 0, faith_count),
+            (call_script, "script_get_faith_relation", "$background_answer_4"), (assign, ":starting_religion_relation", reg0),
             (try_begin),
                 (lt, ":starting_religion_relation", -5),
-                (call_script, "script_set_player_relation_with_faction", ":starting_religion_faction", 1),
+                (call_script, "script_set_player_relation_with_faith", "$background_answer_4", 1),
             (else_try),
-                (call_script, "script_change_player_relation_with_faction", ":starting_religion_faction", 5),
+                (call_script, "script_change_player_relation_with_faith", "$background_answer_4", 5),
             (try_end),
             (try_begin),
                 (eq, "$background_answer_4", slot_religion_christian_miaphysite),
@@ -93740,7 +93978,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         # Armenian characters start neutral with their local rebels, regardless of faith.
         # Apply only on final character creation; later faction relations remain dynamic.
         (try_begin),
-            (troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_17"),
+            (troop_slot_eq, "trp_player", slot_troop_culture, trp_culture_17),
             (call_script, "script_set_player_relation_with_faction", "fac_armenian_rebels", 0),
         (try_end),
 
@@ -93809,10 +94047,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
             (troop_add_item, "trp_player", "itm_bread"),
             (troop_add_item, "trp_player", "itm_wine"),
             (try_begin),#in case of huns use tier_3 as its horse archer
-                (eq, "$background_answer_5", "fac_culture_12"),
-                (faction_get_slot, ":troop_to_loot", "$background_answer_5", slot_faction_tier_3_troop),
+                (eq, "$background_answer_5", trp_culture_12),
+                (troop_get_slot, ":troop_to_loot", "$background_answer_5", culture_roster_base + slot_faction_tier_3_troop),
             (else_try),
-                (faction_get_slot, ":troop_to_loot", "$background_answer_5", slot_faction_tier_2_troop),
+                (troop_get_slot, ":troop_to_loot", "$background_answer_5", culture_roster_base + slot_faction_tier_2_troop),
             (try_end),
             (assign, ":head_armour", -1),
             (assign, ":shield", -1),
@@ -93822,35 +94060,25 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
             (eq, "$background_type", cb_freeman),
             (troop_add_item, "trp_player", "itm_bread"),
             (troop_add_item, "trp_player", "itm_apples"),
-            (faction_get_slot, ":troop_to_loot", "$background_answer_5", slot_faction_tier_1_troop),
+            (troop_get_slot, ":troop_to_loot", "$background_answer_5", culture_roster_base + slot_faction_tier_1_troop),
             (assign, ":head_armour", -1),
             (assign, ":shield", -1),
         (else_try),
             (eq, "$background_type", cb_priest),
             (troop_add_item, "trp_player", "itm_bread"),
-			(try_begin),	
-        		(eq,"$background_answer_4", slot_religion_semitic_paganism),
-                    (assign, ":troop_to_loot", "trp_semitic_pagan_priest"),
-                    (else_try),
-                    (eq, "$background_answer_4", slot_religion_judaism),
-                    (assign, ":troop_to_loot", "trp_jewish_rabbi"),
-                    (else_try),
-                    (eq,"$background_answer_4", slot_religion_paganism),
-                    (assign, ":troop_to_loot", "trp_pagan_priest"),
-			(else_try),
-			(this_or_next|eq,"$background_answer_4", slot_religion_zoroastrianism),
-			(eq,"$background_answer_4", slot_religion_zurvanism),
-            		(assign, ":troop_to_loot", "trp_zoroastrian_priest"),
-			(else_try),
-            		(assign, ":troop_to_loot", "trp_roman_priest"),
-            		(troop_add_item, "trp_player", "itm_book_proclus_1"),
+			(call_script, "script_faith_details", "$background_answer_4"),
+            (assign, ":troop_to_loot", reg4),
+            (try_begin),
+                (this_or_next|is_between, "$background_answer_4", 0, slot_religion_paganism),
+                (eq, "$background_answer_4", slot_religion_roman_paganism),
+                (troop_add_item, "trp_player", "itm_book_proclus_1"),
 			(try_end),
             (assign, ":head_armour", -1),
             (assign, ":shield", -1),
         (else_try),
             (eq, "$background_type", cb_slave),
             (troop_add_item, "trp_player", "itm_grain"),
-            (faction_get_slot, ":troop_to_loot", "$background_answer_5", slot_faction_tier_1_troop),
+            (troop_get_slot, ":troop_to_loot", "$background_answer_5", culture_roster_base + slot_faction_tier_1_troop),
         (try_end),
 
         (assign, ":target_value", 10000),
@@ -96687,7 +96915,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (troop_set_slot, "trp_garamantian_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_dani_king", slot_troop_age, 63),
-  (troop_set_slot, "trp_dani_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_dani_king", slot_troop_religion, slot_religion_germanic_paganism),
   (troop_set_slot, "trp_dani_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_bosphoran_king", slot_troop_age, 55),
@@ -96703,15 +96931,15 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (troop_set_slot, "trp_tauri_king", slot_troop_renown, 500),
 
   (troop_set_slot, "trp_augundzi_king", slot_troop_age, 56),
-  (troop_set_slot, "trp_augundzi_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_augundzi_king", slot_troop_religion, slot_religion_germanic_paganism),
   (troop_set_slot, "trp_augundzi_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_vidivarii_king", slot_troop_age, 48),
-  (troop_set_slot, "trp_vidivarii_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_vidivarii_king", slot_troop_religion, slot_religion_germanic_paganism),
   (troop_set_slot, "trp_vidivarii_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_frisian_king", slot_troop_age, 48),
-  (troop_set_slot, "trp_frisian_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_frisian_king", slot_troop_religion, slot_religion_germanic_paganism),
   (troop_set_slot, "trp_frisian_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_vascones_king", slot_troop_age, 50),
@@ -96723,31 +96951,31 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (troop_set_slot, "trp_gallaeci_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_onoguroi_king", slot_troop_age, 25),
-  (troop_set_slot, "trp_onoguroi_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_onoguroi_king", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_onoguroi_king", slot_troop_renown, 400),
 
   (troop_set_slot, "trp_saraguroi_king", slot_troop_age, 50),
-  (troop_set_slot, "trp_saraguroi_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_saraguroi_king", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_saraguroi_king", slot_troop_renown, 400),
 
   (troop_set_slot, "trp_kutriguroi_king", slot_troop_age, 30),
-  (troop_set_slot, "trp_kutriguroi_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_kutriguroi_king", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_kutriguroi_king", slot_troop_renown, 400),
 
   (troop_set_slot, "trp_sabiroi_king", slot_troop_age, 33),
-  (troop_set_slot, "trp_sabiroi_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_sabiroi_king", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_sabiroi_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_valentia_king", slot_troop_age, 52),
-  (troop_set_slot, "trp_valentia_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_valentia_king", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_valentia_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_aurelianorum_king", slot_troop_age, 46),
-  (troop_set_slot, "trp_aurelianorum_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_aurelianorum_king", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_aurelianorum_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_iazyg_king", slot_troop_age, 50),
-  (troop_set_slot, "trp_iazyg_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_iazyg_king", slot_troop_religion, slot_religion_steppe_paganism),
   (troop_set_slot, "trp_iazyg_king", slot_troop_renown, 400),
 
   (troop_set_slot, "trp_gallic_saxon_king", slot_troop_age, 52),
@@ -96755,7 +96983,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (troop_set_slot, "trp_gallic_saxon_king", slot_troop_renown, 600),
 
   (troop_set_slot, "trp_heruli_king", slot_troop_age, 50),
-  (troop_set_slot, "trp_heruli_king", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_heruli_king", slot_troop_religion, slot_religion_germanic_paganism),
   (troop_set_slot, "trp_heruli_king", slot_troop_renown, 600),
 
   (try_for_range, ":minor_faction_lord", minor_kings_begin, minor_kings_end),
@@ -96870,150 +97098,150 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (party_set_slot, "p_aestii_village", slot_center_head_horses, 50),
   (party_set_slot, "p_aestii_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_aestii_village", slot_center_acres_grain, 20000),
-  (party_set_slot, "p_aestii_village", slot_center_culture, "fac_culture_minor_5"),
+  (party_set_slot, "p_aestii_village", slot_center_culture, trp_culture_minor_5),
 
   (party_set_slot, "p_garamantian_village_1", slot_center_head_cattle, 220),
   (party_set_slot, "p_garamantian_village_1", slot_center_head_sheep, 230),
   (party_set_slot, "p_garamantian_village_1", slot_center_head_horses, 200),
   (party_set_slot, "p_garamantian_village_1", slot_center_acres_pasture, 2500),
   (party_set_slot, "p_garamantian_village_1", slot_center_acres_grain, 18000),
-  (party_set_slot, "p_garamantian_village_1", slot_center_culture, "fac_culture_11"),
+  (party_set_slot, "p_garamantian_village_1", slot_center_culture, trp_culture_11),
 
   (party_set_slot, "p_dani_village", slot_center_head_cattle, 100),
   (party_set_slot, "p_dani_village", slot_center_head_sheep, 80),
   (party_set_slot, "p_dani_village", slot_center_head_horses, 150),
   (party_set_slot, "p_dani_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_dani_village", slot_center_acres_grain, 20000),
-  (party_set_slot, "p_dani_village", slot_center_culture, "fac_culture_minor_7"),
+  (party_set_slot, "p_dani_village", slot_center_culture, trp_culture_minor_7),
 
   (party_set_slot, "p_castle_147", slot_center_head_cattle, 100),
   (party_set_slot, "p_castle_147", slot_center_head_sheep, 100),
   (party_set_slot, "p_castle_147", slot_center_head_horses, 150),
   (party_set_slot, "p_castle_147", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_castle_147", slot_center_acres_grain, 15000),
-  (party_set_slot, "p_castle_147", slot_center_culture, "fac_culture_20"),
+  (party_set_slot, "p_castle_147", slot_center_culture, trp_culture_20),
 
   (party_set_slot, "p_bosphoran_village", slot_center_head_cattle, 80),
   (party_set_slot, "p_bosphoran_village", slot_center_head_sheep, 120),
   (party_set_slot, "p_bosphoran_village", slot_center_head_horses, 50),
   (party_set_slot, "p_bosphoran_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_bosphoran_village", slot_center_acres_grain, 20000),
-  (party_set_slot, "p_bosphoran_village", slot_center_culture, "fac_culture_empire"),
+  (party_set_slot, "p_bosphoran_village", slot_center_culture, trp_culture_empire),
 
   (party_set_slot, "p_abagasian_village", slot_center_head_cattle, 80),
   (party_set_slot, "p_abagasian_village", slot_center_head_sheep, 120),
   (party_set_slot, "p_abagasian_village", slot_center_head_horses, 50),
   (party_set_slot, "p_abagasian_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_abagasian_village", slot_center_acres_grain, 20000),
-  (party_set_slot, "p_abagasian_village", slot_center_culture, "fac_culture_8"),
+  (party_set_slot, "p_abagasian_village", slot_center_culture, trp_culture_8),
 
   (party_set_slot, "p_tauri_village", slot_center_head_cattle, 100),
   (party_set_slot, "p_tauri_village", slot_center_head_sheep, 100),
   (party_set_slot, "p_tauri_village", slot_center_head_horses, 150),
   (party_set_slot, "p_tauri_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_tauri_village", slot_center_acres_grain, 15000),
-  (party_set_slot, "p_tauri_village", slot_center_culture, "fac_culture_empire"),
+  (party_set_slot, "p_tauri_village", slot_center_culture, trp_culture_empire),
 
   (party_set_slot, "p_augundzi_village", slot_center_head_cattle, 100),
   (party_set_slot, "p_augundzi_village", slot_center_head_sheep, 150),
   (party_set_slot, "p_augundzi_village", slot_center_head_horses, 100),
   (party_set_slot, "p_augundzi_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_augundzi_village", slot_center_acres_grain, 20000),
-  (party_set_slot, "p_augundzi_village", slot_center_culture, "fac_culture_minor_7"),
+  (party_set_slot, "p_augundzi_village", slot_center_culture, trp_culture_minor_7),
 
   (party_set_slot, "p_vidivarii_village", slot_center_head_cattle, 150),
   (party_set_slot, "p_vidivarii_village", slot_center_head_sheep, 150),
   (party_set_slot, "p_vidivarii_village", slot_center_head_horses, 100),
   (party_set_slot, "p_vidivarii_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_vidivarii_village", slot_center_acres_grain, 20000),
-  (party_set_slot, "p_vidivarii_village", slot_center_culture, "fac_culture_1"),
+  (party_set_slot, "p_vidivarii_village", slot_center_culture, trp_culture_1),
 
   (party_set_slot, "p_frisian_village", slot_center_head_cattle, 70),
   (party_set_slot, "p_frisian_village", slot_center_head_sheep, 100),
   (party_set_slot, "p_frisian_village", slot_center_head_horses, 100),
   (party_set_slot, "p_frisian_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_frisian_village", slot_center_acres_grain, 20000),
-  (party_set_slot, "p_frisian_village", slot_center_culture, "fac_culture_minor_4"),
+  (party_set_slot, "p_frisian_village", slot_center_culture, trp_culture_minor_4),
 
   (party_set_slot, "p_vascones_village", slot_center_head_cattle, 80),
   (party_set_slot, "p_vascones_village", slot_center_head_sheep, 120),
   (party_set_slot, "p_vascones_village", slot_center_head_horses, 50),
   (party_set_slot, "p_vascones_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_vascones_village", slot_center_acres_grain, 20000),
-  (party_set_slot, "p_vascones_village", slot_center_culture, "fac_culture_empire"),
+  (party_set_slot, "p_vascones_village", slot_center_culture, trp_culture_empire),
 
   (party_set_slot, "p_gallaeci_village", slot_center_head_cattle, 80),
   (party_set_slot, "p_gallaeci_village", slot_center_head_sheep, 120),
   (party_set_slot, "p_gallaeci_village", slot_center_head_horses, 50),
   (party_set_slot, "p_gallaeci_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_gallaeci_village", slot_center_acres_grain, 20000),
-  (party_set_slot, "p_gallaeci_village", slot_center_culture, "fac_culture_empire"),
+  (party_set_slot, "p_gallaeci_village", slot_center_culture, trp_culture_empire),
 
   #(party_set_slot, "p_venedi_outpost", slot_center_head_cattle, 100),
   #(party_set_slot, "p_venedi_outpost", slot_center_head_sheep, 100),
   #(party_set_slot, "p_venedi_outpost", slot_center_head_horses, 150),
   #(party_set_slot, "p_venedi_outpost", slot_center_acres_pasture, 2000),
   #(party_set_slot, "p_venedi_outpost", slot_center_acres_grain, 15000),
-  #(party_set_slot, "p_venedi_outpost", slot_center_culture, "fac_culture_20"),
+  #(party_set_slot, "p_venedi_outpost", slot_center_culture, trp_culture_20),
 
   (party_set_slot, "p_onoguroi_village", slot_center_head_cattle, 300),
   (party_set_slot, "p_onoguroi_village", slot_center_head_sheep, 300),
   (party_set_slot, "p_onoguroi_village", slot_center_head_horses, 550),
   (party_set_slot, "p_onoguroi_village", slot_center_acres_pasture, 10000),
-  (party_set_slot, "p_onoguroi_village", slot_center_culture, "fac_culture_12"),
+  (party_set_slot, "p_onoguroi_village", slot_center_culture, trp_culture_12),
 
   (party_set_slot, "p_saraguroi_village", slot_center_head_cattle, 300),
   (party_set_slot, "p_saraguroi_village", slot_center_head_sheep, 300),
   (party_set_slot, "p_saraguroi_village", slot_center_head_horses, 550),
   (party_set_slot, "p_saraguroi_village", slot_center_acres_pasture, 10000),
-  (party_set_slot, "p_saraguroi_village", slot_center_culture, "fac_culture_12"),
+  (party_set_slot, "p_saraguroi_village", slot_center_culture, trp_culture_12),
 
   (party_set_slot, "p_kutriguroi_village", slot_center_head_cattle, 300),
   (party_set_slot, "p_kutriguroi_village", slot_center_head_sheep, 300),
   (party_set_slot, "p_kutriguroi_village", slot_center_head_horses, 550),
   (party_set_slot, "p_kutriguroi_village", slot_center_acres_pasture, 10000),
-  (party_set_slot, "p_kutriguroi_village", slot_center_culture, "fac_culture_12"),
+  (party_set_slot, "p_kutriguroi_village", slot_center_culture, trp_culture_12),
 
   (party_set_slot, "p_sabiroi_village", slot_center_head_cattle, 300),
   (party_set_slot, "p_sabiroi_village", slot_center_head_sheep, 300),
   (party_set_slot, "p_sabiroi_village", slot_center_head_horses, 550),
   (party_set_slot, "p_sabiroi_village", slot_center_acres_pasture, 10000),
-  (party_set_slot, "p_sabiroi_village", slot_center_culture, "fac_culture_12"),
+  (party_set_slot, "p_sabiroi_village", slot_center_culture, trp_culture_12),
 
   (party_set_slot, "p_alan_1_village", slot_center_head_cattle, 100),
   (party_set_slot, "p_alan_1_village", slot_center_head_sheep, 100),
   (party_set_slot, "p_alan_1_village", slot_center_head_horses, 150),
   (party_set_slot, "p_alan_1_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_alan_1_village", slot_center_acres_grain, 15000),
-  (party_set_slot, "p_alan_1_village", slot_center_culture, "fac_culture_minor_9"),
+  (party_set_slot, "p_alan_1_village", slot_center_culture, trp_culture_minor_9),
 
   (party_set_slot, "p_alan_2_village", slot_center_head_cattle, 100),
   (party_set_slot, "p_alan_2_village", slot_center_head_sheep, 100),
   (party_set_slot, "p_alan_2_village", slot_center_head_horses, 150),
   (party_set_slot, "p_alan_2_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_alan_2_village", slot_center_acres_grain, 15000),
-  (party_set_slot, "p_alan_2_village", slot_center_culture, "fac_culture_minor_9"),
+  (party_set_slot, "p_alan_2_village", slot_center_culture, trp_culture_minor_9),
 
   (party_set_slot, "p_heruli_village", slot_center_head_cattle, 100),
   (party_set_slot, "p_heruli_village", slot_center_head_sheep, 100),
   (party_set_slot, "p_heruli_village", slot_center_head_horses, 150),
   (party_set_slot, "p_heruli_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_heruli_village", slot_center_acres_grain, 15000),
-  (party_set_slot, "p_heruli_village", slot_center_culture, "fac_culture_2"),
+  (party_set_slot, "p_heruli_village", slot_center_culture, trp_culture_2),
 
   (party_set_slot, "p_iazyges_village", slot_center_head_cattle, 100),
   (party_set_slot, "p_iazyges_village", slot_center_head_sheep, 100),
   (party_set_slot, "p_iazyges_village", slot_center_head_horses, 150),
   (party_set_slot, "p_iazyges_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_iazyges_village", slot_center_acres_grain, 15000),
-  (party_set_slot, "p_iazyges_village", slot_center_culture, "fac_culture_minor_10"),
+  (party_set_slot, "p_iazyges_village", slot_center_culture, trp_culture_minor_10),
 
   (party_set_slot, "p_adovacrius_village", slot_center_head_cattle, 100),
   (party_set_slot, "p_adovacrius_village", slot_center_head_sheep, 100),
   (party_set_slot, "p_adovacrius_village", slot_center_head_horses, 150),
   (party_set_slot, "p_adovacrius_village", slot_center_acres_pasture, 2000),
   (party_set_slot, "p_adovacrius_village", slot_center_acres_grain, 15000),
-  (party_set_slot, "p_adovacrius_village", slot_center_culture, "fac_culture_4"),
+  (party_set_slot, "p_adovacrius_village", slot_center_culture, trp_culture_4),
 
   (faction_set_slot, "fac_minor_aestii", slot_faction_reinforcements_a, "pt_aestii_party_1"),
   #(faction_set_slot, "fac_minor_irish", slot_faction_reinforcements_a, "pt_irish_party"),
@@ -97238,28 +97466,28 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (faction_set_slot, "fac_minor_iazyges", slot_faction_castle_guard_troop, "trp_hunn_merchant_2"), #shares same merchant
 
   ##to enable formations just give them culture
-  (faction_set_slot, "fac_minor_aestii", slot_faction_culture, "fac_culture_minor_5"),
-  #(faction_set_slot, "fac_minor_irish", slot_faction_culture, "fac_culture_5"),
-  (faction_set_slot, "fac_minor_garamantians", slot_faction_culture, "fac_culture_11"),
-  (faction_set_slot, "fac_minor_dani", slot_faction_culture, "fac_culture_minor_7"),
-  #(faction_set_slot, "fac_minor_mordens", slot_faction_culture, "fac_culture_minor_6"),
-  (faction_set_slot, "fac_minor_bosphoran", slot_faction_culture, "fac_culture_empire"),
-  (faction_set_slot, "fac_minor_abagasians", slot_faction_culture, "fac_culture_8"),
-  (faction_set_slot, "fac_minor_tauri", slot_faction_culture, "fac_culture_empire"),
-  (faction_set_slot, "fac_minor_augundzi", slot_faction_culture, "fac_culture_minor_7"),
-  (faction_set_slot, "fac_minor_vidivarii", slot_faction_culture, "fac_culture_1"),
-  (faction_set_slot, "fac_minor_frisians", slot_faction_culture, "fac_culture_minor_4"),
-  (faction_set_slot, "fac_minor_vascones", slot_faction_culture, "fac_culture_empire"),
-  (faction_set_slot, "fac_minor_gallaeci", slot_faction_culture, "fac_culture_empire"),
-  (faction_set_slot, "fac_minor_onoguroi", slot_faction_culture, "fac_culture_12"),
-  (faction_set_slot, "fac_minor_saraguroi", slot_faction_culture, "fac_culture_12"),
-  (faction_set_slot, "fac_minor_kutriguroi", slot_faction_culture, "fac_culture_12"),
-  (faction_set_slot, "fac_minor_sabiroi", slot_faction_culture, "fac_culture_12"),
-  (faction_set_slot, "fac_minor_valentia", slot_faction_culture, "fac_culture_minor_9"),
-  (faction_set_slot, "fac_minor_aurelianorum", slot_faction_culture, "fac_culture_minor_9"),
-  (faction_set_slot, "fac_minor_iazyges", slot_faction_culture, "fac_culture_minor_10"),
-  (faction_set_slot, "fac_adovacrius_host", slot_faction_culture, "fac_culture_4"),
-  (faction_set_slot, "fac_minor_heruli", slot_faction_culture, "fac_culture_2"),
+  (faction_set_slot, "fac_minor_aestii", slot_faction_culture, trp_culture_minor_5),
+  #(faction_set_slot, "fac_minor_irish", slot_faction_culture, trp_culture_5),
+  (faction_set_slot, "fac_minor_garamantians", slot_faction_culture, trp_culture_11),
+  (faction_set_slot, "fac_minor_dani", slot_faction_culture, trp_culture_minor_7),
+  #(faction_set_slot, "fac_minor_mordens", slot_faction_culture, trp_culture_minor_6),
+  (faction_set_slot, "fac_minor_bosphoran", slot_faction_culture, trp_culture_empire),
+  (faction_set_slot, "fac_minor_abagasians", slot_faction_culture, trp_culture_8),
+  (faction_set_slot, "fac_minor_tauri", slot_faction_culture, trp_culture_empire),
+  (faction_set_slot, "fac_minor_augundzi", slot_faction_culture, trp_culture_minor_7),
+  (faction_set_slot, "fac_minor_vidivarii", slot_faction_culture, trp_culture_1),
+  (faction_set_slot, "fac_minor_frisians", slot_faction_culture, trp_culture_minor_4),
+  (faction_set_slot, "fac_minor_vascones", slot_faction_culture, trp_culture_empire),
+  (faction_set_slot, "fac_minor_gallaeci", slot_faction_culture, trp_culture_empire),
+  (faction_set_slot, "fac_minor_onoguroi", slot_faction_culture, trp_culture_12),
+  (faction_set_slot, "fac_minor_saraguroi", slot_faction_culture, trp_culture_12),
+  (faction_set_slot, "fac_minor_kutriguroi", slot_faction_culture, trp_culture_12),
+  (faction_set_slot, "fac_minor_sabiroi", slot_faction_culture, trp_culture_12),
+  (faction_set_slot, "fac_minor_valentia", slot_faction_culture, trp_culture_minor_9),
+  (faction_set_slot, "fac_minor_aurelianorum", slot_faction_culture, trp_culture_minor_9),
+  (faction_set_slot, "fac_minor_iazyges", slot_faction_culture, trp_culture_minor_10),
+  (faction_set_slot, "fac_adovacrius_host", slot_faction_culture, trp_culture_4),
+  (faction_set_slot, "fac_minor_heruli", slot_faction_culture, trp_culture_2),
 
    ##new desert cities, they need garrison
   (try_for_range, ":unused", 0, 9),
@@ -97311,10 +97539,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	(faction_get_slot, ":lord", ":faction_no", slot_faction_leader),
 	(gt, ":lord", 0),
 	(troop_get_slot, ":lord_religion", ":lord", slot_troop_religion),
-	(gt, ":lord_religion", 0),
-	(faction_set_slot, ":faction_no", slot_faction_religion, ":lord_religion"), #madsci use the king's religion if it's already set
-	(else_try),
-        (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_paganism),
+	(is_between, ":lord_religion", 0, faith_count),
+    (faction_set_slot, ":faction_no", slot_faction_religion, ":lord_religion"),
+    (else_try),
+      (faction_set_slot, ":faction_no", slot_faction_religion, slot_religion_paganism),
 	(try_end),
   (try_end),
 
@@ -97352,15 +97580,93 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         	(eq, ":faction_no", "fac_minor_gallaeci"),
         	(party_set_slot,":minor_village", slot_center_religion, slot_religion_christian_chalcedonian),
 		(else_try),
-  		(party_set_slot,":minor_village", slot_center_religion, slot_religion_paganism),
+        (faction_get_slot, ":local_faith", ":faction_no", slot_faction_religion),
+        (party_set_slot, ":minor_village", slot_center_religion, ":local_faith"),
 		(try_end),
 	(try_end),
 ]),
 
 #script_init_religions
-("init_religions",[
-  #set walkers, priest troops, religious locations
-  #give religious leaders a set religion
+("init_religions", _generic_site_init + [
+  (troop_set_slot, "trp_manichaeism_guide", slot_troop_religion, slot_religion_manichaeism),
+  (troop_set_slot, "trp_manichaeism_guide", slot_troop_culture, trp_culture_6),
+  (troop_set_slot, "trp_manichaean_elder", slot_troop_religion, slot_religion_manichaeism),
+  (troop_set_slot, "trp_manichaean_elder", slot_troop_culture, trp_culture_6),
+  (troop_set_slot, "trp_samaritanism_guide", slot_troop_religion, slot_religion_samaritanism),
+  (troop_set_slot, "trp_samaritanism_guide", slot_troop_culture, trp_culture_18),
+  (troop_set_slot, "trp_samaritan_elder", slot_troop_religion, slot_religion_samaritanism),
+  (troop_set_slot, "trp_samaritan_elder", slot_troop_culture, trp_culture_18),
+  (troop_set_slot, "trp_germanic_paganism_guide", slot_troop_religion, slot_religion_germanic_paganism),
+  (troop_set_slot, "trp_germanic_paganism_guide", slot_troop_culture, trp_culture_7),
+  (troop_set_slot, "trp_pagan_high_priest", slot_troop_religion, slot_religion_germanic_paganism),
+  (troop_set_slot, "trp_pagan_high_priest", slot_troop_culture, trp_culture_7),
+  (troop_set_slot, "trp_celtic_paganism_guide", slot_troop_religion, slot_religion_celtic_paganism),
+  (troop_set_slot, "trp_celtic_paganism_guide", slot_troop_culture, trp_culture_5),
+  (troop_set_slot, "trp_celtic_pagan_priest", slot_troop_religion, slot_religion_celtic_paganism),
+  (troop_set_slot, "trp_celtic_pagan_priest", slot_troop_culture, trp_culture_5),
+  (troop_set_slot, "trp_egyptian_paganism_guide", slot_troop_religion, slot_religion_egyptian_paganism),
+  (troop_set_slot, "trp_egyptian_paganism_guide", slot_troop_culture, trp_culture_coptic),
+  (troop_set_slot, "trp_egyptian_pagan_high_priest", slot_troop_religion, slot_religion_egyptian_paganism),
+  (troop_set_slot, "trp_egyptian_pagan_high_priest", slot_troop_culture, trp_culture_coptic),
+  (troop_set_slot, "trp_steppe_paganism_guide", slot_troop_religion, slot_religion_steppe_paganism),
+  (troop_set_slot, "trp_steppe_paganism_guide", slot_troop_culture, trp_culture_12),
+  (troop_set_slot, "trp_steppe_pagan_priest", slot_troop_religion, slot_religion_steppe_paganism),
+  (troop_set_slot, "trp_steppe_pagan_priest", slot_troop_culture, trp_culture_12),
+  (troop_set_slot, "trp_woodland_elder", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_woodland_elder", slot_troop_culture, trp_culture_minor_5),
+  (troop_set_slot, "trp_finno_ugric_paganism_guide", slot_troop_religion, slot_religion_finno_ugric_paganism),
+  (troop_set_slot, "trp_finno_ugric_paganism_guide", slot_troop_culture, trp_culture_21),
+  (troop_set_slot, "trp_finno_ugric_elder", slot_troop_religion, slot_religion_finno_ugric_paganism),
+  (troop_set_slot, "trp_finno_ugric_elder", slot_troop_culture, trp_culture_21),
+  (troop_set_slot, "trp_slavic_paganism_guide", slot_troop_religion, slot_religion_slavic_paganism),
+  (troop_set_slot, "trp_slavic_paganism_guide", slot_troop_culture, trp_culture_20),
+  (troop_set_slot, "trp_slavic_elder", slot_troop_religion, slot_religion_slavic_paganism),
+  (troop_set_slot, "trp_slavic_elder", slot_troop_culture, trp_culture_20),
+  (party_set_slot, "p_religious_site_22", slot_center_religion, slot_religion_manichaeism),
+  (party_set_slot, "p_religious_site_22", slot_center_culture, trp_culture_6),
+  (party_set_slot, "p_religious_site_22", slot_town_center, "scn_mamre"),
+  (party_set_slot, "p_religious_site_22", slot_town_lord, "trp_manichaean_elder"),
+  (party_add_leader, "p_religious_site_22", "trp_manichaean_elder"),
+  (party_set_slot, "p_religious_site_23", slot_center_religion, slot_religion_samaritanism),
+  (party_set_slot, "p_religious_site_23", slot_center_culture, trp_culture_18),
+  (party_set_slot, "p_religious_site_23", slot_town_center, "scn_mamre"),
+  (party_set_slot, "p_religious_site_23", slot_town_lord, "trp_samaritan_elder"),
+  (party_add_leader, "p_religious_site_23", "trp_samaritan_elder"),
+  (party_set_slot, "p_religious_site_24", slot_center_religion, slot_religion_paganism),
+  (party_set_slot, "p_religious_site_24", slot_center_culture, trp_culture_minor_5),
+  (party_set_slot, "p_religious_site_24", slot_town_center, "scn_pagan_grove"),
+  (party_set_slot, "p_religious_site_24", slot_town_lord, "trp_woodland_elder"),
+  (party_add_leader, "p_religious_site_24", "trp_woodland_elder"),
+  (party_set_slot, "p_religious_site_25", slot_center_religion, slot_religion_finno_ugric_paganism),
+  (party_set_slot, "p_religious_site_25", slot_center_culture, trp_culture_21),
+  (party_set_slot, "p_religious_site_25", slot_town_center, "scn_pagan_grove"),
+  (party_set_slot, "p_religious_site_25", slot_town_lord, "trp_finno_ugric_elder"),
+  (party_add_leader, "p_religious_site_25", "trp_finno_ugric_elder"),
+  (party_set_slot, "p_religious_site_26", slot_center_religion, slot_religion_slavic_paganism),
+  (party_set_slot, "p_religious_site_26", slot_center_culture, trp_culture_20),
+  (party_set_slot, "p_religious_site_26", slot_town_center, "scn_pagan_grove"),
+  (party_set_slot, "p_religious_site_26", slot_town_lord, "trp_slavic_elder"),
+  (party_add_leader, "p_religious_site_26", "trp_slavic_elder"),
+  # Religious staff retain their faith independently of their engine faction.
+  (troop_set_slot, "trp_parabalanus", slot_troop_religion, slot_religion_christian_chalcedonian),
+  (troop_set_slot, "trp_chalcedonian_bishops_end", slot_troop_religion, slot_religion_christian_chalcedonian),
+  (troop_set_slot, "trp_mia_bishops_end", slot_troop_religion, slot_religion_christian_miaphysite),
+  (troop_set_slot, "trp_nes_bishops_end", slot_troop_religion, slot_religion_christian_nestorian),
+  (troop_set_slot, "trp_arian_bishops_end", slot_troop_religion, slot_religion_christian_arian),
+  (troop_set_slot, "trp_roman_abbot", slot_troop_religion, slot_religion_christian_chalcedonian),
+  (troop_set_slot, "trp_arian_abbot", slot_troop_religion, slot_religion_christian_arian),
+  (troop_set_slot, "trp_coptic_abbot", slot_troop_religion, slot_religion_christian_miaphysite),
+  (troop_set_slot, "trp_nestorian_abbot", slot_troop_religion, slot_religion_christian_nestorian),
+  (troop_set_slot, "trp_donatist_abbot", slot_troop_religion, slot_religion_christian_donatist),
+  (troop_set_slot, "trp_pagan_high_priest", slot_troop_religion, slot_religion_germanic_paganism),
+  (troop_set_slot, "trp_celtic_pagan_priest", slot_troop_religion, slot_religion_celtic_paganism),
+  (troop_set_slot, "trp_steppe_pagan_priest", slot_troop_religion, slot_religion_steppe_paganism),
+  (troop_set_slot, "trp_zoroastrian_high_priest", slot_troop_religion, slot_religion_zoroastrianism),
+  (troop_set_slot, "trp_roman_pagan_high_priest", slot_troop_religion, slot_religion_roman_paganism),
+  (troop_set_slot, "trp_egyptian_pagan_high_priest", slot_troop_religion, slot_religion_egyptian_paganism),
+  (troop_set_slot, "trp_mithras_cultist", slot_troop_religion, slot_religion_roman_paganism),
+  (troop_set_slot, "trp_mamre_pilgrim", slot_troop_religion, slot_religion_judaism),
+  (troop_set_slot, "trp_mamre_pilgrim_woman", slot_troop_religion, slot_religion_judaism),
   (troop_set_slot, "trp_chal_bishop_jerusalem_1", slot_troop_religion, slot_religion_christian_chalcedonian),
   (troop_set_slot, "trp_chal_bishop_jerusalem_2", slot_troop_religion, slot_religion_christian_chalcedonian),
   (troop_set_slot, "trp_chal_bishop_rome_1", slot_troop_religion, slot_religion_christian_chalcedonian),
@@ -97383,8 +97689,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (troop_set_slot, "trp_priscus", slot_troop_religion, slot_religion_christian_chalcedonian),
 
   (troop_set_slot, "trp_mia_bishop_alexandria_1", slot_troop_religion, slot_religion_christian_miaphysite),
-  (troop_set_slot, "trp_mia_bishop_alexandria_1", slot_troop_culture, "fac_culture_coptic"),
-  (troop_set_slot, "trp_egyptian_pagan_high_priest", slot_troop_culture, "fac_culture_coptic"),
+  (troop_set_slot, "trp_mia_bishop_alexandria_1", slot_troop_culture, trp_culture_coptic),
+  (troop_set_slot, "trp_egyptian_pagan_high_priest", slot_troop_culture, trp_culture_coptic),
   (troop_set_slot, "trp_mia_bishop_antioch_1", slot_troop_religion, slot_religion_christian_miaphysite),
   (troop_set_slot, "trp_mia_bishop_armenia_1", slot_troop_religion, slot_religion_christian_miaphysite),
 
@@ -97393,16 +97699,12 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
   (troop_set_slot, "trp_arian_bishop_1", slot_troop_religion, slot_religion_christian_arian),
 
-  (troop_set_slot, "trp_eadric", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_eadric", slot_troop_religion, slot_religion_germanic_paganism),
 
   #(troop_set_slot, "", slot_troop_religion, slot_religion_zurvanism), #Zurvandad, son of Mihr-Narseh, head priest of the empire
 
   #start with christians first
   #Chalcedonian Christianity
-  (faction_set_slot, "fac_roman_christians", slot_faction_religion, slot_religion_christian_chalcedonian),
-  (faction_set_slot, "fac_roman_christians", slot_faction_tier_1_troop, "trp_roman_priest"), #priest troop
-  (faction_set_slot, "fac_roman_christians", slot_faction_tier_2_troop, "trp_monk"), #walker
-  (faction_set_slot, "fac_roman_christians", slot_faction_tier_3_troop, "trp_monk"), #walker
 
   (party_set_slot, "p_religious_site_1", slot_center_religion, slot_religion_christian_chalcedonian),
   (party_set_slot, "p_religious_site_2", slot_center_religion, slot_religion_christian_chalcedonian),
@@ -97410,13 +97712,6 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (party_set_slot, "p_religious_site_12", slot_center_religion, slot_religion_christian_chalcedonian),
   (party_set_slot, "p_religious_site_15", slot_center_religion, slot_religion_christian_chalcedonian),
   (party_set_slot, "p_religious_site_16", slot_center_religion, slot_religion_christian_chalcedonian),
-
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_1", "fac_roman_christians"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_2", "fac_roman_christians"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_3", "fac_roman_christians"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_12", "fac_roman_christians"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_15", "fac_roman_christians"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_16", "fac_roman_christians"),
 
   (party_set_slot, "p_religious_site_1", slot_town_center, "scn_christian_monastery"),
   (party_set_slot, "p_religious_site_2", slot_town_center, "scn_christian_monastery"),
@@ -97439,21 +97734,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (party_set_slot, "p_religious_site_15", slot_town_lord, "trp_roman_abbot"),
   (party_set_slot, "p_religious_site_16", slot_town_lord, "trp_roman_abbot"),
 
-  #Arianism
-  (faction_set_slot, "fac_arian_christians", slot_faction_religion, slot_religion_christian_arian),
-  (faction_set_slot, "fac_arian_christians", slot_faction_tier_1_troop, "trp_arian_priest"), #priest troop
-  (faction_set_slot, "fac_arian_christians", slot_faction_tier_2_troop, "trp_monk"), #walker
-  (faction_set_slot, "fac_arian_christians", slot_faction_tier_3_troop, "trp_monk"), #walker
-
   #miaphysite Christianity
-  (faction_set_slot, "fac_coptic_christians", slot_faction_religion, slot_religion_christian_miaphysite),
-  (faction_set_slot, "fac_coptic_christians", slot_faction_tier_1_troop, "trp_coptic_priest"), #priest troop
-  (faction_set_slot, "fac_coptic_christians", slot_faction_tier_2_troop, "trp_monk"), #walker
-  (faction_set_slot, "fac_coptic_christians", slot_faction_tier_3_troop, "trp_monk"), #walker
-
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_4", "fac_coptic_christians"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_5", "fac_coptic_christians"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_13", "fac_coptic_christians"),
 
   (party_set_slot, "p_religious_site_4", slot_center_religion, slot_religion_christian_miaphysite),
   (party_set_slot, "p_religious_site_5", slot_center_religion, slot_religion_christian_miaphysite),
@@ -97472,12 +97753,6 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (party_set_slot, "p_religious_site_13", slot_town_lord, "trp_coptic_abbot"),
 
   #nestorian Christianity
-  (faction_set_slot, "fac_nestorian_christians", slot_faction_religion, slot_religion_christian_nestorian),
-  (faction_set_slot, "fac_nestorian_christians", slot_faction_tier_1_troop, "trp_nestorian_priest"), #priest troop
-  (faction_set_slot, "fac_nestorian_christians", slot_faction_tier_2_troop, "trp_monk"), #walker
-  (faction_set_slot, "fac_nestorian_christians", slot_faction_tier_3_troop, "trp_monk"), #walker
-
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_6", "fac_nestorian_christians"),
 
   (party_set_slot, "p_religious_site_6", slot_center_religion, slot_religion_christian_nestorian),
 
@@ -97487,30 +97762,14 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
   (party_set_slot, "p_religious_site_6", slot_town_lord, "trp_nestorian_abbot"),
 
-  #donatist Christianity
-  (faction_set_slot, "fac_donatist_christians", slot_faction_religion, slot_religion_christian_donatist),
-  (faction_set_slot, "fac_donatist_christians", slot_faction_tier_1_troop, "trp_donatist_priest"), #priest troop
-  (faction_set_slot, "fac_donatist_christians", slot_faction_tier_2_troop, "trp_monk"), #walker
-  (faction_set_slot, "fac_donatist_christians", slot_faction_tier_3_troop, "trp_monk"), #walker
-
-
   #Paganism - will be a bit more complex!
-  (faction_set_slot, "fac_pagans", slot_faction_religion, slot_religion_paganism),
-  (faction_set_slot, "fac_pagans", slot_faction_tier_1_troop, "trp_pagan_priest"), #priest troop
-  (faction_set_slot, "fac_pagans", slot_faction_tier_2_troop, "trp_pagan_priest"), #walker
-  (faction_set_slot, "fac_pagans", slot_faction_tier_3_troop, "trp_pagan_priest"), #walker
-  #locations
-  (party_set_slot, "p_religious_site_7", slot_center_religion, slot_religion_paganism),
-  (party_set_slot, "p_religious_site_8", slot_center_religion, slot_religion_paganism),
-  (party_set_slot, "p_religious_site_14", slot_center_religion, slot_religion_paganism),
-  (party_set_slot, "p_religious_site_17", slot_center_religion, slot_religion_paganism),
-  (party_set_slot, "p_religious_site_18", slot_center_religion, slot_religion_paganism),
 
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_7", "fac_pagans"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_8", "fac_pagans"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_14", "fac_pagans"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_17", "fac_pagans"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_18", "fac_pagans"),
+  #locations
+  (party_set_slot, "p_religious_site_7", slot_center_religion, slot_religion_germanic_paganism),
+  (party_set_slot, "p_religious_site_8", slot_center_religion, slot_religion_germanic_paganism),
+  (party_set_slot, "p_religious_site_14", slot_center_religion, slot_religion_germanic_paganism),
+  (party_set_slot, "p_religious_site_17", slot_center_religion, slot_religion_celtic_paganism),
+  (party_set_slot, "p_religious_site_18", slot_center_religion, slot_religion_steppe_paganism),
 
   (party_set_slot, "p_religious_site_7", slot_town_center, "scn_german_temple_1"),
   (party_set_slot, "p_religious_site_8", slot_town_center, "scn_german_temple_2"),
@@ -97530,20 +97789,15 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (party_set_slot, "p_religious_site_17", slot_town_lord, "trp_celtic_pagan_priest"),
   (party_set_slot, "p_religious_site_18", slot_town_lord, "trp_steppe_pagan_priest"),
 
-  (party_set_slot, "p_religious_site_7", slot_center_culture, "fac_culture_7"), #will check culture to determine walker troop
-  (party_set_slot, "p_religious_site_8", slot_center_culture, "fac_culture_7"),
-  (party_set_slot, "p_religious_site_14", slot_center_culture, "fac_culture_7"),
-  (party_set_slot, "p_religious_site_17", slot_center_culture, "fac_culture_5"),
-  (party_set_slot, "p_religious_site_18", slot_center_culture, "fac_culture_12"),
+  (party_set_slot, "p_religious_site_7", slot_center_culture, trp_culture_7), #will check culture to determine walker troop
+  (party_set_slot, "p_religious_site_8", slot_center_culture, trp_culture_7),
+  (party_set_slot, "p_religious_site_14", slot_center_culture, trp_culture_7),
+  (party_set_slot, "p_religious_site_17", slot_center_culture, trp_culture_5),
+  (party_set_slot, "p_religious_site_18", slot_center_culture, trp_culture_12),
 
   #Zoroastrianism
-  (faction_set_slot, "fac_zoroastrians", slot_faction_religion, slot_religion_zoroastrianism),
-  (faction_set_slot, "fac_zoroastrians", slot_faction_tier_1_troop, "trp_zoroastrian_priest"), #priest troop
-  (faction_set_slot, "fac_zoroastrians", slot_faction_tier_2_troop, "trp_zoroastrian_priest"), #walker
-  (faction_set_slot, "fac_zoroastrians", slot_faction_tier_3_troop, "trp_zoroastrian_priest"), #walker
+
   #locations
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_10", "fac_zoroastrians"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_11", "fac_zoroastrians"),
 
   (party_set_slot, "p_religious_site_10", slot_center_religion, slot_religion_zoroastrianism),
   (party_set_slot, "p_religious_site_11", slot_center_religion, slot_religion_zoroastrianism),
@@ -97558,16 +97812,11 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (party_set_slot, "p_religious_site_11", slot_town_lord, "trp_zoroastrian_high_priest"),
 
   #Roman Paganism
-  (faction_set_slot, "fac_roman_pagans", slot_faction_religion, slot_religion_roman_paganism),
-  (faction_set_slot, "fac_roman_pagans", slot_faction_tier_1_troop, "trp_roman_pagan_priest"), #priest troop
-  (faction_set_slot, "fac_roman_pagans", slot_faction_tier_2_troop, "trp_imperial_town_walker_1"), #walker
-  (faction_set_slot, "fac_roman_pagans", slot_faction_tier_3_troop, "trp_imperial_town_walker_2"), #walker
+
   #locations
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_9", "fac_roman_pagans"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_19", "fac_roman_pagans"),
 
   (party_set_slot, "p_religious_site_9", slot_center_religion, slot_religion_roman_paganism),
-  (party_set_slot, "p_religious_site_19", slot_center_religion, slot_religion_roman_paganism),
+  (party_set_slot, "p_religious_site_19", slot_center_religion, slot_religion_egyptian_paganism),
 
   (party_set_slot, "p_religious_site_9", slot_town_center, "scn_roman_pagan_temple"),
   (party_set_slot, "p_religious_site_19", slot_town_center, "scn_siwa"),
@@ -97579,35 +97828,29 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   (party_set_slot, "p_religious_site_19", slot_town_lord, "trp_egyptian_pagan_high_priest"),
 
   #Judaism
-  (faction_set_slot, "fac_jews", slot_faction_religion, slot_religion_judaism),
-  (faction_set_slot, "fac_jews", slot_faction_tier_1_troop, "trp_jewish_rabbi"),
-  (store_add, ":pilgrim_end", "trp_mamre_pilgrim_woman", 1),
-  (try_for_range, ":pilgrim", "trp_jewish_rabbi", ":pilgrim_end"),
-    (troop_set_slot, ":pilgrim", slot_troop_religion, slot_religion_judaism),
-    (troop_set_slot, ":pilgrim", slot_troop_culture, "fac_culture_18"),
-  (try_end),
-  (faction_set_slot, "fac_jews", slot_faction_tier_2_troop, "trp_mamre_pilgrim"),
-  (faction_set_slot, "fac_jews", slot_faction_tier_3_troop, "trp_mamre_pilgrim_woman"),
+
+  # The rabbi and the two pilgrims are not contiguous in the troop table.
+  (troop_set_slot, "trp_jewish_rabbi", slot_troop_culture, trp_culture_18),
+  (troop_set_slot, "trp_mamre_pilgrim", slot_troop_culture, trp_culture_18),
+  (troop_set_slot, "trp_mamre_pilgrim_woman", slot_troop_culture, trp_culture_18),
+
   (troop_set_slot, "trp_mamre_rabbi", slot_troop_religion, slot_religion_judaism),
-  (troop_set_slot, "trp_mamre_rabbi", slot_troop_culture, "fac_culture_18"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_21", "fac_jews"),
+  (troop_set_slot, "trp_mamre_rabbi", slot_troop_culture, trp_culture_18),
+
   (party_set_slot, "p_religious_site_21", slot_center_religion, slot_religion_judaism),
-  (party_set_slot, "p_religious_site_21", slot_center_culture, "fac_culture_18"),
+  (party_set_slot, "p_religious_site_21", slot_center_culture, trp_culture_18),
   (party_set_slot, "p_religious_site_21", slot_town_center, "scn_mamre"),
   (party_add_leader, "p_religious_site_21", "trp_mamre_rabbi"),
   (party_set_slot, "p_religious_site_21", slot_town_lord, "trp_mamre_rabbi"),
-  # Semitic pagan cults: separate religious faction and generic shrine.
-  (faction_set_slot, "fac_semitic_pagans", slot_faction_religion, slot_religion_semitic_paganism),
-  (faction_set_slot, "fac_semitic_pagans", slot_faction_tier_1_troop, "trp_semitic_pagan_priest"),
-  (faction_set_slot, "fac_semitic_pagans", slot_faction_tier_2_troop, "trp_sarranid_townsman"),
-  (faction_set_slot, "fac_semitic_pagans", slot_faction_tier_3_troop, "trp_sarranid_townswoman"),
+  # Semitic pagan cults: generic shrine.
+
   (troop_set_slot, "trp_semitic_pagan_priest", slot_troop_religion, slot_religion_semitic_paganism),
-  (troop_set_slot, "trp_semitic_pagan_priest", slot_troop_culture, "fac_culture_arabic"),
+  (troop_set_slot, "trp_semitic_pagan_priest", slot_troop_culture, trp_culture_arabic),
   (troop_set_slot, "trp_semitic_pagan_high_priest", slot_troop_religion, slot_religion_semitic_paganism),
-  (troop_set_slot, "trp_semitic_pagan_high_priest", slot_troop_culture, "fac_culture_arabic"),
-  (call_script, "script_give_center_to_faction_aux", "p_religious_site_20", "fac_semitic_pagans"),
+  (troop_set_slot, "trp_semitic_pagan_high_priest", slot_troop_culture, trp_culture_arabic),
+
   (party_set_slot, "p_religious_site_20", slot_center_religion, slot_religion_semitic_paganism),
-  (party_set_slot, "p_religious_site_20", slot_center_culture, "fac_culture_arabic"),
+  (party_set_slot, "p_religious_site_20", slot_center_culture, trp_culture_arabic),
   (party_set_slot, "p_religious_site_20", slot_town_center, "scn_siwa"), # reuse existing desert sanctuary scene
   (party_add_leader, "p_religious_site_20", "trp_semitic_pagan_high_priest"),
   (party_set_slot, "p_religious_site_20", slot_town_lord, "trp_semitic_pagan_high_priest"),
@@ -98042,12 +98285,12 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	(store_faction_of_party, ":fac_castle_87", "p_castle_87"),
 	(store_faction_of_party, ":fac_castle_88", "p_castle_88"),
 
-    (party_set_slot, "p_castle_36", slot_center_culture, "fac_culture_8"),
-    (party_set_slot, "p_castle_87", slot_center_culture, "fac_culture_8"),
-    (party_set_slot, "p_castle_88", slot_center_culture, "fac_culture_8"),
-    (party_set_slot, "p_village_71", slot_center_culture, "fac_culture_8"),
-    (party_set_slot, "p_village_264", slot_center_culture, "fac_culture_8"),
-    (party_set_slot, "p_village_265", slot_center_culture, "fac_culture_8"),
+    (party_set_slot, "p_castle_36", slot_center_culture, trp_culture_8),
+    (party_set_slot, "p_castle_87", slot_center_culture, trp_culture_8),
+    (party_set_slot, "p_castle_88", slot_center_culture, trp_culture_8),
+    (party_set_slot, "p_village_71", slot_center_culture, trp_culture_8),
+    (party_set_slot, "p_village_264", slot_center_culture, trp_culture_8),
+    (party_set_slot, "p_village_265", slot_center_culture, trp_culture_8),
     (call_script, "script_457_sync_village", "p_village_71"),
     (call_script, "script_457_sync_village", "p_village_264"),
     (call_script, "script_457_sync_village", "p_village_265"),
@@ -98582,53 +98825,30 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (eq, ":cur_improvement", slot_center_has_temple),
       (call_script, "script_change_center_prosperity", "$g_set_center_upgrades", 1),
       (party_get_slot, ":lord", "$g_set_center_upgrades", slot_town_lord),
-      (gt, ":lord", -1),
-      (call_script, "script_change_troop_renown", ":lord", 5),
+      (try_begin),
+        (gt, ":lord", -1),
+        (call_script, "script_change_troop_renown", ":lord", 5),
+      (try_end),
 
         (party_get_slot, ":god", "$g_set_center_upgrades", slot_center_has_temple_god),
-        (try_begin), #start with christian sects
-            (eq, ":god", slot_religion_christian_chalcedonian),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_christian_chalcedonian),
+        (try_begin),
+            (is_between, ":god", 0, faith_count),
+            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, ":god"),
+            (try_begin),
+                (is_between, "$g_set_center_upgrades", villages_begin, villages_end),
+                (party_get_slot, ":elder", "$g_set_center_upgrades", slot_town_elder),
+                (is_between, ":elder", village_elders_begin, village_elders_end),
+                (troop_set_slot, ":elder", slot_troop_religion, ":god"),
+            (try_end),
             (str_store_party_name, s4, "$g_set_center_upgrades"),
-            (display_log_message, "@{s4} converted to Chalcedonian Christianity."),
-        (else_try),
-            (eq, ":god", slot_religion_christian_arian),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_christian_arian),
-            (display_log_message, "@{s4} converted to Arian Christianity."),
-        (else_try),
-            (eq, ":god", slot_religion_christian_miaphysite),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_christian_miaphysite),
-            (display_log_message, "@{s4} converted to Miaphysite Christianity."),
-        (else_try),
-            (eq, ":god", slot_religion_christian_nestorian),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_christian_nestorian),
-            (display_log_message, "@{s4} converted to Nestorian Christianity."),
-        (else_try),
-            (eq, ":god", slot_religion_christian_donatist),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_christian_donatist),
-            (display_log_message, "@{s4} converted to Donatist Christianity."),
-        (else_try),
-            (eq, ":god", slot_religion_paganism),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_paganism),
-            (display_log_message, "@{s4} converted to Paganism."),
-        (else_try),
-            (eq, ":god", slot_religion_zoroastrianism),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_zoroastrianism),
-            (display_log_message, "@{s4} converted to Zoroastrianism."),
-        (else_try),
-            (eq, ":god", slot_religion_roman_paganism),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_roman_paganism),
-            (display_log_message, "@{s4} converted to Roman Paganism."),
-        (else_try),
-            (eq, ":god", slot_religion_judaism),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_judaism),
-            (str_store_party_name, s4, "$g_set_center_upgrades"),
-            (display_log_message, "@{s4} converted to Judaism."),
-        (else_try),
-            (eq, ":god", slot_religion_semitic_paganism),
-            (party_set_slot, "$g_set_center_upgrades", slot_center_religion, slot_religion_semitic_paganism),
-            (str_store_party_name, s4, "$g_set_center_upgrades"),
-            (display_log_message, "@{s4} converted to Semitic Paganism."),
+            (call_script, "script_store_religion_name_s10", ":god"),
+            (try_begin),
+                (ge, ":god", slot_religion_manichaeism),
+                (call_script, "script_local_worship_building", ":god"),
+                (display_log_message, "@The {s0} opens in {s4}. The settlement now follows {s10}."),
+            (else_try),
+                (display_log_message, "@The people of {s4} now follow {s10}."),
+            (try_end),
         (try_end),
 
       (try_begin),
@@ -98756,26 +98976,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (try_end),
 ]),
 
-("set_player_face_according_culture",[
-    (store_script_param, ":culture", 1),
-    (store_sub, ":string", ":culture", "fac_culture_1"),
-	(try_begin),
-	(eq,"$character_gender",tf_female),
-	(val_add, ":string", "str_face_culture_gothic_female"),
-		(try_begin),
-		(neg|is_between, ":string", "str_face_culture_gothic_female", "str_culture_gothic"),
-		(assign, ":string", "str_face_culture_gothic_female"),
-		(try_end),
-	(else_try),
-	(val_add, ":string", "str_face_culture_gothic"),
-		(try_begin),
-		(neg|is_between, ":string", "str_face_culture_gothic", "str_face_culture_gothic_female"),
-		(assign, ":string", "str_face_culture_gothic"),
-		(try_end),
-	(try_end),
-    (str_store_string, s0, ":string"),
-    (troop_set_face_keys, "trp_player", s0, 0),
-]),
+("set_player_face_according_culture", _origin_face),
 
 # script_troop_default_division MOTO chief
 # Input: troop_id, flag 0 for expanded divisions
@@ -98979,9 +99180,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
   (store_sub, ":num_factions", minor_cultures_end, major_cultures_begin),
   (store_troop_faction, ":troop_faction", ":troop_no"),
+  (troop_get_slot, ":native", ":troop_no", slot_troop_native_culture),
   (try_begin),
-    (is_between, ":troop_faction", major_cultures_begin, minor_cultures_end),
-    (store_sub, ":page_no", ":troop_faction", major_cultures_begin),
+    (is_between, ":native", major_cultures_begin, minor_cultures_end),
+    (store_sub, ":page_no", ":native", major_cultures_begin),
   (else_try),
     (eq, ":troop_faction", "fac_kingdom_2"),
     (store_add, ":page_no", ":num_factions", 0), # legions west
@@ -100163,7 +100365,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (this_or_next|eq, ":center", "p_town_23"),
       (this_or_next|eq, ":center", "p_town_25"),
       (eq, ":center", "p_town_40"),
-      (faction_slot_eq, ":rebel_faction", slot_faction_culture, "fac_culture_empire"),
+      (faction_slot_eq, ":rebel_faction", slot_faction_culture, trp_culture_empire),
       (troop_slot_eq, "trp_knight_3_10", slot_troop_occupation, slto_kingdom_hero),
       (store_troop_faction, ":mansuetus_faction", "trp_knight_3_10"),
       (eq, ":mansuetus_faction", "fac_kingdom_3"),
@@ -100497,21 +100699,21 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
 	#madsci put special prisoners here
   (troop_set_slot, "trp_king_companion_7", slot_troop_religion, slot_religion_zurvanism),
-  (troop_set_slot, "trp_king_companion_7", slot_troop_culture, "fac_culture_6"),
+  (troop_set_slot, "trp_king_companion_7", slot_troop_culture, trp_culture_6),
   (troop_set_slot, "trp_king_companion_8", slot_troop_religion, slot_religion_christian_miaphysite),
-  (troop_set_slot, "trp_king_companion_8", slot_troop_culture, "fac_culture_17"),
+  (troop_set_slot, "trp_king_companion_8", slot_troop_culture, trp_culture_17),
 	(troop_set_slot, "trp_king_companion_7", slot_troop_prisoner_of_party, "p_town_19"),
 	(party_force_add_prisoners, "p_town_19", "trp_king_companion_7", 1),
 	(troop_set_slot, "trp_king_companion_8", slot_troop_prisoner_of_party, "p_castle_121"),
 	(party_force_add_prisoners, "p_castle_121", "trp_king_companion_8", 1),
-  (troop_set_slot, "trp_king_companion_9", slot_troop_religion, slot_religion_paganism),
-  (troop_set_slot, "trp_king_companion_9", slot_troop_culture, "fac_culture_12"),
+  (troop_set_slot, "trp_king_companion_9", slot_troop_religion, slot_religion_steppe_paganism),
+  (troop_set_slot, "trp_king_companion_9", slot_troop_culture, trp_culture_12),
 	(set_spawn_radius, 10),
 	(spawn_around_party, "p_castle_125", "pt_kidarite_horde"), #balkh
 	(assign, ":new_party", reg0),
 	(party_add_leader, ":new_party", "trp_king_companion_9"),
 	(troop_set_slot, "trp_king_companion_9", slot_troop_leaded_party, ":new_party"),
-  (troop_set_slot, "trp_king_companion_10", slot_troop_culture, "fac_culture_empire"),
+  (troop_set_slot, "trp_king_companion_10", slot_troop_culture, trp_culture_empire),
 	(troop_set_slot, "trp_king_companion_10", slot_troop_prisoner_of_party, "p_town_17"),
 	(party_force_add_prisoners, "p_town_17", "trp_king_companion_10", 1),
   ]),
@@ -103956,7 +104158,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (troop_get_slot, ":troop_culture", ":troop_no", slot_troop_culture),
 (assign, ":new_religion", -1),
 	(try_begin),
-	(this_or_next|eq, ":troop_religion", slot_religion_semitic_paganism),
+	(this_or_next|is_between, ":troop_religion", slot_religion_germanic_paganism, faith_count),
+    (this_or_next|eq, ":troop_religion", slot_religion_semitic_paganism),
 	(eq, ":troop_religion", slot_religion_paganism), #If a Pagan join a Christian or Zoroastrian kingdom, small chance to convert over time
 	(this_or_next|eq, ":troop_faction", "fac_kingdom_1"),
 	(this_or_next|eq, ":troop_faction", "fac_kingdom_2"),
@@ -103968,16 +104171,17 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 	(eq, ":troop_faction", "fac_kingdom_28"),
 	(assign, ":new_religion", ":faction_religion"),
 	(else_try),
-	(eq, ":faction_religion", slot_religion_paganism), #If a non-Pagan barbarian joins a Pagan kingdom, small chance to convert over time
-	(this_or_next|eq, ":troop_culture", "fac_culture_1"),
-	(this_or_next|eq, ":troop_culture", "fac_culture_2"),
-	(this_or_next|eq, ":troop_culture", "fac_culture_4"),
-	(this_or_next|eq, ":troop_culture", "fac_culture_5"),
-	(this_or_next|eq, ":troop_culture", "fac_culture_7"),
-	(this_or_next|eq, ":troop_culture", "fac_culture_19"),
-	(this_or_next|eq, ":troop_culture", "fac_culture_20"),
-	(this_or_next|eq, ":troop_culture", "fac_culture_21"),
-	(eq, ":troop_culture", "fac_culture_12"),
+	(this_or_next|is_between, ":faction_religion", slot_religion_germanic_paganism, faith_count),
+    (eq, ":faction_religion", slot_religion_paganism), #If a non-Pagan barbarian joins a Pagan kingdom, small chance to convert over time
+	(this_or_next|eq, ":troop_culture", trp_culture_1),
+	(this_or_next|eq, ":troop_culture", trp_culture_2),
+	(this_or_next|eq, ":troop_culture", trp_culture_4),
+	(this_or_next|eq, ":troop_culture", trp_culture_5),
+	(this_or_next|eq, ":troop_culture", trp_culture_7),
+	(this_or_next|eq, ":troop_culture", trp_culture_19),
+	(this_or_next|eq, ":troop_culture", trp_culture_20),
+	(this_or_next|eq, ":troop_culture", trp_culture_21),
+	(eq, ":troop_culture", trp_culture_12),
 	(assign, ":new_religion", ":faction_religion"),
 	(try_end),
 (ge, ":new_religion", 0),
@@ -104017,6 +104221,30 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (else_try),
 (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_semitic_paganism),
 (str_store_string, s29, "@Semitic Paganism"),
+          (else_try),
+(troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_manichaeism),
+(str_store_string, s29, "@Manichaeism"),
+          (else_try),
+(troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_samaritanism),
+(str_store_string, s29, "@Samaritanism"),
+          (else_try),
+(troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_germanic_paganism),
+(str_store_string, s29, "@Germanic Paganism"),
+          (else_try),
+(troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_celtic_paganism),
+(str_store_string, s29, "@Celtic Paganism"),
+          (else_try),
+(troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_egyptian_paganism),
+(str_store_string, s29, "@Egyptian Paganism"),
+          (else_try),
+(troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_steppe_paganism),
+(str_store_string, s29, "@Steppe Paganism"),
+          (else_try),
+(troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_finno_ugric_paganism),
+(str_store_string, s29, "@Finno-Ugric Paganism"),
+          (else_try),
+(troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_slavic_paganism),
+(str_store_string, s29, "@Slavic Paganism"),
 (else_try),
 (troop_slot_eq, ":troop_no", slot_troop_religion, slot_religion_zurvanism),
 (str_store_string, s29, "@Zurvanite Zoroastrianism"),
@@ -104082,10 +104310,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (troop_set_slot, "trp_jewish_agitator", slot_troop_prisoner_of_party, -1),
 (add_troop_note_tableau_mesh, "trp_jewish_agitator", "tableau_troop_note_mesh"),
 (troop_set_note_available, "trp_jewish_agitator", 0),
-(troop_set_slot, "trp_jewish_agitator", slot_troop_religion, slot_religion_judaism),
-(troop_set_slot, "trp_jewish_agitator", slot_troop_culture, "fac_culture_18"),
-(faction_set_slot, "fac_samaritan_rebels", slot_faction_religion, slot_religion_judaism),
-(faction_set_slot, "fac_samaritan_rebels", slot_faction_culture, "fac_culture_18"),
+(troop_set_slot, "trp_jewish_agitator", slot_troop_religion, slot_religion_samaritanism),
+(troop_set_slot, "trp_jewish_agitator", slot_troop_culture, trp_culture_18),
+(faction_set_slot, "fac_samaritan_rebels", slot_faction_religion, slot_religion_samaritanism),
+(faction_set_slot, "fac_samaritan_rebels", slot_faction_culture, trp_culture_18),
 (faction_set_slot, "fac_samaritan_rebels", slot_faction_tier_1_troop, "trp_jewish_levy"),
 (faction_set_slot, "fac_samaritan_rebels", slot_faction_tier_2_troop, "trp_jewish_slinger"),
 (faction_set_slot, "fac_samaritan_rebels", slot_faction_tier_3_troop, "trp_jewish_footman"),
@@ -104101,33 +104329,33 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
 (faction_set_slot, "fac_armenian_rebels", slot_faction_state, sfs_inactive),
 (faction_set_slot, "fac_armenian_rebels", slot_faction_leader, "trp_armenian_agitator"),
-(faction_set_slot, "fac_armenian_rebels", slot_faction_culture, "fac_culture_17"),
+(faction_set_slot, "fac_armenian_rebels", slot_faction_culture, trp_culture_17),
 (faction_set_slot, "fac_armenian_rebels", slot_faction_religion, slot_religion_christian_miaphysite),
 (faction_set_slot, "fac_armenian_rebels", slot_faction_tier_1_troop, "trp_armenian_rebel"),
 (troop_set_slot, "trp_armenian_agitator", slot_troop_prisoner_of_party, -1),
 (add_troop_note_tableau_mesh, "trp_armenian_agitator", "tableau_troop_note_mesh"),
 (troop_set_note_available, "trp_armenian_agitator", 0),
 (troop_set_slot, "trp_armenian_agitator", slot_troop_religion, slot_religion_christian_miaphysite),
-(troop_set_slot, "trp_armenian_agitator", slot_troop_culture, "fac_culture_17"),
+(troop_set_slot, "trp_armenian_agitator", slot_troop_culture, trp_culture_17),
 (faction_set_note_available, "fac_armenian_rebels", 0),
 
 (add_troop_note_tableau_mesh, "trp_generic_agitator", "tableau_troop_note_mesh"),
 (troop_set_note_available, "trp_generic_agitator", 0),
-(troop_set_slot, "trp_generic_agitator", slot_troop_culture, "fac_culture_empire"),
+(troop_set_slot, "trp_generic_agitator", slot_troop_culture, trp_culture_empire),
 (troop_set_slot, "trp_generic_agitator", slot_troop_prisoner_of_party, -1),
 (faction_set_slot, "fac_outlaws", slot_faction_leader, "trp_generic_agitator"), #this is a failsafe
-(faction_set_slot, "fac_outlaws", slot_faction_culture, "fac_culture_empire"),
+(faction_set_slot, "fac_outlaws", slot_faction_culture, trp_culture_empire),
 
 (add_troop_note_tableau_mesh, "trp_bagaudae_king", "tableau_troop_note_mesh"),
 (troop_set_note_available, "trp_bagaudae_king", 0),
-(troop_set_slot, "trp_bagaudae_king", slot_troop_culture, "fac_culture_empire"),
+(troop_set_slot, "trp_bagaudae_king", slot_troop_culture, trp_culture_empire),
 (faction_set_slot, "fac_forest_bandits", slot_faction_leader, "trp_bagaudae_king"),
 (faction_set_slot, "fac_forest_bandits", slot_faction_tier_1_troop, "trp_forest_bandit_recruit"),
 (faction_set_slot, "fac_forest_bandits", slot_faction_tier_2_troop, "trp_forest_bandit"),
 (faction_set_slot, "fac_forest_bandits", slot_faction_tier_3_troop, "trp_forest_bandit"),
 (faction_set_slot, "fac_forest_bandits", slot_faction_tier_4_troop, "trp_bagaudae_footman"),
 (faction_set_slot, "fac_forest_bandits", slot_faction_tier_5_troop, "trp_bagaudae_footman"),
-(faction_set_slot, "fac_forest_bandits", slot_faction_culture, "fac_culture_empire"),
+(faction_set_slot, "fac_forest_bandits", slot_faction_culture, trp_culture_empire),
 (faction_set_note_available, "fac_forest_bandits", 0),
 
 (faction_set_slot, "fac_indigenoi", slot_faction_state, sfs_active),
@@ -104138,7 +104366,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (faction_set_slot, "fac_indigenoi", slot_faction_tier_3_troop, "trp_ferentarius_indiginae_africani"),
 (faction_set_slot, "fac_indigenoi", slot_faction_tier_4_troop, "trp_ferentarius_indiginae_africani"),
 (faction_set_slot, "fac_indigenoi", slot_faction_tier_5_troop, "trp_ferentarius_indiginae_africani"),
-(faction_set_slot, "fac_indigenoi", slot_faction_culture, "fac_culture_11"),
+(faction_set_slot, "fac_indigenoi", slot_faction_culture, trp_culture_11),
 (faction_set_slot, "fac_indigenoi",  slot_faction_reinforcements_a, "pt_kingdom_11_reinforcements_a"),
 (faction_set_slot, "fac_indigenoi",  slot_faction_reinforcements_b, "pt_kingdom_11_reinforcements_a"),
 (faction_set_slot, "fac_indigenoi",  slot_faction_reinforcements_c, "pt_kingdom_11_reinforcements_a"),
@@ -104174,38 +104402,38 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (add_troop_note_tableau_mesh, "trp_indigenoi_macenites_king", "tableau_troop_note_mesh"),
 (troop_set_note_available, "trp_indigenoi_macenites_king", 1),
 (troop_set_slot, "trp_indigenoi_noble_1", slot_troop_religion, slot_religion_christian_donatist), # Masuna
-(troop_set_slot, "trp_indigenoi_noble_1", slot_troop_culture, "fac_culture_11"),
+(troop_set_slot, "trp_indigenoi_noble_1", slot_troop_culture, trp_culture_11),
 (troop_set_slot, "trp_indigenoi_noble_2", slot_troop_religion, slot_religion_christian_donatist), # Takfarin
-(troop_set_slot, "trp_indigenoi_noble_2", slot_troop_culture, "fac_culture_11"),
+(troop_set_slot, "trp_indigenoi_noble_2", slot_troop_culture, trp_culture_11),
 (troop_set_slot, "trp_indigenoi_noble_3", slot_troop_religion, slot_religion_christian_donatist), # Edemon
-(troop_set_slot, "trp_indigenoi_noble_3", slot_troop_culture, "fac_culture_11"),
+(troop_set_slot, "trp_indigenoi_noble_3", slot_troop_culture, trp_culture_11),
 (troop_set_slot, "trp_indigenoi_noble_4", slot_troop_religion, slot_religion_christian_donatist), # Zamma
-(troop_set_slot, "trp_indigenoi_noble_4", slot_troop_culture, "fac_culture_11"),
-(troop_set_slot, "trp_indigenoi_noble_5", slot_troop_religion, slot_religion_paganism), # Theomar Adalulfing
-(troop_set_slot, "trp_indigenoi_noble_5", slot_troop_culture, "fac_culture_1"),
-(troop_set_slot, "trp_indigenoi_noble_6", slot_troop_religion, slot_religion_paganism), # Rodereic Godaberting
-(troop_set_slot, "trp_indigenoi_noble_6", slot_troop_culture, "fac_culture_2"),
+(troop_set_slot, "trp_indigenoi_noble_4", slot_troop_culture, trp_culture_11),
+(troop_set_slot, "trp_indigenoi_noble_5", slot_troop_religion, slot_religion_germanic_paganism), # Theomar Adalulfing
+(troop_set_slot, "trp_indigenoi_noble_5", slot_troop_culture, trp_culture_1),
+(troop_set_slot, "trp_indigenoi_noble_6", slot_troop_religion, slot_religion_germanic_paganism), # Rodereic Godaberting
+(troop_set_slot, "trp_indigenoi_noble_6", slot_troop_culture, trp_culture_2),
 (troop_set_slot, "trp_indigenoi_noble_7", slot_troop_religion, slot_religion_paganism), # Mucaporis of the Carpi
-(troop_set_slot, "trp_indigenoi_noble_7", slot_troop_culture, "fac_culture_2"),
-(troop_set_slot, "trp_indigenoi_noble_8", slot_troop_religion, slot_religion_paganism), # Valta of the Phinnoi
-(troop_set_slot, "trp_indigenoi_noble_8", slot_troop_culture, "fac_culture_21"),
-(troop_set_slot, "trp_indigenoi_noble_9", slot_troop_religion, slot_religion_paganism), # Kargata of the Merens
-(troop_set_slot, "trp_indigenoi_noble_9", slot_troop_culture, "fac_culture_minor_6"),
+(troop_set_slot, "trp_indigenoi_noble_7", slot_troop_culture, trp_culture_2),
+(troop_set_slot, "trp_indigenoi_noble_8", slot_troop_religion, slot_religion_finno_ugric_paganism), # Valta of the Phinnoi
+(troop_set_slot, "trp_indigenoi_noble_8", slot_troop_culture, trp_culture_21),
+(troop_set_slot, "trp_indigenoi_noble_9", slot_troop_religion, slot_religion_finno_ugric_paganism), # Kargata of the Merens
+(troop_set_slot, "trp_indigenoi_noble_9", slot_troop_culture, trp_culture_minor_6),
 (troop_set_slot, "trp_indigenoi_noble_10", slot_troop_religion, slot_religion_christian_miaphysite), #ghassanid
-(troop_set_slot, "trp_indigenoi_noble_10", slot_troop_culture, "fac_culture_arabic"), # Arab
-(troop_set_slot, "trp_indigenoi_noble_11", slot_troop_religion, slot_religion_paganism), # Kanaken Picpanda
-(troop_set_slot, "trp_indigenoi_noble_11", slot_troop_culture, "fac_culture_minor_6"),
-(troop_set_slot, "trp_indigenoi_noble_12", slot_troop_religion, slot_religion_paganism),
-(troop_set_slot, "trp_indigenoi_noble_12", slot_troop_culture, "fac_culture_21"),
+(troop_set_slot, "trp_indigenoi_noble_10", slot_troop_culture, trp_culture_arabic), # Arab
+(troop_set_slot, "trp_indigenoi_noble_11", slot_troop_religion, slot_religion_finno_ugric_paganism), # Kanaken Picpanda
+(troop_set_slot, "trp_indigenoi_noble_11", slot_troop_culture, trp_culture_minor_6),
+(troop_set_slot, "trp_indigenoi_noble_12", slot_troop_religion, slot_religion_finno_ugric_paganism),
+(troop_set_slot, "trp_indigenoi_noble_12", slot_troop_culture, trp_culture_21),
 
 (troop_set_slot, "trp_indigenoi_macenites_king", slot_troop_religion, slot_religion_christian_donatist),
-(troop_set_slot, "trp_indigenoi_macenites_king", slot_troop_culture, "fac_culture_11"),
+(troop_set_slot, "trp_indigenoi_macenites_king", slot_troop_culture, trp_culture_11),
 (troop_set_slot, "trp_indigenoi_macenites_noble_1", slot_troop_religion, slot_religion_christian_donatist),
-(troop_set_slot, "trp_indigenoi_macenites_noble_1", slot_troop_culture, "fac_culture_11"),
+(troop_set_slot, "trp_indigenoi_macenites_noble_1", slot_troop_culture, trp_culture_11),
 (troop_set_slot, "trp_indigenoi_macenites_noble_2", slot_troop_religion, slot_religion_christian_donatist),
-(troop_set_slot, "trp_indigenoi_macenites_noble_2", slot_troop_culture, "fac_culture_11"),
+(troop_set_slot, "trp_indigenoi_macenites_noble_2", slot_troop_culture, trp_culture_11),
 
-(faction_set_slot, "fac_coptic_rebels", slot_faction_culture, "fac_culture_coptic"),
+(faction_set_slot, "fac_coptic_rebels", slot_faction_culture, trp_culture_coptic),
 (faction_set_slot, "fac_coptic_rebels", slot_faction_religion, slot_religion_christian_miaphysite),
 (faction_set_slot, "fac_coptic_rebels", slot_faction_tier_1_troop, "trp_coptic_youth"),
 (faction_set_slot, "fac_coptic_rebels", slot_faction_tier_2_troop, "trp_coptic_watchman"),
@@ -104217,7 +104445,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 (add_troop_note_tableau_mesh, "trp_coptic_agitator", "tableau_troop_note_mesh"),
 (troop_set_note_available, "trp_coptic_agitator", 0),
 (troop_set_slot, "trp_coptic_agitator", slot_troop_religion, slot_religion_christian_miaphysite),
-(troop_set_slot, "trp_coptic_agitator", slot_troop_culture, "fac_culture_coptic"),
+(troop_set_slot, "trp_coptic_agitator", slot_troop_culture, trp_culture_coptic),
   ]),
 #madsci put some reinforcements if regular reinforcement fails, for example the town is owned by a bandit faction
   ("check_center_size",
@@ -105054,6 +105282,30 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (else_try),
         (eq, ":religion", slot_religion_semitic_paganism),
         (str_store_string, s10, "@Semitic Paganism"),
+          (else_try),
+        (eq, ":religion", slot_religion_manichaeism),
+        (str_store_string, s10, "@Manichaeism"),
+          (else_try),
+        (eq, ":religion", slot_religion_samaritanism),
+        (str_store_string, s10, "@Samaritanism"),
+          (else_try),
+        (eq, ":religion", slot_religion_germanic_paganism),
+        (str_store_string, s10, "@Germanic Paganism"),
+          (else_try),
+        (eq, ":religion", slot_religion_celtic_paganism),
+        (str_store_string, s10, "@Celtic Paganism"),
+          (else_try),
+        (eq, ":religion", slot_religion_egyptian_paganism),
+        (str_store_string, s10, "@Egyptian Paganism"),
+          (else_try),
+        (eq, ":religion", slot_religion_steppe_paganism),
+        (str_store_string, s10, "@Steppe Paganism"),
+          (else_try),
+        (eq, ":religion", slot_religion_finno_ugric_paganism),
+        (str_store_string, s10, "@Finno-Ugric Paganism"),
+          (else_try),
+        (eq, ":religion", slot_religion_slavic_paganism),
+        (str_store_string, s10, "@Slavic Paganism"),
       (try_end),
    ]),
 
@@ -105188,7 +105440,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (else_try),
       (troop_get_slot, ":culture", ":troop_no", slot_troop_culture),
       (gt, ":culture", 0),
-      (str_store_faction_name, s27, ":culture"),
+      (str_store_troop_name, s27, ":culture"),
     (else_try),
       (str_store_string, s27, "@Unknown"),
     (try_end),
@@ -105303,7 +105555,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (is_between, ":faction", "fac_rebel_kingdom_1", ":end"),
     (party_slot_eq, ":center", slot_party_rebel_faction, ":faction"),
     (faction_slot_eq, ":faction", slot_faction_state, sfs_active),
-    (faction_slot_eq, ":faction", slot_faction_culture, "fac_culture_empire"),
+    (faction_slot_eq, ":faction", slot_faction_culture, trp_culture_empire),
     (store_faction_of_party, ":owner", ":center"),
     (eq, ":owner", ":faction"),
     (gt, ":leader", 0),
@@ -105324,8 +105576,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (assign, ":player_is_ruler", 1),
     (try_end),
     (eq, ":player_is_ruler", 0),
-    (this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_empire"),
-    (this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_minor_1"),
+    (this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, trp_culture_empire),
+    (this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, trp_culture_minor_1),
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),
   ]),
 
@@ -105962,7 +106214,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (try_begin),
       (is_between, ":target", centers_begin, centers_end),
       (party_is_active, ":target"),
-      (is_between, ":faction", 0, "fac_religion_end"),
+      (is_between, ":faction", 0, dplmc_factions_end),
       (assign, ":cacheable", 1),
       (call_script, "script_457_check_frontier_ownership"),
       (faction_get_slot, ":revision", ":faction", slot_faction_457_frontier_revision),
@@ -106357,7 +106609,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   ("457_bump_frontier_revision", [
     (store_script_param, ":faction", 1),
     (try_begin),
-      (is_between, ":faction", 0, "fac_religion_end"),
+      (is_between, ":faction", 0, dplmc_factions_end),
       (faction_get_slot, ":revision", ":faction", slot_faction_457_frontier_revision),
       (val_add, ":revision", 1),
       (faction_set_slot, ":faction", slot_faction_457_frontier_revision, ":revision"),
@@ -106376,72 +106628,72 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (is_between, ":a", major_cultures_begin, minor_cultures_end),
       (assign, reg0, 40),
     (else_try),
-      (this_or_next|eq, ":a", "fac_culture_1"),
-      (this_or_next|eq, ":a", "fac_culture_2"),
-      (this_or_next|eq, ":a", "fac_culture_4"),
-      (this_or_next|eq, ":a", "fac_culture_7"),
-      (this_or_next|eq, ":a", "fac_culture_minor_4"),
-      (this_or_next|eq, ":a", "fac_culture_minor_7"),
-      (eq, ":a", "fac_culture_minor_8"),
-      (this_or_next|eq, ":b", "fac_culture_1"),
-      (this_or_next|eq, ":b", "fac_culture_2"),
-      (this_or_next|eq, ":b", "fac_culture_4"),
-      (this_or_next|eq, ":b", "fac_culture_7"),
-      (this_or_next|eq, ":b", "fac_culture_minor_4"),
-      (this_or_next|eq, ":b", "fac_culture_minor_7"),
-      (eq, ":b", "fac_culture_minor_8"),
+      (this_or_next|eq, ":a", trp_culture_1),
+      (this_or_next|eq, ":a", trp_culture_2),
+      (this_or_next|eq, ":a", trp_culture_4),
+      (this_or_next|eq, ":a", trp_culture_7),
+      (this_or_next|eq, ":a", trp_culture_minor_4),
+      (this_or_next|eq, ":a", trp_culture_minor_7),
+      (eq, ":a", trp_culture_minor_8),
+      (this_or_next|eq, ":b", trp_culture_1),
+      (this_or_next|eq, ":b", trp_culture_2),
+      (this_or_next|eq, ":b", trp_culture_4),
+      (this_or_next|eq, ":b", trp_culture_7),
+      (this_or_next|eq, ":b", trp_culture_minor_4),
+      (this_or_next|eq, ":b", trp_culture_minor_7),
+      (eq, ":b", trp_culture_minor_8),
       (assign, reg0, 20),
     (else_try),
-      (this_or_next|eq, ":a", "fac_culture_3"),
-      (this_or_next|eq, ":a", "fac_culture_5"),
-      (eq, ":a", "fac_culture_19"),
-      (this_or_next|eq, ":b", "fac_culture_3"),
-      (this_or_next|eq, ":b", "fac_culture_5"),
-      (eq, ":b", "fac_culture_19"),
+      (this_or_next|eq, ":a", trp_culture_3),
+      (this_or_next|eq, ":a", trp_culture_5),
+      (eq, ":a", trp_culture_19),
+      (this_or_next|eq, ":b", trp_culture_3),
+      (this_or_next|eq, ":b", trp_culture_5),
+      (eq, ":b", trp_culture_19),
       (assign, reg0, 20),
     (else_try),
-      (this_or_next|eq, ":a", "fac_culture_empire"),
-      (this_or_next|eq, ":a", "fac_culture_minor_1"),
-      (eq, ":a", "fac_culture_11"),
-      (this_or_next|eq, ":b", "fac_culture_empire"),
-      (this_or_next|eq, ":b", "fac_culture_minor_1"),
-      (eq, ":b", "fac_culture_11"),
+      (this_or_next|eq, ":a", trp_culture_empire),
+      (this_or_next|eq, ":a", trp_culture_minor_1),
+      (eq, ":a", trp_culture_11),
+      (this_or_next|eq, ":b", trp_culture_empire),
+      (this_or_next|eq, ":b", trp_culture_minor_1),
+      (eq, ":b", trp_culture_11),
       (assign, reg0, 20),
     (else_try),
-      (this_or_next|eq, ":a", "fac_culture_8"),
-      (this_or_next|eq, ":a", "fac_culture_17"),
-      (eq, ":a", "fac_culture_16"),
-      (this_or_next|eq, ":b", "fac_culture_8"),
-      (this_or_next|eq, ":b", "fac_culture_17"),
-      (eq, ":b", "fac_culture_16"),
+      (this_or_next|eq, ":a", trp_culture_8),
+      (this_or_next|eq, ":a", trp_culture_17),
+      (eq, ":a", trp_culture_16),
+      (this_or_next|eq, ":b", trp_culture_8),
+      (this_or_next|eq, ":b", trp_culture_17),
+      (eq, ":b", trp_culture_16),
       (assign, reg0, 20),
     (else_try),
-      (this_or_next|eq, ":a", "fac_culture_12"),
-      (this_or_next|eq, ":a", "fac_culture_16"),
-      (this_or_next|eq, ":a", "fac_culture_minor_9"),
-      (eq, ":a", "fac_culture_minor_10"),
-      (this_or_next|eq, ":b", "fac_culture_12"),
-      (this_or_next|eq, ":b", "fac_culture_16"),
-      (this_or_next|eq, ":b", "fac_culture_minor_9"),
-      (eq, ":b", "fac_culture_minor_10"),
+      (this_or_next|eq, ":a", trp_culture_12),
+      (this_or_next|eq, ":a", trp_culture_16),
+      (this_or_next|eq, ":a", trp_culture_minor_9),
+      (eq, ":a", trp_culture_minor_10),
+      (this_or_next|eq, ":b", trp_culture_12),
+      (this_or_next|eq, ":b", trp_culture_16),
+      (this_or_next|eq, ":b", trp_culture_minor_9),
+      (eq, ":b", trp_culture_minor_10),
       (assign, reg0, 20),
     (else_try),
-      (this_or_next|eq, ":a", "fac_culture_21"),
-      (eq, ":a", "fac_culture_minor_6"),
-      (this_or_next|eq, ":b", "fac_culture_21"),
-      (eq, ":b", "fac_culture_minor_6"),
+      (this_or_next|eq, ":a", trp_culture_21),
+      (eq, ":a", trp_culture_minor_6),
+      (this_or_next|eq, ":b", trp_culture_21),
+      (eq, ":b", trp_culture_minor_6),
       (assign, reg0, 20),
     (else_try),
-      (this_or_next|eq, ":a", "fac_culture_15"),
-      (eq, ":a", "fac_culture_coptic"),
-      (this_or_next|eq, ":b", "fac_culture_15"),
-      (eq, ":b", "fac_culture_coptic"),
+      (this_or_next|eq, ":a", trp_culture_15),
+      (eq, ":a", trp_culture_coptic),
+      (this_or_next|eq, ":b", trp_culture_15),
+      (eq, ":b", trp_culture_coptic),
       (assign, reg0, 20),
     (else_try),
-      (this_or_next|eq, ":a", "fac_culture_empire"),
-      (eq, ":a", "fac_culture_coptic"),
-      (this_or_next|eq, ":b", "fac_culture_empire"),
-      (eq, ":b", "fac_culture_coptic"),
+      (this_or_next|eq, ":a", trp_culture_empire),
+      (eq, ":a", trp_culture_coptic),
+      (this_or_next|eq, ":b", trp_culture_empire),
+      (eq, ":b", trp_culture_coptic),
       (assign, reg0, 20),
     (try_end),
   ]),
@@ -106735,63 +106987,63 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
   # Migration-only culture spheres: no new religions or save slots.
   # 1 Germanic, 2 Insular, 3 Roman, 4 Steppe, 5 Nubian, 6 Coptic,
-  # 7 Arabic, 8 Persian, 9 Caucasian, 10 Slavic, 11 Finnic, 12 Baltic, 13 Jewish.
+  # 7 Arabic, 8 Persian, 9 Caucasian, 10 Slavic, 11 Finnic, 12 Baltic, 13 Israelite.
   ("457_lord_migration_sphere", [
     (store_script_param, ":culture", 1),
     (assign, reg0, 0),
     (try_begin),
-      (this_or_next|eq, ":culture", "fac_culture_1"),
-      (this_or_next|eq, ":culture", "fac_culture_2"),
-      (this_or_next|eq, ":culture", "fac_culture_4"),
-      (this_or_next|eq, ":culture", "fac_culture_7"),
-      (this_or_next|eq, ":culture", "fac_culture_minor_4"),
-      (this_or_next|eq, ":culture", "fac_culture_minor_7"),
-      (eq, ":culture", "fac_culture_minor_8"),
+      (this_or_next|eq, ":culture", trp_culture_1),
+      (this_or_next|eq, ":culture", trp_culture_2),
+      (this_or_next|eq, ":culture", trp_culture_4),
+      (this_or_next|eq, ":culture", trp_culture_7),
+      (this_or_next|eq, ":culture", trp_culture_minor_4),
+      (this_or_next|eq, ":culture", trp_culture_minor_7),
+      (eq, ":culture", trp_culture_minor_8),
       (assign, reg0, 1),
     (else_try),
-      (this_or_next|eq, ":culture", "fac_culture_3"),
-      (this_or_next|eq, ":culture", "fac_culture_5"),
-      (eq, ":culture", "fac_culture_19"),
+      (this_or_next|eq, ":culture", trp_culture_3),
+      (this_or_next|eq, ":culture", trp_culture_5),
+      (eq, ":culture", trp_culture_19),
       (assign, reg0, 2),
     (else_try),
-      (this_or_next|eq, ":culture", "fac_culture_empire"),
-      (this_or_next|eq, ":culture", "fac_culture_minor_1"),
-      (eq, ":culture", "fac_culture_11"),
+      (this_or_next|eq, ":culture", trp_culture_empire),
+      (this_or_next|eq, ":culture", trp_culture_minor_1),
+      (eq, ":culture", trp_culture_11),
       (assign, reg0, 3),
     (else_try),
-      (this_or_next|eq, ":culture", "fac_culture_12"),
-      (this_or_next|eq, ":culture", "fac_culture_16"),
-      (this_or_next|eq, ":culture", "fac_culture_minor_9"),
-      (eq, ":culture", "fac_culture_minor_10"),
+      (this_or_next|eq, ":culture", trp_culture_12),
+      (this_or_next|eq, ":culture", trp_culture_16),
+      (this_or_next|eq, ":culture", trp_culture_minor_9),
+      (eq, ":culture", trp_culture_minor_10),
       (assign, reg0, 4),
     (else_try),
-      (eq, ":culture", "fac_culture_15"),
+      (eq, ":culture", trp_culture_15),
       (assign, reg0, 5),
     (else_try),
-      (eq, ":culture", "fac_culture_coptic"),
+      (eq, ":culture", trp_culture_coptic),
       (assign, reg0, 6),
     (else_try),
-      (eq, ":culture", "fac_culture_arabic"),
+      (eq, ":culture", trp_culture_arabic),
       (assign, reg0, 7),
     (else_try),
-      (eq, ":culture", "fac_culture_6"),
+      (eq, ":culture", trp_culture_6),
       (assign, reg0, 8),
     (else_try),
-      (this_or_next|eq, ":culture", "fac_culture_8"),
-      (eq, ":culture", "fac_culture_17"),
+      (this_or_next|eq, ":culture", trp_culture_8),
+      (eq, ":culture", trp_culture_17),
       (assign, reg0, 9),
     (else_try),
-      (eq, ":culture", "fac_culture_20"),
+      (eq, ":culture", trp_culture_20),
       (assign, reg0, 10),
     (else_try),
-      (this_or_next|eq, ":culture", "fac_culture_21"),
-      (eq, ":culture", "fac_culture_minor_6"),
+      (this_or_next|eq, ":culture", trp_culture_21),
+      (eq, ":culture", trp_culture_minor_6),
       (assign, reg0, 11),
     (else_try),
-      (eq, ":culture", "fac_culture_minor_5"),
+      (eq, ":culture", trp_culture_minor_5),
       (assign, reg0, 12),
     (else_try),
-      (eq, ":culture", "fac_culture_18"),
+      (eq, ":culture", trp_culture_18),
       (assign, reg0, 13),
     (try_end),
   ]),
@@ -106814,14 +107066,14 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (troop_get_slot, ":culture", ":lord", slot_troop_culture),
     (try_begin),
       (eq, ":lord", "trp_knight_23_6"), # Madakos: explicitly Alan in module_troops
-      (assign, ":culture", "fac_culture_16"),
+      (assign, ":culture", trp_culture_16),
     (else_try),
       (eq, ":lord", "trp_knight_23_7"), # Hariulfus: Crimean Gothic
-      (assign, ":culture", "fac_culture_minor_8"),
+      (assign, ":culture", trp_culture_minor_8),
     (else_try),
       (this_or_next|eq, ":lord", "trp_npc13"), # Eirpanome, Nubian companion
       (eq, ":lord", "trp_npc21"), # Biankhii, Nubian companion
-      (assign, ":culture", "fac_culture_15"),
+      (assign, ":culture", trp_culture_15),
     (else_try),
       (neg|is_between, ":culture", major_cultures_begin, minor_cultures_end),
       (is_between, ":origin", kingdoms_begin, kingdoms_end),
@@ -106911,8 +107163,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (store_script_param, ":center", 3),
     (assign, reg0, 1),
     (try_begin),
-      (this_or_next|eq, ":culture", "fac_culture_15"),
-      (eq, ":court_culture", "fac_culture_15"),
+      (this_or_next|eq, ":culture", trp_culture_15),
+      (eq, ":court_culture", trp_culture_15),
       (assign, reg0, 0),
       (this_or_next|eq, ":center", "p_town_21"), # Alexandria
       (this_or_next|eq, ":center", "p_castle_9"), # Ptolemais, Egypt
@@ -107012,8 +107264,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
           (assign, ":patron", 40),
         (else_try),
           (eq, ":sphere", 4),
-          (this_or_next|eq, ":culture", "fac_culture_16"),
-          (eq, ":culture", "fac_culture_minor_9"),
+          (this_or_next|eq, ":culture", trp_culture_16),
+          (eq, ":culture", trp_culture_minor_9),
           (eq, ":kingdom", "fac_kingdom_15"), # Vandal-Alan confederation
           (assign, ":tier", 1),
           (assign, ":patron", 35),
@@ -107042,7 +107294,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
           (neq, ":kingdom", "fac_kingdom_36"),
           (this_or_next|eq, ":origin", "fac_kingdom_4"),
           (this_or_next|eq, ":origin", "fac_kingdom_11"),
-          (eq, ":culture", "fac_culture_minor_8"),
+          (eq, ":culture", trp_culture_minor_8),
           (call_script, "script_457_lord_migration_tie", ":lord", ":kingdom"),
           (eq, reg0, 1),
           (assign, ":tier", 1),
@@ -107094,8 +107346,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":tier", 1),
       (else_try),
         # Roman-British contacts; no blanket Irish/Pictish access to the continent.
-        (this_or_next|eq, ":culture", "fac_culture_3"),
-        (eq, ":court_culture", "fac_culture_3"),
+        (this_or_next|eq, ":culture", trp_culture_3),
+        (eq, ":court_culture", trp_culture_3),
         (this_or_next|eq, ":sphere", 3),
         (eq, ":court", 3),
         (assign, ":tier", 1),
@@ -107110,7 +107362,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (assign, ":tier", 1),
         (assign, ":patron", 45),
       (else_try),
-        # Coptic/Jewish elites in the eastern Roman sphere.
+        # Coptic/Israelite elites in the eastern Roman sphere.
         (this_or_next|eq, ":sphere", 6),
         (eq, ":sphere", 13),
         (eq, ":kingdom", "fac_kingdom_2"),
@@ -107208,8 +107460,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (eq, ":kingdom", "fac_player_supporters_faction"),
         (eq, ":tier", 2),
         (try_begin),
-          (neq, ":culture", "fac_culture_15"),
-          (neq, ":court_culture", "fac_culture_15"),
+          (neq, ":culture", trp_culture_15),
+          (neq, ":court_culture", trp_culture_15),
           (assign, ":allowed", 1),
         (else_try),
           # A Nubian lord can found a Nubian realm only if he brings a regional fief.
@@ -107448,8 +107700,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (is_between, ":suitor", "trp_player", "trp_no_troop"),
       (troop_get_slot, ":lady_faith", ":lady", slot_troop_religion),
       (troop_get_slot, ":suitor_faith", ":suitor", slot_troop_religion),
-      (is_between, ":lady_faith", slot_religion_christian_chalcedonian, 11),
-      (is_between, ":suitor_faith", slot_religion_christian_chalcedonian, 11),
+      (is_between, ":lady_faith", slot_religion_christian_chalcedonian, faith_count),
+      (is_between, ":suitor_faith", slot_religion_christian_chalcedonian, faith_count),
       (try_begin),
         (eq, ":lady_faith", ":suitor_faith"),
         (assign, ":modifier", 18),
@@ -107863,7 +108115,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   # Coptic lordship petition.  The rebel faction is outside kingdoms_begin/end;
   # use the normal player kingdom instead of making it a playable minor faction.
   ("cf_457_coptic_lordship_eligible", [
-    (troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_coptic"),
+    (troop_slot_eq, "trp_player", slot_troop_culture, trp_culture_coptic),
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
     (eq, "$freelancer_state", 0),
     (eq, "$g_player_is_captive", 0),
@@ -107943,7 +108195,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (store_script_param_1, ":location"),
     (assign, ":protected", 0),
     (try_begin),
-      (this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_coptic"),
+      (this_or_next|troop_slot_eq, "trp_player", slot_troop_culture, trp_culture_coptic),
       (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
       (eq, "$players_kingdom", "fac_player_supporters_faction"),
       (faction_slot_eq, "fac_player_supporters_faction", slot_faction_state, sfs_active),
@@ -108631,8 +108883,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (try_end),
       (try_begin),
-        (is_between, ":faith_a", 0, slot_religion_semitic_paganism + 1),
-        (is_between, ":faith_b", 0, slot_religion_semitic_paganism + 1),
+        (is_between, ":faith_a", 0, faith_count),
+        (is_between, ":faith_b", 0, faith_count),
         (try_begin),
           (eq, ":faith_a", ":faith_b"),
           (val_add, ":flags", 10),
@@ -110322,7 +110574,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (try_begin),
       (neq, "$g_457_freelance_kind", freelance_457_lord),
       (assign, "$g_457_freelance_relations_saved", 2),
-      (assign, ":begin", "fac_commoners"), (assign, ":end", religions_begin),
+      (assign, ":begin", "fac_commoners"), (assign, ":end", dplmc_factions_end),
     (try_end),
     (try_for_range, ":faction", ":begin", ":end"),
       (faction_set_slot, ":faction", slot_faction_457_freelance_imposed, freelance_457_no_overlay),
@@ -110335,7 +110587,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (eq, "$g_457_freelance_relations_saved", 2),
         (neq, ":faction", "$enlisted_faction"),
         (neq, ":faction", "fac_neutral"),
-        (neg|is_between, ":faction", "fac_culture_1", npc_kingdoms_begin),
+        (neg|is_between, ":faction", "fac_player_faction", npc_kingdoms_begin),
         (store_relation, ":enemy", ":faction", "$enlisted_faction"),
         (lt, ":enemy", 0),
         (this_or_next|ge, ":personal", 0), (ge, ":supporters", 0),
@@ -110372,7 +110624,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (assign, ":begin", kingdoms_begin), (assign, ":end", kingdoms_end),
       (try_begin),
         (eq, "$g_457_freelance_relations_saved", 2),
-        (assign, ":begin", "fac_commoners"), (assign, ":end", religions_begin),
+        (assign, ":begin", "fac_commoners"), (assign, ":end", dplmc_factions_end),
       (try_end),
       (try_for_range, ":faction", ":begin", ":end"),
         (faction_get_slot, ":imposed", ":faction", slot_faction_457_freelance_imposed),
@@ -111018,169 +111270,169 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
   # Dev 129: ordinary outlaw troop identity is independent of its political faction.
   ("457_init_outlaw_identities", [
-    (troop_set_slot, "trp_457_camp_trader", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_457_camp_trader", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_457_camp_trader", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_457_camp_steppe", slot_troop_culture, "fac_culture_minor_10"),
-    (troop_set_slot, "trp_457_camp_steppe", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_457_camp_germanic", slot_troop_culture, "fac_culture_7"),
-    (troop_set_slot, "trp_457_camp_germanic", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_457_camp_baltic", slot_troop_culture, "fac_culture_minor_5"),
+    (troop_set_slot, "trp_457_camp_steppe", slot_troop_culture, trp_culture_minor_10),
+    (troop_set_slot, "trp_457_camp_steppe", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_457_camp_germanic", slot_troop_culture, trp_culture_7),
+    (troop_set_slot, "trp_457_camp_germanic", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_457_camp_baltic", slot_troop_culture, trp_culture_minor_5),
     (troop_set_slot, "trp_457_camp_baltic", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_457_camp_slavic", slot_troop_culture, "fac_culture_20"),
-    (troop_set_slot, "trp_457_camp_slavic", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_457_camp_mauri", slot_troop_culture, "fac_culture_11"),
+    (troop_set_slot, "trp_457_camp_slavic", slot_troop_culture, trp_culture_20),
+    (troop_set_slot, "trp_457_camp_slavic", slot_troop_religion, slot_religion_slavic_paganism),
+    (troop_set_slot, "trp_457_camp_mauri", slot_troop_culture, trp_culture_11),
     (troop_set_slot, "trp_457_camp_mauri", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_457_camp_bagaudae", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_457_camp_bagaudae", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_457_camp_bagaudae", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_457_camp_isaurian", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_457_camp_isaurian", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_457_camp_isaurian", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_457_camp_saxon", slot_troop_culture, "fac_culture_4"),
-    (troop_set_slot, "trp_457_camp_saxon", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_457_camp_saxon_east", slot_troop_culture, "fac_culture_4"),
-    (troop_set_slot, "trp_457_camp_saxon_east", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_457_camp_sabir", slot_troop_culture, "fac_culture_12"),
-    (troop_set_slot, "trp_457_camp_sabir", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_457_camp_armenian", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_457_camp_saxon", slot_troop_culture, trp_culture_4),
+    (troop_set_slot, "trp_457_camp_saxon", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_457_camp_saxon_east", slot_troop_culture, trp_culture_4),
+    (troop_set_slot, "trp_457_camp_saxon_east", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_457_camp_sabir", slot_troop_culture, trp_culture_12),
+    (troop_set_slot, "trp_457_camp_sabir", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_457_camp_armenian", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_457_camp_armenian", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_457_camp_coptic", slot_troop_culture, "fac_culture_coptic"),
+    (troop_set_slot, "trp_457_camp_coptic", slot_troop_culture, trp_culture_coptic),
     (troop_set_slot, "trp_457_camp_coptic", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_457_camp_saraceni", slot_troop_culture, "fac_culture_arabic"),
+    (troop_set_slot, "trp_457_camp_saraceni", slot_troop_culture, trp_culture_arabic),
     (troop_set_slot, "trp_457_camp_saraceni", slot_troop_religion, slot_religion_semitic_paganism),
-    (troop_set_slot, "trp_457_camp_persian", slot_troop_culture, "fac_culture_6"),
+    (troop_set_slot, "trp_457_camp_persian", slot_troop_culture, trp_culture_6),
     (troop_set_slot, "trp_457_camp_persian", slot_troop_religion, slot_religion_zoroastrianism),
-    (troop_set_slot, "trp_looter", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_looter", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_looter", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_robber", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_robber", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_robber", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_bandit", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_bandit", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_bandit", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_brigand", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_brigand", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_brigand", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_rich_bandit", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_rich_bandit", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_rich_bandit", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_bandit_king", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_bandit_king", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_bandit_king", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_latro_alpium", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_latro_alpium", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_latro_alpium", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_unique_bandit_1", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_unique_bandit_1", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_unique_bandit_1", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_pirate", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_pirate", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_pirate", slot_troop_religion, -1),
-    (troop_set_slot, "trp_forest_bandit_recruit", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_forest_bandit_recruit", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_forest_bandit_recruit", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_forest_bandit", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_forest_bandit", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_forest_bandit", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_bagaudae_footman", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_bagaudae_footman", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_bagaudae_footman", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_mountain_bandit", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_mountain_bandit", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_mountain_bandit", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_isaurian_warrior", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_isaurian_warrior", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_isaurian_warrior", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_isaurian_infantry", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_isaurian_infantry", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_isaurian_infantry", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_steppe_bandit", slot_troop_culture, "fac_culture_minor_10"),
-    (troop_set_slot, "trp_steppe_bandit", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_steppe_rider", slot_troop_culture, "fac_culture_minor_10"),
-    (troop_set_slot, "trp_steppe_rider", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_steppe_cataphract", slot_troop_culture, "fac_culture_minor_10"),
-    (troop_set_slot, "trp_steppe_cataphract", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_taiga_bandit", slot_troop_culture, "fac_culture_7"),
-    (troop_set_slot, "trp_taiga_bandit", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_baltic_bandit", slot_troop_culture, "fac_culture_minor_5"),
+    (troop_set_slot, "trp_steppe_bandit", slot_troop_culture, trp_culture_minor_10),
+    (troop_set_slot, "trp_steppe_bandit", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_steppe_rider", slot_troop_culture, trp_culture_minor_10),
+    (troop_set_slot, "trp_steppe_rider", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_steppe_cataphract", slot_troop_culture, trp_culture_minor_10),
+    (troop_set_slot, "trp_steppe_cataphract", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_taiga_bandit", slot_troop_culture, trp_culture_7),
+    (troop_set_slot, "trp_taiga_bandit", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_baltic_bandit", slot_troop_culture, trp_culture_minor_5),
     (troop_set_slot, "trp_baltic_bandit", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_aestii_skirmisher", slot_troop_culture, "fac_culture_minor_5"),
+    (troop_set_slot, "trp_aestii_skirmisher", slot_troop_culture, trp_culture_minor_5),
     (troop_set_slot, "trp_aestii_skirmisher", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_aestii_tribesman", slot_troop_culture, "fac_culture_minor_5"),
+    (troop_set_slot, "trp_aestii_tribesman", slot_troop_culture, trp_culture_minor_5),
     (troop_set_slot, "trp_aestii_tribesman", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_aestii_companion", slot_troop_culture, "fac_culture_minor_5"),
+    (troop_set_slot, "trp_aestii_companion", slot_troop_culture, trp_culture_minor_5),
     (troop_set_slot, "trp_aestii_companion", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_sitones_retainer", slot_troop_culture, "fac_culture_minor_5"),
+    (troop_set_slot, "trp_sitones_retainer", slot_troop_culture, trp_culture_minor_5),
     (troop_set_slot, "trp_sitones_retainer", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_slavic_bandit", slot_troop_culture, "fac_culture_20"),
-    (troop_set_slot, "trp_slavic_bandit", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_desert_bandit", slot_troop_culture, "fac_culture_11"),
+    (troop_set_slot, "trp_slavic_bandit", slot_troop_culture, trp_culture_20),
+    (troop_set_slot, "trp_slavic_bandit", slot_troop_religion, slot_religion_slavic_paganism),
+    (troop_set_slot, "trp_desert_bandit", slot_troop_culture, trp_culture_11),
     (troop_set_slot, "trp_desert_bandit", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_ferentarius_indiginae_africani", slot_troop_culture, "fac_culture_11"),
+    (troop_set_slot, "trp_ferentarius_indiginae_africani", slot_troop_culture, trp_culture_11),
     (troop_set_slot, "trp_ferentarius_indiginae_africani", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_eques_indiginae_africani", slot_troop_culture, "fac_culture_11"),
+    (troop_set_slot, "trp_eques_indiginae_africani", slot_troop_culture, trp_culture_11),
     (troop_set_slot, "trp_eques_indiginae_africani", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_civis_armatura_mauri", slot_troop_culture, "fac_culture_11"),
+    (troop_set_slot, "trp_civis_armatura_mauri", slot_troop_culture, trp_culture_11),
     (troop_set_slot, "trp_civis_armatura_mauri", slot_troop_religion, slot_religion_christian_donatist),
-    (troop_set_slot, "trp_pedes_limitis_mauri", slot_troop_culture, "fac_culture_11"),
+    (troop_set_slot, "trp_pedes_limitis_mauri", slot_troop_culture, trp_culture_11),
     (troop_set_slot, "trp_pedes_limitis_mauri", slot_troop_religion, slot_religion_christian_donatist),
-    (troop_set_slot, "trp_persian_bandit", slot_troop_culture, "fac_culture_6"),
+    (troop_set_slot, "trp_persian_bandit", slot_troop_culture, trp_culture_6),
     (troop_set_slot, "trp_persian_bandit", slot_troop_religion, slot_religion_zoroastrianism),
-    (troop_set_slot, "trp_sea_raider", slot_troop_culture, "fac_culture_4"),
-    (troop_set_slot, "trp_sea_raider", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_sabir_bandit", slot_troop_culture, "fac_culture_12"),
-    (troop_set_slot, "trp_sabir_bandit", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_eques_symmachi_hunnorum", slot_troop_culture, "fac_culture_12"),
-    (troop_set_slot, "trp_eques_symmachi_hunnorum", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_unique_bandit_2", slot_troop_culture, "fac_culture_12"),
-    (troop_set_slot, "trp_unique_bandit_2", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_black_khergit_horseman", slot_troop_culture, "fac_culture_12"),
-    (troop_set_slot, "trp_black_khergit_horseman", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_kidarite_raider", slot_troop_culture, "fac_culture_12"),
+    (troop_set_slot, "trp_sea_raider", slot_troop_culture, trp_culture_4),
+    (troop_set_slot, "trp_sea_raider", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_sabir_bandit", slot_troop_culture, trp_culture_12),
+    (troop_set_slot, "trp_sabir_bandit", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_eques_symmachi_hunnorum", slot_troop_culture, trp_culture_12),
+    (troop_set_slot, "trp_eques_symmachi_hunnorum", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_unique_bandit_2", slot_troop_culture, trp_culture_12),
+    (troop_set_slot, "trp_unique_bandit_2", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_black_khergit_horseman", slot_troop_culture, trp_culture_12),
+    (troop_set_slot, "trp_black_khergit_horseman", slot_troop_religion, slot_religion_steppe_paganism),
+    (troop_set_slot, "trp_kidarite_raider", slot_troop_culture, trp_culture_12),
     (troop_set_slot, "trp_kidarite_raider", slot_troop_religion, -1),
-    (troop_set_slot, "trp_armenian_slinger", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_armenian_slinger", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_armenian_slinger", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_armenian_bowman", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_armenian_bowman", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_armenian_bowman", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_armenian_levy", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_armenian_levy", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_armenian_levy", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_armenian_footman", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_armenian_footman", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_armenian_footman", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_armenian_brigand", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_armenian_brigand", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_armenian_brigand", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_armenian_rebel", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_armenian_rebel", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_armenian_rebel", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_armenian_horseman", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_armenian_horseman", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_armenian_horseman", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_armenian_cavalry", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_armenian_cavalry", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_armenian_cavalry", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_armenian_cataphract", slot_troop_culture, "fac_culture_17"),
+    (troop_set_slot, "trp_armenian_cataphract", slot_troop_culture, trp_culture_17),
     (troop_set_slot, "trp_armenian_cataphract", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_coptic_youth", slot_troop_culture, "fac_culture_coptic"),
+    (troop_set_slot, "trp_coptic_youth", slot_troop_culture, trp_culture_coptic),
     (troop_set_slot, "trp_coptic_youth", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_coptic_footman", slot_troop_culture, "fac_culture_coptic"),
+    (troop_set_slot, "trp_coptic_footman", slot_troop_culture, trp_culture_coptic),
     (troop_set_slot, "trp_coptic_footman", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_coptic_watchman", slot_troop_culture, "fac_culture_coptic"),
+    (troop_set_slot, "trp_coptic_watchman", slot_troop_culture, trp_culture_coptic),
     (troop_set_slot, "trp_coptic_watchman", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_coptic_guard", slot_troop_culture, "fac_culture_coptic"),
+    (troop_set_slot, "trp_coptic_guard", slot_troop_culture, trp_culture_coptic),
     (troop_set_slot, "trp_coptic_guard", slot_troop_religion, slot_religion_christian_miaphysite),
-    (troop_set_slot, "trp_arab_bandit", slot_troop_culture, "fac_culture_arabic"),
+    (troop_set_slot, "trp_arab_bandit", slot_troop_culture, trp_culture_arabic),
     (troop_set_slot, "trp_arab_bandit", slot_troop_religion, slot_religion_semitic_paganism),
-    (troop_set_slot, "trp_hibero_roman_venator", slot_troop_culture, "fac_culture_minor_1"),
+    (troop_set_slot, "trp_hibero_roman_venator", slot_troop_culture, trp_culture_minor_1),
     (troop_set_slot, "trp_hibero_roman_venator", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_hibero_roman_rusticus", slot_troop_culture, "fac_culture_minor_1"),
+    (troop_set_slot, "trp_hibero_roman_rusticus", slot_troop_culture, trp_culture_minor_1),
     (troop_set_slot, "trp_hibero_roman_rusticus", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_hibero_roman_defensor", slot_troop_culture, "fac_culture_minor_1"),
+    (troop_set_slot, "trp_hibero_roman_defensor", slot_troop_culture, trp_culture_minor_1),
     (troop_set_slot, "trp_hibero_roman_defensor", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (troop_set_slot, "trp_heruli_slave", slot_troop_culture, "fac_culture_2"),
-    (troop_set_slot, "trp_heruli_slave", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_heruli_warrior", slot_troop_culture, "fac_culture_2"),
-    (troop_set_slot, "trp_heruli_warrior", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_heruli_horseman", slot_troop_culture, "fac_culture_2"),
-    (troop_set_slot, "trp_heruli_horseman", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_limigantes_rebel", slot_troop_culture, "fac_culture_2"),
+    (troop_set_slot, "trp_heruli_slave", slot_troop_culture, trp_culture_2),
+    (troop_set_slot, "trp_heruli_slave", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_heruli_warrior", slot_troop_culture, trp_culture_2),
+    (troop_set_slot, "trp_heruli_warrior", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_heruli_horseman", slot_troop_culture, trp_culture_2),
+    (troop_set_slot, "trp_heruli_horseman", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_limigantes_rebel", slot_troop_culture, trp_culture_2),
     (troop_set_slot, "trp_limigantes_rebel", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_scandinavian_freeman", slot_troop_culture, "fac_culture_minor_7"),
-    (troop_set_slot, "trp_scandinavian_freeman", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_scandinavian_retainer", slot_troop_culture, "fac_culture_minor_7"),
-    (troop_set_slot, "trp_scandinavian_retainer", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_scandinavian_comes", slot_troop_culture, "fac_culture_minor_7"),
-    (troop_set_slot, "trp_scandinavian_comes", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_miles_foederatus_germani", slot_troop_culture, "fac_culture_7"),
+    (troop_set_slot, "trp_scandinavian_freeman", slot_troop_culture, trp_culture_minor_7),
+    (troop_set_slot, "trp_scandinavian_freeman", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_scandinavian_retainer", slot_troop_culture, trp_culture_minor_7),
+    (troop_set_slot, "trp_scandinavian_retainer", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_scandinavian_comes", slot_troop_culture, trp_culture_minor_7),
+    (troop_set_slot, "trp_scandinavian_comes", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_miles_foederatus_germani", slot_troop_culture, trp_culture_7),
     (troop_set_slot, "trp_miles_foederatus_germani", slot_troop_religion, -1),
-    (troop_set_slot, "trp_miles_foederatus_gothorum", slot_troop_culture, "fac_culture_1"),
+    (troop_set_slot, "trp_miles_foederatus_gothorum", slot_troop_culture, trp_culture_1),
     (troop_set_slot, "trp_miles_foederatus_gothorum", slot_troop_religion, slot_religion_christian_arian),
-    (troop_set_slot, "trp_irish_raider", slot_troop_culture, "fac_culture_19"),
-    (troop_set_slot, "trp_irish_raider", slot_troop_religion, slot_religion_paganism),
-    (troop_set_slot, "trp_samaritan_zealot", slot_troop_culture, "fac_culture_18"),
-    (troop_set_slot, "trp_samaritan_zealot", slot_troop_religion, -1),
-    (troop_set_slot, "trp_samaritan_rebel", slot_troop_culture, "fac_culture_18"),
-    (troop_set_slot, "trp_samaritan_rebel", slot_troop_religion, -1),
-    (troop_set_slot, "trp_generic_party_trader", slot_troop_culture, "fac_culture_empire"),
+    (troop_set_slot, "trp_irish_raider", slot_troop_culture, trp_culture_19),
+    (troop_set_slot, "trp_irish_raider", slot_troop_religion, slot_religion_celtic_paganism),
+    (troop_set_slot, "trp_samaritan_zealot", slot_troop_culture, trp_culture_18),
+    (troop_set_slot, "trp_samaritan_zealot", slot_troop_religion, slot_religion_samaritanism),
+    (troop_set_slot, "trp_samaritan_rebel", slot_troop_culture, trp_culture_18),
+    (troop_set_slot, "trp_samaritan_rebel", slot_troop_religion, slot_religion_samaritanism),
+    (troop_set_slot, "trp_generic_party_trader", slot_troop_culture, trp_culture_empire),
     (troop_set_slot, "trp_generic_party_trader", slot_troop_religion, slot_religion_christian_chalcedonian),
   ]),
 
@@ -111197,54 +111449,54 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (this_or_next|eq, ":template", "pt_bagaudae"),
       (this_or_next|eq, ":template", "pt_bagaudae_army_event"),
       (eq, ":template", "pt_mountain_bandits"),
-      (assign, ":culture", "fac_culture_empire"), (assign, ":faith", slot_religion_christian_chalcedonian),
+      (assign, ":culture", trp_culture_empire), (assign, ":faith", slot_religion_christian_chalcedonian),
     (else_try),
       (eq, ":template", "pt_steppe_bandits"),
-      (assign, ":culture", "fac_culture_minor_10"), (assign, ":faith", slot_religion_paganism),
+      (assign, ":culture", trp_culture_minor_10), (assign, ":faith", slot_religion_steppe_paganism),
     (else_try),
       (eq, ":template", "pt_taiga_bandits"),
-      (assign, ":culture", "fac_culture_7"), (assign, ":faith", slot_religion_paganism),
+      (assign, ":culture", trp_culture_7), (assign, ":faith", slot_religion_germanic_paganism),
     (else_try),
       (eq, ":template", "pt_baltic_bandits"),
-      (assign, ":culture", "fac_culture_minor_5"), (assign, ":faith", slot_religion_paganism),
+      (assign, ":culture", trp_culture_minor_5), (assign, ":faith", slot_religion_paganism),
     (else_try),
       (eq, ":template", "pt_slavic_bandits"),
-      (assign, ":culture", "fac_culture_20"), (assign, ":faith", slot_religion_paganism),
+      (assign, ":culture", trp_culture_20), (assign, ":faith", slot_religion_slavic_paganism),
     (else_try),
       (eq, ":template", "pt_desert_bandits"),
-      (assign, ":culture", "fac_culture_11"), (assign, ":faith", slot_religion_paganism),
+      (assign, ":culture", trp_culture_11), (assign, ":faith", slot_religion_paganism),
     (else_try),
       (eq, ":template", "pt_persian_bandits"),
-      (assign, ":culture", "fac_culture_6"), (assign, ":faith", slot_religion_zoroastrianism),
+      (assign, ":culture", trp_culture_6), (assign, ":faith", slot_religion_zoroastrianism),
     (else_try),
       (this_or_next|eq, ":template", "pt_sea_raiders"),
       (eq, ":template", "pt_saxon_raiders"),
-      (assign, ":culture", "fac_culture_4"), (assign, ":faith", slot_religion_paganism),
+      (assign, ":culture", trp_culture_4), (assign, ":faith", slot_religion_germanic_paganism),
     (else_try),
       (eq, ":template", "pt_sabir_bandits"),
-      (assign, ":culture", "fac_culture_12"), (assign, ":faith", slot_religion_paganism),
+      (assign, ":culture", trp_culture_12), (assign, ":faith", slot_religion_steppe_paganism),
     (else_try),
       (eq, ":template", "pt_kidarite_raiders"),
-      (assign, ":culture", "fac_culture_12"), (assign, ":faith", -1),
+      (assign, ":culture", trp_culture_12), (assign, ":faith", -1),
     (else_try),
       (eq, ":template", "pt_armenian_rebels"),
-      (assign, ":culture", "fac_culture_17"), (assign, ":faith", slot_religion_christian_miaphysite),
+      (assign, ":culture", trp_culture_17), (assign, ":faith", slot_religion_christian_miaphysite),
     (else_try),
       (this_or_next|eq, ":template", "pt_coptic_rebels"),
       (eq, ":template", "pt_coptic_rebellion"),
-      (assign, ":culture", "fac_culture_coptic"), (assign, ":faith", slot_religion_christian_miaphysite),
+      (assign, ":culture", trp_culture_coptic), (assign, ":faith", slot_religion_christian_miaphysite),
     (else_try),
       (eq, ":template", "pt_arab_bandits"),
-      (assign, ":culture", "fac_culture_arabic"), (assign, ":faith", slot_religion_semitic_paganism),
+      (assign, ":culture", trp_culture_arabic), (assign, ":faith", slot_religion_semitic_paganism),
     (else_try),
       (eq, ":template", "pt_gallaecian_rebels"),
-      (assign, ":culture", "fac_culture_minor_1"), (assign, ":faith", slot_religion_christian_chalcedonian),
+      (assign, ":culture", trp_culture_minor_1), (assign, ":faith", slot_religion_christian_chalcedonian),
     (else_try),
       (eq, ":template", "pt_mauri_rebel_horde"),
-      (assign, ":culture", "fac_culture_11"), (assign, ":faith", -1),
+      (assign, ":culture", trp_culture_11), (assign, ":faith", -1),
     (else_try),
       (eq, ":template", "pt_heruli_horde"),
-      (assign, ":culture", "fac_culture_2"), (assign, ":faith", slot_religion_paganism),
+      (assign, ":culture", trp_culture_2), (assign, ":faith", slot_religion_germanic_paganism),
     (else_try),
       (this_or_next|eq, ":template", "pt_looters"),
       (this_or_next|eq, ":template", "pt_bandits"),
@@ -111261,7 +111513,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (troop_get_slot, ":faith", ":leader", slot_troop_religion),
       (else_try),
         # Uninitialized ordinary soldier: original troop faction can identify culture, not religion.
-        (store_troop_faction, ":culture", ":leader"),
+        (troop_get_slot, ":culture", ":leader", slot_troop_native_culture),
         (neg|is_between, ":culture", cultures_begin, minor_cultures_end),
         (assign, ":culture", -1),
       (try_end),
@@ -111277,42 +111529,42 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (eq, ":culture", ":player_culture"),
         (assign, ":culture_match", 2), (val_add, ":affinity", 3),
       (else_try),
-        (this_or_next|eq, ":culture", "fac_culture_empire"),
-        (this_or_next|eq, ":culture", "fac_culture_minor_1"),
-        (eq, ":culture", "fac_culture_3"),
-        (this_or_next|eq, ":player_culture", "fac_culture_empire"),
-        (this_or_next|eq, ":player_culture", "fac_culture_minor_1"),
-        (eq, ":player_culture", "fac_culture_3"),
+        (this_or_next|eq, ":culture", trp_culture_empire),
+        (this_or_next|eq, ":culture", trp_culture_minor_1),
+        (eq, ":culture", trp_culture_3),
+        (this_or_next|eq, ":player_culture", trp_culture_empire),
+        (this_or_next|eq, ":player_culture", trp_culture_minor_1),
+        (eq, ":player_culture", trp_culture_3),
         (assign, ":culture_match", 1), (val_add, ":affinity", 1),
       (else_try),
-        (this_or_next|eq, ":culture", "fac_culture_1"),
-        (this_or_next|eq, ":culture", "fac_culture_2"),
-        (this_or_next|eq, ":culture", "fac_culture_4"),
-        (this_or_next|eq, ":culture", "fac_culture_7"),
-        (this_or_next|eq, ":culture", "fac_culture_minor_4"),
-        (eq, ":culture", "fac_culture_minor_7"),
-        (this_or_next|eq, ":player_culture", "fac_culture_1"),
-        (this_or_next|eq, ":player_culture", "fac_culture_2"),
-        (this_or_next|eq, ":player_culture", "fac_culture_4"),
-        (this_or_next|eq, ":player_culture", "fac_culture_7"),
-        (this_or_next|eq, ":player_culture", "fac_culture_minor_4"),
-        (eq, ":player_culture", "fac_culture_minor_7"),
+        (this_or_next|eq, ":culture", trp_culture_1),
+        (this_or_next|eq, ":culture", trp_culture_2),
+        (this_or_next|eq, ":culture", trp_culture_4),
+        (this_or_next|eq, ":culture", trp_culture_7),
+        (this_or_next|eq, ":culture", trp_culture_minor_4),
+        (eq, ":culture", trp_culture_minor_7),
+        (this_or_next|eq, ":player_culture", trp_culture_1),
+        (this_or_next|eq, ":player_culture", trp_culture_2),
+        (this_or_next|eq, ":player_culture", trp_culture_4),
+        (this_or_next|eq, ":player_culture", trp_culture_7),
+        (this_or_next|eq, ":player_culture", trp_culture_minor_4),
+        (eq, ":player_culture", trp_culture_minor_7),
         (assign, ":culture_match", 1), (val_add, ":affinity", 1),
       (else_try),
-        (this_or_next|eq, ":culture", "fac_culture_minor_10"),
-        (this_or_next|eq, ":culture", "fac_culture_16"), 
-	(eq, ":culture", "fac_culture_minor_9"),
-        (this_or_next|eq, ":player_culture", "fac_culture_minor_10"),
-        (this_or_next|eq, ":player_culture", "fac_culture_16"), 
-	(eq, ":player_culture", "fac_culture_minor_9"),
+        (this_or_next|eq, ":culture", trp_culture_minor_10),
+        (this_or_next|eq, ":culture", trp_culture_16), 
+	(eq, ":culture", trp_culture_minor_9),
+        (this_or_next|eq, ":player_culture", trp_culture_minor_10),
+        (this_or_next|eq, ":player_culture", trp_culture_16), 
+	(eq, ":player_culture", trp_culture_minor_9),
         (assign, ":culture_match", 1), (val_add, ":affinity", 1),
       (else_try),
         (assign, ":culture_match", -1), (val_sub, ":affinity", 1),
       (try_end),
     (try_end),
     (try_begin),
-      (is_between, ":faith", 0, slot_religion_semitic_paganism + 1),
-      (is_between, ":player_faith", 0, slot_religion_semitic_paganism + 1),
+      (is_between, ":faith", 0, faith_count),
+      (is_between, ":player_faith", 0, faith_count),
       (try_begin),
         (eq, ":faith", slot_religion_paganism),
         (eq, ":player_faith", slot_religion_paganism),
@@ -111503,7 +111755,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (troop_add_items, ":merchant", "itm_salt", 1),
       (try_begin),
         (eq, ":merchant", "trp_457_camp_trader"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_empire"),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_empire),
         (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_christian_chalcedonian),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_roman_peasant_tunic_1"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
@@ -111528,8 +111780,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_steppe"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_minor_10"),
-        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_minor_10),
+        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_steppe_paganism),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_coarse_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
         (store_random_in_range, ":stock", 1, 4),
@@ -111554,8 +111806,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_germanic"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_7"),
-        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_7),
+        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_germanic_paganism),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_coarse_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
         (store_random_in_range, ":stock", 1, 4),
@@ -111580,7 +111832,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_baltic"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_minor_5"),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_minor_5),
         (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_paganism),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_coarse_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
@@ -111606,8 +111858,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_slavic"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_20"),
-        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_20),
+        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_slavic_paganism),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_linen_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
         (store_random_in_range, ":stock", 1, 4),
@@ -111631,7 +111883,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_mauri"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_11"),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_11),
         (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_paganism),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_coarse_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
@@ -111657,7 +111909,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_bagaudae"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_empire"),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_empire),
         (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_christian_chalcedonian),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_roman_peasant_tunic_2"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
@@ -111683,7 +111935,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_isaurian"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_empire"),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_empire),
         (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_christian_chalcedonian),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_coarse_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
@@ -111708,8 +111960,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_saxon"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_4"),
-        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_4),
+        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_germanic_paganism),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_coarse_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
         (store_random_in_range, ":stock", 1, 4),
@@ -111734,8 +111986,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_saxon_east"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_4"),
-        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_4),
+        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_germanic_paganism),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_coarse_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
         (store_random_in_range, ":stock", 1, 4),
@@ -111760,8 +112012,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_sabir"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_12"),
-        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_paganism),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_12),
+        (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_steppe_paganism),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_coarse_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
         (store_random_in_range, ":stock", 1, 4),
@@ -111786,7 +112038,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_armenian"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_17"),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_17),
         (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_christian_miaphysite),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_linen_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
@@ -111812,7 +112064,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_coptic"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_coptic"),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_coptic),
         (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_christian_miaphysite),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_linen_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
@@ -111838,9 +112090,9 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_saraceni"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_arabic"),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_arabic),
         (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_semitic_paganism),
-        (troop_set_inventory_slot, ":merchant", ek_body, "itm_linen_tunic"),
+        (troop_set_inventory_slot, ":merchant", ek_body, "itm_desert_tunic_robe_11"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
         (store_random_in_range, ":stock", 1, 4),
         (troop_add_items, ":merchant", "itm_raw_date_fruit", ":stock"),
@@ -111864,7 +112116,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (try_end),
       (else_try),
         (eq, ":merchant", "trp_457_camp_persian"),
-        (troop_set_slot, ":merchant", slot_troop_culture, "fac_culture_6"),
+        (troop_set_slot, ":merchant", slot_troop_culture, trp_culture_6),
         (troop_set_slot, ":merchant", slot_troop_religion, slot_religion_zoroastrianism),
         (troop_set_inventory_slot, ":merchant", ek_body, "itm_linen_tunic"),
         (troop_set_inventory_slot, ":merchant", ek_foot, "itm_simple_shoes"),
@@ -111939,7 +112191,8 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
   # fac_samaritan_rebels is outside the regular kingdom range.
   # The two current personal identity slots must BOTH match.
   ("cf_457_jewish_lordship_eligible", [
-    (troop_slot_eq, "trp_player", slot_troop_culture, "fac_culture_18"),
+    (troop_slot_eq, "trp_player", slot_troop_culture, trp_culture_18),
+    (this_or_next|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_samaritanism),
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_judaism),
     (eq, "$freelancer_state", 0),
     (neg|check_quest_active, "qst_freelancer_enlisted"),
@@ -112057,7 +112310,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (val_max, ":relation", 20),
       (call_script, "script_set_player_relation_with_faction", "fac_samaritan_rebels", ":relation"),
       (call_script, "script_update_all_notes"),
-      (display_log_message, "@The elders of the Jewish uprising have sworn allegiance to you!"),
+      (display_log_message, "@The elders of the Israelite uprising have sworn allegiance to you!"),
       (assign, "$g_457_jewish_lordship_center", 0),
     (else_try),
       (eq, "$g_457_jewish_lordship_state", 1),
@@ -113416,6 +113669,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (eq, "$background_answer_4", slot_religion_zurvanism),
         (val_add, ":score", 6),
       (try_end),
+] + _regional_location + [
       # Keep secondary criteria below even one point of population affinity.
       (val_mul, ":score", 10),
       (try_begin),
@@ -113517,10 +113771,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (assign, ":eligible", 0),
       (troop_get_slot, ":culture", "trp_player", slot_troop_culture),
       (try_begin),
-        (this_or_next|eq, ":culture", "fac_culture_12"),
-        (this_or_next|eq, ":culture", "fac_culture_16"),
-        (this_or_next|eq, ":culture", "fac_culture_minor_9"),
-        (eq, ":culture", "fac_culture_minor_10"),
+        (this_or_next|eq, ":culture", trp_culture_12),
+        (this_or_next|eq, ":culture", trp_culture_16),
+        (this_or_next|eq, ":culture", trp_culture_minor_9),
+        (eq, ":culture", trp_culture_minor_10),
         (assign, ":eligible", 1),
       (else_try),
         (store_skill_level, ":riding", skl_riding, "trp_player"),
@@ -113594,14 +113848,14 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (is_between, ":faith", slot_religion_christian_chalcedonian, slot_religion_christian_donatist + 1),
         (assign, ":background_eligible", 1),
       (else_try),
-        (eq, ":culture", "fac_culture_3"), # Romano-Briton
+        (eq, ":culture", trp_culture_3), # Romano-Briton
         (assign, ":background_eligible", 1),
       (else_try),
-        (call_script, "script_457_lord_culture_affinity", ":culture", "fac_culture_empire"),
+        (call_script, "script_457_lord_culture_affinity", ":culture", trp_culture_empire),
         (gt, reg0, 0),
         (assign, ":background_eligible", 1),
       (else_try),
-        (call_script, "script_457_lord_culture_affinity", ":culture", "fac_culture_1"), # Gothic/Germanic
+        (call_script, "script_457_lord_culture_affinity", ":culture", trp_culture_1), # Gothic/Germanic
         (gt, reg0, 0),
         (assign, ":background_eligible", 1),
       (try_end),
@@ -122279,7 +122533,7 @@ scripts.extend([
       (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
       (val_add, ":controversy", 5),
       (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
-      (call_script, "script_change_player_relation_with_faction", "fac_jews", 5),
+      (call_script, "script_change_player_relation_with_faith", slot_religion_judaism, 5),
       (display_message, "@You have embraced Judaism."),
     (try_end),
   ]),
@@ -122296,12 +122550,12 @@ for _profile in civilian_profiles:
   for _unit in (_man, _woman, _man+"_walker", _woman+"_walker"):
     _civ_init.append((troop_set_slot, _unit, slot_troop_culture, _culture))
   _civ_init.extend([
-    (faction_set_slot, _culture, slot_faction_town_walker_male_troop, _man+"_walker"),
-    (faction_set_slot, _culture, slot_faction_town_walker_female_troop, _woman+"_walker"),
-    (faction_set_slot, _culture, slot_faction_village_walker_male_troop, _man+"_walker"),
-    (faction_set_slot, _culture, slot_faction_village_walker_female_troop, _woman+"_walker"),
-    (faction_set_slot, _culture, slot_faction_town_spy_male_troop, "trp_spy_walker_1"),
-    (faction_set_slot, _culture, slot_faction_town_spy_female_troop, "trp_spy_walker_2"),
+    (troop_set_slot, _culture, culture_roster_base + slot_faction_town_walker_male_troop, _man+"_walker"),
+    (troop_set_slot, _culture, culture_roster_base + slot_faction_town_walker_female_troop, _woman+"_walker"),
+    (troop_set_slot, _culture, culture_roster_base + slot_faction_village_walker_male_troop, _man+"_walker"),
+    (troop_set_slot, _culture, culture_roster_base + slot_faction_village_walker_female_troop, _woman+"_walker"),
+    (troop_set_slot, _culture, culture_roster_base + slot_faction_town_spy_male_troop, "trp_spy_walker_1"),
+    (troop_set_slot, _culture, culture_roster_base + slot_faction_town_spy_female_troop, "trp_spy_walker_2"),
   ])
 _civ_lookup.extend([(assign, reg0, "trp_farmer"), (assign, reg1, "trp_peasant_woman"), (try_end,)])
 
@@ -122320,7 +122574,7 @@ scripts.extend([
     (try_end),
     (try_begin),
       (is_between, ":culture", major_cultures_begin, minor_cultures_end),
-      (faction_get_slot, ":candidate", ":culture", slot_faction_tier_2_troop),
+      (troop_get_slot, ":candidate", ":culture", culture_roster_base + slot_faction_tier_2_troop),
       (gt, ":candidate", 0),
       (assign, reg0, ":candidate"),
     (try_end),
@@ -122466,8 +122720,8 @@ scripts.extend([
     (try_end),
     (try_begin),
       (is_between, ":culture", major_cultures_begin, minor_cultures_end),
-      (faction_get_slot, reg0, ":culture", slot_faction_town_walker_male_troop),
-      (faction_get_slot, reg1, ":culture", slot_faction_town_walker_female_troop),
+      (troop_get_slot, reg0, ":culture", culture_roster_base + slot_faction_town_walker_male_troop),
+      (troop_get_slot, reg1, ":culture", culture_roster_base + slot_faction_town_walker_female_troop),
 	(gt, reg0, 0),
 	(gt, reg1, 0), #madsci make sure they actually exist too
     (else_try),
@@ -122499,3 +122753,199 @@ scripts.extend([
     (try_end),
   ]),
 ])
+
+# Faith IDs are never passed to faction operations. Generate static lookups at build time.
+# Outputs s51 community, reg0 banner, reg1/2 walkers, reg3 description, reg4 priest.
+_faith_lookup = [
+    (store_script_param_1, ":faith"),
+    (str_store_string, s51, "@unknown community"),
+    (assign, reg0, 0), (assign, reg1, 0), (assign, reg2, 0),
+    (assign, reg3, 0), (assign, reg4, 0),
+]
+for _id, _name, _desc, _banner, _priest, _male, _female in faith_data:
+    if _id in community_customs:
+        _male = "trp_site_%d_pilgrim" % (_id + 16)
+        _female = _male + "_woman"
+    _faith_lookup.extend([
+        (try_begin if _id == 0 else else_try,),
+        (eq, ":faith", _id),
+        (str_store_string, s51, _name),
+        (assign, reg0, _banner), (assign, reg1, _male), (assign, reg2, _female),
+        (assign, reg3, _desc), (assign, reg4, _priest),
+    ])
+_faith_lookup.append((try_end,))
+scripts.extend([
+  ("faith_details", _faith_lookup),
+  # Unknown / unset faith contributes no bonus. Zero is a valid faith.
+  ("get_faith_relation", [
+    (store_script_param_1, ":faith"),
+    (assign, reg0, 0),
+    (try_begin),
+      (is_between, ":faith", 0, faith_count),
+      (store_add, ":slot", faith_relation_base, ":faith"),
+      (troop_get_slot, reg0, "trp_faith_standings", ":slot"),
+    (try_end),
+  ]),
+  ("set_player_relation_with_faith", [
+    (store_script_param_1, ":faith"),
+    (store_script_param_2, ":value"),
+    (try_begin),
+      (is_between, ":faith", 0, faith_count),
+      (val_clamp, ":value", -100, 101),
+      (store_add, ":slot", faith_relation_base, ":faith"),
+      (troop_get_slot, ":old", "trp_faith_standings", ":slot"),
+      (neq, ":old", ":value"),
+      (troop_set_slot, "trp_faith_standings", ":slot", ":value"),
+      (call_script, "script_store_religion_name_s10", ":faith"),
+      (str_store_string_reg, s1, s10),
+      (assign, reg1, ":old"),
+      (assign, reg2, ":value"),
+      (try_begin),
+        (gt, ":value", ":old"),
+        (display_message, "str_faction_relation_increased", message_positive),
+      (else_try),
+        (display_message, "str_faction_relation_detoriated", message_negative),
+      (try_end),
+    (try_end),
+  ]),
+  ("change_player_relation_with_faith", [
+    (store_script_param_1, ":faith"),
+    (store_script_param_2, ":delta"),
+    (call_script, "script_get_faith_relation", ":faith"),
+    (store_add, ":value", reg0, ":delta"),
+    (call_script, "script_set_player_relation_with_faith", ":faith", ":value"),
+  ]),
+])
+
+# Retain the native roster even if an individual changes political allegiance.
+from module_troops import native_cultures
+# Campaign defaults for shared recruitment templates. Named character and
+# specialist assignments run separately. Zero is a real Christian denomination.
+_roster_faith = {
+    trp_culture_1: slot_religion_christian_arian,
+    trp_culture_2: slot_religion_germanic_paganism,
+    trp_culture_3: slot_religion_christian_chalcedonian,
+    trp_culture_4: slot_religion_germanic_paganism,
+    trp_culture_5: slot_religion_celtic_paganism,
+    trp_culture_6: slot_religion_zoroastrianism,
+    trp_culture_empire: slot_religion_christian_chalcedonian,
+    trp_culture_7: slot_religion_germanic_paganism,
+    trp_culture_8: slot_religion_christian_chalcedonian,
+    trp_culture_11: slot_religion_christian_donatist,
+    trp_culture_12: slot_religion_steppe_paganism,
+    trp_culture_15: slot_religion_egyptian_paganism,
+    trp_culture_16: slot_religion_steppe_paganism,
+    trp_culture_17: slot_religion_christian_miaphysite,
+    trp_culture_18: slot_religion_judaism,
+    trp_culture_19: slot_religion_celtic_paganism,
+    trp_culture_20: slot_religion_slavic_paganism,
+    trp_culture_21: slot_religion_finno_ugric_paganism,
+    trp_culture_coptic: slot_religion_christian_miaphysite,
+    trp_culture_arabic: slot_religion_semitic_paganism,
+    trp_culture_minor_1: slot_religion_christian_chalcedonian,
+    trp_culture_minor_4: slot_religion_germanic_paganism,
+    trp_culture_minor_5: slot_religion_paganism,
+    trp_culture_minor_6: slot_religion_finno_ugric_paganism,
+    trp_culture_minor_7: slot_religion_germanic_paganism,
+    trp_culture_minor_8: slot_religion_christian_arian,
+    trp_culture_minor_9: slot_religion_steppe_paganism,
+    trp_culture_minor_10: slot_religion_steppe_paganism,
+}
+_unit_faith = {}
+for _faith, _units in (
+    (slot_religion_germanic_paganism, "angle_mercenary northern_germanic_horse_archer iuthungi_scout suiones_guard"),
+    (slot_religion_christian_chalcedonian, "daco_roman_militia sassanid_roman_deserter"),
+    (slot_religion_steppe_paganism, "sadages_horse_archer sadagarii_horseman alpidzuri_rider tuncarsi_mounted_skirmisher boisci_lancer caucasian_alan_mercenary"),
+    (slot_religion_christian_miaphysite, "aghwan_warrior aghwan_archer aghwan_nobleman albanian_cavalry"),
+    (slot_religion_finno_ugric_paganism, "saami_hunter"),
+    (slot_religion_christian_arian, "burgundian_oathtaker burgundian_tracker miles_foederatus_gothorum"),
+    (slot_religion_paganism, "ferentarius_indiginae_africani eques_indiginae_africani gaetuli_warrior gaetuli_horseman limigantes_rebel"),
+):
+    for _name in _units.split():
+        _unit_faith["trp_" + _name] = _faith
+assert set(_unit_faith).issubset(set(unit for unit, record in native_cultures))
+_native_init = []
+for _unit, _record in native_cultures:
+    _native_init.extend([
+        (troop_set_slot, _unit, slot_troop_native_culture, _record),
+        (troop_set_slot, _unit, slot_troop_culture, _record),
+    ])
+    _native_init.append((troop_set_slot, _unit, slot_troop_religion,
+                         _unit_faith.get(_unit, _roster_faith[_record])))
+# Civilians are shared templates, so moving a party or changing a town's
+# religion must never rewrite every civilian of that culture on the map.
+for _culture, _label, _man, _woman in (p[:4] for p in civilian_profiles):
+    for _name in (_man, _woman, _man+"_walker", _woman+"_walker"):
+        _native_init.append((troop_set_slot, "trp_"+_name, slot_troop_religion, _roster_faith[_culture]))
+for _faith, _groups in (
+    (slot_religion_germanic_paganism, "dani augundzi vidivarii frisian"),
+    (slot_religion_celtic_paganism, "irish"),
+    (slot_religion_steppe_paganism, "hunn alan"),
+    (slot_religion_finno_ugric_paganism, "morden"),
+    (slot_religion_slavic_paganism, "slavic venedi"),
+    (slot_religion_paganism, "aestii abagasian tauri"),
+    (slot_religion_christian_donatist, "garamantian"),
+    (slot_religion_christian_chalcedonian, "bosphoran vascones gallaeci"),
+):
+    for _group in _groups.split():
+        for _index in ((1,) if _group in ("venedi", "tauri") else (1, 2)):
+            _native_init.append((troop_set_slot, "trp_%s_merchant_%d" % (_group, _index), slot_troop_religion, _faith))
+_native_init.extend([
+    (troop_set_slot, "trp_venedi_chief", slot_troop_religion, slot_religion_slavic_paganism),
+    (troop_set_slot, "trp_germanic_pagan_quest_npc", slot_troop_religion, slot_religion_germanic_paganism),
+    (troop_set_slot, "trp_eques_sexto_dalmatae", slot_troop_religion, slot_religion_christian_chalcedonian),
+])
+for _index in range(1,8):
+    _native_init.append((troop_set_slot, "trp_roman_pagan_quest_npc_%d" % _index, slot_troop_religion, slot_religion_roman_paganism))
+scripts.append(("init_native_cultures", _native_init))
+
+scripts.append(("generic_site_visitors", _site_visitors))
+
+scripts.append(("store_origin_biography", _origin_bio))
+
+
+# Preserve the original dedication values used by quests and the Roman/Egyptian track.
+_vows = {
+    slot_religion_germanic_paganism: (1, "Swear an oath before the Germanic gods", "The witnesses hear your oath beneath the branches."),
+    slot_religion_celtic_paganism: (2, "Dedicate yourself to the Celtic gods", "The keeper accepts your gift and witnesses your vow."),
+    slot_religion_steppe_paganism: (3, "Make a vow beneath the open sky", "You name your ancestors and swear your vow before the riders."),
+    slot_religion_egyptian_paganism: (2, "Dedicate yourself to the gods of Egypt", "The attendants light the lamps as you speak your vow."),
+    slot_religion_finno_ugric_paganism: (4, "Make a vow to honour the spirits of the forest and waters", "The elders witness your vow and share the offering."),
+    slot_religion_slavic_paganism: (5, "Pledge yourself to the gods of your ancestors", "You break bread with the households gathered to hear your pledge."),
+}
+_worship_results = {
+    slot_religion_manichaeism: "The last hymn fades as the Hearers rise.",
+    slot_religion_samaritanism: "You finish your prayers facing Mount Gerizim.",
+    slot_religion_germanic_paganism: "The keeper receives your offering beneath the oaks.",
+    slot_religion_celtic_paganism: "You leave your gift beside the spring.",
+    slot_religion_egyptian_paganism: "Incense curls above the lamps of the sanctuary.",
+    slot_religion_steppe_paganism: "The earth takes your offering beneath the open sky.",
+    slot_religion_finno_ugric_paganism: "The families share your offering beside the water.",
+    slot_religion_slavic_paganism: "The last of the harvest bread passes around the circle.",
+}
+_buildings = [(store_script_param_1, ":faith"), (try_begin,)]
+_rites = [(store_script_param_1, ":faith"), (try_begin,)]
+_rest = [(store_script_param_1, ":faith"), (try_begin,)]
+for _faith in sorted(community_customs):
+    _building, _purpose, _service = community_customs[_faith][:3]
+    for _ops in (_buildings, _rites, _rest):
+        if _faith != slot_religion_manichaeism:
+            _ops.append((else_try,))
+        _ops.append((eq, ":faith", _faith))
+    _buildings.extend([
+        (call_script, "script_store_religion_name_s10", ":faith"),
+        (str_store_string, s0, "@" + _building),
+        (str_store_string, s1, "@" + _purpose + " Converts the settlement to {s10} and gradually increases prosperity."),
+    ])
+    _rites.extend([
+        (str_store_string, s59, "@" + _service + " (+1 piety, +1 religious relation, 1 hour)."),
+        (str_store_string, s46, "@" + _worship_results[_faith]),
+    ])
+    if _faith in _vows:
+        _value, _vow, _confirmation = _vows[_faith]
+        _rites.extend([(assign, reg0, _value), (str_store_string, s48, "@" + _vow + "."),
+                       (str_store_string, s47, "@" + _confirmation)])
+    _rest.append((jump_to_menu, "mnu_457_rest_faith_%d" % _faith))
+scripts.extend([("local_worship_building", _buildings + [(try_end,)]),
+                ("local_rites", _rites + [(try_end,)]),
+                ("local_rest_event", _rest + [(try_end,)])])

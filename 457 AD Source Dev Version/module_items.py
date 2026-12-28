@@ -67,15 +67,16 @@ imodbits_cheap_sword   = imodbit_rusty | imodbit_chipped
 imodbits_light_axe   = imodbit_rusty | imodbit_chipped
 
 #culture groups
-culture_roman = [fac_culture_3,fac_culture_empire,fac_culture_11] #Romans, Britons, Mauri
-culture_germanic = [fac_culture_2,fac_culture_4,fac_culture_7,fac_culture_minor_4,fac_culture_minor_7] #Northern, Western, Eastern
-culture_gothic = [fac_culture_1,fac_culture_minor_8] #goths
-culture_celtic = [fac_culture_3,fac_culture_5,fac_culture_19] #picts, britons
-culture_hunnic = [fac_culture_12] #huns
-culture_alan = [fac_culture_16,fac_culture_minor_9] #alans
-culture_caucasian = [fac_culture_8,fac_culture_17] #caucasians
-culture_sassanid = [fac_culture_6,fac_culture_17,fac_culture_arabic] #sassanids
-culture_african = [fac_culture_15,fac_culture_coptic] #nubians
+culture_roman = [market_tag(trp_culture_3),market_tag(trp_culture_empire),market_tag(trp_culture_11)] #Romans, Britons, Mauri
+culture_germanic = [market_tag(trp_culture_2),market_tag(trp_culture_4),market_tag(trp_culture_7),market_tag(trp_culture_minor_4),market_tag(trp_culture_minor_7)] #Northern, Western, Eastern
+culture_gothic = [market_tag(trp_culture_1),market_tag(trp_culture_minor_8)] #goths
+culture_celtic = [market_tag(trp_culture_3),market_tag(trp_culture_5),market_tag(trp_culture_19)] #picts, britons
+culture_hunnic = [market_tag(trp_culture_12)] #huns
+culture_alan = [market_tag(trp_culture_16),market_tag(trp_culture_minor_9)] #alans
+culture_caucasian = [market_tag(trp_culture_8),market_tag(trp_culture_17)] #caucasians
+culture_sassanid = [market_tag(trp_culture_6),market_tag(trp_culture_17),market_tag(trp_culture_arabic)] #sassanids
+culture_african = [market_tag(trp_culture_15),market_tag(trp_culture_coptic)] #nubians
+culture_nubian = culture_african
 
 # Keep culture unions ordered, without duplicate faction IDs.
 def unique_cultures(factions):
@@ -281,7 +282,7 @@ items = [
 # Carthorse, hunter, heavy hunter, hackney, palfrey, courser, destrier.
 #Mounts/Horses
 ["camel","Camel", [("bedyin_camel_a",0)], itp_merchandise|itp_type_horse, 0, 650,abundance(40)|hit_points(210)|body_armor(12)|difficulty(3)|horse_speed(34)|horse_maneuver(46)|horse_charge(40)|horse_scale(112),imodbits_horse_basic|imodbit_champion, [], culture_sassanid ],
-["bareback_horse_1","Horse", [("bareback_horse_1",0)], itp_merchandise|itp_type_horse, 0, 1000,abundance(30)|hit_points(110)|body_armor(2)|difficulty(3)|horse_speed(46)|horse_maneuver(42)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [fac_culture_11,fac_culture_15] ], #nubians, mauri
+["bareback_horse_1","Horse", [("bareback_horse_1",0)], itp_merchandise|itp_type_horse, 0, 1000,abundance(30)|hit_points(110)|body_armor(2)|difficulty(3)|horse_speed(46)|horse_maneuver(42)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [market_tag(trp_culture_11),market_tag(trp_culture_15)] ], #nubians, mauri
 
 #unused horses
 ["warhorse_sarranid","Rich Cataphract Horse", [("niseansas_cata_4",0)], itp_type_horse, 0, 7500,abundance(10)|hit_points(165)|body_armor(50)|difficulty(4)|horse_speed(36)|horse_maneuver(42)|horse_charge(45)|horse_scale(99),imodbits_horse_basic|imodbit_champion ],
@@ -353,33 +354,33 @@ items = [
 ["westger_warhorse_1","Warhorse", [("westger_warhorse_1",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(30)|hit_points(190)|body_armor(15)|difficulty(3)|horse_speed(42)|horse_maneuver(35)|horse_charge(30)|horse_scale(98),imodbits_horse_basic, [], culture_germanic ],
 ["westger_warhorse_2","Warhorse", [("westger_warhorse_2",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(30)|hit_points(190)|body_armor(15)|difficulty(3)|horse_speed(42)|horse_maneuver(35)|horse_charge(30)|horse_scale(98),imodbits_horse_basic, [], culture_germanic ],
 
-["barb_light_1","Mauri Horse", [("barb_light_1",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(6)|difficulty(2)|horse_speed(47)|horse_maneuver(55)|horse_charge(12)|horse_scale(93),imodbits_horse_basic, [], [fac_culture_11] ],
-["barb_light_2","Mauri Horse", [("barb_light_2",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(6)|difficulty(2)|horse_speed(47)|horse_maneuver(55)|horse_charge(12)|horse_scale(93),imodbits_horse_basic, [], [fac_culture_11] ],
-["barb_light_3","Mauri Horse", [("barb_light_3",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(6)|difficulty(2)|horse_speed(47)|horse_maneuver(55)|horse_charge(12)|horse_scale(93),imodbits_horse_basic, [], [fac_culture_11] ],
+["barb_light_1","Mauri Horse", [("barb_light_1",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(6)|difficulty(2)|horse_speed(47)|horse_maneuver(55)|horse_charge(12)|horse_scale(93),imodbits_horse_basic, [], [market_tag(trp_culture_11)] ],
+["barb_light_2","Mauri Horse", [("barb_light_2",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(6)|difficulty(2)|horse_speed(47)|horse_maneuver(55)|horse_charge(12)|horse_scale(93),imodbits_horse_basic, [], [market_tag(trp_culture_11)] ],
+["barb_light_3","Mauri Horse", [("barb_light_3",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(6)|difficulty(2)|horse_speed(47)|horse_maneuver(55)|horse_charge(12)|horse_scale(93),imodbits_horse_basic, [], [market_tag(trp_culture_11)] ],
 
-["barb_1","Mauri Horse", [("barb_1",0)], itp_merchandise|itp_type_horse, 0, 1800,abundance(50)|hit_points(170)|body_armor(10)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(18)|horse_scale(96),imodbits_horse_basic, [], [fac_culture_11] ],
-["barb_2","Mauri Horse", [("barb_2",0)], itp_merchandise|itp_type_horse, 0, 1800,abundance(50)|hit_points(170)|body_armor(10)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(18)|horse_scale(96),imodbits_horse_basic, [], [fac_culture_11] ],
-["barb_3","Mauri Horse", [("barb_3",0)], itp_merchandise|itp_type_horse, 0, 1800,abundance(50)|hit_points(170)|body_armor(10)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(18)|horse_scale(96),imodbits_horse_basic, [], [fac_culture_11] ],
+["barb_1","Mauri Horse", [("barb_1",0)], itp_merchandise|itp_type_horse, 0, 1800,abundance(50)|hit_points(170)|body_armor(10)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(18)|horse_scale(96),imodbits_horse_basic, [], [market_tag(trp_culture_11)] ],
+["barb_2","Mauri Horse", [("barb_2",0)], itp_merchandise|itp_type_horse, 0, 1800,abundance(50)|hit_points(170)|body_armor(10)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(18)|horse_scale(96),imodbits_horse_basic, [], [market_tag(trp_culture_11)] ],
+["barb_3","Mauri Horse", [("barb_3",0)], itp_merchandise|itp_type_horse, 0, 1800,abundance(50)|hit_points(170)|body_armor(10)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(18)|horse_scale(96),imodbits_horse_basic, [], [market_tag(trp_culture_11)] ],
 
-["barb_cham_1","Mauri Horse", [("barb_cham_1",0)], itp_merchandise|itp_type_horse, 0, 2200,abundance(20)|hit_points(170)|body_armor(18)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(22)|horse_scale(96),imodbits_horse_basic, [], [fac_culture_11] ],
-["barb_cham_2","Mauri Horse", [("barb_cham_2",0)], itp_merchandise|itp_type_horse, 0, 2200,abundance(20)|hit_points(170)|body_armor(18)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(22)|horse_scale(96),imodbits_horse_basic, [], [fac_culture_11] ],
-["barb_cham_3","Mauri Horse", [("barb_cham_3",0)], itp_merchandise|itp_type_horse, 0, 2200,abundance(20)|hit_points(170)|body_armor(18)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(22)|horse_scale(96),imodbits_horse_basic, [], [fac_culture_11] ],
+["barb_cham_1","Mauri Horse", [("barb_cham_1",0)], itp_merchandise|itp_type_horse, 0, 2200,abundance(20)|hit_points(170)|body_armor(18)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(22)|horse_scale(96),imodbits_horse_basic, [], [market_tag(trp_culture_11)] ],
+["barb_cham_2","Mauri Horse", [("barb_cham_2",0)], itp_merchandise|itp_type_horse, 0, 2200,abundance(20)|hit_points(170)|body_armor(18)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(22)|horse_scale(96),imodbits_horse_basic, [], [market_tag(trp_culture_11)] ],
+["barb_cham_3","Mauri Horse", [("barb_cham_3",0)], itp_merchandise|itp_type_horse, 0, 2200,abundance(20)|hit_points(170)|body_armor(18)|difficulty(3)|horse_speed(47)|horse_maneuver(48)|horse_charge(22)|horse_scale(96),imodbits_horse_basic, [], [market_tag(trp_culture_11)] ],
 
 #eastern germanic horses
-["east_germ_forest_horse_1","Forest Horse", [("east_germ_forest_horse_1",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(10)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
-["east_germ_forest_horse_2","Forest Horse", [("east_germ_forest_horse_2",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(10)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
-["east_germ_forest_horse_3","Forest Horse", [("east_germ_forest_horse_3",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(10)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
-["east_germ_forest_horse_4","Forest Horse", [("east_germ_forest_horse_4",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(10)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
+["east_germ_forest_horse_1","Forest Horse", [("east_germ_forest_horse_1",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(10)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["east_germ_forest_horse_2","Forest Horse", [("east_germ_forest_horse_2",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(10)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["east_germ_forest_horse_3","Forest Horse", [("east_germ_forest_horse_3",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(10)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["east_germ_forest_horse_4","Forest Horse", [("east_germ_forest_horse_4",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(10)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
 
-["east_germ_heavy_forest_horse_1","Forest Horse", [("east_germ_heavy_forest_horse_1",0)], itp_merchandise|itp_type_horse, 0, 1980,abundance(60)|hit_points(140)|body_armor(15)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(20)|horse_scale(95),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
-["east_germ_heavy_forest_horse_2","Forest Horse", [("east_germ_heavy_forest_horse_2",0)], itp_merchandise|itp_type_horse, 0, 1980,abundance(60)|hit_points(140)|body_armor(15)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(20)|horse_scale(95),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
-["east_germ_heavy_forest_horse_3","Forest Horse", [("east_germ_heavy_forest_horse_3",0)], itp_merchandise|itp_type_horse, 0, 1980,abundance(60)|hit_points(140)|body_armor(15)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(20)|horse_scale(95),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
-["east_germ_heavy_forest_horse_4","Forest Horse", [("east_germ_heavy_forest_horse_4",0)], itp_merchandise|itp_type_horse, 0, 1980,abundance(60)|hit_points(140)|body_armor(15)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(20)|horse_scale(95),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
+["east_germ_heavy_forest_horse_1","Forest Horse", [("east_germ_heavy_forest_horse_1",0)], itp_merchandise|itp_type_horse, 0, 1980,abundance(60)|hit_points(140)|body_armor(15)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(20)|horse_scale(95),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["east_germ_heavy_forest_horse_2","Forest Horse", [("east_germ_heavy_forest_horse_2",0)], itp_merchandise|itp_type_horse, 0, 1980,abundance(60)|hit_points(140)|body_armor(15)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(20)|horse_scale(95),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["east_germ_heavy_forest_horse_3","Forest Horse", [("east_germ_heavy_forest_horse_3",0)], itp_merchandise|itp_type_horse, 0, 1980,abundance(60)|hit_points(140)|body_armor(15)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(20)|horse_scale(95),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["east_germ_heavy_forest_horse_4","Forest Horse", [("east_germ_heavy_forest_horse_4",0)], itp_merchandise|itp_type_horse, 0, 1980,abundance(60)|hit_points(140)|body_armor(15)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(20)|horse_scale(95),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
 
-["east_germ_warhorse_1","Warhorse", [("east_germ_warhorse_1",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(20)|hit_points(170)|body_armor(15)|difficulty(3)|horse_speed(45)|horse_maneuver(45)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
-["east_germ_warhorse_2","Warhorse", [("east_germ_warhorse_2",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(20)|hit_points(170)|body_armor(15)|difficulty(3)|horse_speed(45)|horse_maneuver(45)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
-["east_germ_warhorse_3","Warhorse", [("east_germ_warhorse_3",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(20)|hit_points(170)|body_armor(15)|difficulty(3)|horse_speed(45)|horse_maneuver(45)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
-["east_germ_warhorse_4","Warhorse", [("east_germ_warhorse_4",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(20)|hit_points(170)|body_armor(15)|difficulty(3)|horse_speed(45)|horse_maneuver(45)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_1,fac_culture_2] ],
+["east_germ_warhorse_1","Warhorse", [("east_germ_warhorse_1",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(20)|hit_points(170)|body_armor(15)|difficulty(3)|horse_speed(45)|horse_maneuver(45)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["east_germ_warhorse_2","Warhorse", [("east_germ_warhorse_2",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(20)|hit_points(170)|body_armor(15)|difficulty(3)|horse_speed(45)|horse_maneuver(45)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["east_germ_warhorse_3","Warhorse", [("east_germ_warhorse_3",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(20)|hit_points(170)|body_armor(15)|difficulty(3)|horse_speed(45)|horse_maneuver(45)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["east_germ_warhorse_4","Warhorse", [("east_germ_warhorse_4",0)], itp_merchandise|itp_type_horse, 0, 3800,abundance(20)|hit_points(170)|body_armor(15)|difficulty(3)|horse_speed(45)|horse_maneuver(45)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
 
 #slavic + sporoi horses
 ["slav_forest_horse_1","Forest Horse", [("slav_forest_horse_1",0)], itp_merchandise|itp_type_horse, 0, 1340,abundance(80)|hit_points(120)|body_armor(10)|difficulty(1)|horse_speed(44)|horse_maneuver(50)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], culture_hunnic+culture_alan ],
@@ -403,20 +404,20 @@ items = [
 ["sporoi_hun_horse_4","Hunnic Horse", [("sporoi_hun_horse_4",0)], itp_type_horse, 0, 1500,abundance(70)|hit_points(120)|body_armor(10)|difficulty(2)|horse_speed(44)|horse_maneuver(55)|horse_charge(10)|horse_scale(97),imodbits_horse_basic ],
 
 #Nubian horses
-["dongola_1","Nubian Horse", [("dongola_1",0)], itp_merchandise|itp_type_horse, 0, 3400,abundance(40)|hit_points(100)|body_armor(10)|difficulty(2)|horse_speed(50)|horse_maneuver(44)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [fac_culture_15] ],
-["dongola_2","Nubian Horse", [("dongola_2",0)], itp_merchandise|itp_type_horse, 0, 3400,abundance(40)|hit_points(100)|body_armor(10)|difficulty(2)|horse_speed(50)|horse_maneuver(44)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [fac_culture_15] ],
-["dongola_3","Nubian Horse", [("dongola_3",0)], itp_merchandise|itp_type_horse, 0, 3400,abundance(40)|hit_points(100)|body_armor(10)|difficulty(2)|horse_speed(50)|horse_maneuver(44)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [fac_culture_15] ],
+["dongola_1","Nubian Horse", [("dongola_1",0)], itp_merchandise|itp_type_horse, 0, 3400,abundance(40)|hit_points(100)|body_armor(10)|difficulty(2)|horse_speed(50)|horse_maneuver(44)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
+["dongola_2","Nubian Horse", [("dongola_2",0)], itp_merchandise|itp_type_horse, 0, 3400,abundance(40)|hit_points(100)|body_armor(10)|difficulty(2)|horse_speed(50)|horse_maneuver(44)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
+["dongola_3","Nubian Horse", [("dongola_3",0)], itp_merchandise|itp_type_horse, 0, 3400,abundance(40)|hit_points(100)|body_armor(10)|difficulty(2)|horse_speed(50)|horse_maneuver(44)|horse_charge(12)|horse_scale(92),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
 
-["dongola_rich_1","Nubian Noble Horse", [("dongola_rich_1",0)], itp_merchandise|itp_type_horse, 0, 5300,abundance(20)|hit_points(140)|body_armor(12)|difficulty(3)|horse_speed(50)|horse_maneuver(46)|horse_charge(18)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_15] ],
-["dongola_rich_2","Nubian Noble Horse", [("dongola_rich_2",0)], itp_merchandise|itp_type_horse, 0, 5300,abundance(20)|hit_points(140)|body_armor(12)|difficulty(3)|horse_speed(50)|horse_maneuver(46)|horse_charge(18)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_15] ],
-["dongola_rich_3","Nubian Noble Horse", [("dongola_rich_3",0)], itp_merchandise|itp_type_horse, 0, 5300,abundance(20)|hit_points(140)|body_armor(12)|difficulty(3)|horse_speed(50)|horse_maneuver(46)|horse_charge(18)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_15] ],
+["dongola_rich_1","Nubian Noble Horse", [("dongola_rich_1",0)], itp_merchandise|itp_type_horse, 0, 5300,abundance(20)|hit_points(140)|body_armor(12)|difficulty(3)|horse_speed(50)|horse_maneuver(46)|horse_charge(18)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
+["dongola_rich_2","Nubian Noble Horse", [("dongola_rich_2",0)], itp_merchandise|itp_type_horse, 0, 5300,abundance(20)|hit_points(140)|body_armor(12)|difficulty(3)|horse_speed(50)|horse_maneuver(46)|horse_charge(18)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
+["dongola_rich_3","Nubian Noble Horse", [("dongola_rich_3",0)], itp_merchandise|itp_type_horse, 0, 5300,abundance(20)|hit_points(140)|body_armor(12)|difficulty(3)|horse_speed(50)|horse_maneuver(46)|horse_charge(18)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
 
-["dongola_bard_1","Nubian Barded Horse", [("dongola_bard_1",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_15] ],
-["dongola_bard_2","Nubian Barded Horse", [("dongola_bard_2",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_15] ],
-["dongola_bard_3","Nubian Barded Horse", [("dongola_bard_3",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_15] ],
-["dongola_bard_4","Nubian Barded Horse", [("dongola_bard_4",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_15] ],
-["dongola_bard_5","Nubian Barded Horse", [("dongola_bard_5",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_15] ],
-["dongola_bard_6","Nubian Barded Horse", [("dongola_bard_6",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [fac_culture_15] ],
+["dongola_bard_1","Nubian Barded Horse", [("dongola_bard_1",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
+["dongola_bard_2","Nubian Barded Horse", [("dongola_bard_2",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
+["dongola_bard_3","Nubian Barded Horse", [("dongola_bard_3",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
+["dongola_bard_4","Nubian Barded Horse", [("dongola_bard_4",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
+["dongola_bard_5","Nubian Barded Horse", [("dongola_bard_5",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
+["dongola_bard_6","Nubian Barded Horse", [("dongola_bard_6",0)], itp_merchandise|itp_type_horse, 0, 6800,abundance(5)|hit_points(150)|body_armor(30)|difficulty(4)|horse_speed(45)|horse_maneuver(43)|horse_charge(25)|horse_scale(98),imodbits_horse_basic, [], [market_tag(trp_culture_15)] ],
 
 #arab horses
 ["arab_1","Arabian Horse", [("arab_1",0)], itp_merchandise|itp_type_horse, 0, 1600,abundance(40)|hit_points(120)|body_armor(10)|difficulty(3)|horse_speed(50)|horse_maneuver(58)|horse_charge(15)|horse_scale(96),imodbits_horse_basic, [], culture_sassanid ],
@@ -517,9 +518,9 @@ items = [
 
 ["poisoned_arrows", "Poisoned Arrows", [("dyakovo_arrow",0),("dyakovo_arrow",ixmesh_flying_ammo),("wicker_quiver",ixmesh_carry)], itp_type_arrows|itp_default_ammo, itcf_carry_quiver_right_vertical, 300, weight(1.7)|abundance(30)|weapon_length(95)|thrust_damage(1,pierce)|max_ammo(35), imodbits_missile, [],[] ],
 
- ["bolts","Bolts", [("bolt_new",0),("bolt_new",ixmesh_flying_ammo),("bolt_bag", ixmesh_carry),("bolt_bag_a_new", ixmesh_carry|imodbit_large_bag)], itp_type_bolts|itp_merchandise|itp_default_ammo|itp_can_penetrate_shield, itcf_carry_quiver_right_vertical, 64,weight(2.25)|abundance(90)|weapon_length(63)|thrust_damage(22,pierce)|max_ammo(26),imodbits_missile, [], [fac_culture_empire] ],
+ ["bolts","Bolts", [("bolt_new",0),("bolt_new",ixmesh_flying_ammo),("bolt_bag", ixmesh_carry),("bolt_bag_a_new", ixmesh_carry|imodbit_large_bag)], itp_type_bolts|itp_merchandise|itp_default_ammo|itp_can_penetrate_shield, itcf_carry_quiver_right_vertical, 64,weight(2.25)|abundance(90)|weapon_length(63)|thrust_damage(22,pierce)|max_ammo(26),imodbits_missile, [], [market_tag(trp_culture_empire)] ],
 
- ["steel_bolts","Steel Bolts", [("bolt_new",0),("bolt_new",ixmesh_flying_ammo),("bolt_bag_a_new", ixmesh_carry)], itp_type_bolts|itp_merchandise|itp_can_penetrate_shield, itcf_carry_quiver_right_vertical, 210,weight(2.5)|abundance(20)|weapon_length(63)|thrust_damage(24,pierce)|max_ammo(24),imodbits_missile, [], [fac_culture_empire] ],
+ ["steel_bolts","Steel Bolts", [("bolt_new",0),("bolt_new",ixmesh_flying_ammo),("bolt_bag_a_new", ixmesh_carry)], itp_type_bolts|itp_merchandise|itp_can_penetrate_shield, itcf_carry_quiver_right_vertical, 210,weight(2.5)|abundance(20)|weapon_length(63)|thrust_damage(24,pierce)|max_ammo(24),imodbits_missile, [], [market_tag(trp_culture_empire)] ],
 
  ["cartridges","Sling Stones", [("throwing_stone",0),("throwing_stone",ixmesh_flying_ammo)], itp_type_bullets|itp_merchandise|itp_default_ammo, 0, 41,weight(2.25)|abundance(90)|weapon_length(3)|thrust_damage(19,blunt)|max_ammo(50),imodbits_missile],
 
@@ -681,7 +682,7 @@ items = [
 ["heavy_greaves", "Greaves", [("rus_splint_greaves",0)], itp_merchandise| itp_type_foot_armor |itp_civilian  | itp_attach_armature,0, 1000 , weight(3)|abundance(10)|head_armor(0)|body_armor(0)|leg_armor(28)|difficulty(7) ,imodbits_armor, [], unique_cultures(culture_sassanid+culture_caucasian+culture_alan+culture_hunnic) ],
 
 ["mail_boots", "Mail Boots", [("mail_chausses_new",0)], itp_merchandise|itp_type_foot_armor | itp_attach_armature  ,0,
- 1250 , weight(3)|abundance(1)|head_armor(0)|body_armor(0)|leg_armor(30)|difficulty(8) ,imodbits_mail, [], [fac_culture_empire,fac_culture_6] ],
+ 1250 , weight(3)|abundance(1)|head_armor(0)|body_armor(0)|leg_armor(30)|difficulty(8) ,imodbits_mail, [], [market_tag(trp_culture_empire),market_tag(trp_culture_6)] ],
 
 
 #bodywear
@@ -945,9 +946,9 @@ items = [
 
 ["imperial_common_shirt", "Simple Tunic", [("simple_short_tunic",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_short_tunic_arms"),]),], culture_roman ],
 
-["a_exomis_1", "Exomis", [("a_exomis_1",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_exomis_body_1"),]),], [fac_culture_11,fac_culture_15] ],
-["a_exomis_2", "Exomis", [("a_exomis_2",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_exomis_body_1"),]),], [fac_culture_11,fac_culture_15] ],
-["a_exomis_3", "Exomis", [("a_exomis_3",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_exomis_body_1"),]),], [fac_culture_11,fac_culture_15] ],
+["a_exomis_1", "Exomis", [("a_exomis_1",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_exomis_body_1"),]),], [market_tag(trp_culture_11),market_tag(trp_culture_15)] ],
+["a_exomis_2", "Exomis", [("a_exomis_2",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_exomis_body_1"),]),], [market_tag(trp_culture_11),market_tag(trp_culture_15)] ],
+["a_exomis_3", "Exomis", [("a_exomis_3",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_exomis_body_1"),]),], [market_tag(trp_culture_11),market_tag(trp_culture_15)] ],
 
 ["red_shirt", "Red Tunic", [("rich_tunic_a",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 80 , weight(1)|abundance(100)|head_armor(0)|body_armor(10)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [], unique_cultures(culture_sassanid+culture_caucasian) ],
 ["rich_tunic_1", "Blue Tunic", [("rich_tunic_1",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 80 , weight(1)|abundance(100)|head_armor(0)|body_armor(10)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [], unique_cultures(culture_sassanid+culture_caucasian) ],
@@ -962,7 +963,7 @@ items = [
 ["skirmisher_tunic_3", "Tunic with Sheepskin", [("skirmisher_tunic_3",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 80 , weight(1)|abundance(100)|head_armor(0)|body_armor(10)|leg_armor(6)|difficulty(0) ,imodbits_cloth ],
 ["skirmisher_tunic_4", "Tunic with Sheepskin", [("skirmisher_tunic_4",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 80 , weight(1)|abundance(100)|head_armor(0)|body_armor(10)|leg_armor(6)|difficulty(0) ,imodbits_cloth ],
 
-["roman_arabian_kaftan", "Arabian Kaftan", [("roman_arabian_kaftan",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 120 , weight(1)|abundance(100)|head_armor(0)|body_armor(14)|leg_armor(12)|difficulty(0) ,imodbits_cloth, [], [fac_culture_empire,fac_culture_6] ],
+["roman_arabian_kaftan", "Arabian Kaftan", [("roman_arabian_kaftan",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 120 , weight(1)|abundance(100)|head_armor(0)|body_armor(14)|leg_armor(12)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_empire),market_tag(trp_culture_6)] ],
 
 #simple kaftans first
 ["kaftan_hunnic_red", "Red Kaftan", [("kaftan_hunnic_red",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 500 , weight(2)|abundance(100)|head_armor(0)|body_armor(20)|leg_armor(14)|difficulty(0) ,imodbits_cloth, [], culture_hunnic+culture_alan+culture_caucasian ],
@@ -1011,9 +1012,9 @@ items = [
 ["coarse_tunic", "Tunic with vest", [("coarse_tunic_a",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0,
  107 , weight(2)|abundance(100)|head_armor(0)|body_armor(12)|leg_armor(6)|difficulty(0) ,imodbits_cloth ],
 
-["bl_tunic6", "Rich Tunic", [("BL_Tunic06",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 112 , weight(1)|abundance(100)|head_armor(0)|body_armor(14)|leg_armor(9)|difficulty(0) ,imodbits_cloth, [], [fac_culture_4,fac_culture_5]  ],
-["bl_tunic7", "Rich Tunic", [("BL_Tunic07",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 112 , weight(1)|abundance(100)|head_armor(0)|body_armor(14)|leg_armor(9)|difficulty(0) ,imodbits_cloth, [], [fac_culture_4,fac_culture_5]  ],
-["bl_tunic11", "Rich Tunic", [("BL_Tunic11",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 112 , weight(1)|abundance(100)|head_armor(0)|body_armor(14)|leg_armor(9)|difficulty(0) ,imodbits_cloth, [], [fac_culture_4,fac_culture_5]  ],
+["bl_tunic6", "Rich Tunic", [("BL_Tunic06",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 112 , weight(1)|abundance(100)|head_armor(0)|body_armor(14)|leg_armor(9)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_4),market_tag(trp_culture_5)]  ],
+["bl_tunic7", "Rich Tunic", [("BL_Tunic07",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 112 , weight(1)|abundance(100)|head_armor(0)|body_armor(14)|leg_armor(9)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_4),market_tag(trp_culture_5)]  ],
+["bl_tunic11", "Rich Tunic", [("BL_Tunic11",0)], itp_type_body_armor|itp_covers_legs|itp_merchandise|itp_civilian,0, 112 , weight(1)|abundance(100)|head_armor(0)|body_armor(14)|leg_armor(9)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_4),market_tag(trp_culture_5)]  ],
 
 #dresses
 ["dress_1", "Dress", [("pictishdress2",0)], itp_merchandise| itp_type_body_armor  |itp_covers_legs|itp_civilian ,0, 6 , weight(1)|abundance(100)|head_armor(0)|body_armor(10)|leg_armor(10)|difficulty(0) ,imodbits_cloth ],
@@ -1106,14 +1107,14 @@ items = [
 
 ["tunic_with_green_cape", "Tunic", [("peasant_man_a",0)], itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 100 , weight(1)|abundance(100)|head_armor(0)|body_armor(10)|leg_armor(8)|difficulty(0) ,imodbits_cloth ],
 
-["pants_5", "Pants", [("BL_Celts05",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 40 , weight(1)|abundance(100)|head_armor(0)|body_armor(2)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], [fac_culture_5,fac_culture_7] ],
-["pants_6", "Pants", [("BL_Celts06",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_pants_body"),]),], [fac_culture_5,fac_culture_7] ],
-["pants_7", "Pants", [("BL_Celts07",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_pants_body"),]),], [fac_culture_5,fac_culture_7] ],
-["pants_8", "Pants", [("BL_Celts08",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_pants_body"),]),], [fac_culture_5,fac_culture_7] ],
-["pants_9", "Pants", [("BL_Celts09",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_pants_body"),]),], [fac_culture_5,fac_culture_7] ],
-["pants_10", "Pants", [("BL_Celts10",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 40 , weight(1)|abundance(100)|head_armor(0)|body_armor(2)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], [fac_culture_5,fac_culture_7] ],
-["pants_11", "Pants", [("BL_Celts11",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 40 , weight(1)|abundance(100)|head_armor(0)|body_armor(2)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], [fac_culture_5,fac_culture_7] ],
-["pants_13", "Pants", [("BL_Celts13",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 40 , weight(1)|abundance(100)|head_armor(0)|body_armor(2)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], [fac_culture_5,fac_culture_7] ],
+["pants_5", "Pants", [("BL_Celts05",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 40 , weight(1)|abundance(100)|head_armor(0)|body_armor(2)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_5),market_tag(trp_culture_7)] ],
+["pants_6", "Pants", [("BL_Celts06",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_pants_body"),]),], [market_tag(trp_culture_5),market_tag(trp_culture_7)] ],
+["pants_7", "Pants", [("BL_Celts07",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_pants_body"),]),], [market_tag(trp_culture_5),market_tag(trp_culture_7)] ],
+["pants_8", "Pants", [("BL_Celts08",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_pants_body"),]),], [market_tag(trp_culture_5),market_tag(trp_culture_7)] ],
+["pants_9", "Pants", [("BL_Celts09",0)], itp_merchandise|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 10 , weight(1)|abundance(100)|head_armor(0)|body_armor(8)|leg_armor(6)|difficulty(0) ,imodbits_cloth, [(ti_on_init_item,[(call_script, "script_init_pants_body"),]),], [market_tag(trp_culture_5),market_tag(trp_culture_7)] ],
+["pants_10", "Pants", [("BL_Celts10",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 40 , weight(1)|abundance(100)|head_armor(0)|body_armor(2)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_5),market_tag(trp_culture_7)] ],
+["pants_11", "Pants", [("BL_Celts11",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 40 , weight(1)|abundance(100)|head_armor(0)|body_armor(2)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_5),market_tag(trp_culture_7)] ],
+["pants_13", "Pants", [("BL_Celts13",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 40 , weight(1)|abundance(100)|head_armor(0)|body_armor(2)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_5),market_tag(trp_culture_7)] ],
 
 ["linen_shirt", "Linen Tunic", [("white_linen_shirt",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 148 , weight(2)|abundance(100)|head_armor(0)|body_armor(10)|leg_armor(10)|difficulty(0) ,imodbits_cloth ],
 ["sleeveless_tunic", "Linen Tunic", [("white_linen_shirt",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0, 148 , weight(2)|abundance(100)|head_armor(0)|body_armor(10)|leg_armor(10)|difficulty(0) ,imodbits_cloth ],
@@ -1183,6 +1184,20 @@ items = [
 ["rawhide_coat10", "Fur Coat", [("coat_of_plates5m",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(24)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_germanic ],
 ["rawhide_coat11", "Fur Coat", [("coat_of_plates6m",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(24)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_germanic ],
 
+#maxis arab desert robes
+["desert_tunic_robe_1", "Arab Robe", [("desert_tunic_robe_1",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_sassanid ],
+["desert_tunic_robe_10", "Arab Robe", [("desert_tunic_robe_10",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_sassanid ],
+["desert_tunic_robe_11", "Arab Robe", [("desert_tunic_robe_11",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_sassanid ],
+["desert_tunic_robe_12", "Arab Robe", [("desert_tunic_robe_12",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_sassanid ],
+["desert_tunic_robe_13", "Arab Robe", [("desert_tunic_robe_13",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_sassanid ],
+["desert_tunic_robe_14", "Nubian Courtly Robe", [("desert_tunic_robe_14",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_nubian ],
+["desert_tunic_robe_15", "Nubian Courtly Robe", [("desert_tunic_robe_15",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_nubian ],
+["desert_tunic_robe_16", "Nubian Courtly Robe", [("desert_tunic_robe_16",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_nubian ],
+["desert_tunic_robe_17", "Nubian Courtly Robe", [("desert_tunic_robe_17",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_nubian ],
+["desert_tunic_robe_18", "Nubian Courtly Robe", [("desert_tunic_robe_18",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_nubian ],
+["desert_tunic_robe_19", "Nubian Courtly Robe", [("desert_tunic_robe_19",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_nubian ],
+["desert_tunic_robe_20", "Nubian Courtly Robe", [("desert_tunic_robe_20",0)], itp_merchandise| itp_type_body_armor |itp_civilian |itp_covers_legs ,0, 320 , weight(8)|abundance(60)|head_armor(0)|body_armor(14)|leg_armor(8)|difficulty(0) ,imodbits_cloth, [], culture_nubian ],
+
 #new subarmalis from asher
 ["roman_subarmalis_1", "Subarmalis", [("roman_subarmalis_1",0)], itp_merchandise| itp_type_body_armor  |itp_covers_legs ,0,
  800 , weight(6)|abundance(60)|head_armor(0)|body_armor(30)|leg_armor(11)|difficulty(0) ,imodbits_cloth, [], culture_roman ],
@@ -1209,11 +1224,11 @@ items = [
  800 , weight(6)|abundance(60)|head_armor(0)|body_armor(30)|leg_armor(11)|difficulty(0) ,imodbits_cloth, [], culture_roman ],
 
 ["coptic_subarmalis_1", "Subarmalis", [("coptic_subarmalis_1",0)], itp_merchandise| itp_type_body_armor  |itp_covers_legs ,0,
- 800 , weight(6)|abundance(60)|head_armor(0)|body_armor(30)|leg_armor(11)|difficulty(0) ,imodbits_cloth, [], [fac_culture_empire] ], #for coptic units
+ 800 , weight(6)|abundance(60)|head_armor(0)|body_armor(30)|leg_armor(11)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_empire)] ], #for coptic units
 ["coptic_subarmalis_2", "Subarmalis", [("coptic_subarmalis_2",0)], itp_merchandise| itp_type_body_armor  |itp_covers_legs ,0,
- 800 , weight(6)|abundance(60)|head_armor(0)|body_armor(30)|leg_armor(11)|difficulty(0) ,imodbits_cloth, [], [fac_culture_empire] ], #for coptic units
+ 800 , weight(6)|abundance(60)|head_armor(0)|body_armor(30)|leg_armor(11)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_empire)] ], #for coptic units
 ["coptic_subarmalis_3", "Subarmalis", [("coptic_subarmalis_3",0)], itp_merchandise| itp_type_body_armor  |itp_covers_legs ,0,
- 800 , weight(6)|abundance(60)|head_armor(0)|body_armor(30)|leg_armor(11)|difficulty(0) ,imodbits_cloth, [], [fac_culture_empire] ], #for coptic units
+ 800 , weight(6)|abundance(60)|head_armor(0)|body_armor(30)|leg_armor(11)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_empire)] ], #for coptic units
 
 
 ["padded_leather", "Padded Leather", [("leather_armor_b",0)], itp_type_body_armor|itp_covers_legs|itp_civilian,0,890 , weight(12)|abundance(100)|head_armor(0)|body_armor(36)|leg_armor(10)|difficulty(0) ,imodbits_leather, [], culture_germanic ],
@@ -1574,9 +1589,9 @@ items = [
  3200 , weight(12)|abundance(20)|head_armor(0)|body_armor(50)|leg_armor(12)|difficulty(9) ,imodbits_scale, [], culture_roman ], #romans
 
 ["western_scholae_scale_1", "Squamata", [("western_scholae_scale_1_1",0),("western_scholae_scale_1_2",imodbit_reinforced),("western_scholae_scale_1_3",imodbit_lordly),], itp_unique|itp_merchandise|itp_type_body_armor|itp_covers_legs ,0,
- 3200 , weight(12)|abundance(20)|head_armor(0)|body_armor(50)|leg_armor(12)|difficulty(9) ,imodbits_scale, [], [fac_culture_empire] ], #scholae
+ 3200 , weight(12)|abundance(20)|head_armor(0)|body_armor(50)|leg_armor(12)|difficulty(9) ,imodbits_scale, [], [market_tag(trp_culture_empire)] ], #scholae
 ["eastern_scholae_scale_1", "Squamata", [("eastern_scholae_scale_1_1",0),("eastern_scholae_scale_1_2",imodbit_reinforced),("eastern_scholae_scale_1_3",imodbit_lordly),], itp_unique|itp_merchandise|itp_type_body_armor|itp_covers_legs ,0,
- 3200 , weight(12)|abundance(20)|head_armor(0)|body_armor(50)|leg_armor(12)|difficulty(9) ,imodbits_scale, [], [fac_culture_empire] ], #scholae
+ 3200 , weight(12)|abundance(20)|head_armor(0)|body_armor(50)|leg_armor(12)|difficulty(9) ,imodbits_scale, [], [market_tag(trp_culture_empire)] ], #scholae
 
 #full ~60 body, 18 legs
 
@@ -1671,7 +1686,7 @@ items = [
 ["arthur_scale", "Briton Scale Curiass", [("arthur_scale",0)], itp_unique|itp_type_body_armor|itp_covers_legs ,0,9000 , weight(17)|abundance(10)|head_armor(0)|body_armor(56)|leg_armor(16)|difficulty(8) ,imodbits_scale ],
 ["strabo_armor", "Scale Curiass", [("strabo_armor",0)], itp_unique|itp_type_body_armor|itp_covers_legs ,0,9000 , weight(17)|abundance(10)|head_armor(0)|body_armor(56)|leg_armor(16)|difficulty(8) ,imodbits_scale ],
 ["danish_king_mail", "Mail", [("unique_mail_1",0)], itp_unique|itp_type_body_armor|itp_covers_legs ,0, 7000 , weight(17)|abundance(1)|head_armor(0)|body_armor(56)|leg_armor(16)|difficulty(8) ,imodbits_scale ],
-["garamantian_king_scale", "Scale Curiass", [("garamantian_king_scale",0)], itp_unique|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 6000 , weight(15)|abundance(1)|head_armor(0)|body_armor(54)|leg_armor(12)|difficulty(8) ,imodbits_scale, [(ti_on_init_item,[(call_script, "script_init_tunic_legs"),]),], [fac_culture_11] ],
+["garamantian_king_scale", "Scale Curiass", [("garamantian_king_scale",0)], itp_unique|itp_type_body_armor|itp_covers_legs|itp_civilian ,0, 6000 , weight(15)|abundance(1)|head_armor(0)|body_armor(54)|leg_armor(12)|difficulty(8) ,imodbits_scale, [(ti_on_init_item,[(call_script, "script_init_tunic_legs"),]),], [market_tag(trp_culture_11)] ],
 ["mamluke_mail", "Squamata", [("gaiseric_scale",0)], itp_unique|itp_type_body_armor|itp_covers_legs ,0, 7000 , weight(19)|abundance(15)|head_armor(0)|body_armor(58)|leg_armor(16)|difficulty(13) ,imodbits_scale ],
 ["pictish_mail_king_1", "Rich Mail Shirt", [("pictish_mail_king_1",0)], itp_unique|itp_type_body_armor|itp_covers_legs ,0, 7000 , weight(19.5)|abundance(22)|head_armor(0)|body_armor(56)|leg_armor(18)|difficulty(11) ,imodbits_mail, [], culture_celtic ],
 
@@ -1735,8 +1750,8 @@ items = [
 ["bandana1", "Bandana", [("bandana1",0)], itp_type_head_armor|itp_civilian|itp_doesnt_cover_hair|itp_fit_to_head,0,60, weight(0.5)|abundance(10)|head_armor(4)|body_armor(0)|leg_armor(0)|difficulty(0),imodbits_cloth],
 ["bandana2", "Bandana", [("bandana2",0)],itp_type_head_armor|itp_civilian|itp_doesnt_cover_hair|itp_fit_to_head,0,60, weight(0.5)|abundance(10)|head_armor(4)|body_armor(0)|leg_armor(0)|difficulty(0),imodbits_cloth],
 
-["african_band_1", "Bandana with Feathers", [("african_band_1",0),("african_band_1_inv",ixmesh_inventory)], itp_merchandise|itp_attach_armature|itp_type_head_armor|itp_doesnt_cover_hair|itp_civilian,0,60, weight(0.5)|abundance(20)|head_armor(5)|body_armor(0)|leg_armor(0)|difficulty(0),imodbits_cloth, [], [fac_culture_11,fac_culture_15] ],
-["african_band_2", "Bandana with Feathers", [("african_band_2",0),("african_band_2_inv",ixmesh_inventory)], itp_merchandise|itp_attach_armature|itp_type_head_armor|itp_doesnt_cover_hair|itp_civilian,0,60, weight(0.5)|abundance(20)|head_armor(5)|body_armor(0)|leg_armor(0)|difficulty(0),imodbits_cloth, [], [fac_culture_11,fac_culture_15] ],
+["african_band_1", "Bandana with Feathers", [("african_band_1",0),("african_band_1_inv",ixmesh_inventory)], itp_merchandise|itp_attach_armature|itp_type_head_armor|itp_doesnt_cover_hair|itp_civilian,0,60, weight(0.5)|abundance(20)|head_armor(5)|body_armor(0)|leg_armor(0)|difficulty(0),imodbits_cloth, [], [market_tag(trp_culture_11),market_tag(trp_culture_15)] ],
+["african_band_2", "Bandana with Feathers", [("african_band_2",0),("african_band_2_inv",ixmesh_inventory)], itp_merchandise|itp_attach_armature|itp_type_head_armor|itp_doesnt_cover_hair|itp_civilian,0,60, weight(0.5)|abundance(20)|head_armor(5)|body_armor(0)|leg_armor(0)|difficulty(0),imodbits_cloth, [], [market_tag(trp_culture_11),market_tag(trp_culture_15)] ],
 
 ["head_wrappings","Head Wrapping",[("head_wrapping",0)],itp_type_head_armor|itp_fit_to_head,0,16, weight(0.25)|head_armor(10),imodbit_tattered | imodbit_ragged | imodbit_sturdy | imodbit_thick],
 ["straw_hat", "Straw Hat", [("straw_hat_new",0)],itp_merchandise|itp_type_head_armor|itp_civilian,0,9, weight(1)|abundance(100)|head_armor(8)|body_armor(0)|leg_armor(0)|difficulty(0),imodbits_cloth],
@@ -1860,8 +1875,8 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["boar_helmet", "Boar Cap", [("BL_boarhelmet",0)], itp_type_head_armor|itp_civilian ,0, 400, weight(2)|abundance(100)|head_armor(24)|body_armor(0)|leg_armor(0)|difficulty(0) ,imodbits_cloth ],
 ["goat_cap", "Goat Cap", [("goat_cap",0)], itp_type_head_armor|itp_civilian ,0, 400, weight(2)|abundance(100)|head_armor(24)|body_armor(0)|leg_armor(0)|difficulty(0) ,imodbits_cloth ],
 
-["drengsted_helmet_leather", "Skeletal Helmet", [("drengsted_helmet_leather",0),("drengsted_helmet_leather_inv",ixmesh_inventory)], itp_merchandise|itp_attach_armature|itp_type_head_armor,0,450 , weight(1.0)|abundance(60)|head_armor(35)|body_armor(0)|leg_armor(0)|difficulty(5) ,imodbits_plate, [], [fac_culture_4] ],
-["drengsted_helmet_mail", "Skeletal Helmet with Mail", [("drengsted_helmet_mail",0),("drengsted_helmet_mail_inv",ixmesh_inventory)], itp_merchandise|itp_attach_armature|itp_type_head_armor,0,680 , weight(1.25)|abundance(50)|head_armor(39)|body_armor(0)|leg_armor(0)|difficulty(5) ,imodbits_plate, [], [fac_culture_4] ],
+["drengsted_helmet_leather", "Skeletal Helmet", [("drengsted_helmet_leather",0),("drengsted_helmet_leather_inv",ixmesh_inventory)], itp_merchandise|itp_attach_armature|itp_type_head_armor,0,450 , weight(1.0)|abundance(60)|head_armor(35)|body_armor(0)|leg_armor(0)|difficulty(5) ,imodbits_plate, [], [market_tag(trp_culture_4)] ],
+["drengsted_helmet_mail", "Skeletal Helmet with Mail", [("drengsted_helmet_mail",0),("drengsted_helmet_mail_inv",ixmesh_inventory)], itp_merchandise|itp_attach_armature|itp_type_head_armor,0,680 , weight(1.25)|abundance(50)|head_armor(39)|body_armor(0)|leg_armor(0)|difficulty(5) ,imodbits_plate, [], [market_tag(trp_culture_4)] ],
 
 #Helmets - Bowl/Bandhelm
 #Roman
@@ -1988,8 +2003,8 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 
 #Spangenhelms/Ridge Helmets Heavy
 
-["breda_helmet_1", "Segmented Helmet", [("breda_helmet_1",0),("breda_helmet_1_inv",ixmesh_inventory)], itp_type_head_armor|itp_attach_armature|itp_merchandise,0,1115, weight(1.8)|abundance(22)|head_armor(45)|body_armor(0)|leg_armor(0)|difficulty(5) ,imodbits_plate, [], [fac_culture_2,fac_culture_16] ],
-["breda_helmet_plume_1", "Segmented Helmet with Plume", [("breda_helmet_plume_1",0),("breda_helmet_1_inv",ixmesh_inventory)], itp_type_head_armor|itp_attach_armature|itp_merchandise,0,1115, weight(1.85)|abundance(22)|head_armor(45)|body_armor(0)|leg_armor(0)|difficulty(5) ,imodbits_plate, [], [fac_culture_2,fac_culture_16] ],
+["breda_helmet_1", "Segmented Helmet", [("breda_helmet_1",0),("breda_helmet_1_inv",ixmesh_inventory)], itp_type_head_armor|itp_attach_armature|itp_merchandise,0,1115, weight(1.8)|abundance(22)|head_armor(45)|body_armor(0)|leg_armor(0)|difficulty(5) ,imodbits_plate, [], [market_tag(trp_culture_2),market_tag(trp_culture_16)] ],
+["breda_helmet_plume_1", "Segmented Helmet with Plume", [("breda_helmet_plume_1",0),("breda_helmet_1_inv",ixmesh_inventory)], itp_type_head_armor|itp_attach_armature|itp_merchandise,0,1115, weight(1.85)|abundance(22)|head_armor(45)|body_armor(0)|leg_armor(0)|difficulty(5) ,imodbits_plate, [], [market_tag(trp_culture_2),market_tag(trp_culture_16)] ],
 
 ["tsaritsyno_1", "Eastern Bandhelm", [("tsaritsyno_1_helmet",0),("tsaritsyno_1_helmet_inv",ixmesh_inventory)], itp_merchandise|itp_attach_armature|itp_type_head_armor,0,1050 , weight(2.25)|abundance(30)|head_armor(46)|body_armor(0)|leg_armor(0)|difficulty(6) ,imodbits_plate, [], unique_cultures(culture_sassanid+culture_caucasian+culture_hunnic) ],
 
@@ -2116,9 +2131,9 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 
 ["sassanid_helmet_shah", "Shah's Helmet", [("sassanid_helmet_shah",0),("sassanid_helmet_shah_inv",ixmesh_inventory)], itp_unique|itp_covers_beard|itp_attach_armature|itp_type_head_armor   ,0, 3600 , weight(8.5)|abundance(1)|head_armor(55)|body_armor(0)|leg_armor(0)|difficulty(8) ,imodbits_armor, [], culture_sassanid ],
 
-["gultlingen_helmet", "Ornate Spangenhelm", [("gultlingen_helmet",0),("gultlingen_helmet_inv",ixmesh_inventory)], itp_attach_armature|itp_type_head_armor ,0,1850 , weight(1.75)|abundance(2)|head_armor(54)|body_armor(0)|leg_armor(0)|difficulty(8) ,imodbits_plate, [], [fac_culture_empire] ], #only sold in roman territories
-["gultlingen_helmet_plume", "Ornate Spangenhelm with Plume", [("gultlingen_helmet_plume",0),("gultlingen_helmet_inv",ixmesh_inventory)], itp_attach_armature|itp_type_head_armor ,0,1850 , weight(1.75)|abundance(2)|head_armor(54)|body_armor(0)|leg_armor(0)|difficulty(8) ,imodbits_plate, [], [fac_culture_empire] ], #only sold in roman territories
-["gultlingen_helmet_feathers", "Ornate Spangenhelm with Feathers", [("gultlingen_helmet_feathers",0),("gultlingen_helmet_inv",ixmesh_inventory)], itp_attach_armature|itp_type_head_armor ,0,1850 , weight(1.75)|abundance(2)|head_armor(54)|body_armor(0)|leg_armor(0)|difficulty(8) ,imodbits_plate, [], [fac_culture_empire] ], #only sold in roman territories
+["gultlingen_helmet", "Ornate Spangenhelm", [("gultlingen_helmet",0),("gultlingen_helmet_inv",ixmesh_inventory)], itp_attach_armature|itp_type_head_armor ,0,1850 , weight(1.75)|abundance(2)|head_armor(54)|body_armor(0)|leg_armor(0)|difficulty(8) ,imodbits_plate, [], [market_tag(trp_culture_empire)] ], #only sold in roman territories
+["gultlingen_helmet_plume", "Ornate Spangenhelm with Plume", [("gultlingen_helmet_plume",0),("gultlingen_helmet_inv",ixmesh_inventory)], itp_attach_armature|itp_type_head_armor ,0,1850 , weight(1.75)|abundance(2)|head_armor(54)|body_armor(0)|leg_armor(0)|difficulty(8) ,imodbits_plate, [], [market_tag(trp_culture_empire)] ], #only sold in roman territories
+["gultlingen_helmet_feathers", "Ornate Spangenhelm with Feathers", [("gultlingen_helmet_feathers",0),("gultlingen_helmet_inv",ixmesh_inventory)], itp_attach_armature|itp_type_head_armor ,0,1850 , weight(1.75)|abundance(2)|head_armor(54)|body_armor(0)|leg_armor(0)|difficulty(8) ,imodbits_plate, [], [market_tag(trp_culture_empire)] ], #only sold in roman territories
 
 
 #Crowns
@@ -2210,11 +2225,11 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["irish_short_sword", "Short Sword", [("irish_sword",0)], itp_type_one_handed_wpn|itp_merchandise|itp_primary, itc_longsword|itcf_carry_sword_left_hip,
 950 , weight(2.5)|difficulty(8)|spd_rtng(94) | weapon_length(64)|swing_damage(23 , cut) | thrust_damage(26 ,  pierce),imodbits_sword, [], culture_celtic ],
 
-["long_sword_a", "Longsword", [("Pictish_Longsword_2",0),("pictish_longsword_2_scab", ixmesh_carry)], itp_type_one_handed_wpn|itp_merchandise|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn, 950 , weight(1.5)|difficulty(0)|spd_rtng(87) | weapon_length(110)|swing_damage(32 , cut) | thrust_damage(20 ,  pierce),imodbits_sword, [], [fac_culture_5] ],
-["long_sword_b", "Longsword", [("Pictish_Longsword_1",0),("pictish_longsword_1_scab", ixmesh_carry)], itp_type_one_handed_wpn|itp_merchandise|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn, 950 , weight(1.5)|difficulty(0)|spd_rtng(87) | weapon_length(110)|swing_damage(32 , cut) | thrust_damage(20 ,  pierce),imodbits_sword, [], [fac_culture_5] ],
+["long_sword_a", "Longsword", [("Pictish_Longsword_2",0),("pictish_longsword_2_scab", ixmesh_carry)], itp_type_one_handed_wpn|itp_merchandise|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn, 950 , weight(1.5)|difficulty(0)|spd_rtng(87) | weapon_length(110)|swing_damage(32 , cut) | thrust_damage(20 ,  pierce),imodbits_sword, [], [market_tag(trp_culture_5)] ],
+["long_sword_b", "Longsword", [("Pictish_Longsword_1",0),("pictish_longsword_1_scab", ixmesh_carry)], itp_type_one_handed_wpn|itp_merchandise|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn, 950 , weight(1.5)|difficulty(0)|spd_rtng(87) | weapon_length(110)|swing_damage(32 , cut) | thrust_damage(20 ,  pierce),imodbits_sword, [], [market_tag(trp_culture_5)] ],
 
 ["champion_sword_1", "Champion Sword", [("gaelic_champion_sword",0),("gaelic_champion_sword", ixmesh_carry)], itp_type_two_handed_wpn| itp_two_handed|itp_primary|itp_cant_use_on_horseback, itc_greatsword|itcf_carry_sword_back,
- 1200 , weight(2.35)|difficulty(10)|spd_rtng(86) | weapon_length(110)|swing_damage(37 , cut) | thrust_damage(17 ,  pierce),imodbits_sword_high, [], [fac_culture_5] ],
+ 1200 , weight(2.35)|difficulty(10)|spd_rtng(86) | weapon_length(110)|swing_damage(37 , cut) | thrust_damage(17 ,  pierce),imodbits_sword_high, [], [market_tag(trp_culture_5)] ],
 
 #spathas lengths + speeds
 # <90 l, ~90 speed
@@ -2369,7 +2384,7 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 4000 , weight(1.5)|abundance(100)|difficulty(0)|spd_rtng(90) | weapon_length(94)|swing_damage(33 , cut) | thrust_damage(25 ,  pierce),imodbits_sword_high ],
 
 ["arabian_sword_d", "Ornate Emperor's Spatha", [("honorius_spatha_ornate",0),("honorius_spatha_ornate_scabbard", ixmesh_carry)], itp_unique|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
- 4000 , weight(1.5)|difficulty(0)|spd_rtng(89) | weapon_length(96)|swing_damage(35 , cut) | thrust_damage(23 ,  pierce),imodbits_sword_high, [], [fac_culture_empire] ], #used by special lords + roman emperors
+ 4000 , weight(1.5)|difficulty(0)|spd_rtng(89) | weapon_length(96)|swing_damage(35 , cut) | thrust_damage(23 ,  pierce),imodbits_sword_high, [], [market_tag(trp_culture_empire)] ], #used by special lords + roman emperors
 
 ["nagelring", "Nagelring", [("Ringsword",0),("Ringsword_scabbard", ixmesh_carry)], itp_unique|itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn,
  4000 , weight(1.5)|difficulty(0)|spd_rtng(91) | weapon_length(83)|swing_damage(35 , cut)| thrust_damage(21 ,  pierce),imodbits_sword_high ],
@@ -2520,7 +2535,7 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["heavy_crossbow", "Heavy Crossbow", [("roman_crossbow_1",0)], itp_type_crossbow|itp_primary|itp_two_handed|itp_cant_reload_on_horseback ,itcf_shoot_crossbow|itcf_carry_crossbow_back,
 1000 , weight(3.5)|abundance(10)|difficulty(9)|spd_rtng(41) | shoot_speed(68) | thrust_damage(45 ,pierce)|max_ammo(1),imodbits_crossbow ],
 ["sniper_crossbow", "Manuballistae", [("roman_crossbow_1",0)], itp_type_crossbow |itp_primary|itp_two_handed|itp_cant_reload_on_horseback|itp_merchandise ,itcf_shoot_crossbow|itcf_carry_crossbow_back,
-1200 , weight(5)|abundance(5)|difficulty(10)|spd_rtng(35) | shoot_speed(70) | thrust_damage(51 ,pierce)|max_ammo(1),imodbits_crossbow, [], [fac_culture_empire] ],
+1200 , weight(5)|abundance(5)|difficulty(10)|spd_rtng(35) | shoot_speed(70) | thrust_damage(51 ,pierce)|max_ammo(1),imodbits_crossbow, [], [market_tag(trp_culture_empire)] ],
 ["flintlock_pistol", "Sling", [("Sling",0)], itp_type_pistol |itp_merchandise|itp_cant_use_on_horseback|itp_cant_reload_on_horseback|itp_primary ,itcf_shoot_pistol|itcf_reload_pistol, 60 , weight(0.5)|difficulty(0)|spd_rtng(100) | shoot_speed(65) | thrust_damage(18 ,pierce)|max_ammo(1)|accuracy(90),imodbits_none,
  [(ti_on_weapon_attack, [(play_sound,"snd_throw_stone")])]],
 
@@ -2646,15 +2661,15 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
  400 , weight(1.5)|difficulty(6)|spd_rtng(90) | weapon_length(69)|swing_damage(28 , cut) | thrust_damage(0 ,  pierce),imodbits_axe, [], culture_sassanid ],
 
 ["pict_axe_a", "Short Pictish Axe", [("pictish_axe_1",0)], itp_type_one_handed_wpn|itp_merchandise| itp_primary|itp_secondary|itp_bonus_against_shield|itp_wooden_parry, itc_scimitar|itcf_carry_axe_left_hip,
- 357 , weight(1.25)|difficulty(5)|spd_rtng(93) | weapon_length(38)|swing_damage(25 , cut) | thrust_damage(0 ,  pierce),imodbits_axe, [], [fac_culture_5] ],
+ 357 , weight(1.25)|difficulty(5)|spd_rtng(93) | weapon_length(38)|swing_damage(25 , cut) | thrust_damage(0 ,  pierce),imodbits_axe, [], [market_tag(trp_culture_5)] ],
 ["pict_axe_b", "Short Pictish Axe", [("pictish_axe_2",0)], itp_type_one_handed_wpn|itp_merchandise| itp_primary|itp_secondary|itp_bonus_against_shield|itp_wooden_parry, itc_scimitar|itcf_carry_axe_left_hip,
- 357 , weight(1.25)|difficulty(5)|spd_rtng(93) | weapon_length(34)|swing_damage(25 , cut) | thrust_damage(0 ,  pierce),imodbits_axe, [], [fac_culture_5] ],
+ 357 , weight(1.25)|difficulty(5)|spd_rtng(93) | weapon_length(34)|swing_damage(25 , cut) | thrust_damage(0 ,  pierce),imodbits_axe, [], [market_tag(trp_culture_5)] ],
 
 ["socketed_axe", "Socketed Axe", [("socketed_axe",0)], itp_type_one_handed_wpn| itp_primary|itp_secondary|itp_bonus_against_shield|itp_wooden_parry, itc_scimitar|itcf_carry_axe_left_hip,
  440 , weight(1.5)|difficulty(6)|spd_rtng(93) | weapon_length(47)|swing_damage(28 , cut) | thrust_damage(0 ,  pierce),imodbits_axe ],
 
 ["iberian_axe_1",  "Iberian Axe", [("iberian_axe_1_54",0)], itp_type_one_handed_wpn|itp_merchandise|itp_primary|itp_wooden_parry, itc_scimitar|itcf_carry_mace_left_hip,
- 450 , weight(1.35)|difficulty(7)|spd_rtng(90) | weapon_length(54)|swing_damage(30 , cut) | thrust_damage(0 ,  pierce),imodbits_axe, [], [fac_culture_empire] ],
+ 450 , weight(1.35)|difficulty(7)|spd_rtng(90) | weapon_length(54)|swing_damage(30 , cut) | thrust_damage(0 ,  pierce),imodbits_axe, [], [market_tag(trp_culture_empire)] ],
 
 ["bearded_axe_1",  "Shortened Battle Axe", [("axe_d",0)], itp_type_one_handed_wpn|itp_merchandise|itp_primary|itp_wooden_parry, itc_scimitar|itcf_carry_mace_left_hip,
  420 , weight(1.25)|difficulty(7)|spd_rtng(90) | weapon_length(52)|swing_damage(30 , cut) | thrust_damage(0 ,  pierce),imodbits_axe ],
@@ -2736,7 +2751,7 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 18 , weight(0.5)|difficulty(0)|spd_rtng(100) | weapon_length(37)|swing_damage(21 , cut) | thrust_damage(13 ,  pierce),imodbits_sword ],
 
 ["dagger", "Roman Knife", [("roman_knife_24",0),("roman_knife_24_scabbard", ixmesh_carry)], itp_type_one_handed_wpn|itp_merchandise|itp_primary|itp_secondary|itp_no_parry, itc_dagger|itcf_carry_dagger_front_right|itcf_show_holster_when_drawn,
-380 , weight(0.5)|difficulty(0)|spd_rtng(105) | weapon_length(24)|swing_damage(13 , cut) | thrust_damage(19 ,  pierce),imodbits_sword_high, [], [fac_culture_empire] ],
+380 , weight(0.5)|difficulty(0)|spd_rtng(105) | weapon_length(24)|swing_damage(13 , cut) | thrust_damage(19 ,  pierce),imodbits_sword_high, [], [market_tag(trp_culture_empire)] ],
 
 ["simancas_dagger_1", "Dagger", [("simancas_dagger_1",0),("simancas_dagger_1_scabbard", ixmesh_carry),("simancas_dagger_1_rich",imodbits_good)], itp_type_one_handed_wpn|itp_merchandise|itp_primary|itp_secondary|itp_no_parry, itc_dagger|itcf_carry_dagger_front_right|itcf_show_holster_when_drawn,
 420 , weight(0.75)|difficulty(0)|spd_rtng(105) | weapon_length(25)|swing_damage(21 , cut) | thrust_damage(22 ,  pierce),imodbits_sword_high, [], culture_roman ],
@@ -2769,13 +2784,13 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 
 
 ["mace_1",         "Spiked Club", [("mace_d",0)], itp_type_one_handed_wpn|itp_can_knock_down|itp_merchandise| itp_primary|itp_wooden_parry, itc_scimitar|itcf_carry_mace_left_hip,
- 500 , weight(1.5)|difficulty(0)|abundance(30)|spd_rtng(84) | weapon_length(70)|swing_damage(28 , pierce) | thrust_damage(0 ,  pierce),imodbits_mace, [], [fac_culture_empire,fac_culture_6] ],
+ 500 , weight(1.5)|difficulty(0)|abundance(30)|spd_rtng(84) | weapon_length(70)|swing_damage(28 , pierce) | thrust_damage(0 ,  pierce),imodbits_mace, [], [market_tag(trp_culture_empire),market_tag(trp_culture_6)] ],
 ["mace_2",         "Knobbed_Mace", [("mace_a",0)], itp_type_one_handed_wpn|itp_can_knock_down|itp_merchandise| itp_primary|itp_wooden_parry, itc_scimitar|itcf_carry_mace_left_hip,
- 600 , weight(2.5)|difficulty(0)|abundance(30)|spd_rtng(83) | weapon_length(70)|swing_damage(26 , blunt) | thrust_damage(0 ,  pierce),imodbits_mace, [], [fac_culture_empire,fac_culture_6] ],
+ 600 , weight(2.5)|difficulty(0)|abundance(30)|spd_rtng(83) | weapon_length(70)|swing_damage(26 , blunt) | thrust_damage(0 ,  pierce),imodbits_mace, [], [market_tag(trp_culture_empire),market_tag(trp_culture_6)] ],
 ["mace_3",         "Spiked Mace", [("mace_c",0)], itp_type_one_handed_wpn|itp_can_knock_down|itp_merchandise| itp_primary|itp_wooden_parry, itc_scimitar|itcf_carry_mace_left_hip,
- 700 , weight(2.75)|difficulty(0)|abundance(30)|spd_rtng(82) | weapon_length(70)|swing_damage(28 , blunt) | thrust_damage(0 ,  pierce),imodbits_mace, [], [fac_culture_empire,fac_culture_6] ],
+ 700 , weight(2.75)|difficulty(0)|abundance(30)|spd_rtng(82) | weapon_length(70)|swing_damage(28 , blunt) | thrust_damage(0 ,  pierce),imodbits_mace, [], [market_tag(trp_culture_empire),market_tag(trp_culture_6)] ],
 ["mace_4",         "Winged Mace", [("mace_b",0)], itp_type_one_handed_wpn|itp_can_knock_down| itp_primary|itp_wooden_parry, itc_scimitar|itcf_carry_mace_left_hip,
- 800 , weight(2.75)|difficulty(0)|abundance(10)|spd_rtng(81) | weapon_length(70)|swing_damage(30 , blunt) | thrust_damage(0 ,  pierce),imodbits_mace, [], [fac_culture_empire,fac_culture_6] ],
+ 800 , weight(2.75)|difficulty(0)|abundance(10)|spd_rtng(81) | weapon_length(70)|swing_damage(30 , blunt) | thrust_damage(0 ,  pierce),imodbits_mace, [], [market_tag(trp_culture_empire),market_tag(trp_culture_6)] ],
 
 #Falx
 ["falx",  "Falx", [("falx",0)], itp_type_two_handed_wpn|itp_two_handed|itp_primary|itp_bonus_against_shield|itp_wooden_parry, itc_nodachi|itcf_carry_axe_back,
@@ -2860,8 +2875,8 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["oval_shield_chi_rho_6", "Oval Shield", [("oval_shield_2",0)], itp_merchandise|itp_type_shield|itp_cant_use_on_horseback|itp_wooden_parry, itcf_carry_round_shield, 525 , weight(6.50)|hit_points(450)|body_armor(14)|spd_rtng(86)|shield_width(46)|shield_height(112),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_oval_shields_chi_rho_3"),]),], culture_roman ],
 
 #briton shields
-["oval_shield_briton_1", "Oval Shield", [("oval_shield_1",0)], itp_merchandise|itp_type_shield|itp_cant_use_on_horseback|itp_wooden_parry, itcf_carry_round_shield, 525 , weight(6.50)|hit_points(500)|body_armor(14)|spd_rtng(86)|shield_width(46)|shield_height(112),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_oval_shields_briton_1"),]),], [fac_culture_empire,fac_culture_3] ],
-["oval_shield_briton_2", "Oval Shield", [("oval_shield_2",0)], itp_merchandise|itp_type_shield|itp_cant_use_on_horseback|itp_wooden_parry, itcf_carry_round_shield, 525 , weight(6.50)|hit_points(500)|body_armor(14)|spd_rtng(86)|shield_width(46)|shield_height(112),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_oval_shields_briton_1"),]),], [fac_culture_empire,fac_culture_3] ],
+["oval_shield_briton_1", "Oval Shield", [("oval_shield_1",0)], itp_merchandise|itp_type_shield|itp_cant_use_on_horseback|itp_wooden_parry, itcf_carry_round_shield, 525 , weight(6.50)|hit_points(500)|body_armor(14)|spd_rtng(86)|shield_width(46)|shield_height(112),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_oval_shields_briton_1"),]),], [market_tag(trp_culture_empire),market_tag(trp_culture_3)] ],
+["oval_shield_briton_2", "Oval Shield", [("oval_shield_2",0)], itp_merchandise|itp_type_shield|itp_cant_use_on_horseback|itp_wooden_parry, itcf_carry_round_shield, 525 , weight(6.50)|hit_points(500)|body_armor(14)|spd_rtng(86)|shield_width(46)|shield_height(112),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_oval_shields_briton_1"),]),], [market_tag(trp_culture_empire),market_tag(trp_culture_3)] ],
 
 ["oval_shield_domestici_1", "Domestici Oval Shield", [("oval_shield_1",0)], itp_merchandise|itp_type_shield|itp_cant_use_on_horseback|itp_wooden_parry, itcf_carry_round_shield, 625 , weight(3.25)|hit_points(550)|body_armor(15)|spd_rtng(87)|shield_width(46)|shield_height(112),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_oval_shields_domestici_1"),]),], culture_roman ],
 ["oval_shield_domestici_2", "Domestici Oval Shield", [("oval_shield_2",0)], itp_merchandise|itp_type_shield|itp_cant_use_on_horseback|itp_wooden_parry, itcf_carry_round_shield, 625 , weight(3.25)|hit_points(550)|body_armor(15)|spd_rtng(87)|shield_width(46)|shield_height(112),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_oval_shields_domestici_1"),]),], culture_roman ],
@@ -3090,8 +3105,8 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["round_shield_cantabrian_small_6", "Round Shield", [("round_shield_small_3",0)], itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.0)|hit_points(400)|body_armor(12)|spd_rtng(90)|shield_width(35),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_britons_2"),]),], ],
 ["round_shield_cantabrian_small_7", "Round Shield", [("round_shield_small_1",0)], itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.0)|hit_points(400)|body_armor(12)|spd_rtng(90)|shield_width(35),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_britons_3"),]),], ],
 
-["round_shield_mauri_1", "Round Shield", [("round_shield_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(3.5)|hit_points(420)|body_armor(10)|spd_rtng(86)|shield_width(45),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_5"),]),], [fac_culture_11] ],
-["round_shield_mauri_small_1", "Round Shield", [("round_shield_small_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.0)|hit_points(400)|body_armor(12)|spd_rtng(90)|shield_width(35),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_5"),]),], [fac_culture_11] ],
+["round_shield_mauri_1", "Round Shield", [("round_shield_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(3.5)|hit_points(420)|body_armor(10)|spd_rtng(86)|shield_width(45),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_5"),]),], [market_tag(trp_culture_11)] ],
+["round_shield_mauri_small_1", "Round Shield", [("round_shield_small_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.0)|hit_points(400)|body_armor(12)|spd_rtng(90)|shield_width(35),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_5"),]),], [market_tag(trp_culture_11)] ],
 
 #ROUND SHIELDS - CONCAVE/CONVEX
 #Width 85
@@ -3223,15 +3238,15 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["concave_shield_roman_18", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(3.5)|hit_points(500)|body_armor(12)|spd_rtng(88)|shield_width(42),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_18"),]),], culture_roman ], #Tungri
 ["concave_shield_roman_19", "Round Shield", [("concave_shield_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_19"),]),], culture_roman ],
 ["concave_shield_roman_20", "Round Shield", [("concave_shield_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(3.5)|hit_points(500)|body_armor(12)|spd_rtng(88)|shield_width(42),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_20"),]),], culture_roman ],
-["concave_shield_roman_21", "Round Shield", [("concave_shield_small_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(2.5)|hit_points(480)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_21"),]),], [fac_culture_empire] ], #Schola scutariorum secunda - WRE
-["concave_shield_roman_22", "Round Shield", [("concave_shield_small_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(2.5)|hit_points(480)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_22"),]),], [fac_culture_empire] ], #Schola scutariorum secunda - ERE
-["concave_shield_roman_23", "Round Shield", [("concave_shield_small_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(2.5)|hit_points(480)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_23"),]),], [fac_culture_empire] ], #Schola gentilium seniorum - WRE
-["concave_shield_roman_24", "Round Shield", [("concave_shield_small_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(2.5)|hit_points(480)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_24"),]),], [fac_culture_empire] ], #Schola gentilium seniorum - ERE
-["concave_shield_roman_25", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_25"),]),], [fac_culture_empire] ], #was Felices Valentinianenses
-["concave_shield_roman_26", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_26"),]),], [fac_culture_empire] ], #Decima Gemina
+["concave_shield_roman_21", "Round Shield", [("concave_shield_small_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(2.5)|hit_points(480)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_21"),]),], [market_tag(trp_culture_empire)] ], #Schola scutariorum secunda - WRE
+["concave_shield_roman_22", "Round Shield", [("concave_shield_small_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(2.5)|hit_points(480)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_22"),]),], [market_tag(trp_culture_empire)] ], #Schola scutariorum secunda - ERE
+["concave_shield_roman_23", "Round Shield", [("concave_shield_small_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(2.5)|hit_points(480)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_23"),]),], [market_tag(trp_culture_empire)] ], #Schola gentilium seniorum - WRE
+["concave_shield_roman_24", "Round Shield", [("concave_shield_small_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(2.5)|hit_points(480)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_24"),]),], [market_tag(trp_culture_empire)] ], #Schola gentilium seniorum - ERE
+["concave_shield_roman_25", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_25"),]),], [market_tag(trp_culture_empire)] ], #was Felices Valentinianenses
+["concave_shield_roman_26", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_26"),]),], [market_tag(trp_culture_empire)] ], #Decima Gemina
 #no 27 - used for unique shield
-["concave_shield_roman_28", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_28"),]),], [fac_culture_empire] ], #Huqoq mosaic
-["concave_shield_roman_29", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_29"),]),], [fac_culture_empire] ], #invicti seniores
+["concave_shield_roman_28", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_28"),]),], [market_tag(trp_culture_empire)] ], #Huqoq mosaic
+["concave_shield_roman_29", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 500 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_29"),]),], [market_tag(trp_culture_empire)] ], #invicti seniores
 
 #for limitanei cav
 ["concave_shield_roman_small_1", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_1"),]),], culture_roman ],
@@ -3242,56 +3257,56 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["concave_shield_roman_small_6", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_6"),]),], culture_roman ],
 ["concave_shield_roman_small_25", "Round Shield", [("concave_shield_small_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_roman_25"),]),], culture_roman ], #for romano mauri
 
-["concave_shield_stablesiani", "Round Shield", [("concave_shield_4",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(500)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_red_2"),]),], [fac_culture_empire] ],
-["concave_shield_domestici", "Round Shield", [("concave_shield_4",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(500)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_domestici"),]),], [fac_culture_empire] ],
+["concave_shield_stablesiani", "Round Shield", [("concave_shield_4",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(500)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_red_2"),]),], [market_tag(trp_culture_empire)] ],
+["concave_shield_domestici", "Round Shield", [("concave_shield_4",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(500)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_domestici"),]),], [market_tag(trp_culture_empire)] ],
 
 #Mauri
-["concave_shield_mauri_1", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_1"),]),], [fac_culture_11] ],
-["concave_shield_mauri_2", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_2"),]),], [fac_culture_11] ],
-["concave_shield_mauri_3", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_3"),]),], [fac_culture_11] ],
-["concave_shield_mauri_4", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_4"),]),], [fac_culture_11] ],
-["concave_shield_mauri_5", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_5"),]),], [fac_culture_11] ],
+["concave_shield_mauri_1", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_1"),]),], [market_tag(trp_culture_11)] ],
+["concave_shield_mauri_2", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_2"),]),], [market_tag(trp_culture_11)] ],
+["concave_shield_mauri_3", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_3"),]),], [market_tag(trp_culture_11)] ],
+["concave_shield_mauri_4", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_4"),]),], [market_tag(trp_culture_11)] ],
+["concave_shield_mauri_5", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_5"),]),], [market_tag(trp_culture_11)] ],
 
-["concave_shield_mauri_small_1", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_1"),]),], [fac_culture_11] ],
-["concave_shield_mauri_small_2", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_2"),]),], [fac_culture_11] ],
-["concave_shield_mauri_small_3", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_3"),]),], [fac_culture_11] ],
-["concave_shield_mauri_small_4", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_4"),]),], [fac_culture_11] ],
-["concave_shield_mauri_small_5", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_5"),]),], [fac_culture_11] ],
+["concave_shield_mauri_small_1", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_1"),]),], [market_tag(trp_culture_11)] ],
+["concave_shield_mauri_small_2", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_2"),]),], [market_tag(trp_culture_11)] ],
+["concave_shield_mauri_small_3", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_3"),]),], [market_tag(trp_culture_11)] ],
+["concave_shield_mauri_small_4", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_4"),]),], [market_tag(trp_culture_11)] ],
+["concave_shield_mauri_small_5", "Round Shield", [("concave_shield_small_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(2.5)|hit_points(450)|body_armor(14)|spd_rtng(90)|shield_width(37),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_mauri_5"),]),], [market_tag(trp_culture_11)] ],
 
 #Britons
-["concave_shield_briton_1", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_britons_1"),]),], [fac_culture_empire,fac_culture_5] ],
-["concave_shield_briton_2", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_britons_2"),]),], [fac_culture_empire,fac_culture_5] ],
-["concave_shield_briton_3", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_britons_3"),]),], [fac_culture_empire,fac_culture_5] ],
+["concave_shield_briton_1", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_britons_1"),]),], [market_tag(trp_culture_empire),market_tag(trp_culture_5)] ],
+["concave_shield_briton_2", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_britons_2"),]),], [market_tag(trp_culture_empire),market_tag(trp_culture_5)] ],
+["concave_shield_briton_3", "Round Shield", [("concave_shield_large_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 450 , weight(4)|hit_points(500)|body_armor(13)|spd_rtng(87)|shield_width(47),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_round_shields_britons_3"),]),], [market_tag(trp_culture_empire),market_tag(trp_culture_5)] ],
 
 ["wicker_round_shield", "Wicker Round Shield", [("wicker_shield_small",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,
 395 , weight(3.5)|hit_points(300)|body_armor(8)|spd_rtng(92)|shield_width(35),imodbits_shield ],
 
-["kerch_shield_1", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_1"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_2", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_2"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_3", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_3"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_4", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_4"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_5", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_5"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_6", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_6"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_7", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_7"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_8", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_8"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_9", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_9"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_10", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_10"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_11", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_11"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_12", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_12"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_13", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_13"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_14", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_14"),]),], [fac_culture_1,fac_culture_2] ],
-["kerch_shield_15", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_15"),]),], [fac_culture_1,fac_culture_2] ],
+["kerch_shield_1", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_1"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_2", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_2"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_3", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_3"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_4", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_4"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_5", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_5"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_6", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_6"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_7", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_7"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_8", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_8"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_9", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_9"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_10", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_10"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_11", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_11"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_12", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_12"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_13", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_13"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_14", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_14"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
+["kerch_shield_15", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_15"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
 
-["kerch_shield_wood", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_wood"),]),], [fac_culture_1,fac_culture_2] ],
+["kerch_shield_wood", "Hexagonal Shield", [("kerch_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(30)|shield_height(109),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_kerch_shield_wood"),]),], [market_tag(trp_culture_1),market_tag(trp_culture_2)] ],
 
-["eastern_germanic_shield_1", "Germanic Shield", [("eastern_germanic_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(31)|shield_height(107),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_1"),]),], [fac_culture_2] ],
-["eastern_germanic_shield_2", "Germanic Shield", [("eastern_germanic_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(31)|shield_height(107),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_2"),]),], [fac_culture_2] ],
+["eastern_germanic_shield_1", "Germanic Shield", [("eastern_germanic_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(31)|shield_height(107),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_1"),]),], [market_tag(trp_culture_2)] ],
+["eastern_germanic_shield_2", "Germanic Shield", [("eastern_germanic_shield_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.0)|hit_points(430)|body_armor(13)|spd_rtng(89)|shield_width(31)|shield_height(107),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_2"),]),], [market_tag(trp_culture_2)] ],
 
-["eastern_germanic_shield_3", "Germanic Shield", [("eastern_germanic_shield_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.5)|hit_points(450)|body_armor(11)|spd_rtng(87)|shield_width(39)|shield_height(111),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_3"),]),], [fac_culture_2] ],
-["eastern_germanic_shield_4", "Germanic Shield", [("eastern_germanic_shield_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.5)|hit_points(450)|body_armor(11)|spd_rtng(87)|shield_width(39)|shield_height(111),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_4"),]),], [fac_culture_2] ],
+["eastern_germanic_shield_3", "Germanic Shield", [("eastern_germanic_shield_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.5)|hit_points(450)|body_armor(11)|spd_rtng(87)|shield_width(39)|shield_height(111),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_3"),]),], [market_tag(trp_culture_2)] ],
+["eastern_germanic_shield_4", "Germanic Shield", [("eastern_germanic_shield_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(3.5)|hit_points(450)|body_armor(11)|spd_rtng(87)|shield_width(39)|shield_height(111),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_4"),]),], [market_tag(trp_culture_2)] ],
 
-["eastern_germanic_shield_5", "Germanic Shield", [("eastern_germanic_shield_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(2.5)|hit_points(400)|body_armor(15)|spd_rtng(90)|shield_width(30)|shield_height(95),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_5"),]),], [fac_culture_2] ],
-["eastern_germanic_shield_6", "Germanic Shield", [("eastern_germanic_shield_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(2.5)|hit_points(400)|body_armor(15)|spd_rtng(90)|shield_width(30)|shield_height(95),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_6"),]),], [fac_culture_2] ],
+["eastern_germanic_shield_5", "Germanic Shield", [("eastern_germanic_shield_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(2.5)|hit_points(400)|body_armor(15)|spd_rtng(90)|shield_width(30)|shield_height(95),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_5"),]),], [market_tag(trp_culture_2)] ],
+["eastern_germanic_shield_6", "Germanic Shield", [("eastern_germanic_shield_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 425 , weight(2.5)|hit_points(400)|body_armor(15)|spd_rtng(90)|shield_width(30)|shield_height(95),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_eastern_germanic_shield_6"),]),], [market_tag(trp_culture_2)] ],
 
 ["georgian_rectangular_shield_wood_1", "Wooden Rectangular Shield", [("georgian_rectangular_shield",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 325 , weight(2.0)|hit_points(370)|body_armor(14)|spd_rtng(93)|shield_width(25)|shield_height(66),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_georgian_rectangular_shield_wood_1"),]),], culture_caucasian ],
 ["georgian_rectangular_shield_wood_2", "Wooden Rectangular Shield", [("georgian_rectangular_shield",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 325 , weight(2.0)|hit_points(370)|body_armor(14)|spd_rtng(93)|shield_width(25)|shield_height(66),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_georgian_rectangular_shield_wood_2"),]),], culture_caucasian ],
@@ -3331,37 +3346,37 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ["arab_shield_7", "Small Round Shield", [("arab_shield_1_nb",0),("arab_shield_1",imodbits_good),], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 445 , weight(1.75)|hit_points(430)|body_armor(12)|spd_rtng(91)|shield_width(32),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_pict_shield_7"),]),], culture_sassanid ],
 
 ["vae_pictish_rectangle_1", "Rectangular Shield", [("vae_pictish_rectangle_1",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_2", "Rectangular Shield", [("vae_pictish_rectangle_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_3", "Rectangular Shield", [("vae_pictish_rectangle_3",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_4", "Rectangular Shield", [("vae_pictish_rectangle_4",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_5", "Rectangular Shield", [("vae_pictish_rectangle_5",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_6", "Rectangular Shield", [("vae_pictish_rectangle_6",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_7", "Rectangular Shield", [("vae_pictish_rectangle_7",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_8", "Rectangular Shield", [("vae_pictish_rectangle_8",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_9", "Rectangular Shield", [("vae_pictish_rectangle_9",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_10", "Rectangular Shield", [("vae_pictish_rectangle_10",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_11", "Rectangular Shield", [("vae_pictish_rectangle_11",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_12", "Rectangular Shield", [("vae_pictish_rectangle_12",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_13", "Rectangular Shield", [("vae_pictish_rectangle_13",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_14", "Rectangular Shield", [("vae_pictish_rectangle_14",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_15", "Rectangular Shield", [("vae_pictish_rectangle_15",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 ["vae_pictish_rectangle_16", "Rectangular Shield", [("vae_pictish_rectangle_16",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,  350 , weight(1)|hit_points(260)|body_armor(8)|spd_rtng(101)|shield_width(20)|difficulty(0),imodbits_shield,
-[], [fac_culture_5]],
+[], [market_tag(trp_culture_5)]],
 
 ["simple_shield_1", "Small Wicker Shield", [("ad_small_shield_5",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield,
 100 , weight(1.5)|hit_points(180)|body_armor(7)|spd_rtng(106)|shield_width(20),imodbits_shield],
@@ -3400,8 +3415,8 @@ weight(1)|abundance(80)|head_armor(24)|body_armor(14)|leg_armor(6)|difficulty(0)
 ## itp_type_one_handed_wpn|itp_primary, itc_longsword|itcf_carry_sword_left_hip|itcf_show_holster_when_drawn, 183 , weight(1.25)|difficulty(0)|spd_rtng(103) | weapon_length(75)|swing_damage(25 , cut) | thrust_damage(19 ,  pierce),imodbits_sword ],
 
 #excubitor equipment
-["excubitor_boots", "Cothurni", [("excubitor_boots",0)], itp_merchandise|itp_type_foot_armor|itp_civilian|itp_attach_armature ,0, 600 , weight(1.5)|abundance(10)|head_armor(0)|body_armor(0)|leg_armor(20)|difficulty(0) ,imodbits_cloth, [], [fac_culture_empire] ],
-["excubitor_shield_1", "Excubitor Shield", [("concave_shield_large_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 1000 , weight(3.55)|abundance(5)|hit_points(520)|body_armor(16)|spd_rtng(87)|shield_width(45),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_unique_round_shields_1"),]),], [fac_culture_empire] ],
+["excubitor_boots", "Cothurni", [("excubitor_boots",0)], itp_merchandise|itp_type_foot_armor|itp_civilian|itp_attach_armature ,0, 600 , weight(1.5)|abundance(10)|head_armor(0)|body_armor(0)|leg_armor(20)|difficulty(0) ,imodbits_cloth, [], [market_tag(trp_culture_empire)] ],
+["excubitor_shield_1", "Excubitor Shield", [("concave_shield_large_2",0)], itp_merchandise|itp_type_shield|itp_wooden_parry, itcf_carry_round_shield, 1000 , weight(3.55)|abundance(5)|hit_points(520)|body_armor(16)|spd_rtng(87)|shield_width(45),imodbits_shield, [(ti_on_init_item,[(cur_item_set_material, "str_unique_round_shields_1"),]),], [market_tag(trp_culture_empire)] ],
 ["excubitor_spear","Gilded Contus", [("excubitor_spear",0)], itp_type_polearm|itp_merchandise|itp_offset_lance|itp_primary|itp_secondary|itp_no_blur|itp_wooden_parry, itc_spear_upstab, 860 , weight(2.35)|abundance(2)|difficulty(6)|spd_rtng(96) | weapon_length(134)|swing_damage(19 , blunt) | thrust_damage(31 ,  pierce),imodbits_polearm ],
 ["roman_javelin", "Javelins", [("roman_jav",0)], itp_type_thrown|itp_merchandise|itp_primary|itp_bonus_against_shield,itcf_throw_javelin,500, weight(2.5)|difficulty(2)|spd_rtng(92) | shoot_speed(30) | thrust_damage(34 ,  pierce)|max_ammo(2)|weapon_length(75),imodbits_thrown ],
 

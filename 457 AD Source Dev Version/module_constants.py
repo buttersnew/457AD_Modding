@@ -241,17 +241,18 @@ slot_faction_ai_last_decisive_event     = 98 #capture a fortress or declaration 
 slot_faction_morale_of_player_troops    = 99
 slot_faction_tributary_of	            = 100
 
-#diplomacy
-slot_faction_truce_days_with_factions_begin             = 820
-slot_faction_provocation_days_with_factions_begin         = 920 #50 more than before, because we have 32 kingdoms
-slot_faction_war_damage_inflicted_on_factions_begin     = 1020 #50 more than before, because we have 32 kingdoms
-slot_faction_sum_advice_about_factions_begin             = 1120 #50 more than before, because we have 32 kingdoms
-##diplomacy start+ end-points for the ranges for iteration and range checks
-slot_faction_truce_days_with_factions_end 			= slot_faction_provocation_days_with_factions_begin
-slot_faction_provocation_days_with_factions_end 		= slot_faction_war_damage_inflicted_on_factions_begin
-slot_faction_war_damage_inflicted_on_factions_end 	= slot_faction_sum_advice_about_factions_begin
-slot_faction_sum_advice_about_factions_end            = 1220
-slot_faction_neighbors_begin    = 1320    #MOTO chief avoid center2 loop by storing results
+# Every bilateral field has room for a raw faction ID from 0 to 127.
+# Kingdom-relative fields reserve the same width. Endpoints are exclusive.
+diplomacy_slot_width = 128
+slot_faction_truce_days_with_factions_begin = 384
+slot_faction_truce_days_with_factions_end = slot_faction_truce_days_with_factions_begin + diplomacy_slot_width
+slot_faction_provocation_days_with_factions_begin = slot_faction_truce_days_with_factions_end
+slot_faction_provocation_days_with_factions_end = slot_faction_provocation_days_with_factions_begin + diplomacy_slot_width
+slot_faction_war_damage_inflicted_on_factions_begin = slot_faction_provocation_days_with_factions_end
+slot_faction_war_damage_inflicted_on_factions_end = slot_faction_war_damage_inflicted_on_factions_begin + diplomacy_slot_width
+slot_faction_sum_advice_about_factions_begin = slot_faction_war_damage_inflicted_on_factions_end
+slot_faction_sum_advice_about_factions_end = slot_faction_sum_advice_about_factions_begin + diplomacy_slot_width
+slot_faction_neighbors_begin = slot_faction_sum_advice_about_factions_end
 ##diplomacy end+
 
 slot_faction_player_tributary               = 299
@@ -711,7 +712,7 @@ slot_center_household_gardens   = 252 #cabbages
 
 slot_production_sources_end = 253
 
-slot_center_religion = 254 # 1 -roman christian, 2 -pagan, 3 arian, 4 zoroastrian, 5 coptic
+slot_center_religion = 254 # slot_religion_* ID
 #slot_center_faithratio = 235 # player religion vs other religion in town
 slot_party_been_sacked	= 255
 #slot_center_support_roman = 235 #Old system, now unused
@@ -1759,16 +1760,28 @@ secret_signs_end = countersigns_begin
 kingdom_titles_male_begin = "str_faction_title_male_player"
 kingdom_titles_female_begin = "str_faction_title_female_player"
 
-major_cultures_begin = "fac_culture_1"
-major_cultures_end   = "fac_culture_minor_1"
+major_cultures_begin = trp_culture_1
+# Keep the old internal names and numeric IDs for troop, party and market data.
+regional_origins_begin = trp_culture_minor_1
+major_cultures_end   = trp_culture_minor_10 + 1
 
-minor_cultures_begin = "fac_culture_minor_1"
-minor_cultures_end   = "fac_player_faction"
+minor_cultures_begin = major_cultures_end
+minor_cultures_end   = major_cultures_end
+# Culture records are inactive troops, ordered for selection and troop trees.
+# Offset the shared roster field numbers beyond normal troop attributes.
+culture_roster_base = 1000
+slot_troop_native_culture = 1402 # below the troop relationship array
+# The native merchandise filter requires valid faction numbers. Reuse 28
+# existing indices exclusively as matching tags in item lists and shop rolls.
+market_tag_base = fac_player_faction
+def market_tag(record):
+    assert major_cultures_begin <= record < minor_cultures_end
+    return market_tag_base + record - major_cultures_begin
 
 ##diplomacy start+
-cultures_begin = "fac_culture_1"
-cultures_end   = major_cultures_end #changed so the player is unable to select minor cultures
-#cultures_end   = "fac_player_faction"
+cultures_begin = trp_culture_1
+cultures_end   = major_cultures_end
+
 ##diplomacy end+
 
 kingdoms_begin = "fac_player_supporters_faction"
@@ -1777,11 +1790,8 @@ kingdoms_end = "fac_manhunters"
 npc_kingdoms_begin = "fac_kingdom_1"
 npc_kingdoms_end = kingdoms_end
 
-religions_begin = "fac_roman_christians"
-religions_end = "fac_religion_end"
-
 minor_kingdoms_begin = "fac_minor_aestii"
-minor_kingdoms_end = religions_begin
+minor_kingdoms_end = fac_adovacrius_host + 1
 
 bandits_begin = "trp_looter"
 bandits_end = "trp_rich_bandit" #changed due to quest characters
@@ -2006,7 +2016,7 @@ ai_siege_rally_min_progress = 10 # do not change a safe rally for a negligible i
 ai_siege_stalled_march_hours = 12 # reissue a land approach when movement stalls
 # The cursor includes inactive realms. One full sweep per strategic review.
 team_review_hours = 4
-team_rotation_size = (fac_manhunters - fac_kingdom_1) + (fac_roman_christians - fac_minor_aestii)
+team_rotation_size = (fac_manhunters - fac_kingdom_1) + (minor_kingdoms_end - fac_minor_aestii)
 ai_siege_campaign_heartbeat_hours = float(team_review_hours) / team_rotation_size
 ai_siege_daily_diagnostics = 0 # release: suppress campaign transitions, siege plans and daily watch reports
 ai_siege_march_grace_hours = 72 # preserve a plausible objective en route, not a doomed army
@@ -3199,7 +3209,44 @@ slot_religion_zoroastrianism = 7
 slot_religion_zurvanism = 8
 slot_religion_judaism = 9
 slot_religion_semitic_paganism = 10
-#slot_religion_manichaeism = 11
+
+slot_religion_manichaeism = 11
+slot_religion_samaritanism = 12
+slot_religion_germanic_paganism = 13
+slot_religion_celtic_paganism = 14
+slot_religion_egyptian_paganism = 15
+slot_religion_steppe_paganism = 16
+slot_religion_finno_ugric_paganism = 17
+slot_religion_slavic_paganism = 18
+
+# Ordered by the IDs above, which are also character creation combo indices.
+# ID, community, description, banner, priest, male walker, female walker.
+faith_data = [
+    (slot_religion_christian_chalcedonian, "@Chalcedonian Christians", "str_desc_roman_christians", "mesh_banner_religion01", "trp_roman_priest", "trp_monk", "trp_monk"),
+    (slot_religion_christian_arian, "@Arian Christians", "str_desc_arian_christians", "mesh_banner_religion03", "trp_arian_priest", "trp_monk", "trp_monk"),
+    (slot_religion_christian_miaphysite, "@Miaphysite Christians", "str_desc_coptic_christians", "mesh_banner_religion05", "trp_coptic_priest", "trp_monk", "trp_monk"),
+    (slot_religion_christian_nestorian, "@Nestorian Christians", "str_desc_nestorian_christians", "mesh_banner_religion07", "trp_nestorian_priest", "trp_monk", "trp_monk"),
+    (slot_religion_christian_donatist, "@Donatist Christians", "str_desc_donatist_christians", "mesh_banner_religion08", "trp_donatist_priest", "trp_site_35_pilgrim", "trp_site_35_pilgrim_woman"),
+    (slot_religion_paganism, "@Pagans", "str_desc_pagans", "mesh_banner_religion02", "trp_pagan_priest", "trp_pagan_priest", "trp_pagan_priest"),
+    (slot_religion_roman_paganism, "@Greco-Roman Pagans", "str_desc_roman_pagans", "mesh_banner_religion06", "trp_roman_pagan_priest", "trp_imperial_town_walker_1", "trp_imperial_town_walker_2"),
+    (slot_religion_zoroastrianism, "@Mazdaist Zoroastrians", "str_desc_zoroastrians", "mesh_banner_religion04", "trp_zoroastrian_priest", "trp_zoroastrian_priest", "trp_zoroastrian_priest"),
+    (slot_religion_zurvanism, "@Zurvanite Zoroastrians", "str_desc_zurvanism", "mesh_banner_religion09", "trp_zurvanite_priest", "trp_site_36_pilgrim", "trp_site_36_pilgrim_woman"),
+    (slot_religion_judaism, "@Jews", "str_desc_jews", "mesh_banner_religion10", "trp_jewish_rabbi", "trp_mamre_pilgrim", "trp_mamre_pilgrim_woman"),
+    (slot_religion_semitic_paganism, "@Semitic Pagans", "str_desc_semitic_pagans", "mesh_banner_religion12", "trp_semitic_pagan_priest", "trp_arabic_civilian_walker", "trp_sarranid_townswoman"),
+    (slot_religion_manichaeism, "@Manichaeans", "str_desc_manichaeism", "mesh_banner_religion11", "trp_manichaeism_guide", "trp_town_walker_1", "trp_town_walker_2"),
+    (slot_religion_samaritanism, "@Samaritans", "str_desc_samaritanism", "mesh_banner_religion10", "trp_samaritanism_guide", "trp_town_walker_1", "trp_town_walker_2"),
+    (slot_religion_germanic_paganism, "@Germanic Pagans", "str_desc_germanic_paganism", "mesh_banner_religion02", "trp_germanic_paganism_guide", "trp_town_walker_1", "trp_town_walker_2"),
+    (slot_religion_celtic_paganism, "@Celtic Pagans", "str_desc_celtic_paganism", "mesh_banner_religion02", "trp_celtic_paganism_guide", "trp_pict_town_walker_1", "trp_pict_town_walker_2"),
+    (slot_religion_egyptian_paganism, "@Egyptian Pagans", "str_desc_egyptian_paganism", "mesh_banner_religion06", "trp_egyptian_paganism_guide", "trp_sarranid_townsman", "trp_sarranid_townswoman"),
+    (slot_religion_steppe_paganism, "@Steppe Pagans", "str_desc_steppe_paganism", "mesh_banner_religion02", "trp_steppe_paganism_guide", "trp_khergit_townsman", "trp_khergit_townswoman"),
+    (slot_religion_finno_ugric_paganism, "@Finno-Ugric Pagans", "str_desc_finno_ugric_paganism", "mesh_banner_religion02", "trp_finno_ugric_paganism_guide", "trp_town_walker_1", "trp_town_walker_2"),
+    (slot_religion_slavic_paganism, "@Slavic Pagans", "str_desc_slavic_paganism", "mesh_banner_religion02", "trp_slavic_paganism_guide", "trp_town_walker_1", "trp_town_walker_2"),
+]
+faith_count = len(faith_data)
+assert [row[0] for row in faith_data] == list(range(faith_count))
+# Dedicated inactive troop. Leave standard troop slots alone.
+faith_relation_base = 500
+
 
 minor_towns_begin = "p_aestii_village"
 minor_towns_end   = "p_religious_site_1"
@@ -3523,7 +3570,7 @@ player_func_creeping  = 0x01
 player_func_trait     = 0x02
 player_func_horsecall = 0x04
 
-slot_faction_457_war_started_begin = 1500 # indexed by kingdom offset; reserve 100 slots
+slot_faction_457_war_started_begin = slot_faction_neighbors_begin + diplomacy_slot_width
 slot_party_457_raw_cache_hour = 817
 slot_party_457_nearby_cache_hour = 818
 slot_party_457_projected_reserve = 819
@@ -3571,7 +3618,8 @@ slot_troop_457_refuge_retry_hour = 166
 slot_troop_457_spouse_bonuses_granted = 167 # one-time recruitment package
 slot_party_457_orphan_since = 821 # hour + 1
 slot_party_457_neighbor_count = 826 # count + 1; zero = unbuilt (Dev 111 cache generation)
-slot_party_457_neighbor_list = 2000 # capacity 1000 slots; before territorial-loss array at 3000
+slot_party_457_neighbor_list = 2000
+slot_party_457_neighbor_list_end = 3000
 ai_457_refuge_retry_hours = 72
 ai_457_collapse_attempts = 2
 ai_457_deferred_attempts = 4
@@ -3579,7 +3627,7 @@ ai_457_political_log_hours = 8760 # one year of NPC-only quarrel history
 ai_457_orphan_hours = 720 # 30 days of unresolved travel / failed revolt
 
 slot_party_457_neighbor_active = 823 # static center activation snapshot
-slot_faction_457_war_reason_begin = 4500 # signed latest war reason by other kingdom offset
+slot_faction_457_war_reason_begin = slot_faction_457_war_started_begin + diplomacy_slot_width
 slot_faction_457_perf_migrations = 4600 # counters on fac_neutral
 slot_faction_457_perf_ai = 4601
 slot_faction_457_perf_compactions = 4602
@@ -3651,17 +3699,17 @@ ai_457_cleanup_daily_cap = 8
 slot_party_457_orphan_last_distance = 824 # distance + 1, zero = unobserved
 slot_party_457_orphan_destination = 825 # target + 1
 
-# Dev 108 autonomous diplomacy; faction pair blocks each reserve 100 slots.
-slot_faction_457_diplo_offer_until_begin = 4700
-slot_faction_457_diplo_war_motive_begin = 4800
-slot_faction_457_diplo_war_object_begin = 4900
-slot_faction_457_diplo_war_flags_begin = 5000
+# Dev 108 autonomous diplomacy; each faction pair field reserves the full engine capacity.
+slot_faction_457_diplo_offer_until_begin = slot_faction_457_war_reason_begin + diplomacy_slot_width
+slot_faction_457_diplo_war_motive_begin = 4608
+slot_faction_457_diplo_war_object_begin = slot_faction_457_diplo_war_motive_begin + diplomacy_slot_width
+slot_faction_457_diplo_war_flags_begin = slot_faction_457_diplo_war_object_begin + diplomacy_slot_width
 slot_faction_457_diplo_next_war = 5100
 slot_faction_457_diplo_next_attacked = 5101
 slot_faction_457_diplo_offer_motive = 5102
 slot_faction_457_diplo_offer_object = 5103
 slot_faction_457_diplo_offer_flags = 5104
-slot_party_457_diplo_loss_begin = 3000 # 100 faction offsets; walled centers only
+slot_party_457_diplo_loss_begin = 3120 # walled centers, after the fixed fields at 3100-3109
 
 diplo_457_start_grace_hours = 3 * 24
 diplo_457_war_cooldown_hours = 4 * 24
@@ -3853,7 +3901,7 @@ slot_faction_457_team_tick_count = 5166 # fac_neutral only, since daily report
 slot_faction_457_reserve_target = 5167 # 0 outside dispatch, otherwise target + 1
 slot_faction_457_reserve_count = 5168 # -1 until first query, capped at four
 slot_faction_457_old_war_due = 5169 # fac_neutral only
-slot_faction_457_old_war_begin = 5170 # scratch per kingdom, 100 counterpart offsets
+slot_faction_457_old_war_begin = 1472 # ends immediately before frontier_revision
 ai_457_old_war_hours = 8760 # preserve at least a year and the latest old declaration
 
 # Dev 179 lord recovery. All state belongs to the field party, zero = unset.
@@ -4029,70 +4077,159 @@ slot_center_457_outbreak_id = 841
 slot_center_457_disaster_id = 842
 
 
-# Shared culture-specific civilian roster and upgrade mappings.
-# Ordered by culture ID. Append new records to preserve existing troop IDs.
-# Culture, label, man, woman, male combat base, clothing, face, female wardrobe.
+# Culture, display label and civilian troop IDs for recruitment and troop trees.
 civilian_profiles = [
-    ('fac_culture_1', 'Gothic', 'gothic_civilian', 'gothic_peasant_woman', 'gothic_civilian', 'tunics_gothic_1', 'germanic', 'village_walker_2'),
-    ('fac_culture_2', 'Eastern Germanic', 'germanic_civilian', 'eastern_germanic_peasant_woman', 'germanic_civilian', 'tunics_eastern_germanic_1', 'germanic', 'village_walker_2'),
-    ('fac_culture_3', 'Romano-Briton', 'romano_briton_civilian', 'romano_briton_peasant_woman', 'roman_civilian', 'tunics_briton_1', 'briton', 'imperial_town_walker_2'),
-    ('fac_culture_4', 'North Sea Germanic', 'north_sea_germanic_civilian', 'north_sea_germanic_peasant_woman', 'germanic_civilian', 'tunics_northern_germanic_1', 'germanic', 'village_walker_2'),
-    ('fac_culture_5', 'Pictish', 'pictish_civilian', 'pictish_peasant_woman', 'pictish_civilian', 'tunics_pictish_1', 'celtic', 'pict_town_walker_2'),
-    ('fac_culture_6', 'Persian', 'persian_peasant', 'persian_peasant_woman', 'persian_peasant', 'tunics_persian_peasants', 'persian', 'sarranid_townswoman'),
-    ('fac_culture_empire', 'Roman', 'roman_civilian', 'roman_peasant_woman', 'roman_civilian', 'tunics_roman_peasant', 'roman', 'imperial_town_walker_2'),
-    ('fac_culture_7', 'Western Germanic', 'western_germanic_civilian', 'western_germanic_peasant_woman', 'germanic_civilian', 'tunics_western_germanic_1', 'germanic', 'village_walker_2'),
-    ('fac_culture_8', 'Caucasian', 'caucasian_civilian', 'caucasian_peasant_woman', 'caucasian_civilian', 'tunics_caucasian', 'caucaus', 'caucasian_townswoman'),
-    ('fac_culture_11', 'Romano-Mauri', 'romano_mauri_civilian', 'romano_mauri_peasant_woman', 'roman_civilian', 'tunics_mauri_1', 'mauri', 'mauri_town_walker_2'),
-    ('fac_culture_12', 'Hunnic', 'hunnic_civilian', 'hunnic_peasant_woman', 'hunnic_civilian', 'tunics_hun', 'hunnic', 'khergit_townswoman'),
-    ('fac_culture_15', 'Nubian', 'nubian_civilian', 'nubian_peasant_woman', 'nubian_civilian', 'tunics_nubians', 'nubian', 'nubian_townswoman'),
-    ('fac_culture_16', 'Caucasian Alan', 'alan_civilian', 'caucasian_alan_peasant_woman', 'alan_civilian', 'tunics_alans_1', 'sarmatian', 'khergit_townswoman'),
-    ('fac_culture_17', 'Armenian', 'armenian_civilian', 'armenian_peasant_woman', 'caucasian_civilian', 'tunics_caucasian', 'caucaus', 'caucasian_townswoman'),
-    ('fac_culture_18', 'Jewish', 'jewish_civilian', 'jewish_peasant_woman', 'farmer', 'tunics_roman_civilian', 'roman', 'sarranid_townswoman'),
-    ('fac_culture_19', 'Irish', 'irish_civilian', 'irish_peasant_woman', 'pictish_civilian', 'tunics_pictish_1', 'celtic', 'pict_town_walker_2'),
-    ('fac_culture_20', 'Slavic', 'slavic_civilian', 'slavic_peasant_woman', 'farmer', 'tunics_slavic_1', 'man', 'village_walker_2'),
-    ('fac_culture_21', 'Finnic', 'finnic_civilian', 'finnic_peasant_woman', 'farmer', 'tunics_common_1', 'man', 'village_walker_2'),
-    ('fac_culture_coptic', 'Coptic', 'coptic_civilian', 'coptic_peasant_woman', 'roman_civilian', 'tunics_coptic_1', 'coptic', 'imperial_town_walker_2'),
-    ('fac_culture_arabic', 'Arabic', 'arabic_civilian', 'arabic_peasant_woman', 'farmer', 'tunics_arab', 'arab', 'sarranid_townswoman'),
-    ('fac_culture_minor_1', 'Hispano-Roman', 'hispano_roman_civilian', 'hispano_roman_peasant_woman', 'roman_civilian', 'tunics_roman_peasant', 'roman', 'imperial_town_walker_2'),
-    ('fac_culture_minor_4', 'Frisian', 'frisian_civilian', 'frisian_peasant_woman', 'germanic_civilian', 'tunics_northern_germanic_2', 'germanic', 'village_walker_2'),
-    ('fac_culture_minor_5', 'Baltic', 'baltic_civilian', 'baltic_peasant_woman', 'farmer', 'tunics_slavic_1', 'man', 'village_walker_2'),
-    ('fac_culture_minor_6', 'Morden', 'morden_civilian', 'morden_peasant_woman', 'farmer', 'tunics_common_1', 'man', 'village_walker_2'),
-    ('fac_culture_minor_7', 'Scandzae', 'scandzae_civilian', 'scandzae_peasant_woman', 'germanic_civilian', 'tunics_northern_germanic_1', 'germanic', 'village_walker_2'),
-    ('fac_culture_minor_8', 'Tetraxitae Gothic', 'tetraxitae_gothic_civilian', 'tetraxitae_gothic_peasant_woman', 'gothic_civilian', 'tunics_crimean_goth_1', 'germanic', 'village_walker_2'),
-    ('fac_culture_minor_9', 'Western Alan', 'western_alan_civilian', 'western_alan_peasant_woman', 'alan_civilian', 'tunics_alans_1', 'sarmatian', 'khergit_townswoman'),
-    ('fac_culture_minor_10', 'Iazyg', 'iazyg_civilian', 'iazyg_peasant_woman', 'alan_civilian', 'tunics_alans_1', 'sarmatian', 'khergit_townswoman'),
+    (trp_culture_1, 'Gothic', 'gothic_civilian', 'gothic_peasant_woman'),
+    (trp_culture_2, 'Eastern Germanic', 'germanic_civilian', 'eastern_germanic_peasant_woman'),
+    (trp_culture_3, 'Romano-Briton', 'romano_briton_civilian', 'romano_briton_peasant_woman'),
+    (trp_culture_4, 'North Sea Germanic', 'north_sea_germanic_civilian', 'north_sea_germanic_peasant_woman'),
+    (trp_culture_5, 'Pictish', 'pictish_civilian', 'pictish_peasant_woman'),
+    (trp_culture_6, 'Persian', 'persian_peasant', 'persian_peasant_woman'),
+    (trp_culture_empire, 'Roman', 'roman_civilian', 'roman_peasant_woman'),
+    (trp_culture_7, 'Western Germanic', 'western_germanic_civilian', 'western_germanic_peasant_woman'),
+    (trp_culture_8, 'Caucasian', 'caucasian_civilian', 'caucasian_peasant_woman'),
+    (trp_culture_11, 'Romano-Mauri', 'romano_mauri_civilian', 'romano_mauri_peasant_woman'),
+    (trp_culture_12, 'Hunnic', 'hunnic_civilian', 'hunnic_peasant_woman'),
+    (trp_culture_15, 'Nubian', 'nubian_civilian', 'nubian_peasant_woman'),
+    (trp_culture_16, 'Caucasian Alan', 'alan_civilian', 'caucasian_alan_peasant_woman'),
+    (trp_culture_17, 'Armenian', 'armenian_civilian', 'armenian_peasant_woman'),
+    (trp_culture_18, 'Israelite', 'jewish_civilian', 'jewish_peasant_woman'),
+    (trp_culture_19, 'Irish', 'irish_civilian', 'irish_peasant_woman'),
+    (trp_culture_20, 'Slavic', 'slavic_civilian', 'slavic_peasant_woman'),
+    (trp_culture_21, 'Finnic', 'finnic_civilian', 'finnic_peasant_woman'),
+    (trp_culture_coptic, 'Coptic', 'coptic_civilian', 'coptic_peasant_woman'),
+    (trp_culture_arabic, 'Arabic', 'arabic_civilian', 'arabic_peasant_woman'),
+    (trp_culture_minor_1, 'Hispano-Roman', 'hispano_roman_civilian', 'hispano_roman_peasant_woman'),
+    (trp_culture_minor_4, 'Frisian', 'frisian_civilian', 'frisian_peasant_woman'),
+    (trp_culture_minor_5, 'Baltic', 'baltic_civilian', 'baltic_peasant_woman'),
+    (trp_culture_minor_6, 'Morden', 'morden_civilian', 'morden_peasant_woman'),
+    (trp_culture_minor_7, 'Scandzae', 'scandzae_civilian', 'scandzae_peasant_woman'),
+    (trp_culture_minor_8, 'Tetraxitae Gothic', 'tetraxitae_gothic_civilian', 'tetraxitae_gothic_peasant_woman'),
+    (trp_culture_minor_9, 'Western Alan', 'western_alan_civilian', 'western_alan_peasant_woman'),
+    (trp_culture_minor_10, 'Iazyg', 'iazyg_civilian', 'iazyg_peasant_woman'),
 ]
 
-# Party promotions follow local rosters, independently of borrowed clothing
-# or stats. Hunnic tribesmen already match the level of their skirmishers.
-# The Iazyg Vagabond (steppe_bandit) is the Iazyges' first-tier recruit.
-civilian_upgrades = {
-    "fac_culture_1": "gothic_skirmisher",
-    "fac_culture_2": "eastern_germanic_skirmisher",
-    "fac_culture_3": "briton_skirmisher",
-    "fac_culture_4": "northern_germanic_skirmisher",
-    "fac_culture_5": "pictish_skirmisher",
-    "fac_culture_6": "sassanid_levy",
-    "fac_culture_empire": "exculator",
-    "fac_culture_7": "western_germanic_skirmisher",
-    "fac_culture_8": "caucasian_skirmisher",
-    "fac_culture_11": "ferentarius_indiginae_africani",
-    "fac_culture_12": "hunnic_horse_archer",
-    "fac_culture_15": "nubian_bowman",
-    "fac_culture_16": "caucasian_alan_skirmisher",
-    "fac_culture_17": "armenian_slinger",
-    "fac_culture_18": "jewish_levy",
-    "fac_culture_19": "irish_skirmisher",
-    "fac_culture_20": "slav_skirmisher",
-    "fac_culture_21": "phinnoi_hunter",
-    "fac_culture_coptic": "coptic_youth",
-    "fac_culture_arabic": "arab_skirmisher",
-    "fac_culture_minor_1": "hibero_roman_rusticus",
-    "fac_culture_minor_4": "frisian_freeman",
-    "fac_culture_minor_5": "aestii_skirmisher",
-    "fac_culture_minor_6": "mordvin_skirmisher",
-    "fac_culture_minor_7": "scandinavian_freeman",
-    "fac_culture_minor_8": "crimean_gothic_skirmisher",
-    "fac_culture_minor_9": "pedes_alani",
-    "fac_culture_minor_10": "steppe_bandit",
+# Site suffix, faith, culture and scene. Map entries are in module_parties.py.
+generic_religious_sites = [
+    (27, slot_religion_manichaeism, trp_culture_6, 'scn_mamre'),
+    (28, slot_religion_samaritanism, trp_culture_18, 'scn_mamre'),
+    (29, slot_religion_germanic_paganism, trp_culture_7, 'scn_german_temple_1'),
+    (30, slot_religion_celtic_paganism, trp_culture_19, 'scn_celtic_stone_circle'),
+    (31, slot_religion_egyptian_paganism, trp_culture_coptic, 'scn_siwa'),
+    (32, slot_religion_steppe_paganism, trp_culture_12, 'scn_steppe_shrine'),
+    (33, slot_religion_finno_ugric_paganism, trp_culture_minor_6, 'scn_pagan_grove'),
+    (34, slot_religion_slavic_paganism, trp_culture_20, 'scn_pagan_grove'),
+    (35, slot_religion_christian_donatist, trp_culture_11, 'scn_christian_monastery'),
+    (36, slot_religion_zurvanism, trp_culture_6, 'scn_fire_temple'),
+]
+generic_sites_begin = "p_religious_site_27"
+assert [site[0] for site in generic_religious_sites] == list(range(27,37))
+assert [site[1] for site in generic_religious_sites] == list(range(11,19)) + [4,8]
+
+# Run before export. A troop slot and a faction slot may share a number,
+# but two fields on the same kind of record cannot occupy the same range.
+def _check_diplomacy_layout(constants):
+    blocks = [
+        "slot_faction_truce_days_with_factions_begin",
+        "slot_faction_provocation_days_with_factions_begin",
+        "slot_faction_war_damage_inflicted_on_factions_begin",
+        "slot_faction_sum_advice_about_factions_begin",
+        "slot_faction_neighbors_begin", "slot_faction_457_war_started_begin",
+        "slot_faction_457_war_reason_begin", "slot_faction_457_diplo_offer_until_begin",
+        "slot_faction_457_old_war_begin", "slot_faction_457_diplo_war_motive_begin",
+        "slot_faction_457_diplo_war_object_begin", "slot_faction_457_diplo_war_flags_begin",
+        "slot_party_457_diplo_loss_begin",
+    ]
+    if diplomacy_slot_width != 128:
+        raise ValueError("Each diplomacy field must accommodate 128 factions")
+    reserved = {}
+    def reserve(kind, name, start, size):
+        for index in range(start, start + size):
+            previous = reserved.get((kind,index))
+            if previous is not None:
+                raise ValueError("%s slot %d overlaps %s and %s" % (kind,index,name,previous))
+            reserved[kind,index] = name
+    for name in blocks:
+        kind = name.split("_")[1]
+        reserve(kind, name, constants[name], diplomacy_slot_width)
+        end = name[:-5] + "end"
+        if end in constants and constants[end] != constants[name] + diplomacy_slot_width:
+            raise ValueError("Wrong range endpoint for " + name)
+    for name, value in constants.items():
+        if name in blocks or name.endswith("_end") or not isinstance(value, int):
+            continue
+        key = name.replace("dplmc_slot_", "slot_")
+        if key.startswith("slot_faction_"):
+            kind = "faction"
+        elif key.startswith(("slot_center_", "slot_party_", "slot_town_", "slot_castle_", "slot_village_")):
+            kind = "party"
+        else:
+            continue
+        if (kind,value) in reserved:
+            raise ValueError(name + " overlaps " + reserved[kind,value])
+    reserve("faction", "formation memory", slot_faction_d0_mem_relative_y, 9)
+    reserve("faction", "frontier cache", slot_faction_457_frontier_cache_begin, 4*(p_salt_mine-p_town_1))
+    reserve("faction", "migration list", slot_faction_457_migration_list, p_village_1-p_town_1)
+    reserve("faction", "village records", slot_faction_457_bound_done, p_salt_mine-p_village_1)
+    reserve("faction", "dispatch list", slot_faction_457_dispatch_list, ai_457_hero_roster_size)
+    reserve("party", "neighbor list", slot_party_457_neighbor_list, slot_party_457_neighbor_list_end-slot_party_457_neighbor_list)
+    if not slot_troop_457_break_center < slot_troop_native_culture < slot_troop_relations_begin:
+        raise ValueError("Native culture must precede all troop relationship slots")
+    for name, value in constants.items():
+        if name.startswith(("slot_troop_", "dplmc_slot_troop_", "slot_lord_", "slot_lady_")) and name != "slot_troop_native_culture" and value == slot_troop_native_culture:
+            raise ValueError(name + " overlaps native culture")
+_check_diplomacy_layout(globals())
+
+# Worship building, local purpose, service, welcome, remembrance, counsel,
+# and the occasion on which pilgrims come together. Local voices, in faith ID order.
+community_customs = {
+    slot_religion_manichaeism: (
+        "Manichaean House of Prayer", "Hearers shelter travelling teachers here and gather to listen to the hymns of Mani.",
+        "Join the Hearers in prayer", "Sit with the Hearers. Tonight we will teach you the first hymn.",
+        "We remember the dead in prayer. When my brother died, a traveller stayed to sing with us until dawn.",
+        "A commander can spare a captive. Begin there. Ask your soldiers to leave the gardens and the wells unharmed.",
+        "I came for the feast of the Bema. We set out an empty seat in memory of Mani and gather to hear his words."),
+    slot_religion_samaritanism: (
+        "Samaritan Synagogue", "Families gather to hear the Torah read aloud and turn towards Mount Gerizim in prayer.",
+        "Pray facing Mount Gerizim", "Stand with us facing the mountain. You will learn the Law among our families.",
+        "When a household mourns, neighbours bring food and see to the fields. Even a small kindness gives the family time to grieve.",
+        "Give your people time to rest on the Sabbath when the road allows. Keep your word to those who surrender.",
+        "At Passover my family goes up to Mount Gerizim. This year I hope my youngest can walk the whole way."),
+    slot_religion_germanic_paganism: (
+        "Sacred Germanic Grove", "A clearing beneath the oaks gives local households a place to make offerings and witness oaths.",
+        "Make an offering beneath the oaks", "Take your place in the circle. Let your first oath here be one you can keep.",
+        "We pass the cup and speak of the dead in turn. Tell us a deed worth remembering and we will carry the story home.",
+        "Before you pledge gold to your men, count it. A broken promise follows a war leader farther than a defeat.",
+        "At the turn of winter we meet beneath the oaks. I bring a cup that has passed through five generations."),
+    slot_religion_celtic_paganism: (
+        "Celtic Sanctuary", "A sheltered spring draws families seeking healing and a safe return for travellers.",
+        "Leave a gift at the spring", "Wash your hands in the spring. Come back in safety and tell us of your journey.",
+        "At home we bring water from the spring to a grieving household. A friend stays to hear the stories of those who fell.",
+        "Before crossing a river, ask the people who live there about its moods. I have seen a ford take more riders than a spear wall.",
+        "When the cattle go up to summer pasture we meet by the spring. My daughters bring the first flowers."),
+    slot_religion_egyptian_paganism: (
+        "Egyptian Temple", "Attendants tend the lamps, prepare offerings and keep a sanctuary for the old gods of Egypt.",
+        "Offer incense at the sanctuary", "Come forward to the lamps. May Isis shelter you on the road and bring you home.",
+        "Speak their names aloud. We set out bread and water for the departed and ask Osiris to receive them.",
+        "Guard the water carriers as carefully as your standard. Remember the families of those who die under it.",
+        "I have saved oil for the procession. When the lamps are lit, even the smallest boat carries a light."),
+    slot_religion_steppe_paganism: (
+        "Steppe Ritual Sanctuary", "Riders gather under the open sky to honour their ancestors before taking the road.",
+        "Pour an offering under the open sky", "Stand beside us under the sky. Remember those who taught you to ride.",
+        "We put a little milk aside for those who once rode with us. When we move camp, someone leads their horses home.",
+        "Let your scouts find water before they look for the enemy. Leave enough pasture for the families who follow.",
+        "When the foals are strong enough to travel, our scattered camps meet here. This year I have come ahead of the herd."),
+    slot_religion_finno_ugric_paganism: (
+        "Sacred Forest Grove", "Families clear a path through the woods to share offerings from the lakes and remember their kin.",
+        "Share an offering from the lake", "Walk the forest path with us. There is a place for you at our fire.",
+        "We remember the dead by the water. My mother still mends a net for the household that lost its best fisher.",
+        "Take a local guide across the marshes. Pay for every boat you borrow, for a family may depend on it through the winter.",
+        "When the ice breaks we clear the path to the grove. I have brought the first fish from our nets."),
+    slot_religion_slavic_paganism: (
+        "Slavic Sacred Grove", "Households gather at the grove to share the first bread of harvest and give thanks for rain.",
+        "Offer bread from the harvest", "Break this loaf with us. When the harvest comes, bring a share for the next gathering.",
+        "We set a place at the meal for those who cannot return. Each family brings bread and tells the children whom we remember.",
+        "Keep your horses out of standing grain. You may need those same villages to feed your company on the return march.",
+        "We gather after the first sheaves are cut. My sisters grind the grain and I tend the oven for the common meal."),
 }
+assert sorted(community_customs) == list(range(slot_religion_manichaeism, faith_count))

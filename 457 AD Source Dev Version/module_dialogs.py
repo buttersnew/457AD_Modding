@@ -2542,7 +2542,7 @@ If you would like to practice your horsemanship, you can take my horse here. The
   ]],
   [anyone|other(trp_knight_23_8),"ernak_quest_final_battle_6", [
   ],
-    "There can be no covenant between wolves and sheeps, Gostun. Therefore, there can be no understanding between you and me, nor may there be any covenants between us, till one or other shall fall and glut grim Tengri with his life's blood. ",
+    "There can be no covenant between wolves and sheeps, Gostun. Therefore, there can be no understanding between you and me, nor may there be any covenants between us, till one or other shall fall and stain the earth with his life's blood. ",
   "ernak_quest_final_battle_7",[
     (call_script, "script_set_conversation_troop", "trp_knight_23_8"),
   ]],
@@ -7554,23 +7554,23 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
   (neg|is_between, ":culture", cultures_begin, minor_cultures_end),
   (str_store_string, s11, "@Your kingdom has no specified culture"),
 (else_try),
-  (str_store_faction_name, s11, ":culture"),
+  (str_store_troop_name, s11, ":culture"),
   (str_store_string, s11, "@Your kingdom's culture is {s11}"),
 (try_end),
 ],
 "{s11}. Do you want to change it?", "dplmc_chancellor_kingdom_culture_select",
 []],
 
-[anyone|plyr|repeat_for_factions, "dplmc_chancellor_kingdom_culture_select",
+[anyone|plyr|repeat_for_troops, "dplmc_chancellor_kingdom_culture_select",
 [
 (store_repeat_object, ":faction_no"),
 (is_between, ":faction_no", cultures_begin, cultures_end),
-(str_store_faction_name, s11, ":faction_no"),
+(str_store_troop_name, s11, ":faction_no"),
 ],
 "{s11}.", "dplmc_chancellor_kingdom_culture_changed",
 [
 (store_repeat_object, ":faction_no"),
-(str_store_faction_name, s11, ":faction_no"),
+(str_store_troop_name, s11, ":faction_no"),
 (faction_set_slot, "fac_player_supporters_faction",  slot_faction_culture, ":faction_no"),
 (str_store_string, s12, "@Your kingdom's culture is now {s11}"),
 (display_message, s12),
@@ -13487,6 +13487,33 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 ]],
 
 
+[anyone|plyr, "lord_talk_convert_choice", [
+  (troop_get_slot, ":faith", "trp_player", slot_troop_religion),
+  (this_or_next|eq, ":faith", slot_religion_christian_donatist),
+  (is_between, ":faith", slot_religion_manichaeism, faith_count),
+  (neg|troop_slot_eq, "$g_talk_troop", slot_troop_religion, ":faith"),
+  (call_script, "script_store_religion_name_s10", ":faith"),
+], "{s10}.", "lord_convert_community", []],
+[anyone, "lord_convert_community", [
+  (neq, "$background_type", cb_priest),
+  (troop_get_slot, ":faith", "trp_player", slot_troop_religion),
+  (call_script, "script_faith_details", ":faith"),
+  (neg|main_party_has_troop, reg4),
+  (str_store_troop_name, s11, reg4),
+], "Bring a {s11} to instruct me first.", "lord_pretalk", []],
+[anyone, "lord_convert_community", [], "I will follow your faith.", "lord_pretalk", [
+  (troop_get_slot, ":faith", "trp_player", slot_troop_religion),
+  (troop_set_slot, "$g_talk_troop", slot_troop_religion, ":faith"),
+  (try_begin),
+    (neq, "$background_type", cb_priest),
+    (call_script, "script_faith_details", ":faith"),
+    (assign, ":guide", reg4),
+    (remove_member_from_party, ":guide"),
+    (troop_get_slot, ":host", "$g_talk_troop", slot_troop_leaded_party),
+    (gt, ":host", 0), (party_is_active, ":host"),
+    (party_add_members, ":host", ":guide", 1),
+  (try_end),
+]],
 [anyone|plyr,"lord_talk_convert_choice", [
 (neg|troop_slot_eq, "$g_talk_troop", slot_troop_religion, slot_religion_semitic_paganism),
 (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),
@@ -13602,21 +13629,22 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 ]],
 [anyone,"lord_talk_convert_zurvanism", [
 (neq, "$background_type", cb_priest), #madsci
-(neg|main_party_has_troop, "trp_zoroastrian_priest"),
+(neg|main_party_has_troop, "trp_zurvanite_priest"),
 ],
-"You don't have a Zoroastrian Mobad with you.", "lord_pretalk",[]],
+"You don't have a Zurvanite Mobad with you.", "lord_pretalk",[]],
 [anyone,"lord_talk_convert_zurvanism", [],
 "Very well, I will convert to Zurvanite Zoroastrianism.", "lord_pretalk",[
 (try_begin),
 (neq, "$background_type", cb_priest), #madsci
-(remove_member_from_party, "trp_zoroastrian_priest"),
+(remove_member_from_party, "trp_zurvanite_priest"),
 (try_end),
 (troop_set_slot, "$g_talk_troop", slot_troop_religion, slot_religion_zurvanism),
 (try_begin),
+(neq, "$background_type", cb_priest),
 (troop_get_slot, ":kingdom_hero_party", "$g_talk_troop", slot_troop_leaded_party),
 (gt, ":kingdom_hero_party", 0),
 (party_is_active, ":kingdom_hero_party"),
-(party_add_members, ":kingdom_hero_party", "trp_zoroastrian_priest", 1),
+(party_add_members, ":kingdom_hero_party", "trp_zurvanite_priest", 1),
 (try_end),
 ]],
 
@@ -16217,10 +16245,10 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 #[anyone|plyr, "minister_diplomatic_initiative_type_select",
 #[(store_relation, ":relation", "fac_player_supporters_faction", "$g_faction_selected"),
 #(ge, ":relation", 0),
-#(this_or_next|faction_slot_eq, "$g_faction_selected", slot_faction_culture, "fac_culture_1"),
-#(this_or_next|faction_slot_eq, "$g_faction_selected", slot_faction_culture, "fac_culture_2"),
-#(this_or_next|faction_slot_eq, "$g_faction_selected", slot_faction_culture, "fac_culture_9"),
-#(faction_slot_eq, "$g_faction_selected", slot_faction_culture, "fac_culture_10"),
+#(this_or_next|faction_slot_eq, "$g_faction_selected", slot_faction_culture, trp_culture_1),
+#(this_or_next|faction_slot_eq, "$g_faction_selected", slot_faction_culture, trp_culture_2),
+#(this_or_next|faction_slot_eq, "$g_faction_selected", slot_faction_culture, trp_culture_9),
+#(faction_slot_eq, "$g_faction_selected", slot_faction_culture, trp_culture_10),
 #],
 #"That I want to ask about a foederati contract.", "member_emissary_dispatch",
 #[0(assign, "$g_initiative_selected", npc_mission_foederati_request)]],
@@ -18090,7 +18118,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 
     (lt, ":relation", -1),#they are at war
 
-    #(neg|faction_slot_eq, ":faction_b", slot_faction_culture, "fac_culture_7"),#not allowed for Romans
+    #(neg|faction_slot_eq, ":faction_b", slot_faction_culture, trp_culture_7),#not allowed for Romans
     (store_add, ":slot_war_damage_inflicted_on_a", ":faction_a", slot_faction_war_damage_inflicted_on_factions_begin),
     (val_sub, ":slot_war_damage_inflicted_on_a", kingdoms_begin),
     (faction_get_slot, ":war_damage_inflicted_by_b", ":faction_b", ":slot_war_damage_inflicted_on_a"),
@@ -21061,7 +21089,7 @@ Such oaths to a usurper are of course invalid, and we can expect some of the {s0
       (eq, ":center", "p_town_40"),
       (party_get_slot, ":rebel", ":center", slot_party_rebel_faction),
       (gt, ":rebel", 0),
-      (faction_slot_eq, ":rebel", slot_faction_culture, "fac_culture_empire"),
+      (faction_slot_eq, ":rebel", slot_faction_culture, trp_culture_empire),
       (assign, ":local_unrest", 0),
       (try_begin),
         (faction_slot_eq, ":rebel", slot_faction_state, sfs_active),
@@ -28818,16 +28846,16 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
 (faction_get_slot, ":troop", "$g_talk_troop_faction", slot_faction_tier_3_troop),
 (faction_get_slot, ":culture", "$g_talk_troop_faction", slot_faction_culture),
 	(try_begin),
-	(eq, ":culture", "fac_culture_empire"),
+	(eq, ":culture", trp_culture_empire),
 	(assign, ":troop", "trp_eques_scutarii"),
 	(else_try),
-	(eq, ":culture", "fac_culture_11"),
+	(eq, ":culture", trp_culture_11),
 	(assign, ":troop", "trp_eques_romano_mauri"),
 	(else_try),
-	(eq, ":culture", "fac_culture_15"),
+	(eq, ":culture", trp_culture_15),
 	(assign, ":troop", "trp_nubian_horseman"),
 	(else_try),
-	(eq, ":culture", "fac_culture_20"),
+	(eq, ":culture", trp_culture_20),
 	(assign, ":troop", "trp_slav_horseman"),
 	(try_end),
 (gt, ":troop", 0),
@@ -28870,16 +28898,16 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
       (faction_get_slot, ":troop", "$g_talk_troop_faction", slot_faction_tier_3_troop),
       (faction_get_slot, ":culture", "$g_talk_troop_faction", slot_faction_culture),
       try_begin,
-      (eq, ":culture", "fac_culture_empire"),
+      (eq, ":culture", trp_culture_empire),
       (assign, ":troop", "trp_eques_scutarii"),
       else_try,
-      (eq, ":culture", "fac_culture_11"),
+      (eq, ":culture", trp_culture_11),
       (assign, ":troop", "trp_eques_romano_mauri"),
       else_try,
-      (eq, ":culture", "fac_culture_15"),
+      (eq, ":culture", trp_culture_15),
       (assign, ":troop", "trp_nubian_horseman"),
       else_try,
-      (eq, ":culture", "fac_culture_20"),
+      (eq, ":culture", trp_culture_20),
       (assign, ":troop", "trp_slav_horseman"),
       try_end,
       (gt, ":troop", 0),
@@ -30212,8 +30240,8 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
   (is_between, ":lord_culture", major_cultures_begin, minor_cultures_end),
   (troop_get_slot, ":player_faith", "trp_player", slot_troop_religion),
   (troop_get_slot, ":lord_faith", "$g_talk_troop", slot_troop_religion),
-  (is_between, ":player_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
-  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (is_between, ":player_faith", slot_religion_christian_chalcedonian, faith_count),
+  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, faith_count),
   (eq, ":player_culture", ":lord_culture"),
   (eq, ":player_faith", ":lord_faith"),],
   "We share many customs and the same worship. That gives us much to speak of, though kinship of custom is no substitute for trust.", "457_lord_discussion_options", []],
@@ -30224,8 +30252,8 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
   (is_between, ":lord_culture", major_cultures_begin, minor_cultures_end),
   (troop_get_slot, ":player_faith", "trp_player", slot_troop_religion),
   (troop_get_slot, ":lord_faith", "$g_talk_troop", slot_troop_religion),
-  (is_between, ":player_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
-  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (is_between, ":player_faith", slot_religion_christian_chalcedonian, faith_count),
+  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, faith_count),
   (eq, ":player_culture", ":lord_culture"),
   (neq, ":player_faith", ":lord_faith"),],
   "Our customs are familiar to one another, even if we worship differently. Let our dealings show whether we can rely on one another.", "457_lord_discussion_options", []],
@@ -30236,8 +30264,8 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
   (is_between, ":lord_culture", major_cultures_begin, minor_cultures_end),
   (troop_get_slot, ":player_faith", "trp_player", slot_troop_religion),
   (troop_get_slot, ":lord_faith", "$g_talk_troop", slot_troop_religion),
-  (is_between, ":player_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
-  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (is_between, ":player_faith", slot_religion_christian_chalcedonian, faith_count),
+  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, faith_count),
   (neq, ":player_culture", ":lord_culture"),
   (eq, ":player_faith", ":lord_faith"),],
   "We worship alike, though our peoples have different customs. A common faith does not mean that every household lives in the same manner.", "457_lord_discussion_options", []],
@@ -30248,8 +30276,8 @@ and perhaps I shall be able to repay the debt I owe you.", "lord_rescue_by_repla
   (is_between, ":lord_culture", major_cultures_begin, minor_cultures_end),
   (troop_get_slot, ":player_faith", "trp_player", slot_troop_religion),
   (troop_get_slot, ":lord_faith", "$g_talk_troop", slot_troop_religion),
-  (is_between, ":player_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
-  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, slot_religion_semitic_paganism + 1),
+  (is_between, ":player_faith", slot_religion_christian_chalcedonian, faith_count),
+  (is_between, ":lord_faith", slot_religion_christian_chalcedonian, faith_count),
   (neq, ":player_culture", ":lord_culture"),
   (neq, ":player_faith", ":lord_faith"),],
   "Our peoples have different customs and our worship differs too. We should not assume that one of us knows the other simply by reputation.", "457_lord_discussion_options", []],
@@ -38360,6 +38388,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"lady_profess_admiration", [
 (eq,"$background_type", cb_priest),
+(neg|is_between, "$background_answer_4", slot_religion_germanic_paganism, faith_count),
 (neq,"$background_answer_4", slot_religion_paganism),
 (faction_get_slot, ":faction_leader", "$g_talk_troop_faction",slot_faction_leader),
 (gt, ":faction_leader", 0), #not the player
@@ -47573,7 +47602,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 #madsci let the player investigate the whereabouts of eadric because the hint you get from the villager doesnt really help to find him
   [anyone|plyr,"village_elder_talk", [
 	(party_get_slot, ":religion_center", "$current_town", slot_center_religion),
-	(eq, ":religion_center", slot_religion_paganism),
+	(this_or_next|eq, ":religion_center", slot_religion_germanic_paganism),
+    (eq, ":religion_center", slot_religion_paganism),
 	(eq, "$g_wolf_quest", 1),],
    "I am looking for a man by the name of Eadric. Do you know him?", "village_elder_ask_eadric",[]],
 
@@ -50502,7 +50532,8 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"town_dweller_ask_rumor", [ #settlement must be pagan
   (party_get_slot, ":religion_center", "$current_town", slot_center_religion),
-  (eq, ":religion_center", slot_religion_paganism),
+  (this_or_next|eq, ":religion_center", slot_religion_germanic_paganism),
+    (eq, ":religion_center", slot_religion_paganism),
   (eq, "$g_wolf_quest" , 0),
   (faction_slot_eq, "fac_kingdom_17", slot_faction_state, sfs_active), #madsci this quest requires the langobards to be still be around
   ], "Ah, you've heard of the Cynocephali, have you? They're a mysterious lot. Fierce warriors, some say. They're said to possess the spirit of beasts, fighting like wild dogs on the battlefield. But mind you, these are just rumors, traveler. I wouldn't want to cross paths with such fierce fighters, that's for certain.", "town_dweller_talk_cynocephali_1",[]],
@@ -50570,7 +50601,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"town_dweller_ask_rumor", [
 (eq, "$current_town", "p_town_24"),
-(neq, "$background_answer_5", "fac_culture_3"),
+(neq, "$background_answer_5", trp_culture_3),
 (store_random_in_range, ":rnd", 0, 3),
 (eq, ":rnd", 1),
 ], "Do not mock the old stones here. The dead of Londinium are older than your kingdom, likely.", "town_dweller_talk",[]],
@@ -50589,16 +50620,16 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone,"town_dweller_ask_rumor", [
 (party_get_slot, ":culture", "$current_town", slot_center_culture),
-(eq, ":culture", "fac_culture_3"),
-(eq, "$background_answer_5", "fac_culture_3"),
+(eq, ":culture", trp_culture_3),
+(eq, "$background_answer_5", trp_culture_3),
 (store_random_in_range, ":rnd", 0, 5),
 (eq, ":rnd", 1),
 ], "Londinium still stands, though half the villas beyond the walls rot completely empty. That counts for something these days, at least they are not ruins. The old emperors are gone from Britain, yet every petty lord still calls himself civilized. Hah. The Britons are a bunch of unwashed, uncouth foes of civilization.", "town_dweller_talk",[]],
 
   [anyone,"town_dweller_ask_rumor", [
 (party_get_slot, ":culture", "$current_town", slot_center_culture),
-(eq, ":culture", "fac_culture_3"),
-(eq, "$background_answer_5", "fac_culture_3"),
+(eq, ":culture", trp_culture_3),
+(eq, "$background_answer_5", trp_culture_3),
 (store_random_in_range, ":rnd", 0, 5),
 (eq, ":rnd", 1),
 ], "I heard news from Gaul. More towns burned, they say. Franks one year, Visigoths the next.", "town_dweller_talk",[]],
@@ -50625,39 +50656,39 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
 [anyone,"town_dweller_ask_rumor", [
 (party_get_slot, ":culture", "$current_town", slot_center_culture),
-(this_or_next|eq, ":culture", "fac_culture_12"),
-(eq, ":culture", "fac_culture_16"),
+(this_or_next|eq, ":culture", trp_culture_12),
+(eq, ":culture", trp_culture_16),
 (store_random_in_range, ":rnd", 0, 5),
 (eq, ":rnd", 1),
 ], "The elders have got Roman coins stashed somewhere, I heard. True? hard to say but can't say it would be impossible.", "town_dweller_talk",[]],
 
 [anyone,"town_dweller_ask_rumor", [
 (party_get_slot, ":culture", "$current_town", slot_center_culture),
-(eq, ":culture", "fac_culture_6"),
-(neq, "$background_answer_5", "fac_culture_6"),
+(eq, ":culture", trp_culture_6),
+(neq, "$background_answer_5", trp_culture_6),
 (store_random_in_range, ":rnd", 0, 3),
 (eq, ":rnd", 1),
 ], "Your merchants still come, though fewer now. Silk flows west, coinflows east… that much has not changed. The eastern raiders have not stopped attacking us.", "town_dweller_talk",[]],
 
 [anyone,"town_dweller_ask_rumor", [
 (party_get_slot, ":culture", "$current_town", slot_center_culture),
-(eq, ":culture", "fac_culture_6"),
-(eq, "$background_answer_5", "fac_culture_empire"),
+(eq, ":culture", trp_culture_6),
+(eq, "$background_answer_5", trp_culture_empire),
 (store_random_in_range, ":rnd", 0, 3),
 (eq, ":rnd", 1),
 ], "You Romans worship one god now, yes? Strange... here, the sacred fires still burn as they always have. We won't ever give it up.", "town_dweller_talk",[]],
 
 [anyone,"town_dweller_ask_rumor", [
 (party_get_slot, ":culture", "$current_town", slot_center_culture),
-(neq, ":culture", "fac_culture_empire"),
-(eq, "$background_answer_5", "fac_culture_empire"),
+(neq, ":culture", trp_culture_empire),
+(eq, "$background_answer_5", trp_culture_empire),
 (store_random_in_range, ":rnd", 0, 3),
 (eq, ":rnd", 1),
 ], "Once, your people marched deep into our lands. Now, you send envoys and gifts, you are weak. That much is certain.", "town_dweller_talk",[]],
 
 [anyone,"town_dweller_ask_rumor", [
 (party_get_slot, ":culture", "$current_town", slot_center_culture),
-(neq, ":culture", "fac_culture_empire"),
+(neq, ":culture", trp_culture_empire),
 (eq, "$background_answer_5", ":culture"),
 (store_random_in_range, ":rnd", 0, 3),
 (eq, ":rnd", 1),
@@ -52256,7 +52287,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    (call_script, "script_end_quest", "qst_roman_pagan_quest"),
    (add_xp_as_reward, 3050),
    (troop_add_gold, "trp_player", 1000),
-   (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 15),
+   (call_script, "script_change_player_relation_with_faith", slot_religion_roman_paganism, 15),
    ]],
 
   [trp_proclus, "start", [], # normal dialogue after quest-specific branches
@@ -52291,7 +52322,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    (troop_add_gold, "trp_player", 2000), #grants some gold, honor
    (call_script, "script_change_player_honor", 2),
    (call_script, "script_end_quest", "qst_proclus_book_quest"),
-   (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 5),
+   (call_script, "script_change_player_relation_with_faith", slot_religion_roman_paganism, 5),
    ]], #back the beginning
 
 
@@ -52479,7 +52510,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (call_script, "script_end_quest", "qst_mithras_quest"),
   (add_xp_as_reward, 4000),
   (call_script, "script_change_player_honor", 3),
-  (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 15),
+  (call_script, "script_change_player_relation_with_faith", slot_religion_roman_paganism, 15),
    ]],
 
   [trp_mithraist_leader|plyr, "mithraist_leader_talk_met", [(neg|check_quest_active,"qst_mithras_quest"),(neg|check_quest_active,"qst_mithras_statue_quest"),(eq,"$g_mithras_statue_quest",0),],
@@ -52511,7 +52542,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (call_script, "script_end_quest", "qst_mithras_statue_quest"),
   (add_xp_as_reward, 3000),
   (call_script, "script_change_player_honor", 2),
-  (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 10),
+  (call_script, "script_change_player_relation_with_faith", slot_religion_roman_paganism, 10),
    ]],
 
   [trp_mithraist_leader|plyr, "mithraist_leader_talk_met", [(check_quest_active,"qst_mithras_statue_quest"),(quest_slot_eq,"qst_mithras_statue_quest",slot_quest_current_state, 3),(eq,"$g_mithras_statue_quest",3),], #violent
@@ -52522,13 +52553,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (call_script, "script_end_quest", "qst_mithras_statue_quest"),
   (add_xp_as_reward, 3500),
   (call_script, "script_change_player_honor", -2),
-  (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 5),
-  (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", -2),
+  (call_script, "script_change_player_relation_with_faith", slot_religion_roman_paganism, 5),
+  (call_script, "script_change_player_relation_with_faith", slot_religion_christian_chalcedonian, -2),
    ]],
 
   [trp_mithraist_leader|plyr, "mithraist_leader_talk_met", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_roman_paganism),
-    (store_relation, ":religious_relation", "fac_roman_pagans", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_roman_paganism), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -52540,7 +52571,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_roman_paganism, 3),
    ]],
   [trp_mithraist_leader, "mithraist_leader_talk_donate_1", [], #after player donates
    "Thank you for the donation, {playername}.", "close_window", []],
@@ -52765,7 +52796,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (is_between, ":faith", slot_religion_christian_chalcedonian, slot_religion_paganism),
       (call_script, "script_change_player_piety", 3),
     (try_end),
-    (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_chalcedonian, 3),
     (call_script, "script_succeed_quest", "qst_bread_for_the_faithful"),
     (call_script, "script_end_quest", "qst_bread_for_the_faithful"),
   ]],
@@ -52906,12 +52937,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_chalcedonian),
           (display_message, "@You are now a Chalcedonian Christian."),
           (try_begin),
-            (store_relation,":rel","fac_roman_christians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_christian_chalcedonian), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_roman_christians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_christian_chalcedonian, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_christian_chalcedonian, 5),
             (try_end),
           (try_end),
 
@@ -52922,7 +52953,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [anyone|plyr, "chalcedonian_bishop_talk", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (store_relation, ":religious_relation", "fac_roman_christians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_christian_chalcedonian), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -52934,7 +52965,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_chalcedonian, 3),
    ]],
   [anyone, "chalcedonian_bishop_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -52954,7 +52985,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone, "chalcedonian_grail_talk_1", [],
    "You found the grail? Glory to God! Although it is not much, take this for the trouble, {playername}, for returning the grail to the true church.", "chalcedonian_bishop_talk", [
    (troop_remove_item,"trp_player","itm_holy_grail"),
-   (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 20),
+   (call_script, "script_change_player_relation_with_faith", slot_religion_christian_chalcedonian, 20),
    (troop_add_gold, "trp_player", 4000),
    (call_script, "script_change_player_honor", 5),
    (call_script, "script_change_player_piety", 10),
@@ -53003,13 +53034,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_miaphysite),
           (display_message, "@You are now a Miaphysite Christian."),
           (try_begin),
-            (store_relation,":rel","fac_coptic_christians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_christian_miaphysite), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_coptic_christians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_christian_miaphysite, 1),
               (call_script, "script_set_player_relation_with_faction", "fac_coptic_rebels", 20),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_coptic_christians", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_christian_miaphysite, 5),
               (call_script, "script_set_player_relation_with_faction", "fac_coptic_rebels", 20),
             (try_end),
           (try_end),
@@ -53020,7 +53051,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [anyone|plyr, "miaphysite_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
-    (store_relation, ":religious_relation", "fac_coptic_christians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_christian_miaphysite), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -53032,7 +53063,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_coptic_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_miaphysite, 3),
    ]],
   [anyone, "miaphysite_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -53051,7 +53082,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone, "coptic_grail_talk_1", [],
    "You found the grail? Glory to God! Although it is not much, take this for the trouble, {playername}, for returning the grail to the true church.", "miaphysite_talk_1", [
    (troop_remove_item,"trp_player","itm_holy_grail"),
-   (call_script, "script_change_player_relation_with_faction", "fac_coptic_christians", 20),
+   (call_script, "script_change_player_relation_with_faith", slot_religion_christian_miaphysite, 20),
    (troop_add_gold, "trp_player", 4000),
    (call_script, "script_change_player_honor", 5),
    (call_script, "script_change_player_piety", 10),
@@ -53090,12 +53121,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_arian),
           (display_message, "@You are now an Arian Christian."),
           (try_begin),
-            (store_relation,":rel","fac_arian_christians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_christian_arian), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_arian_christians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_christian_arian, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_arian_christians", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_christian_arian, 5),
             (try_end),
           (try_end),
           (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
@@ -53105,7 +53136,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [anyone|plyr, "arian_bishop_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),
-    (store_relation, ":religious_relation", "fac_arian_christians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_christian_arian), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -53117,7 +53148,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_arian_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_arian, 3),
    ]],
   [anyone, "arian_bishop_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -53136,7 +53167,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone, "arian_grail_talk_1", [],
    "You found the grail? Glory to God! Although it is not much, take this for the trouble, {playername}, for returning the grail to the true church.", "arian_bishop_talk_1", [
    (troop_remove_item,"trp_player","itm_holy_grail"),
-   (call_script, "script_change_player_relation_with_faction", "fac_arian_christians", 20),
+   (call_script, "script_change_player_relation_with_faith", slot_religion_christian_arian, 20),
    (troop_add_gold, "trp_player", 4000),
    (call_script, "script_change_player_honor", 5),
    (call_script, "script_change_player_piety", 10),
@@ -53172,12 +53203,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_nestorian),
           (display_message, "@You are now a Nestorian Christian."),
           (try_begin),
-            (store_relation,":rel","fac_nestorian_christians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_christian_nestorian), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_nestorian_christians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_christian_nestorian, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_nestorian_christians", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_christian_nestorian, 5),
             (try_end),
           (try_end),
           (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
@@ -53187,7 +53218,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [anyone|plyr, "nestorian_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),
-    (store_relation, ":religious_relation", "fac_nestorian_christians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_christian_nestorian), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -53199,7 +53230,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_nestorian_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_nestorian, 3),
    ]],
   [anyone, "nestorian_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -53218,7 +53249,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone, "nestorian_grail_talk_1", [],
    "You found the grail? Glory to God! Although it is not much, take this for the trouble, {playername}, for returning the grail to the true church.", "nestorian_talk_1", [
    (troop_remove_item,"trp_player","itm_holy_grail"),
-   (call_script, "script_change_player_relation_with_faction", "fac_nestorian_christians", 20),
+   (call_script, "script_change_player_relation_with_faith", slot_religion_christian_nestorian, 20),
    (troop_add_gold, "trp_player", 4000),
    (call_script, "script_change_player_honor", 5),
    (call_script, "script_change_player_piety", 10),
@@ -54178,14 +54209,14 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_severinus|plyr, "severinus_asturis_6", [ #just calls him crazy
   (neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),
-  (store_relation, ":faction_relation", "fac_roman_christians", "fac_player_supporters_faction"),
+  (call_script, "script_get_faith_relation", slot_religion_christian_chalcedonian), (assign, ":faction_relation", reg0),
   (ge, ":faction_relation", 0),
   ],
    "Yes, I do want to tell you that this world does not need people like you. Take off you charlatan!", "severinus_asturis_rejection_1", []],
 
   [trp_severinus|plyr, "severinus_asturis_6", [ #rebukes him harshly
   (neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),
-  (store_relation, ":faction_relation", "fac_roman_christians", "fac_player_supporters_faction"),
+  (call_script, "script_get_faith_relation", slot_religion_christian_chalcedonian), (assign, ":faction_relation", reg0),
   (le, ":faction_relation", -1),
   ],
    "Bah, listen to someone with the likes of you? You are nothing but a madman!", "severinus_asturis_rejection_1", []],
@@ -54214,7 +54245,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_severinus|plyr, "severinus_asturis_11", [],
    "I'd be overjoyed to accompany you to illuminate the lights of those who yet sleep and see only dark. I can provide you protection as we travel through Noricum.", "close_window", [ #sends player to new menu
-    (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 1),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_chalcedonian, 1),
     (disable_party, "p_sq_asturis_1"),
     #(enable_party, "p_sq_asturis_2"),
 
@@ -54405,7 +54436,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_berserker_leader, "shaman_talk_intro_2", [],
    "You are too old to learn them and we don't like strangers.", "shaman_talk_intro_3", []],
 
-  [trp_berserker_leader|plyr, "shaman_talk_intro_3", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),(eq,"$g_paganism_dedication",1),], #must be a germanic pagan
+  [trp_berserker_leader|plyr, "shaman_talk_intro_3", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_germanic_paganism),(eq,"$g_paganism_dedication",1),], #must be a germanic pagan
    "I am a follower of our ancestral gods and devout to Wodan, the all-father.", "shaman_talk_intro_pagan_1", []],
   [trp_berserker_leader, "shaman_talk_intro_pagan_1", [],
    "You must have the blood of a prince, for few ask Wodan for guidance and many instead rely on Nerthus for their crops. We are not farmers, you have to understand this: we live for war. We are born dead, our lives belong to the All-father for we know none of us will die of old age, with offspring and land.", "shaman_talk_intro_pagan_2", []],
@@ -54433,7 +54464,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   #(jump_to_menu, "mnu_wolfmen_duel"),
    ]],
 
-  [trp_berserker_leader, "start", [(check_quest_active, "qst_the_wolfmen"),(quest_slot_eq, "qst_the_wolfmen", slot_quest_current_state, 6),(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),(eq,"$g_paganism_dedication",1),(neq, "$character_gender", tf_female)], #player wins duel and is germanic pagan, not a foid
+  [trp_berserker_leader, "start", [(check_quest_active, "qst_the_wolfmen"),(quest_slot_eq, "qst_the_wolfmen", slot_quest_current_state, 6),(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_germanic_paganism),(eq,"$g_paganism_dedication",1),(neq, "$character_gender", tf_female)], #player wins duel and is germanic pagan, not a foid
    "You won! The Gods have spoken, you clearly have Wodan's favour on your side. You may not be one of us but you fight like a wolf.", "shaman_talk_duel_won_pagan_1", []],
   [trp_berserker_leader|plyr, "shaman_talk_duel_won_pagan_1", [],
    "He was a great warrior, but I bested him in combat and I deserve to join the brotherhood now.", "shaman_talk_duel_won_pagan_2", []],
@@ -56766,7 +56797,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (faction_set_slot, "fac_minor_dani", slot_faction_leader, "trp_dani_haddingr"),
 
   (troop_set_slot, "trp_dani_haddingr", slot_troop_age, 18),
-  (troop_set_slot, "trp_dani_haddingr", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_dani_haddingr", slot_troop_religion, slot_religion_germanic_paganism),
   (troop_set_slot, "trp_dani_haddingr", slot_troop_renown, 650),
   (troop_set_note_available, "trp_dani_haddingr", 1),
   (add_troop_note_tableau_mesh, "trp_dani_haddingr", "tableau_troop_note_mesh"),
@@ -57064,7 +57095,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   (faction_set_slot, "fac_minor_dani", slot_faction_leader, "trp_dani_guthormr"),
 
   (troop_set_slot, "trp_dani_guthormr", slot_troop_age, 20),
-  (troop_set_slot, "trp_dani_guthormr", slot_troop_religion, slot_religion_paganism),
+  (troop_set_slot, "trp_dani_guthormr", slot_troop_religion, slot_religion_germanic_paganism),
   (troop_set_slot, "trp_dani_guthormr", slot_troop_renown, 450),
   (troop_set_note_available, "trp_dani_guthormr", 1),
   (add_troop_note_tableau_mesh, "trp_dani_guthormr", "tableau_troop_note_mesh"),
@@ -57860,7 +57891,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (try_end),
     (party_add_leader, "p_frisian_village", "trp_dani_guthlaf"),
     (troop_set_slot, "trp_dani_guthlaf", slot_troop_age, 25),
-    (troop_set_slot, "trp_dani_guthlaf", slot_troop_religion, slot_religion_paganism),
+    (troop_set_slot, "trp_dani_guthlaf", slot_troop_religion, slot_religion_germanic_paganism),
     (troop_set_slot, "trp_dani_guthlaf", slot_troop_renown, 450),
    ]],
 
@@ -59234,7 +59265,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_mamre_rabbi, "mamre_hire", [], "One of our teachers will go with you. May you give him a good hearing.", "mamre_rabbi_talk", []],
   [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_judaism),
-    (store_relation, ":rel", "fac_jews", "fac_player_supporters_faction"), (ge, ":rel", 0),
+    (call_script, "script_get_faith_relation", slot_religion_judaism), (assign, ":rel", reg0), (ge, ":rel", 0),
     (store_current_hours, ":now"), (ge, ":now", "$g_457_donation_ready_hour"),
     (store_troop_gold, ":money", "trp_player"), (ge, ":money", 500),
   ], "I offer 500 siliquae for the poor. (+3 piety, +1 honor, +3 relations, every 14 days)", "mamre_donate", [
@@ -59242,7 +59273,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_jews", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_judaism, 3),
   ]],
   [trp_mamre_rabbi, "mamre_donate", [], "Your gift will put bread on many tables this Sabbath. Go in peace.", "close_window", []],
   [trp_mamre_rabbi|plyr, "mamre_rabbi_talk", [], "Peace be with you. Farewell.", "close_window", []],
@@ -59253,6 +59284,82 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
       (eq, "$g_talk_troop", "trp_mamre_pilgrim_woman")],
    "Peace be upon you. Speak with the rabbi if you wish to learn about this place.", "close_window", []],
 
+  [anyone, "start", [
+    (is_between, "$g_encountered_party", religious_sites_begin, religious_sites_end),
+    (store_conversation_troop, ":speaker"),
+    (party_slot_eq, "$g_encountered_party", slot_town_lord, ":speaker"),
+    (party_get_slot, ":faith", "$g_encountered_party", slot_center_religion),
+    (this_or_next|eq, ":faith", slot_religion_paganism),
+    (is_between, ":faith", slot_religion_manichaeism, faith_count),
+    (assign, "$community_faith", ":faith"),
+    (call_script, "script_store_religion_name_s10", ":faith"),
+  ], "Welcome, {playername}. What would you like to know about {s10}?", "community_talk", []],
+  [anyone|plyr, "community_talk", [], "What do you teach?", "community_teach", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_manichaeism)], "We listen to the teachings of Mani. Some among us keep the stricter rule of the Elect. Others provide food and shelter for those who travel to teach.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_samaritanism)], "We keep the commandments of the Torah. Our families come to Mount Gerizim to pray, as our fathers and mothers did before us.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_germanic_paganism)], "We honour the gods of our ancestors. Among my people, Wodan is sought for wisdom and victory, and the thunder god for strength and protection. We make offerings, keep our oaths and gather at sacred places. Names and customs differ from tribe to tribe, but we seek the favour of the gods in war, in the fields and in our households.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_celtic_paganism)], "Our people honour the gods and powers of the land, at springs, groves and other sacred places. We ask for protection, healing and good harvests, and remember the customs of our ancestors. Each people has its own names and stories for the gods. Many have now embraced the faith of Christ, but some still keep the older rites.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_egyptian_paganism)], "Our ancestors honoured the gods of Egypt for many generations. Isis protects and heals, Osiris is associated with the dead and their renewal, and Amun is honoured in ancient traditions. The temples, offerings and sacred images once gave order to our lives. Many temples are now silent, but some still keep the customs handed down by our fathers.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_steppe_paganism)], "We look to the sky above us and to the powers of the earth, and honour the spirits of those who came before us. We seek favourable signs before journeys and battles and make offerings in times of need. The customs of the peoples of the steppe are not all alike. My task is to tend the rites of my own people.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_finno_ugric_paganism)], "Before we take our boats out, we come here to remember those who taught us the waters. When the nets come back full, we bring a share of the catch to the grove. Across the lake they keep their own customs.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_slavic_paganism)], "When the grain ripens, each household brings a little of its first harvest. We bake bread together, give thanks to the gods and remember the kin who once tended these fields.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_christian_donatist)], "We follow Christ. Our elders refused to accept bishops who had surrendered the Scriptures under persecution. We honour those who kept faith even at the cost of their lives.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_zurvanism)], "We speak of Zurvan, boundless Time, as the source of the two spirits. In our thoughts, words and deeds we choose the side of Ohrmazd against the Lie.", "community_talk", []],
+  [anyone, "community_teach", [(eq, "$community_faith", slot_religion_paganism)], "Each household has its own customs. We meet under these trees to honour those who came before us and ask for a good harvest.", "community_talk", []],
+
+  [anyone|plyr, "community_talk", [
+    (neq, "$g_player_converted", 1),
+    (neg|troop_slot_eq, "trp_player", slot_troop_religion, "$community_faith"),
+    (call_script, "script_store_religion_name_s10", "$community_faith"),
+  ], "I wish to follow {s10}. (Convert once per campaign.)", "community_join", [
+    (assign, "$g_player_faith", "$community_faith"),
+    (troop_set_slot, "trp_player", slot_troop_religion, "$community_faith"),
+    (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, "$community_faith"),
+    (assign, "$g_paganism_dedication", 0),
+    (assign, "$g_paganism_roman_dedication", 0),
+    (call_script, "script_get_faith_relation", "$community_faith"),
+    (try_begin),
+      (lt, reg0, -5),
+      (call_script, "script_set_player_relation_with_faith", "$community_faith", 1),
+    (else_try),
+      (call_script, "script_change_player_relation_with_faith", "$community_faith", 5),
+    (try_end),
+    (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
+    (val_add, ":controversy", 5),
+    (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
+    (assign, "$g_player_converted", 1),
+  ]],
+  [anyone, "community_join", [], "You are welcome among us.", "community_talk", []],
+  [anyone|plyr, "community_talk", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, "$community_faith"),
+    (call_script, "script_get_faith_relation", "$community_faith"), (ge, reg0, 0),
+    (store_current_hours, ":now"), (ge, ":now", "$g_457_donation_ready_hour"),
+    (store_troop_gold, ":money", "trp_player"), (ge, ":money", 500),
+  ], "I would like to give 500 siliquae to the community.", "community_thanks", [
+    (store_current_hours, ":now"), (store_add, "$g_457_donation_ready_hour", ":now", 336),
+    (troop_remove_gold, "trp_player", 500),
+    (call_script, "script_change_player_piety", 3),
+    (call_script, "script_change_player_honor", 1),
+    (call_script, "script_change_player_relation_with_faith", "$community_faith", 3),
+  ]],
+  [anyone, "community_thanks", [], "Your gift will help us care for those in need.", "community_talk", []],
+  [anyone|plyr, "community_talk", [
+    (troop_slot_eq, "trp_player", slot_troop_religion, "$community_faith"),
+    (call_script, "script_get_faith_relation", "$community_faith"), (ge, reg0, 0),
+    (store_troop_gold, ":money", "trp_player"), (ge, ":money", 300),
+    (troops_can_join, 1),
+    (call_script, "script_faith_details", "$community_faith"),
+    (str_store_troop_name, s11, reg4),
+  ], "May a {s11} accompany my company? (300 siliquae)", "community_hire", [
+    (call_script, "script_faith_details", "$community_faith"),
+    (party_add_members, "p_main_party", reg4, 1),
+    (troop_remove_gold, "trp_player", 300),
+  ]],
+  [anyone, "community_hire", [], "You will have a guide for your journey.", "community_talk", []],
+  [anyone|plyr, "community_talk", [], "Farewell.", "close_window", []],
+  [anyone, "start", [(is_between, "$g_encountered_party", "p_religious_site_22", religious_sites_end),
+      (store_conversation_troop, ":speaker"), (neg|party_slot_eq, "$g_encountered_party", slot_town_lord, ":speaker")],
+   "Please speak with the keeper of this place.", "close_window", []],
   [anyone,"start", [(store_conversation_troop, "$g_talk_troop"),(neq, "$g_talk_troop", "trp_pagan_high_priest"), #religious scene
       (store_current_scene,":current_scene"),(eq,":current_scene","scn_pagan_grove"),
       ], "You should speak with our priest.", "close_window",[]],
@@ -59335,12 +59442,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_chalcedonian),
           (display_message, "@You are now a Chalcedonian Christian."),
           (try_begin),
-            (store_relation,":rel","fac_roman_christians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_christian_chalcedonian), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_roman_christians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_christian_chalcedonian, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_christian_chalcedonian, 5),
             (try_end),
           (try_end),
 
@@ -59351,7 +59458,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [trp_roman_abbot|plyr, "roman_abbot_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),
-    (store_relation, ":religious_relation", "fac_roman_christians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_christian_chalcedonian), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -59363,7 +59470,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_roman_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_chalcedonian, 3),
    ]],
   [trp_roman_abbot, "roman_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -59385,12 +59492,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_arian),
           (display_message, "@You are now a Arian Christian."),
           (try_begin),
-            (store_relation,":rel","fac_arian_christians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_christian_arian), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_arian_christians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_christian_arian, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_arian_christians", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_christian_arian, 5),
             (try_end),
           (try_end),
           (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
@@ -59400,7 +59507,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [trp_arian_abbot|plyr, "arian_abbot_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),
-    (store_relation, ":religious_relation", "fac_arian_christians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_christian_arian), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -59412,7 +59519,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_arian_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_arian, 3),
    ]],
   [trp_arian_abbot, "arian_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -59434,13 +59541,13 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_miaphysite),
           (display_message, "@You are now a Miaphysite Christian."),
           (try_begin),
-            (store_relation,":rel","fac_coptic_christians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_christian_miaphysite), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_coptic_christians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_christian_miaphysite, 1),
               (call_script, "script_set_player_relation_with_faction", "fac_coptic_rebels", 20),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_coptic_christians", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_christian_miaphysite, 5),
               (call_script, "script_set_player_relation_with_faction", "fac_coptic_rebels", 20),
             (try_end),
           (try_end),
@@ -59451,7 +59558,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [trp_coptic_abbot|plyr, "coptic_abbot_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),
-    (store_relation, ":religious_relation", "fac_coptic_christians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_christian_miaphysite), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -59463,7 +59570,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_coptic_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_miaphysite, 3),
    ]],
   [trp_coptic_abbot, "coptic_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -59485,12 +59592,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_nestorian),
           (display_message, "@You are now a Nestorian Christian."),
           (try_begin),
-            (store_relation,":rel","fac_nestorian_christians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_christian_nestorian), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_nestorian_christians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_christian_nestorian, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_nestorian_christians", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_christian_nestorian, 5),
             (try_end),
           (try_end),
 
@@ -59501,7 +59608,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [trp_nestorian_abbot|plyr, "nestorian_abbot_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),
-    (store_relation, ":religious_relation", "fac_nestorian_christians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_christian_nestorian), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -59513,7 +59620,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_nestorian_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_nestorian, 3),
    ]],
   [trp_nestorian_abbot, "nestorian_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -59535,12 +59642,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_donatist),
           (display_message, "@You are now a Donatist Christian."),
           (try_begin),
-            (store_relation,":rel","fac_donatist_christians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_christian_donatist), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_donatist_christians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_christian_donatist, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_donatist_christians", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_christian_donatist, 5),
             (try_end),
           (try_end),
 
@@ -59551,7 +59658,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [trp_donatist_abbot|plyr, "donatist_abbot_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_donatist),
-    (store_relation, ":religious_relation", "fac_donatist_christians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_christian_donatist), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -59563,7 +59670,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_donatist_christians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_christian_donatist, 3),
    ]],
   [trp_donatist_abbot, "donatist_abbot_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -59572,72 +59679,6 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_donatist_abbot|plyr, "donatist_abbot_talk_1", [],
    "I do not need a man of God at this time, farewell.", "close_window", []],
-
-  [trp_pagan_high_priest, "start", [],
-   "Good day, {sir/madam}. What do you need?", "pagan_high_priest_talk_1", []], #opening
-  [trp_celtic_pagan_priest, "start", [],
-   "Good day, {sir/madam}. What do you need?", "pagan_high_priest_talk_1", []], #opening
-  [trp_steppe_pagan_priest, "start", [],
-   "Good day, {sir/madam}. What do you need?", "pagan_high_priest_talk_1", []], #opening
-  # Religion discussion (informational only).
-  [trp_pagan_high_priest|plyr, "pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_9_germanic", []],
-  [trp_pagan_high_priest, "religion_explain_9_germanic", [], "We honour the gods of our ancestors. Among my people, Wodan is sought for wisdom and victory, and the thunder god for strength and protection. We make offerings, keep our oaths and gather at sacred places. Names and customs differ from tribe to tribe, but we seek the favour of the gods in war, in the fields and in our households.", "pagan_high_priest_talk_1", []],
-  [trp_celtic_pagan_priest|plyr, "pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_10_celtic", []],
-  [trp_celtic_pagan_priest, "religion_explain_10_celtic", [], "Our people honour the gods and powers of the land, at springs, groves and other sacred places. We ask for protection, healing and good harvests, and remember the customs of our ancestors. Each people has its own names and stories for the gods. Many have now embraced the faith of Christ, but some still keep the older rites.", "pagan_high_priest_talk_1", []],
-  [trp_steppe_pagan_priest|plyr, "pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_11_steppe", []],
-  [trp_steppe_pagan_priest, "religion_explain_11_steppe", [], "We look to the sky above us and to the powers of the earth, and honour the spirits of those who came before us. We seek favourable signs before journeys and battles and make offerings in times of need. The customs of the peoples of the steppe are not all alike. My task is to tend the rites of my own people.", "pagan_high_priest_talk_1", []],
-  [anyone|plyr, "pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
-   "I will honour the gods and keep the rites of your people.", "pagan_high_priest_talk_convert_1", [
-          (assign, "$g_player_faith", 5),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_paganism), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_paganism),
-          (display_message, "@You are now a Pagan."),
-          (try_begin),
-            (store_relation,":rel","fac_pagans","fac_player_faction"),
-            (try_begin),
-              (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_pagans", 1),
-            (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_pagans", 5), #la q designemos
-            (try_end),
-          (try_end),
-          (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
-          (val_add, ":controversy", 5),
-          (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
-          (assign, "$g_player_converted", 1),
-   ]],
-  [anyone|plyr, "pagan_high_priest_talk_1", [
-    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),
-    (store_relation, ":religious_relation", "fac_pagans", "fac_player_supporters_faction"),
-    (ge, ":religious_relation", 0),
-    (store_current_hours, ":service_now"),
-    (ge, ":service_now", "$g_457_donation_ready_hour"),
-    (store_troop_gold, ":money", "trp_player"),
-    (ge, ":money", 500),],
-   "I would like to donate 500 siliquae to the sanctuary. (+3 piety, +1 honor, +3 religious relations; every 14 days).", "pagan_high_priest_talk_donate_1", [
-    (store_current_hours, ":service_now"),
-    (store_add, "$g_457_donation_ready_hour", ":service_now", 336),
-    (troop_remove_gold, "trp_player", 500),
-    (call_script, "script_change_player_piety", 3),
-    (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_pagans", 3),
-   ]],
-  [anyone, "pagan_high_priest_talk_convert_1", [], #after player converts
-   "Welcome to the true faith, {playername}.", "close_window", []],
-  [anyone, "pagan_high_priest_talk_donate_1", [], #after player donates
-   "Thank you for the donation, {playername}.", "close_window", []],
-  [anyone|plyr, "pagan_high_priest_talk_1", [
-    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),
-    (store_troop_gold,":money","trp_player"),
-    (gt,":money",299),
-    (troops_can_join, 1),
-    ], #player is of the religion
-   "I would like to hire a priest (300 siliquae).", "pagan_high_priest_talk_hire", [(troop_remove_gold, "trp_player", 300),(party_add_members, "p_main_party","trp_pagan_priest",1),]],
-  [anyone, "pagan_high_priest_talk_hire", [],
-   "Very well.", "pagan_high_priest_talk_1", []],
-
-  [anyone|plyr, "pagan_high_priest_talk_1", [],
-   "I do not need a man of faith right now, farewell.", "close_window", []],
 
   [trp_semitic_pagan_high_priest, "start", [],
    "Peace upon you, traveller. Here we honour the gods of our ancestors. What brings you to our sanctuary?", "semitic_pagan_high_priest_talk_1", []],
@@ -59651,12 +59692,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_semitic_paganism),
           (display_message, "@You now follow Semitic Paganism."),
           (try_begin),
-            (store_relation,":rel","fac_semitic_pagans","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_semitic_paganism), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_semitic_pagans", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_semitic_paganism, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_semitic_pagans", 5), #la q designemos
+              (call_script, "script_change_player_relation_with_faith", slot_religion_semitic_paganism, 5), #la q designemos
             (try_end),
           (try_end),
           (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
@@ -59666,7 +59707,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [anyone|plyr, "semitic_pagan_high_priest_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),
-    (store_relation, ":religious_relation", "fac_semitic_pagans", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_semitic_paganism), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -59678,7 +59719,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_semitic_pagans", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_semitic_paganism, 3),
    ]],
   [anyone, "semitic_pagan_high_priest_talk_convert_1", [], #after player converts
    "May the gods favour your offerings, {playername}.", "close_window", []],
@@ -59711,12 +59752,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_zoroastrianism),
           (display_message, "@You are now a Zoroastrian."),
           (try_begin),
-            (store_relation,":rel","fac_zoroastrians","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_zoroastrianism), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_zoroastrians", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_zoroastrianism, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_zoroastrians", 5), #la q designemos
+              (call_script, "script_change_player_relation_with_faith", slot_religion_zoroastrianism, 5), #la q designemos
             (try_end),
           (try_end),
           (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
@@ -59726,7 +59767,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    ]],
   [trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zoroastrianism),
-    (store_relation, ":religious_relation", "fac_zoroastrians", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_zoroastrianism), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -59738,7 +59779,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_zoroastrians", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_zoroastrianism, 3),
    ]],
   [trp_zoroastrian_high_priest, "zoroastrian_high_priest_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -59751,7 +59792,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (store_troop_gold,":money","trp_player"),
     (gt,":money",299),
     (troops_can_join, 1),], #player is of the religion
-   "I would like to hire a priest (300 siliquae).", "zoroastrian_high_priest_talk_hire", [(troop_remove_gold, "trp_player", 300),(party_add_members, "p_main_party","trp_zoroastrian_priest",1),]],
+   "I would like to hire a priest (300 siliquae).", "zoroastrian_high_priest_talk_hire", [(troop_remove_gold, "trp_player", 300),(troop_get_slot, ":faith", "trp_player", slot_troop_religion),(call_script, "script_faith_details", ":faith"),(party_add_members, "p_main_party",reg4,1),]],
 
   #[trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [
   #  (eq, "$g_player_faith", 4),
@@ -59769,13 +59810,11 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [trp_roman_pagan_high_priest, "start", [],
    "Good day, {sir/madam}. What do you need?", "roman_pagan_high_priest_talk_1", []], #opening
-  [trp_egyptian_pagan_high_priest, "start", [],
-   "Good day, {sir/madam}. What do you need?", "roman_pagan_high_priest_talk_1", []], #opening
+
   # Religion discussion (informational only).
   [trp_roman_pagan_high_priest|plyr, "roman_pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_12_roman", []],
   [trp_roman_pagan_high_priest, "religion_explain_12_roman", [], "We honour the gods who have long watched over the cities and households of the Romans and Greeks. Jupiter, Minerva, Apollo and many others receive prayers and offerings. Some philosophers seek the divine unity behind the many gods, while ordinary folk keep the rites of their families. The old public sacrifices have been forbidden, but the memory of the gods has not vanished.", "roman_pagan_high_priest_talk_1", []],
-  [trp_egyptian_pagan_high_priest|plyr, "roman_pagan_high_priest_talk_1", [], "Can you tell me about your religion?", "religion_explain_13_egyptian", []],
-  [trp_egyptian_pagan_high_priest, "religion_explain_13_egyptian", [], "Our ancestors honoured the gods of Egypt for many generations. Isis protects and heals, Osiris is associated with the dead and their renewal, and Amun is honoured in ancient traditions. The temples, offerings and sacred images once gave order to our lives. Many temples are now silent, but some still keep the customs handed down by our fathers.", "roman_pagan_high_priest_talk_1", []],
+
   [anyone|plyr, "roman_pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_roman_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I will honour the old gods and keep the rites you have taught me.", "roman_pagan_high_priest_talk_convert_1", [
           (assign, "$g_player_faith", 6),
@@ -59783,12 +59822,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
           (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_roman_paganism),
           (display_message, "@You are now a Roman Pagan."),
           (try_begin),
-            (store_relation,":rel","fac_roman_pagans","fac_player_faction"),
+            (call_script, "script_get_faith_relation", slot_religion_roman_paganism), (assign, ":rel", reg0),
             (try_begin),
               (lt,":rel",-5),
-              (call_script, "script_set_player_relation_with_faction", "fac_roman_pagans", 1),
+              (call_script, "script_set_player_relation_with_faith", slot_religion_roman_paganism, 1),
             (else_try),
-              (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 5),
+              (call_script, "script_change_player_relation_with_faith", slot_religion_roman_paganism, 5),
             (try_end),
           (try_end),
           (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
@@ -59818,7 +59857,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "I will head to Alexandria to help him.", "close_window", []],
   [anyone|plyr, "roman_pagan_high_priest_talk_1", [
     (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_roman_paganism),
-    (store_relation, ":religious_relation", "fac_roman_pagans", "fac_player_supporters_faction"),
+    (call_script, "script_get_faith_relation", slot_religion_roman_paganism), (assign, ":religious_relation", reg0),
     (ge, ":religious_relation", 0),
     (store_current_hours, ":service_now"),
     (ge, ":service_now", "$g_457_donation_ready_hour"),
@@ -59830,7 +59869,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (troop_remove_gold, "trp_player", 500),
     (call_script, "script_change_player_piety", 3),
     (call_script, "script_change_player_honor", 1),
-    (call_script, "script_change_player_relation_with_faction", "fac_roman_pagans", 3),
+    (call_script, "script_change_player_relation_with_faith", slot_religion_roman_paganism, 3),
    ]],
   [anyone, "roman_pagan_high_priest_talk_convert_1", [], #after player converts
    "Welcome to the true faith, {playername}.", "close_window", []],
@@ -59852,22 +59891,22 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   # Religion discussion (informational only).
   [trp_eadric|plyr, "eadric_talk_1", [], "Can you tell me about your religion?", "religion_explain_17_germanic", []],
   [trp_eadric, "religion_explain_17_germanic", [], "We honour the gods of our ancestors. Among my people, Wodan is sought for wisdom and victory, and the thunder god for strength and protection. We make offerings, keep our oaths and gather at sacred places. Names and customs differ from tribe to tribe, but we seek the favour of the gods in war, in the fields and in our households.", "eadric_talk_1", []],
-  [trp_eadric|plyr, "eadric_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),(eq,"$g_paganism_dedication",0),], #player is not following the germanic gods
+  [trp_eadric|plyr, "eadric_talk_1", [(troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_germanic_paganism),(eq,"$g_paganism_dedication",0),], #player is not following the germanic gods
    "I wish to follow the gods of the Germanic peoples.", "eadric_talk_pantheon_1", [
       (call_script, "script_change_player_piety", 1), #increase in piety
       (assign, "$g_paganism_dedication", 1),
-      (call_script, "script_change_player_relation_with_faction", "fac_pagans", 5),
+      (call_script, "script_change_player_relation_with_faith", slot_religion_germanic_paganism, 5),
       (display_message,"@You have dedicated yourself to the gods within the Germanic pantheon.",0x6495ed),
    ]],
   [trp_eadric, "eadric_talk_pantheon_1", [], #after player converts
    "Very well, {playername}. I will teach you our ways and beliefs...", "close_window", []],
   [trp_eadric|plyr, "eadric_talk_1", [
-    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_paganism),
+    (troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_germanic_paganism),
     (store_troop_gold,":money","trp_player"),
     (gt,":money",299),
     (troops_can_join, 1),
     ], #player is of the religion
-   "I would like to hire a priest (300 siliquae).", "eadric_talk_talk_hire", [(troop_remove_gold, "trp_player", 300),(party_add_members, "p_main_party","trp_pagan_priest",1),]],
+   "I would like to hire a priest (300 siliquae).", "eadric_talk_talk_hire", [(troop_remove_gold, "trp_player", 300),(party_add_members, "p_main_party","trp_germanic_paganism_guide",1),]],
   [trp_eadric, "eadric_talk_talk_hire", [],
    "Very well.", "eadric_talk_1", []],
   [trp_eadric|plyr, "eadric_talk_1", [(eq, "$g_wolf_quest", 1)],
@@ -62411,3 +62450,146 @@ def add_conversion_choices(rows):
 
 
 add_conversion_choices(dialogs)
+
+# These sites share scenery. Match both the party and the speaker before
+# the general scene greetings, then use the existing faith service dialogue.
+_site_greetings = {
+    27: ("Come in, traveller. I am about to read a letter from our brethren. Sit with us if you wish.",
+         "I bring letters from the next town. Our reader will read them aloud for those who cannot read.",
+         "We have laid out bread and fruit for the travellers. Will you stay to hear the teaching of Mani?"),
+    28: ("Peace be with you. We gather here to hear the Torah. I can tell you why our eyes turn to Mount Gerizim.",
+         "My son has been learning the words of the Law. Today he will read before the elders.",
+         "We hope to travel to Mount Gerizim together. Until then we gather here for prayer."),
+    29: ("Mind the roots as you come in. Our families meet beneath these oaks to make offerings and hear one another's oaths.",
+         "My brother and I came to settle a quarrel. We gave our word before the grove keeper.",
+         "I brought a loaf from our first grain. My mother used to bring me here at harvest."),
+    30: ("You have climbed a long way to reach our circle. Come and rest among the stones. What brings you here?",
+         "We came up before dawn. From here I can see the hill where my father's people lived.",
+         "My sister has been ill. I have brought a gift and will ask the keeper to pray for her."),
+    31: ("Welcome to the sanctuary. We have lit the lamps and set out the offerings. Is there a blessing you seek?",
+         "I tend the lamps. There are fewer hands these days, but we still open the sanctuary each morning.",
+         "I have brought linen for the shrine and come to ask Isis to watch over my children."),
+    32: ("Welcome, rider. Leave your horse to graze. Here we remember those who once rode beside us.",
+         "Our company turns east tomorrow. I came to ask for a safe road and water for the horses.",
+         "I brought a little milk from our mares. This is how my family gives thanks after a long journey."),
+    33: ("Walk softly here. The families of these woods gather in this clearing to remember their kin.",
+         "The path was overgrown after winter. We cleared it so the elders could come here again.",
+         "I brought berries from the place my grandmother showed me. Today we remember her."),
+    34: ("Welcome to the grove. Each household brings a share of the grain, and together we give thanks for the harvest.",
+         "That sheaf came from my field. My neighbours helped me cut it before the rains came.",
+         "The bread is still warm. We leave a portion for our ancestors and share the rest among the families."),
+    35: ("Welcome to the church of Vegesela. Our congregation has gathered to remember the martyrs. What brings you here?",
+         "My father taught me the names of the martyrs. Today I have brought my son to hear them read.",
+         "We baked bread for the widows of our congregation. Will you help me carry it inside?"),
+    36: ("Welcome to the fire temple of Zurwandad. The fire is in our care. What would you ask of me?",
+         "My brothers and I brought dry wood for the priests. We take turns making the journey.",
+         "I have come to pray for my mother. She made this journey with me every spring."),
+}
+_site_rows = []
+for _number, _faith, _culture, _scene in generic_religious_sites:
+    _party = "p_religious_site_%d" % _number
+    for _role, _line in zip(("keeper", "pilgrim", "pilgrim_woman"), _site_greetings[_number]):
+        _actor = "trp_site_%d_%s" % (_number, _role)
+        _checks = [(eq, "$g_encountered_party", _party),
+                   (store_conversation_troop, ":speaker"), (eq, ":speaker", _actor)]
+        if _role == "keeper":
+            _checks.extend([(party_slot_eq, _party, slot_town_lord, ":speaker"),
+                            (party_get_slot, "$community_faith", _party, slot_center_religion),
+                            (call_script, "script_store_religion_name_s10", "$community_faith")])
+            _site_rows.append([anyone, "start", _checks, _line, "community_talk", []])
+        else:
+            _site_rows.append([anyone, "start", _checks, _line, "pilgrim_visit", []])
+            # Visiting the older sanctuary of this faith uses the same pilgrims.
+            _site_rows.append([anyone, "start", [
+                (is_between, "$g_encountered_party", religious_sites_begin, generic_sites_begin),
+                (party_slot_eq, "$g_encountered_party", slot_center_religion, _faith),
+                (store_conversation_troop, ":speaker"), (eq, ":speaker", _actor)],
+                _line, "pilgrim_visit", []])
+dialogs[1:1] = _site_rows
+
+# Hired guides can explain their faith away from a site. Return to party
+# conversation without granting access to the keeper's services.
+_guide_rows = []
+for _row in dialogs:
+    if _row[1] != "community_teach":
+        continue
+    _faith = _row[2][0][2]
+    if _faith < slot_religion_manichaeism and _faith != slot_religion_zurvanism:
+        continue
+    _guide_id = faith_data[_faith][4]
+    _answer = "guide_teaching_%d" % _faith
+    _guide_rows.extend([
+        [anyone|plyr, "regular_member_talk", [(eq, "$g_talk_troop", _guide_id)],
+         "Can you tell me about your religion?", _answer, []],
+        [anyone, _answer, [], _row[3], "regular_member_talk", []],
+    ])
+_first_member_choice = next(i for i, row in enumerate(dialogs) if row[1] == "regular_member_talk")
+dialogs[_first_member_choice:_first_member_choice] = _guide_rows
+
+
+# Keep the guide, pilgrim and keeper conversations separate. A hired guide
+# cannot grant services and visiting pilgrims cannot convert the player.
+_extra_community = []
+_extra_guides = []
+_welcomes = []
+_site_customs = dict((key, row[3:]) for key, row in community_customs.items())
+_site_customs[slot_religion_christian_donatist] = (
+    "Come and stand with us in prayer. You are welcome in our congregation.",
+    "We read their names aloud and bring food to the families they left behind.",
+    "Keep your word to those who surrender. A promise binds you even when no witness remains.",
+    "On the anniversaries of the martyrs we gather to hear their stories and share bread.")
+_site_customs[slot_religion_zurvanism] = (
+    "May your thoughts, words and deeds serve the truth. Come and pray with us.",
+    "We pray for their souls and remember the good they did in life.",
+    "Listen to the scout who brings unwelcome news. The Lie often tells a commander what he wishes to hear.",
+    "At the new year we visit our kin and bring gifts to the temple.")
+for _faith in sorted(_site_customs):
+    _welcome, _memory, _advice, _festival = _site_customs[_faith]
+    _condition = [(eq, "$community_faith", _faith)]
+    _welcomes.append([anyone, "community_join", _condition, _welcome, "community_talk", []])
+    for _topic, _question, _reply in (
+        ("memory", "How do you remember those who fall in battle?", _memory),
+        ("counsel", "What advice would you give a commander?", _advice),
+        ("festival", "When do your families gather here?", _festival),
+    ):
+        _answer = "local_%s_%d" % (_topic, _faith)
+        _extra_community.extend([
+            [anyone|plyr, "community_talk", _condition, _question, _answer, []],
+            [anyone, _answer, [], _reply, "community_talk", []],
+        ])
+        if _topic == "counsel":
+            _extra_guides.extend([
+                [anyone|plyr, "regular_member_talk", [(eq, "$g_talk_troop", faith_data[_faith][4])],
+                 _question, "guide_" + _answer, []],
+                [anyone, "guide_" + _answer, [], _reply, "regular_member_talk", []],
+            ])
+    dialogs.append([anyone, "pilgrim_story", [(party_slot_eq, "$g_encountered_party", slot_center_religion, _faith)],
+                    _festival, "close_window", []])
+dialogs.extend([
+    [anyone|plyr, "pilgrim_visit", [], "What brings your people together here?", "pilgrim_story", []],
+    [anyone|plyr, "pilgrim_visit", [], "Safe travels.", "close_window", []],
+])
+for _state, _rows in (("community_join", _welcomes), ("community_talk", _extra_community),
+                      ("regular_member_talk", _extra_guides)):
+    _at = next(i for i, row in enumerate(dialogs) if row[1] == _state)
+    dialogs[_at:_at] = _rows
+
+
+# Only the Carthago visit uses this greeting. The same interior is shared
+# with North African castles and the priest can also be a party member.
+_basilica_context = [
+    (eq, "$current_town", "p_town_17"),
+    (store_current_scene, ":church"),
+    (eq, ":church", "scn_castle_40_interior"),
+]
+dialogs[1:1] = [
+    [trp_arian_priest, "start", _basilica_context,
+     "Welcome to Basilica Restituta, {playername}. The readers have finished for the day. What would you ask of me?",
+     "arian_bishop_talk_1", []],
+    [trp_gothic_civilian_walker, "start", _basilica_context,
+     "I came up from the harbour as soon as we unloaded the ship. My brother is still at sea, and I have come to pray for him.",
+     "close_window", []],
+    [trp_gothic_peasant_woman_walker, "start", _basilica_context,
+     "My daughter is learning the psalms. Stand here by the door and you can hear every word.",
+     "close_window", []],
+]

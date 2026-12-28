@@ -46,3 +46,4 @@ tableau_retired_troop_color = 44
 tableau_retirement_troop = 45
 tableau_dplmc_lord_profile = 46
 tableau_faction_note_mesh_banner_religion = 47
+tableau_faith_banner = 48

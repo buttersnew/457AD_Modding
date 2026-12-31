@@ -1214,7 +1214,16 @@ triggers = [
     #Is currently in battle; a personally withdrawn soldier must not
     #be pulled straight back into the same siege by the auto prompt.
         (eq, "$g_457_siege_auto_mode", 0),
-        (call_script, "script_cf_457_service_in_battle"),
+        (map_free),
+        (call_script, "script_457_service_order"),
+        (try_begin),
+          (this_or_next|neq, reg0, "$g_457_declined_root"),
+          (this_or_next|neq, reg1, "$g_457_declined_enemy"),
+          (neq, "$g_457_declined_contract", "$g_457_freelance_contract_serial"),
+          (assign, "$g_457_declined_root", 0),
+          (assign, "$g_457_declined_enemy", 0),
+        (try_end),
+        (gt, reg2, 0),
         (neg|troop_is_wounded, "trp_player"),
     ],
     [

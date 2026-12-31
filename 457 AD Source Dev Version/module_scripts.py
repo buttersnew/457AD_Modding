@@ -534,10 +534,60 @@ _regional_starts = [
      ("archery","polearm","onehand"), ("riding","horsearchery","powerdraw")),
 ]
 assert [r[0] for r in _regional_starts] == list(range(regional_origins_begin, major_cultures_end))
-_regional_faith, _regional_bonus, _regional_location = [], [], [(try_begin,)]
+# Random button only. Pick the origin first so additional faiths do not
+# make an origin more common. Each listed faith is equally likely.
+_start_faiths = [
+    (trp_culture_1, (slot_religion_christian_arian, slot_religion_germanic_paganism)), # Gothic
+    (trp_culture_2, (slot_religion_germanic_paganism, slot_religion_christian_arian)), # Eastern Germanic
+    (trp_culture_3, (slot_religion_christian_chalcedonian, slot_religion_roman_paganism,
+                     slot_religion_celtic_paganism)), # Romano-Briton
+    (trp_culture_4, (slot_religion_germanic_paganism,)), # North Sea Germanic
+    (trp_culture_5, (slot_religion_celtic_paganism,)), # Pictish
+    (trp_culture_6, (slot_religion_zoroastrianism, slot_religion_zurvanism,
+                     slot_religion_christian_nestorian, slot_religion_manichaeism)), # Persian
+    (trp_culture_empire, (slot_religion_christian_chalcedonian, slot_religion_roman_paganism,
+                          slot_religion_christian_miaphysite, slot_religion_christian_arian)),
+    (trp_culture_7, (slot_religion_germanic_paganism, slot_religion_christian_chalcedonian,
+                     slot_religion_christian_arian)), # Western Germanic
+    (trp_culture_8, (slot_religion_christian_chalcedonian, slot_religion_paganism)), # Caucasian
+    (trp_culture_11, (slot_religion_christian_donatist, slot_religion_christian_chalcedonian,
+                      slot_religion_roman_paganism)), # Romano-Mauri
+    (trp_culture_12, (slot_religion_steppe_paganism,)), # Hunnic
+    (trp_culture_15, (slot_religion_egyptian_paganism,)), # Nubian
+    (trp_culture_16, (slot_religion_steppe_paganism,)), # Caucasian Alan
+    (trp_culture_17, (slot_religion_christian_chalcedonian, slot_religion_zoroastrianism)), # Armenian
+    (trp_culture_18, (slot_religion_judaism, slot_religion_samaritanism)), # Israelite
+    (trp_culture_19, (slot_religion_celtic_paganism,)), # Irish
+    (trp_culture_20, (slot_religion_slavic_paganism,)),
+    (trp_culture_21, (slot_religion_finno_ugric_paganism,)),
+    (trp_culture_coptic, (slot_religion_christian_miaphysite,)),
+    (trp_culture_arabic, (slot_religion_semitic_paganism,)),
+]
+_start_faiths.extend((row[0], (row[1],)) for row in _regional_starts)
+assert [row[0] for row in _start_faiths] == list(range(major_cultures_begin, major_cultures_end))
+
+_random_start_faith = [(try_begin,)]
+for _culture, _choices in _start_faiths:
+    assert _choices and all(0 <= f < faith_count for f in _choices)
+    if _culture != major_cultures_begin:
+        _random_start_faith.append((else_try,))
+    _random_start_faith.append((eq, "$background_answer_5", _culture))
+    if len(_choices) == 1:
+        _random_start_faith.append((assign, "$background_answer_4", _choices[0]))
+    else:
+        _random_start_faith.extend([(store_random_in_range, ":faith_roll", 0, len(_choices)), (try_begin,)])
+        for _index, _faith in enumerate(_choices):
+            if _index:
+                _random_start_faith.append((else_try,))
+            if _index < len(_choices) - 1:
+                _random_start_faith.append((eq, ":faith_roll", _index))
+            _random_start_faith.append((assign, "$background_answer_4", _faith))
+        _random_start_faith.append((try_end,))
+_random_start_faith.append((try_end,))
+
+_regional_bonus, _regional_location = [], [(try_begin,)]
 for _culture, _faith, _first, _second, _weapons, _skills in _regional_starts:
     _match = (eq, "$background_answer_5", _culture)
-    _regional_faith.extend([(else_try,), _match, (assign, "$background_answer_4", _faith)])
     _regional_bonus.extend([(else_try,), _match])
     _regional_bonus.extend([(val_add, ":prof_"+key, amount) for key, amount in zip(_weapons, (15,10,5))])
     _regional_bonus.extend([(val_add, ":skill_"+key, 1) for key in _skills])
@@ -85697,8 +85747,39 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
             (store_add, ":slot", slot_team_d0_formation, ":division"),
             (team_get_slot, ":formation", "$fplayer_team_no", ":slot"),
-            (gt, ":formation", formation_none),
-            (call_script, "script_player_formation_end", ":division"),
+            (try_begin),
+              (gt, ":formation", formation_none),
+              (call_script, "script_player_formation_end", ":division"),
+            (try_end),
+
+            # Formation teardown can issue spacing orders. Check native movement last.
+            (eq, ":forder", mordr_charge),
+            (team_get_movement_order, ":movement", "$fplayer_team_no", ":division"),
+            (neq, ":movement", mordr_charge),
+            (set_show_messages, 0),
+            (team_give_order, "$fplayer_team_no", ":division", mordr_charge),
+            (set_show_messages, 1),
+          (try_end),
+
+          # A delayed F1 placement must not overwrite a newer Charge.
+          (eq, ":forder", mordr_charge),
+          (assign, "$when_f1_first_detected", 0),
+          (assign, "$gk_order_hold_over_there", HOT_no_order),
+          # Release stale destinations even if the division lost its formation flag.
+          (try_for_agents, ":agent"),
+            (agent_is_alive, ":agent"),
+            (agent_is_human, ":agent"),
+            (agent_is_non_player, ":agent"),
+            (neq, ":agent", "$fplayer_agent_no"),
+            (agent_get_group, ":team", ":agent"),
+            (eq, ":team", "$fplayer_team_no"),
+            (agent_get_division, ":division", ":agent"),
+            (is_between, ":division", 0, 9),
+            (class_is_listening_order, ":team", ":division"),
+            (agent_slot_eq, ":agent", slot_agent_is_running_away, 0),
+            (agent_clear_scripted_mode, ":agent"),
+            (agent_set_speed_limit, ":agent", 100),
+            (agent_force_rethink, ":agent"),
           (try_end),
 
         (else_try),
@@ -93143,7 +93224,6 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     	(store_random_in_range, "$background_type", 0, 4),
     	(store_random_in_range, "$background_answer_2", 0, 3),
     	(store_random_in_range, "$background_answer_3", 0, 4),
-    	(store_random_in_range, "$background_answer_4", 0, faith_count),
     	(store_random_in_range, "$background_answer_5", major_cultures_begin, major_cultures_end),
 
 		(try_begin),
@@ -93152,91 +93232,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 		(assign, "$character_gender", 0),
 		(try_end),
 
-		(try_begin), #madsci rig this so that ridiculous combinations are not possible
-		(eq, "$background_answer_5", trp_culture_arabic),
-		(assign, "$background_answer_4", slot_religion_semitic_paganism),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_coptic),
-		(assign, "$background_answer_4", slot_religion_christian_miaphysite),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_6),
-		(assign, "$background_answer_4", 7),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_15),
-		(assign, "$background_answer_4", slot_religion_egyptian_paganism),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_12),
-		(assign, "$background_answer_4", slot_religion_steppe_paganism),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_5),
-		(assign, "$background_answer_4", slot_religion_celtic_paganism),
-		(else_try),
-		(this_or_next|eq, "$background_answer_5", trp_culture_3),
-		(this_or_next|eq, "$background_answer_5", trp_culture_8),
-		(this_or_next|eq, "$background_answer_5", trp_culture_11),
-		(eq, "$background_answer_5", trp_culture_empire),
-		(eq, "$background_answer_4", 5),
-		(assign, "$background_answer_4", 6),
-		(else_try),
-		(this_or_next|eq, "$background_answer_5", trp_culture_1),
-		(this_or_next|eq, "$background_answer_5", trp_culture_2),
-		(this_or_next|eq, "$background_answer_5", trp_culture_4),
-		(eq, "$background_answer_5", trp_culture_7),
-		(this_or_next|eq, "$background_answer_4", 2),
-		(this_or_next|eq, "$background_answer_4", 3),
-		(eq, "$background_answer_4", 4),
-		(assign, "$background_answer_4", slot_religion_germanic_paganism),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_17),
-			(try_begin),
-			(eq, "$background_answer_4", 5),
-			(assign, "$background_answer_4", 7),
-			(else_try),
-			(assign, "$background_answer_4", 0),
-			(try_end),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_18),
-		(store_random_in_range, ":israelite_roll", 0, 2),
-        (try_begin),
-            (eq, ":israelite_roll", 0),
-            (assign, "$background_answer_4", slot_religion_judaism),
-        (else_try),
-            (assign, "$background_answer_4", slot_religion_samaritanism),
-        (try_end),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_19),
-		(assign, "$background_answer_4", slot_religion_celtic_paganism),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_16),
-		(assign, "$background_answer_4", slot_religion_steppe_paganism),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_8),
-		(assign, "$background_answer_4", 0),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_21),
-		(assign, "$background_answer_4", slot_religion_finno_ugric_paganism),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_20),
-		(assign, "$background_answer_4", slot_religion_slavic_paganism),
-		(else_try),
-		(eq, "$background_answer_5", trp_culture_11),
-		(assign, "$background_answer_4", 4),
-] + _regional_faith + [
-		(else_try),
-		(neq, "$background_answer_5", trp_culture_arabic),
-		(eq, "$background_answer_4", slot_religion_semitic_paganism),
-		(assign, "$background_answer_4", 0),
-		(else_try),
-		(neq, "$background_answer_5", trp_culture_18),
-		(eq, "$background_answer_4", 9),
-		(assign, "$background_answer_4", 0),
-		(else_try),
-		(eq, "$background_answer_4", 4),
-		(neq, "$background_answer_5", trp_culture_empire),
-		(neq, "$background_answer_5", trp_culture_11),
-		(neq, "$background_answer_5", trp_culture_7),
-		(assign, "$background_answer_4", 0),
-		(try_end),
+] + _random_start_faith + [
 	(assign, "$g_player_faith", "$background_answer_4"),
 	(troop_set_slot, "trp_player", slot_troop_religion, "$background_answer_4"),
 	(faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, "$background_answer_4"),
@@ -93280,7 +93276,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     # Value of skill
     (assign, reg2, ":value"),
     (create_text_overlay, reg1, "@+{reg2}", tf_right_align),
-    (position_set_x, pos1, 965),
+    (position_set_x, pos1, 290),
     (position_set_y, pos1, ":pos_y"),
     (overlay_set_position, reg1, pos1),
     # (overlay_set_color, reg1, gpu_white),
@@ -93290,7 +93286,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
     # Label of skill
     (create_text_overlay, reg1, ":title", tf_left_align),
-    (position_set_x, pos1, 820),
+    (position_set_x, pos1, 145),
     (position_set_y, pos1, ":pos_y"),
     (overlay_set_position, reg1, pos1),
     (overlay_set_size, reg1, pos2),
@@ -105213,6 +105209,19 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
             (str_store_faction_name, s6, ":faction_no"),
             (faction_get_color, ":log_color", ":faction_no"),
             (display_log_message, "@{s4} has been deposed. {s5} now rules {s6}.", ":log_color"),
+
+            # All three successful deposition dialogues pass here. Wait until
+            # the scene is over before spawning parties and starting sieges.
+            (try_begin),
+                (eq, ":faction_no", "fac_kingdom_1"),
+                (eq, ":old_leader", "trp_kingdom_1_lord"),
+                (neq, ":new_leader", ":old_leader"),
+                (faction_slot_eq, ":faction_no", slot_faction_leader, ":new_leader"),
+                (check_quest_active, "qst_depose_faction_ruler"),
+                (eq, "$majorian_death", 0),
+                (eq, "$g_457_majorian_riots", 0),
+                (assign, "$g_457_majorian_riots", 1),
+            (try_end),
 
             (call_script, "script_457_coup_clear_support_flags"),
             (call_script, "script_faction_recalculate_strength", ":faction_no"),
@@ -121519,6 +121528,11 @@ scripts.extend([
               (assign, "$g_457_freelance_last_enemy", -1),
               (assign, ":resume", 1),
             (else_try),
+              (eq, ":action", service_457_resume),
+              (call_script, "script_457_service_order"),
+              (gt, reg0, 0), (eq, reg2, 0),
+              (assign, ":resume", 1),
+            (else_try),
               (eq, ":action", service_457_wait_wounded),
               (troop_is_wounded, "trp_player"),
               (call_script, "script_cf_457_service_in_battle"),
@@ -122526,9 +122540,7 @@ scripts.extend([
           (call_script, "script_set_player_relation_with_faction", ":rome", ":old"),
         (try_end),
       (try_end),
-      (assign, "$g_player_faith", slot_religion_judaism),
-      (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_judaism),
-      (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_judaism),
+      (call_script, "script_457_commit_conversion", slot_religion_judaism),
       (assign, "$g_player_converted", 1),
       (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy),
       (val_add, ":controversy", 5),
@@ -122949,3 +122961,108 @@ for _faith in sorted(community_customs):
 scripts.extend([("local_worship_building", _buildings + [(try_end,)]),
                 ("local_rites", _rites + [(try_end,)]),
                 ("local_rest_event", _rest + [(try_end,)])])
+
+# Preserve the actual battle context for casualty, captivity and peace checks.
+# reg0/1 = company root and opponent, reg2 = 0 wait, 1 field, 2 attack, 3 defend.
+# A one-sided siege contact is not yet a playable assault.
+scripts.append(("457_service_order", [
+    (call_script, "script_457_service_battle_context"),
+    (assign, ":root", reg0), (assign, ":enemy", reg1),
+    (assign, ":order", 0),
+    (try_begin),
+      (gt, ":root", 0),
+      (eq, "$g_player_is_captive", 0),
+      (eq, "$g_457_siege_auto_mode", 0),
+      (try_begin),
+        (is_between, ":root", walled_centers_begin, walled_centers_end),
+        (try_begin),
+          (call_script, "script_cf_457_siege_npc_pair", ":root"),
+          (eq, reg0, ":enemy"),
+          (assign, ":order", 3),
+        (try_end),
+      (else_try),
+        (is_between, ":enemy", walled_centers_begin, walled_centers_end),
+        (try_begin),
+          (call_script, "script_cf_457_siege_npc_pair", ":enemy"),
+          (eq, reg0, ":root"),
+          (assign, ":order", 2),
+        (try_end),
+      (else_try),
+        (assign, ":order", 1),
+      (try_end),
+    (try_end),
+    # If the engine opened a different siege pair, don't request that same
+    # encounter repeatedly. The map trigger releases this on context change.
+    (try_begin),
+      (eq, "$g_457_declined_root", ":root"),
+      (eq, "$g_457_declined_enemy", ":enemy"),
+      (eq, "$g_457_declined_contract", "$g_457_freelance_contract_serial"),
+      (assign, ":order", 0),
+    (try_end),
+    (assign, reg0, ":root"), (assign, reg1, ":enemy"), (assign, reg2, ":order"),
+]))
+
+# 0 = untouched, 1 = player coup awaiting map, 2 = riots already started.
+# Keep separate from $majorian_death because a deposed ruler may survive.
+scripts.append(("457_majorian_riots", [
+    (try_begin),
+        (neq, "$g_457_majorian_riots", 2),
+        (try_begin),
+            (eq, "$g_457_majorian_riots", 1),
+            (display_log_message, "@News of Majorian's deposition has sparked riots across the Western Roman Empire!"),
+        (try_end),
+        (assign, "$g_457_majorian_riots", 2),
+        (call_script, "script_457_realm_riots", "fac_kingdom_1"),
+    (try_end),
+]))
+
+# Majorian and imperial conversions share the same targets, forces and siege AI.
+scripts.append(("457_realm_riots", [
+    (store_script_param_1, ":realm"),
+    (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
+        (party_slot_eq, ":center_no", slot_center_is_besieged_by, -1),
+        (store_faction_of_party, ":faction", ":center_no"),
+        (eq, ":faction", ":realm"),
+        (set_spawn_radius, 0),
+        (spawn_around_party, ":center_no", "pt_rebel_army"),
+        (assign, ":rebel_army", reg0),
+        (party_set_name, ":rebel_army", "@Rioting Citizens"),
+        (party_set_slot, ":rebel_army", slot_party_home_center, ":center_no"),
+        (party_add_members, ":rebel_army", "trp_bandit", 300),
+        (party_add_members, ":rebel_army", "trp_brigand", 300),
+        (party_set_faction, ":rebel_army", "fac_outlaws"),
+        (party_ignore_player, ":rebel_army", 1),
+        (party_set_ai_behavior, ":rebel_army", ai_bhvr_attack_party),
+        (party_set_ai_object, ":rebel_army", ":center_no"),
+        (party_set_flags, ":rebel_army", pf_default_behavior, 1),
+        (party_set_slot, ":rebel_army", slot_party_ai_substate, 1),
+        (party_set_slot, ":center_no", slot_center_is_besieged_by, ":rebel_army"),
+        (store_current_hours, ":cur_hours"),
+        (party_set_slot, ":center_no", slot_center_siege_begin_hours, ":cur_hours"),
+        (call_script, "script_village_set_state", ":center_no", svs_under_siege),
+    (try_end),
+]))
+
+# Emperor campaigns transfer the Roman realm to the player supporters faction.
+scripts.append(("cf_457_reigning_emperor", [
+    (is_between, "$g_king_start", 1, 3),
+    (eq, "$players_kingdom", "fac_player_supporters_faction"),
+    (faction_slot_eq, "fac_player_supporters_faction", slot_faction_state, sfs_active),
+    (faction_slot_eq, "fac_player_supporters_faction", slot_faction_leader, "trp_player"),
+]))
+
+# Only committed conversions use this path. Starting faith is set separately.
+scripts.append(("457_commit_conversion", [
+    (store_script_param_1, ":faith"),
+    (try_begin),
+        (is_between, ":faith", 0, faith_count),
+        (try_begin),
+            (neg|troop_slot_eq, "trp_player", slot_troop_religion, ":faith"),
+            (call_script, "script_cf_457_reigning_emperor"),
+            (assign, "$g_457_conversion_riots_pending", 1),
+        (try_end),
+        (assign, "$g_player_faith", ":faith"),
+        (troop_set_slot, "trp_player", slot_troop_religion, ":faith"),
+        (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, ":faith"),
+    (try_end),
+]))

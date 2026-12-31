@@ -5519,7 +5519,13 @@ extended_battle_menu = [  #15 triggers
       (else_try),
         (eq, "$gk_order", gk_order_4), #FORMATION - CANCEL
         (assign, "$gk_order", 0),
-        (call_script, "script_player_order_formations", mordr_charge),
+        # Cancel only the custom formation. Keep the current movement order.
+        (try_for_range, ":division", 0, 9),
+          (class_is_listening_order, "$fplayer_team_no", ":division"),
+          (store_add, ":slot", slot_team_d0_formation, ":division"),
+          (team_slot_ge, "$fplayer_team_no", ":slot", formation_none + 1),
+          (call_script, "script_player_formation_end", ":division"),
+        (try_end),
       (try_end),
   ]),
 

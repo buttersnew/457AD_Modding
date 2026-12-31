@@ -52932,9 +52932,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone|plyr, "chalcedonian_bishop_talk", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I accept the Council of Chalcedon. Receive me into your church.", "chalcedonian_bishop_talk_convert_1", [
-          (assign, "$g_player_faith", 0),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_chalcedonian),
+          (call_script, "script_457_commit_conversion", slot_religion_christian_chalcedonian),
           (display_message, "@You are now a Chalcedonian Christian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_christian_chalcedonian), (assign, ":rel", reg0),
@@ -53029,9 +53027,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Good day, {sir/madam}. What do you need?", "miaphysite_talk_1", []], #opening
   [anyone|plyr, "miaphysite_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I embrace the Miaphysite faith. Receive me into your church.", "miaphysite_talk_convert_1", [
-          (assign, "$g_player_faith", 2),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_miaphysite),
+          (call_script, "script_457_commit_conversion", slot_religion_christian_miaphysite),
           (display_message, "@You are now a Miaphysite Christian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_christian_miaphysite), (assign, ":rel", reg0),
@@ -53116,9 +53112,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [anyone, "religion_explain_2_arian", [], "We worship the Father, the one God without beginning, and honour his only-begotten Son, our Lord Jesus Christ, through whom all things were made. We confess the Son to be like the Father according to the Scriptures, but do not say that they are of one substance. In this we differ from the bishops who uphold Nicaea. We too baptise, pray and partake of the holy mysteries.", "arian_bishop_talk_1", []],
   [anyone|plyr, "arian_bishop_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I embrace the Arian faith. Receive me into your church.", "arian_bishop_talk_convert_1", [
-          (assign, "$g_player_faith", 1),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_arian), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_arian),
+          (call_script, "script_457_commit_conversion", slot_religion_christian_arian),
           (display_message, "@You are now an Arian Christian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_christian_arian), (assign, ":rel", reg0),
@@ -53198,9 +53192,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "Good day, {sir/madam}. What do you need?", "nestorian_talk_1", []], #opening
   [anyone|plyr, "nestorian_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I accept the teachings of Nestorius. Receive me into your church.", "nestorian_talk_convert_1", [
-          (assign, "$g_player_faith", 3),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_nestorian), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_nestorian),
+          (call_script, "script_457_commit_conversion", slot_religion_christian_nestorian),
           (display_message, "@You are now a Nestorian Christian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_christian_nestorian), (assign, ":rel", reg0),
@@ -59312,9 +59304,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (neg|troop_slot_eq, "trp_player", slot_troop_religion, "$community_faith"),
     (call_script, "script_store_religion_name_s10", "$community_faith"),
   ], "I wish to follow {s10}. (Convert once per campaign.)", "community_join", [
-    (assign, "$g_player_faith", "$community_faith"),
-    (troop_set_slot, "trp_player", slot_troop_religion, "$community_faith"),
-    (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, "$community_faith"),
+    (call_script, "script_457_commit_conversion", "$community_faith"),
     (assign, "$g_paganism_dedication", 0),
     (assign, "$g_paganism_roman_dedication", 0),
     (call_script, "script_get_faith_relation", "$community_faith"),
@@ -59437,9 +59427,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_roman_abbot, "religion_explain_4_chalcedonian", [], "We confess one Lord, Jesus Christ, truly God and truly man. At Chalcedon, the bishops affirmed that his divinity and humanity remain distinct yet united in one person. Neither is diminished by the other. We hold to the faith of Nicaea, receive baptism and the Eucharist, and seek salvation through Christ. Not all Christians accept the council's words.", "roman_abbot_talk_1", []],
   [trp_roman_abbot|plyr, "roman_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I embrace Chalcedonian Christianity.", "roman_abbot_talk_convert_1", [
-          (assign, "$g_player_faith", 0),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_chalcedonian), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_chalcedonian),
+          (call_script, "script_457_commit_conversion", slot_religion_christian_chalcedonian),
           (display_message, "@You are now a Chalcedonian Christian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_christian_chalcedonian), (assign, ":rel", reg0),
@@ -59487,9 +59475,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_arian_abbot, "religion_explain_5_arian", [], "We worship the Father, the one God without beginning, and honour his only-begotten Son, our Lord Jesus Christ, through whom all things were made. We confess the Son to be like the Father according to the Scriptures, but do not say that they are of one substance. In this we differ from the bishops who uphold Nicaea. We too baptise, pray and partake of the holy mysteries.", "arian_abbot_talk_1", []],
   [trp_arian_abbot|plyr, "arian_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_arian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I embrace Arian Christianity.", "arian_abbot_talk_convert_1", [
-          (assign, "$g_player_faith", 1),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_arian), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_arian),
+          (call_script, "script_457_commit_conversion", slot_religion_christian_arian),
           (display_message, "@You are now a Arian Christian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_christian_arian), (assign, ":rel", reg0),
@@ -59536,9 +59522,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_coptic_abbot, "religion_explain_6_miaphysite", [], "We follow the teaching of Cyril of Alexandria. The Word of God became truly man, without ceasing to be God. We confess one incarnate nature of the Word, in whom divinity and humanity are united without confusion. We fear that the definition adopted at Chalcedon might divide what is one in Christ. Do not mistake us for those who deny his humanity.", "coptic_abbot_talk_1", []],
   [trp_coptic_abbot|plyr, "coptic_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I embrace Miaphysite Christianity.", "coptic_abbot_talk_convert_1", [
-          (assign, "$g_player_faith", 2),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_miaphysite), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_miaphysite),
+          (call_script, "script_457_commit_conversion", slot_religion_christian_miaphysite),
           (display_message, "@You are now a Miaphysite Christian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_christian_miaphysite), (assign, ":rel", reg0),
@@ -59587,9 +59571,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_nestorian_abbot, "religion_explain_7_nestorian", [], "In our churches we study the Scriptures, often in Syriac, and honour teachers such as Theodore of Mopsuestia. We insist that Christ is truly divine and truly human, and that neither is lost in their union. We are wary of words that seem to confuse the two. Our brethren in Persia have their own bishops and schools, though disputes over these teachings continue.", "nestorian_abbot_talk_1", []],
   [trp_nestorian_abbot|plyr, "nestorian_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_nestorian),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I embrace Nestorian Christianity.", "nestorian_abbot_talk_convert_1", [
-          (assign, "$g_player_faith", 3),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_nestorian), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_nestorian),
+          (call_script, "script_457_commit_conversion", slot_religion_christian_nestorian),
           (display_message, "@You are now a Nestorian Christian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_christian_nestorian), (assign, ":rel", reg0),
@@ -59637,9 +59619,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_donatist_abbot, "religion_explain_8_donatist", [], "Our fathers endured the persecutions in Africa. Some churchmen handed sacred books over to the authorities, and we would not accept bishops ordained through those who betrayed the faith. We believe the Church must remain faithful and holy, and do not recognise the baptism of those outside its communion. Other bishops contend that the grace of the sacrament does not depend on the worthiness of its minister.", "donatist_abbot_talk_1", []],
   [trp_donatist_abbot|plyr, "donatist_abbot_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_christian_donatist),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I embrace Donatist Christianity.", "donatist_abbot_talk_convert_1", [
-          (assign, "$g_player_faith", 4),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_christian_donatist), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_christian_donatist),
+          (call_script, "script_457_commit_conversion", slot_religion_christian_donatist),
           (display_message, "@You are now a Donatist Christian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_christian_donatist), (assign, ":rel", reg0),
@@ -59687,9 +59667,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_semitic_pagan_high_priest, "religion_explain_14_semitic", [], "The tribes of Arabia honour the gods of their ancestors. Some seek the favour of Allat, al-Uzza or Manat while other peoples have different gods and sacred places. "+"^^At sanctuaries we bring offerings, make vows and ask for protection on our journeys. Not every tribe follows the same rites, and many Arabs now follow the teachings of Christ or the God of Israel.", "semitic_pagan_high_priest_talk_1", []],
   [anyone|plyr, "semitic_pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_semitic_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I will honour the gods of Arabia and keep my vows to them.", "semitic_pagan_high_priest_talk_convert_1", [
-          (assign, "$g_player_faith", slot_religion_semitic_paganism),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_semitic_paganism), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_semitic_paganism),
+          (call_script, "script_457_commit_conversion", slot_religion_semitic_paganism),
           (display_message, "@You now follow Semitic Paganism."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_semitic_paganism), (assign, ":rel", reg0),
@@ -59747,9 +59725,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   [trp_zoroastrian_high_priest, "religion_explain_16_zurvan", [], "Some of our learned men say that Zurvan, boundless Time, preceded both Ohrmazd and Ahriman, and that their conflict will endure only for its appointed span. Others reject this account and hold that the good Lord and the destructive spirit have separate origins. These matters are disputed among the priests. We must still choose truth and righteous deeds.", "zoroastrian_high_priest_talk_1", []],
   [trp_zoroastrian_high_priest|plyr, "zoroastrian_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_zoroastrianism),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I will follow the teachings of Zarathustra.", "zoroastrian_high_priest_talk_convert_1", [
-          (assign, "$g_player_faith", 7),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_zoroastrianism), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_zoroastrianism),
+          (call_script, "script_457_commit_conversion", slot_religion_zoroastrianism),
           (display_message, "@You are now a Zoroastrian."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_zoroastrianism), (assign, ":rel", reg0),
@@ -59817,9 +59793,7 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
 
   [anyone|plyr, "roman_pagan_high_priest_talk_1", [(neg|troop_slot_eq, "trp_player", slot_troop_religion, slot_religion_roman_paganism),(neq, "$g_player_converted", 1),], #player is not of the religion
    "I will honour the old gods and keep the rites you have taught me.", "roman_pagan_high_priest_talk_convert_1", [
-          (assign, "$g_player_faith", 6),
-          (troop_set_slot, "trp_player", slot_troop_religion, slot_religion_roman_paganism), # christian
-          (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, slot_religion_roman_paganism),
+          (call_script, "script_457_commit_conversion", slot_religion_roman_paganism),
           (display_message, "@You are now a Roman Pagan."),
           (try_begin),
             (call_script, "script_get_faith_relation", slot_religion_roman_paganism), (assign, ":rel", reg0),

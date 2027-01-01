@@ -3246,6 +3246,11 @@ faith_count = len(faith_data)
 assert [row[0] for row in faith_data] == list(range(faith_count))
 # Dedicated inactive troop. Leave standard troop slots alone.
 faith_relation_base = 500
+slot_faith_sites_relocated = 551  # trp_faith_standings: Scythopolis and Philae
+slot_faith_sites_neutralized = 550  # trp_faith_standings, outside scores 500..518
+poison_tick_damage = 3
+poison_tick_count = 3
+poison_tick_interval = 6
 
 
 minor_towns_begin = "p_aestii_village"
@@ -4233,3 +4238,5 @@ community_customs = {
         "We gather after the first sheaves are cut. My sisters grind the grain and I tend the oven for the common meal."),
 }
 assert sorted(community_customs) == list(range(slot_religion_manichaeism, faith_count))
+
+slot_party_457_raid_recovery_hour = 843

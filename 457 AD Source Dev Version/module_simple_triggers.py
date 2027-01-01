@@ -3055,6 +3055,41 @@ simple_triggers = [
   # Attach Lord Parties to the town they are in
   (0.1,
    [
+       # Reuse an existing campaign tick so old save trigger indices stay intact.
+       (try_begin),
+         (troop_slot_eq, "trp_faith_standings", slot_faith_sites_neutralized, 0),
+         (try_for_range, ":site", religious_sites_begin, religious_sites_end),
+           (store_faction_of_party, ":site_owner", ":site"),
+           (eq, ":site_owner", "fac_commoners"),
+           (party_set_faction, ":site", "fac_neutral"),
+         (try_end),
+         (troop_set_slot, "trp_faith_standings", slot_faith_sites_neutralized, 1),
+       (try_end),
+       # Older saves retain the original map parties. Preserve their slots and occupants.
+       (try_begin),
+         (troop_slot_eq, "trp_faith_standings", slot_faith_sites_relocated, 0),
+         (party_set_name, "p_religious_site_28", "@Synagogue of Scythopolis"),
+         (init_position, pos1),
+         (assign, ":site_x", 87),
+         (assign, ":site_y", -48),
+         (convert_to_fixed_point, ":site_x"),
+         (convert_to_fixed_point, ":site_y"),
+         (position_set_x, pos1, ":site_x"),
+         (position_set_y, pos1, ":site_y"),
+         (party_set_position, "p_religious_site_28", pos1),
+         (party_set_name, "p_religious_site_31", "@Temple of Isis at Philae"),
+         (init_position, pos1),
+         (assign, ":site_x", 90),
+         (assign, ":site_y", -144),
+         (convert_to_fixed_point, ":site_x"),
+         (convert_to_fixed_point, ":site_y"),
+         (position_set_x, pos1, ":site_x"),
+         (position_set_y, pos1, ":site_y"),
+         (party_set_position, "p_religious_site_31", pos1),
+         (troop_set_name, "trp_site_31_keeper", "@Priest of Isis"),
+         (troop_set_plural_name, "trp_site_31_keeper", "@Priest of Isis"),
+         (troop_set_slot, "trp_faith_standings", slot_faith_sites_relocated, 1),
+       (try_end),
        (try_for_range, ":troop_no", heroes_begin, heroes_end),
          (this_or_next|troop_slot_eq, ":troop_no", slot_troop_occupation, slto_inactive), #SB : fix stuck defector bug
          (troop_slot_eq, ":troop_no", slot_troop_occupation, slto_kingdom_hero),
@@ -8394,19 +8429,25 @@ simple_triggers = [
      # (try_end),
     ]),
 
-(108, #resets locations from being sacked
+(1, # Recover each site on its own deadline
   [
   (try_for_range, ":center_no", religious_sites_begin, religious_sites_end),
     (party_slot_eq, ":center_no", slot_party_been_sacked, 1),
+    (call_script, "script_457_site_recovery_remaining", ":center_no"),
+    (le, reg0, 0),
+    (party_set_slot, ":center_no", slot_party_457_raid_recovery_hour, 0),
     (party_set_slot, ":center_no", slot_party_been_sacked, 0),
 (party_set_extra_text, ":center_no", "str_empty_string"), #clear extra text
   (try_end),
 ]),
 
-(168, #resets locations from being sacked
+(1, # Recover each site on its own deadline
   [
   (try_for_range, ":center_no", minor_towns_begin, minor_towns_end),
     	(party_slot_eq, ":center_no", slot_party_been_sacked, 1),
+    (call_script, "script_457_site_recovery_remaining", ":center_no"),
+    (le, reg0, 0),
+    (party_set_slot, ":center_no", slot_party_457_raid_recovery_hour, 0),
     	(party_set_slot, ":center_no", slot_party_been_sacked, 0),
 	(party_set_extra_text, ":center_no", "str_empty_string"), #clear extra text
 	(store_faction_of_party, ":fac", ":center_no"),

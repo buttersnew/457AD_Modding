@@ -6412,7 +6412,7 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   ["site_30_pilgrim_woman", "Celtic Worshipper", "Celtic Worshippers", tf_female | tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
    [itm_ankle_boots, itm_wrapping_boots, itm_dress_1, itm_dress_2, itm_dress_3, itm_dress_4],
    def_attrib | level(2), wp(40), knows_common, woman_face_1, woman_face_2],
-  ["site_31_keeper", "Priest of the Sanctuary", "Priest of the Sanctuary", tf_randomize_face | tf_hero, 0, 0, fac_commoners,
+  ["site_31_keeper", "Priest of Isis", "Priest of Isis", tf_randomize_face | tf_hero, 0, 0, fac_commoners,
    [itm_wrapping_boots, itm_sarranid_cloth_robe_c],
    def_attrib | level(8), wp(90), knows_common, coptic_face_1, coptic_face_2],
   ["site_31_pilgrim", "Egyptian Worshipper", "Egyptian Worshippers", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,

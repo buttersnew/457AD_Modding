@@ -3163,79 +3163,126 @@ bean_common_rotate_deathcam = (
 
 ##BEAN END - Deathcam
 
+# Run inside the single merged hit callback, after all impact adjustments.
+# Each equipment category has its own protection scale. Check the actual agent,
+# never a spare item in troop inventory. Ignore invisible quest placeholders.
 poisoned_arrows_hit = (ti_on_agent_hit, 0, 0, [], [
-
-        (store_trigger_param, ":victim", 1),
-        (store_trigger_param, ":attacker", 2),
-        (store_trigger_param, ":missile", 5),
-
-        (eq, ":missile", "itm_poisoned_arrows"),
-        # (try_begin),
-            # (agent_get_slot, ":is_poisoned", ":victim", slot_agent_is_poisoned),
-        (get_player_agent_no, ":player"),
-        (agent_get_horse, ":p_horse", ":player"),
+    (store_trigger_param, ":poison_ammo", 5),
+    (eq, ":poison_ammo", "itm_poisoned_arrows"),
+    (gt, ":hit_original_457", 0),
+    (gt, ":hit_damage_457", 0),
+    (store_trigger_param_1, ":poison_target"),
+    (ge, ":poison_target", 0),
+    (agent_is_active, ":poison_target"),
+    (agent_is_alive, ":poison_target"),
+    (store_trigger_param, ":poison_bone", 4),
+    (assign, ":protection", 0),
+    (try_begin),
+        (neg|agent_is_human, ":poison_target"),
+        (assign, ":limit", 40),
+        (agent_get_item_id, ":gear", ":poison_target"),
         (try_begin),
-            (eq, ":attacker", ":player"),
-            # (neq, ":is_poisoned", 1),
-            (try_begin),
-                (neg|agent_is_human, ":victim"),
-                (display_message, "@You have poisoned a horse!", 0x3F8000),
-                (agent_set_slot, ":victim", slot_agent_is_poisoned, 3),
-            (else_try),
-                (display_message, "@You have poisoned the enemy!", 0x3F8000),
-                (agent_set_slot, ":victim", slot_agent_is_poisoned, 3),
-            (try_end),
-        (else_try),
-            (eq, ":victim", ":player"),
-            # (neq, ":is_poisoned", 1),
-            (display_message, "@You are poisoned!", 0x3F8000),
-            (mission_cam_set_screen_color, 0xFF000000),
-            (mission_cam_animate_to_screen_color, 0x4D000000, 2000),
-            (agent_set_slot, ":victim", slot_agent_is_poisoned, 3),
-        (else_try),
-            (eq, ":victim", ":p_horse"),
-            # (neq, ":is_poisoned", 1),
-            (display_message, "@Your horse is poisoned!", 0x3F8000),
-            (agent_set_slot, ":victim", slot_agent_is_poisoned, 3),
-        (else_try),
-            # (neq, ":is_poisoned", 1),
-            (agent_set_slot, ":victim", slot_agent_is_poisoned, 3),
+            (gt, ":gear", 0),
+            (item_get_body_armor, ":protection", ":gear"),
         (try_end),
-        # (try_end),
-     ])
-poisoned_arrows_damage = (6, 0, 0, [], [
-    (try_for_agents,":cur_agent"),
-        (agent_is_alive, ":cur_agent"),
-        (agent_get_slot, ":is_poisoned", ":cur_agent", slot_agent_is_poisoned),
-        (ge, ":is_poisoned", 1),
-        (val_sub, ":is_poisoned", 1),
-	(store_agent_hit_points, reg22,":cur_agent", 1),
-	(val_sub, reg22, 7),
-		(try_begin),
-		(gt, reg22, 7),
-		(agent_set_hit_points,":cur_agent", reg22, 1),
-		(else_try),
-		(agent_set_hit_points,":cur_agent", 0, 1),
-		(remove_agent,":cur_agent"),
-		(try_end),
+    (else_try),
+        (eq, ":poison_bone", hb_head),
+        (assign, ":limit", 40),
+        (agent_get_item_slot, ":gear", ":poison_target", ek_head),
         (try_begin),
+            (gt, ":gear", 0), (neq, ":gear", "itm_empty_head"),
+            (item_get_head_armor, ":protection", ":gear"),
+        (try_end),
+    (else_try),
+        (this_or_next|eq, ":poison_bone", hb_hand_l),
+        (eq, ":poison_bone", hb_hand_r),
+        (assign, ":limit", 6), # mail mittens
+        (agent_get_item_slot, ":gear", ":poison_target", ek_gloves),
+        (try_begin),
+            (gt, ":gear", 0), (neq, ":gear", "itm_empty_hands"),
+            (item_get_body_armor, ":protection", ":gear"),
+        (try_end),
+    (else_try),
+        (this_or_next|eq, ":poison_bone", hb_thigh_l),
+        (eq, ":poison_bone", hb_thigh_r),
+        (assign, ":limit", 16), # leg protection from the coat
+        (agent_get_item_slot, ":gear", ":poison_target", ek_body),
+        (try_begin),
+            (gt, ":gear", 0), (neq, ":gear", "itm_empty_body"),
+            (item_get_leg_armor, ":protection", ":gear"),
+        (try_end),
+    (else_try),
+        (is_between, ":poison_bone", hb_thigh_l, hb_spine), # remaining leg bones
+        (assign, ":limit", 24), # greaves
+        (agent_get_item_slot, ":gear", ":poison_target", ek_foot),
+        (try_begin),
+            (gt, ":gear", 0), (neq, ":gear", "itm_empty_legs"),
+            (item_get_leg_armor, ":protection", ":gear"),
+        (try_end),
+    (else_try),
+        (this_or_next|eq, ":poison_bone", hb_abdomen),
+        (this_or_next|is_between, ":poison_bone", hb_spine, hb_head),
+        (this_or_next|is_between, ":poison_bone", hb_shoulder_l, hb_hand_l),
+        (is_between, ":poison_bone", hb_shoulder_r, hb_hand_r),
+        (assign, ":limit", 45), # same threshold as arrow_chest_protection
+        (agent_get_item_slot, ":gear", ":poison_target", ek_body),
+        (try_begin),
+            (gt, ":gear", 0), (neq, ":gear", "itm_empty_body"),
+            (item_get_body_armor, ":protection", ":gear"),
+        (try_end),
+    (else_try),
+        (assign, ":limit", 0), # item bones and unknown hits cannot poison
+    (try_end),
+    (lt, ":protection", ":limit"),
+    (agent_set_slot, ":poison_target", slot_agent_is_poisoned, poison_tick_count),
+    (store_trigger_param_2, ":poison_archer"),
+    (get_player_agent_no, ":poison_player"),
+    (ge, ":poison_player", 0),
+    (agent_is_active, ":poison_player"),
+    (agent_get_horse, ":poison_mount", ":poison_player"),
+    (try_begin),
+        (eq, ":poison_target", ":poison_player"),
+        (display_message, "@You are poisoned!", 0x3F8000),
+        (mission_cam_set_screen_color, 0xFF000000),
+        (mission_cam_animate_to_screen_color, 0x4D000000, 2000),
+    (else_try),
+        (eq, ":poison_target", ":poison_mount"),
+        (display_message, "@Your horse is poisoned!", 0x3F8000),
+    (else_try),
+        (eq, ":poison_archer", ":poison_player"),
+        (try_begin),
+            (agent_is_human, ":poison_target"),
+            (display_message, "@You have poisoned the enemy!", 0x3F8000),
+        (else_try),
+            (display_message, "@You have poisoned a horse!", 0x3F8000),
+        (try_end),
+    (try_end),
+])
+
+poisoned_arrows_damage = (poison_tick_interval, 0, 0, [], [
+    (try_for_agents, ":cur_agent"),
+        (agent_is_alive, ":cur_agent"),
+        (agent_get_slot, ":ticks", ":cur_agent", slot_agent_is_poisoned),
+        (gt, ":ticks", 0),
+        (val_sub, ":ticks", 1),
+        (agent_set_slot, ":cur_agent", slot_agent_is_poisoned, ":ticks"),
+        (store_agent_hit_points, ":hp_after", ":cur_agent", 1),
+        (val_sub, ":hp_after", poison_tick_damage),
+        (try_begin),
+            (le, ":hp_after", 0),
+            (agent_set_hit_points, ":cur_agent", 0, 1),
+            (remove_agent, ":cur_agent"),
+        (else_try),
+            (agent_set_hit_points, ":cur_agent", ":hp_after", 1),
             (neg|agent_is_non_player, ":cur_agent"),
             (mission_cam_set_screen_color, 0xFF000000),
             (mission_cam_animate_to_screen_color, 0x4D000000, 2000),
             (display_message, "@The poison decreases your health!", 0x3F8000),
+            (eq, ":ticks", 0),
+            (display_message, "@You are no longer poisoned.", color_good_news),
         (try_end),
-
-        (try_begin),
-            (eq, ":is_poisoned", 0),
-            (try_begin),
-                (neg|agent_is_non_player, ":cur_agent"),
-		(agent_is_alive, ":cur_agent"),
-                (display_message, "@You are no longer poisoned", color_good_news),
-            (try_end),
-        (try_end),
-        (agent_set_slot, ":cur_agent", slot_agent_is_poisoned, ":is_poisoned"),
     (try_end),
-     ])
+])
 
 #madsci put banner check in small_battle_check because the game doesnt like two conflicting triggers
 small_battle_check = (ti_on_agent_spawn, 0, 0,
@@ -8363,6 +8410,167 @@ convert_horse_props_to_living_horses =(0, 0, ti_once, [(mission_tpl_are_all_agen
         (try_end),
       ])
 
+# Lord duels only. Non-couchable lances and alternate throwing modes
+# need explicit checks. Generate comparisons once at build time.
+from module_items import items as _duel_items
+_duel_bans = []
+for _row in _duel_items:
+    _key, _title, _flags = _row[0], _row[1].lower(), _row[3]
+    if (_flags & 255) not in (itp_type_one_handed_wpn, itp_type_two_handed_wpn, itp_type_polearm):
+        continue
+    if (_flags & itp_couchable or 'lance' in _key or 'kontos' in _title or
+        'contus' in _title or 'cavalry spear' in _title or _key.endswith('_melee') or
+        _key in ('horn', 'torch_old', 'flag_pole_1', 'draco')):
+        _duel_bans.append((neq, ":item", "itm_" + _key))
+
+# Personal culture takes priority over allegiance.
+_duel_kits = [
+    ((trp_culture_empire, trp_culture_3, trp_culture_11, trp_culture_minor_1, trp_culture_18),
+     "itm_sword_khergit_3", "itm_roman_scale_1"),
+    ((trp_culture_1, trp_culture_minor_8), "itm_sword_khergit_3", "itm_common_mail_short_3"),
+    ((trp_culture_2, trp_culture_7), "itm_sword_medieval_c", "itm_common_mail_short_1"),
+    ((trp_culture_4, trp_culture_minor_4, trp_culture_minor_7), "itm_sword_medieval_a", "itm_common_mail_short_3"),
+    ((trp_culture_5,), "itm_pictish_sword", "itm_pictish_mail_1"),
+    ((trp_culture_19,), "itm_irish_spatha_1", "itm_pictish_mail_1"),
+    ((trp_culture_6, trp_culture_arabic, trp_culture_17), "itm_samad_sword", "itm_sassanid_mail_1"),
+    ((trp_culture_8,), "itm_samad_sword", "itm_caucasian_scale_1"),
+    ((trp_culture_12, trp_culture_16, trp_culture_minor_9, trp_culture_minor_10),
+     "itm_hunnic_spatha", "itm_kaftan_lamellar_1"),
+    ((trp_culture_15, trp_culture_coptic), "itm_ballana_spatha", "itm_common_mail_short_1"),
+    ((trp_culture_20, trp_culture_21, trp_culture_minor_5, trp_culture_minor_6),
+     "itm_baltic_sword_1", "itm_common_mail_short_3"),
+]
+_duel_kit_ops = [(try_begin,)]
+for _cultures, _blade, _mail in _duel_kits:
+    for _culture in _cultures[:-1]:
+        _duel_kit_ops.append((this_or_next|eq, ":culture", _culture))
+    _duel_kit_ops.extend([(eq, ":culture", _cultures[-1]),
+                          (assign, ":loan_weapon", _blade), (assign, ":loan_body", _mail), (else_try,)])
+_duel_kit_ops.extend([(assign, ":loan_weapon", "itm_sword_medieval_a"),
+                      (assign, ":loan_body", "itm_common_mail_short_1"), (try_end,)])
+
+_duel_culture_ops = [
+    (troop_get_slot, ":culture", ":troop", slot_troop_culture),
+    (try_begin),
+        (neg|is_between, ":culture", cultures_begin, cultures_end),
+        (store_faction_of_troop, ":faction", ":troop"),
+        (ge, ":faction", 0),
+        (faction_get_slot, ":culture", ":faction", slot_faction_culture),
+    (try_end),
+]
+_duel_armor_ops = [
+    # Plain civilian clothes below 20 protection do not count as armor.
+    (agent_get_item_slot, ":body", ":agent", ek_body),
+    (try_begin),
+        (le, ":body", 0),
+        (agent_equip_item, ":agent", ":loan_body"),
+    (else_try),
+        (item_has_property, ":body", itp_civilian),
+        (item_get_body_armor, ":protection", ":body"),
+        (lt, ":protection", 20),
+        (agent_unequip_item, ":agent", ":body"),
+        (agent_equip_item, ":agent", ":loan_body"),
+    (try_end),
+]
+
+_lord_duel_spawn = (ti_on_agent_spawn, 0, 0, [], [
+    (store_trigger_param_1, ":agent"),
+    (agent_is_human, ":agent"),
+    (agent_get_troop_id, ":troop", ":agent"),
+    (this_or_next|eq, ":troop", "trp_player"),
+    (eq, ":troop", "$g_duel_troop"),
+] + _duel_culture_ops + _duel_kit_ops + _duel_armor_ops + [
+    (assign, ":weapon", -1),
+    (assign, ":weapon_mod", 0),
+    (assign, ":shield", -1),
+    (assign, ":shield_mod", 0),
+    (try_for_range, ":slot", ek_item_0, ek_head),
+        (troop_get_inventory_slot, ":item", ":troop", ":slot"),
+        (gt, ":item", 0),
+        (item_get_type, ":kind", ":item"),
+        (try_begin),
+            (eq, ":kind", itp_type_shield),
+            (lt, ":shield", 0),
+            (assign, ":shield", ":item"),
+            (troop_get_inventory_slot_modifier, ":shield_mod", ":troop", ":slot"),
+        (else_try),
+            (lt, ":weapon", 0),
+            (this_or_next|eq, ":kind", itp_type_one_handed_wpn),
+            (this_or_next|eq, ":kind", itp_type_two_handed_wpn),
+            (eq, ":kind", itp_type_polearm),
+] + _duel_bans + [
+            (assign, ":weapon", ":item"),
+            (troop_get_inventory_slot_modifier, ":weapon_mod", ":troop", ":slot"),
+        (try_end),
+    (try_end),
+    (try_begin),
+        (lt, ":weapon", 0),
+        (assign, ":weapon", ":loan_weapon"),
+    (try_end),
+    # Agent hand slots are 1-based. No writes to campaign equipment.
+    (agent_equip_item, ":agent", ":weapon", 1, ":weapon_mod"),
+    (try_begin),
+        (gt, ":shield", 0),
+        (agent_equip_item, ":agent", ":shield", 2, ":shield_mod"),
+        (agent_set_wielded_item, ":agent", ":shield"),
+    (try_end),
+    (agent_set_wielded_item, ":agent", ":weapon"),
+])
+
+# Quest fights may include non-hero escorts with randomized equipment.
+# Keep the permitted items on the actual agent, including their modifiers.
+_quest_duel_spawn = (ti_on_agent_spawn, 0, 0, [], [
+    (store_trigger_param_1, ":agent"),
+    (agent_is_human, ":agent"),
+    (agent_get_troop_id, ":troop", ":agent"),
+] + _duel_culture_ops + [
+    (try_begin),
+        (eq, ":troop", "trp_cynocephalus_boss"),
+        (assign, ":culture", trp_culture_2),
+    (else_try),
+        (this_or_next|eq, ":troop", "trp_attilas_bastard_son_duel"),
+        (eq, ":troop", "trp_hun_drunkard"),
+        (assign, ":culture", trp_culture_12),
+    (try_end),
+] + _duel_kit_ops + [
+    (try_begin),
+        (neq, ":troop", "trp_cynocephalus_boss"), # preserve his wolf skin
+] + _duel_armor_ops + [
+    (try_end),
+    (assign, ":weapon", -1),
+    (assign, ":shield", -1),
+    (try_for_range, ":slot", ek_item_0, ek_head),
+        (agent_get_item_slot, ":item", ":agent", ":slot"),
+        (gt, ":item", 0),
+        (item_get_type, ":kind", ":item"),
+        (try_begin),
+            (eq, ":kind", itp_type_shield),
+            (lt, ":shield", 0),
+            (assign, ":shield", ":item"),
+        (else_try),
+            (lt, ":weapon", 0),
+            (this_or_next|eq, ":kind", itp_type_one_handed_wpn),
+            (this_or_next|eq, ":kind", itp_type_two_handed_wpn),
+            (eq, ":kind", itp_type_polearm),
+] + _duel_bans + [
+            (assign, ":weapon", ":item"),
+        (else_try),
+            (store_add, ":hand", ":slot", 1),
+            (agent_unequip_item, ":agent", ":item", ":hand"),
+        (try_end),
+    (try_end),
+    (try_begin),
+        (lt, ":weapon", 0),
+        (assign, ":weapon", ":loan_weapon"),
+        (agent_equip_item, ":agent", ":weapon"),
+    (try_end),
+    (try_begin),
+        (gt, ":shield", 0),
+        (agent_set_wielded_item, ":agent", ":shield"),
+    (try_end),
+    (agent_set_wielded_item, ":agent", ":weapon"),
+])
+
 mission_templates = [
   ("town_default",0,-1,
    "Default town visit",[
@@ -12434,17 +12642,14 @@ convert_horse_props_to_living_horses,
     "duel_with_lord",mtf_arena_fight|mtf_commit_casualties,-1,
     "You enter a melee fight in the arena.",
     [
-      #(0, mtef_visitor_source|mtef_team_0,af_override_all,aif_start_alarmed,1,[itm_sword_medieval_a,itm_arena_tunic_blue]),
-      #(16, mtef_visitor_source|mtef_team_1,af_override_all,aif_start_alarmed,1,[itm_sword_medieval_a,itm_arena_tunic_blue]),
-      #(23, mtef_visitor_source|mtef_team_0,af_override_all,aif_start_alarmed,1,[itm_arena_sword,itm_heraldic_mail_with_tunic]),
-      #(24, mtef_visitor_source|mtef_team_1,af_override_all,aif_start_alarmed,1,[itm_arena_sword,itm_heraldic_mail_with_tunic_b]),
-      (0, mtef_visitor_source|mtef_team_0, af_override_horse|af_override_weapons,aif_start_alarmed,1,[itm_sword_medieval_a,itm_arena_tunic_blue]),
-      (16, mtef_visitor_source|mtef_team_1, af_override_horse|af_override_weapons,aif_start_alarmed,1,[itm_sword_medieval_a,itm_arena_tunic_blue]),
-      (23, mtef_visitor_source|mtef_team_0, af_override_horse|af_override_weapons,aif_start_alarmed,1,[itm_arena_sword,itm_heraldic_mail_with_tunic]),
-      (24, mtef_visitor_source|mtef_team_1, af_override_horse|af_override_weapons,aif_start_alarmed,1,[itm_arena_sword,itm_heraldic_mail_with_tunic_b]),
-
+      # Keep armor and its modifiers. Supply hand equipment only on spawn.
+      (0,  mtef_visitor_source|mtef_team_0, af_override_horse|af_override_weapons,aif_start_alarmed,1,[]),
+      (16, mtef_visitor_source|mtef_team_1, af_override_horse|af_override_weapons,aif_start_alarmed,1,[]),
+      (23, mtef_visitor_source|mtef_team_0, af_override_horse|af_override_weapons,aif_start_alarmed,1,[]),
+      (24, mtef_visitor_source|mtef_team_1, af_override_horse|af_override_weapons,aif_start_alarmed,1,[]),
     ], vc_weather +
     [
+      _lord_duel_spawn,
       common_inventory_not_available,
       (ti_tab_pressed, 0, 0, [(display_message, "str_cannot_leave_now")], []),
       (ti_before_mission_start, 0, 0, [], [(call_script, "script_change_banners_and_chest"),
@@ -23893,6 +24098,7 @@ convert_horse_props_to_living_horses,
           (try_end),
       ]),
 
+      _quest_duel_spawn,
       (ti_before_mission_start, 0, ti_once, [], [
 
       (store_random_in_range, ":fog_distance", 80, 100),
@@ -24721,17 +24927,6 @@ convert_horse_props_to_living_horses,
           (team_set_relation, 2, 0, -1),
           (team_set_relation, 2, 1, -1),
           (set_party_battle_mode),
-      ]),
-
-      #agrippinus quest
-      (ti_escape_pressed, 0, 0, [
-          (check_quest_active,"qst_agrippinus_quest"),
-          (quest_slot_eq,"qst_agrippinus_quest",slot_quest_current_state,2),
-        ], [
-          (quest_set_slot,"qst_agrippinus_quest",slot_quest_current_state, 1),
-          (finish_mission),
-          (leave_encounter),
-          (change_screen_return),
       ]),
 
       (1, 4, ti_once,
@@ -25694,6 +25889,7 @@ convert_horse_props_to_living_horses,
       (24,mtef_visitor_source|mtef_team_1,af_override_horse,0,1,[]),
     ], vc_weather +
     [
+      _quest_duel_spawn,
       (ti_before_mission_start, 0, 0, [],
         [
           (assign,"$g_battle_result",0),
@@ -25773,6 +25969,7 @@ convert_horse_props_to_living_horses,
       (24,mtef_visitor_source|mtef_team_1,af_override_horse,0,1,[]),
     ], vc_weather +
     [
+      _quest_duel_spawn,
       (ti_before_mission_start, 0, 0, [],
         [
           (assign,"$g_battle_result",0),
@@ -28339,8 +28536,7 @@ common_battle_init_banner,
     (16,mtef_visitor_source|mtef_team_1,af_override_horse,aif_start_alarmed,1,[]),#spectators
   ],vc_weather + [
     dplmc_horse_speed,
-    poisoned_arrows_hit,
-    poisoned_arrows_damage,
+    # Poison is already included by dplmc_battle_mode_triggers.
     common_battle_init_banner,
 
     (ti_before_mission_start,0,0,[],[
@@ -30765,6 +30961,8 @@ def _457_combined_hit_trigger(handlers):
     (assign, ":hit_weapon_457", reg0),
   ]
   for handler in handlers:
+    if handler is poisoned_arrows_hit:
+      continue  # check final impact below
     # Original hit handlers are immediate, with no delay/rearm. Failures in
     # one must not skip the following handler. Restore the engine's weapon ID
     # before each block, since a called script can overwrite reg0.
@@ -30786,6 +30984,8 @@ def _457_combined_hit_trigger(handlers):
         operations.append(op)
     operations.append((try_end))
   operations += arrow_chest_protection
+  if poisoned_arrows_hit in handlers:
+    operations += [(try_begin,)] + poisoned_arrows_hit[4] + [(try_end,)]
   operations += [
     (assign, reg0, ":hit_weapon_457"),
     (try_begin),
@@ -30821,6 +31021,11 @@ for _mission_index, _mission in enumerate(mission_templates):
         _merged_triggers.append(_457_combined_hit_trigger(_hit_handlers))
         _hit_inserted = True
     else:
+      # Some missions combine packs that already install the same callback.
+      if (_trigger in (common_presentation_switcher, common_battle_mission_start,
+                       common_music_situation_update, common_after_mission_start,
+                       dplmc_horse_speed) and _trigger in _merged_triggers):
+        continue
       _merged_triggers.append(_trigger)
   if not _hit_inserted:
     _merged_triggers.append(_457_combined_hit_trigger([]))

@@ -649,6 +649,7 @@ scripts = [
   # This script is called when a new game is started
   # INPUT: none
 ("game_start",[
+  (troop_set_slot, "trp_faith_standings", slot_faith_sites_relocated, 1),
   (call_script, "script_init_native_cultures"),
   (assign, "$g_457_seeding_map", 1),
 (faction_set_slot, "fac_player_supporters_faction", slot_faction_state, sfs_inactive),
@@ -7446,6 +7447,8 @@ scripts = [
 		(try_begin),
 		(is_between, ":root_defeated_party", minor_towns_begin, minor_towns_end), #madsci failsafe for minor towns if they somehow end up getting attacked when they shouldnt. Despite this failsafe it should be considered an unwanted bug if it happens
 		(party_set_slot,":root_defeated_party", slot_party_been_sacked, 1),
+        (party_set_slot, ":root_defeated_party", slot_party_457_raid_recovery_hour, 0),
+        (call_script, "script_457_site_recovery_remaining", ":root_defeated_party"),
           	(str_store_party_name_link, s10, ":root_defeated_party"),
           	(str_store_party_name_link, s11, ":root_winner_party"),
           	(display_log_message, "@{s10} has been pillaged by {s11}!"),
@@ -10047,7 +10050,8 @@ scripts = [
     (party_get_slot, ":faith", ":center_no", slot_center_religion),
     (call_script, "script_faith_details", ":faith"),
     (str_store_party_name_link, s3, ":center_no"),
-    (str_store_string, s0, "@{s3} is a religious site of the {s51}."),
+    (call_script, "script_457_faith_standing_s52", ":faith"),
+    (str_store_string, s0, "@{s3} is a religious site of the {s51}.^{s52}"),
 
 	(else_try),
         (str_store_string, s0, "@{s2}Its prosperity is: {s50}", 0),
@@ -10258,11 +10262,11 @@ scripts = [
 
 	(try_begin),
 	(faction_get_slot, ":lord_religion", ":faction_no", slot_faction_religion),
-	(ge, ":lord_religion", 0),
+    (is_between, ":lord_religion", 0, faith_count),
 	(else_try),
 	(gt, ":lord", 0),
 	(troop_get_slot, ":lord_religion", ":lord", slot_troop_religion),
-	(gt, ":lord_religion", 0),
+    (is_between, ":lord_religion", 0, faith_count),
 	(else_try),
 	(assign, ":lord_religion", -1),
 	(try_end),
@@ -21819,7 +21823,7 @@ scripts = [
       (store_script_param, ":item_no", 1),
       (store_script_param, ":extra_text_id", 2),
       (store_script_param, ":item_modifier", 3),
-      #(item_get_type, ":type", ":item_no"), ## CC chief
+      (item_get_type, ":type", ":item_no"), ## CC chief
       (try_begin),
         (is_between, ":item_no", food_begin, food_end),
         (try_begin),
@@ -21887,9 +21891,24 @@ scripts = [
         (eq, ":item_no", "itm_poisoned_arrows"),
         (try_begin),
           (eq, ":extra_text_id", 0),
-          (set_result_string, "@These arrows are poisoned and will do additional damage."),
+          (set_result_string, "@Poison deals extra damage over time."),
           (set_trigger_result, 0x4444FF),
+        (else_try),
+          (eq, ":extra_text_id", 1),
+          (set_result_string, "@Deals reduced damage to shields."),
+          (set_trigger_result, 0xDDEEFF),
         (try_end),
+      (else_try),
+        (eq, ":type", itp_type_arrows),
+        (eq, ":extra_text_id", 0),
+        (set_result_string, "@Deals reduced damage to shields."),
+        (set_trigger_result, 0xDDEEFF),
+      (else_try),
+        (this_or_next|eq, ":item_no", "itm_bolts"),
+        (eq, ":item_no", "itm_steel_bolts"),
+        (eq, ":extra_text_id", 0),
+        (set_result_string, "@Deals bonus damage to shields."),
+        (set_trigger_result, 0xDDEEFF),
       (else_try),
        (eq, ":item_no", "itm_lance_of_longiunus"),
         (try_begin),
@@ -22127,6 +22146,21 @@ scripts = [
         (try_end),
       (try_end),
 
+      (try_begin),
+        (eq, ":type", itp_type_body_armor),
+        (neq, ":item_no", "itm_empty_body"),
+        (item_get_body_armor, ":armor", ":item_no"),
+        (ge, ":armor", 45),
+        (assign, ":hint_line", 0),
+        (try_begin), # Preserve the first line for unique item lore.
+          (this_or_next|eq, ":item_no", "itm_unique_mail_armor"),
+          (eq, ":item_no", "itm_lion_pelt"),
+          (assign, ":hint_line", 1),
+        (try_end),
+        (eq, ":extra_text_id", ":hint_line"),
+        (set_result_string, "@Provides extra protection against arrows."),
+        (set_trigger_result, 0xDDEEFF),
+      (try_end),
   ]),
 
   #script_game_on_disembark:
@@ -51703,7 +51737,7 @@ scripts = [
         (party_template_get_slot, ":bandit_lair_party", "pt_mountain_bandits", slot_party_template_lair_party),
         (gt, ":bandit_lair_party", 1),
         (store_num_parties_of_template, ":num_parties", "pt_mountain_bandits"),
-        (le, ":num_parties", 16),
+        (le, ":num_parties", 14),
 
         (store_random,":spawn_point",num_mountain_bandit_spawn_points),
         (val_add,":spawn_point","p_mountain_bandit_spawn_point"),
@@ -51719,7 +51753,7 @@ scripts = [
         (party_template_get_slot, ":bandit_lair_party", "pt_forest_bandits", slot_party_template_lair_party),
         (gt, ":bandit_lair_party", 1),
         (store_num_parties_of_template, ":num_parties", "pt_forest_bandits"),
-        (le, ":num_parties", 18),
+        (le, ":num_parties", 16),
 
         (store_random,":spawn_point",num_forest_bandit_spawn_points),
         (val_add,":spawn_point","p_forest_bandit_spawn_point"),
@@ -51783,7 +51817,7 @@ scripts = [
         (party_template_get_slot, ":bandit_lair_party", "pt_sea_raiders", slot_party_template_lair_party),
         (gt, ":bandit_lair_party", 1),
         (store_num_parties_of_template, ":num_parties", "pt_sea_raiders"),
-        (le, ":num_parties", 14),
+        (le, ":num_parties", 12),
 
         (set_spawn_radius, 20), #continental germany
         (spawn_around_party, "p_sea_raider_spawn_point_1", "pt_sea_raiders"),
@@ -51797,7 +51831,7 @@ scripts = [
         (party_template_get_slot, ":bandit_lair_party", "pt_saxon_raiders", slot_party_template_lair_party),
         (gt, ":bandit_lair_party", 1),
         (store_num_parties_of_template, ":num_parties", "pt_saxon_raiders"),
-        (le, ":num_parties", 10),
+        (le, ":num_parties", 8),
         (set_spawn_radius, 20), #britian
         (spawn_around_party, "p_sea_raider_spawn_point_2", "pt_saxon_raiders"),
         (assign, ":spawned_party", reg0),
@@ -51810,11 +51844,11 @@ scripts = [
         (party_template_get_slot, ":bandit_lair_party", "pt_steppe_bandits", slot_party_template_lair_party),
         (gt, ":bandit_lair_party", 1),
         (store_num_parties_of_template, ":num_parties", "pt_steppe_bandits"),
-        (le, ":num_parties", 14),
+        (le, ":num_parties", 10),
 
         (store_random,":spawn_point",num_steppe_bandit_spawn_points),
         (val_add,":spawn_point","p_steppe_bandit_spawn_point"),
-        (set_spawn_radius, 25), #illyria, noricum
+        (set_spawn_radius, 15), #illyria, noricum
         (spawn_around_party, ":spawn_point", "pt_steppe_bandits"),
         (assign, ":spawned_party", reg0),
         (party_set_ai_behavior, ":spawned_party", ai_bhvr_patrol_party),
@@ -51826,7 +51860,7 @@ scripts = [
         (party_template_get_slot, ":bandit_lair_party", "pt_taiga_bandits", slot_party_template_lair_party),
         (gt, ":bandit_lair_party", 1),
         (store_num_parties_of_template, ":num_parties", "pt_taiga_bandits"),
-        (le, ":num_parties", 16),
+        (le, ":num_parties", 14),
 
         (store_random,":spawn_point",num_taiga_bandit_spawn_points),
         (val_add,":spawn_point","p_taiga_bandit_spawn_point"),
@@ -51842,7 +51876,7 @@ scripts = [
         (party_template_get_slot, ":bandit_lair_party", "pt_desert_bandits", slot_party_template_lair_party),
         (gt, ":bandit_lair_party", 1),
         (store_num_parties_of_template, ":num_parties", "pt_desert_bandits"),
-        (le, ":num_parties", 16),
+        (le, ":num_parties", 14),
 
         (store_random,":spawn_point",num_desert_bandit_spawn_points),
         (val_add,":spawn_point","p_desert_bandit_spawn_point"),
@@ -51946,7 +51980,7 @@ scripts = [
 
     (try_begin),#generic (latin) bandits - spawns in western roman territory
         (store_num_parties_of_template, ":num_parties", "pt_bandits"),
-        (lt,":num_parties",16),
+        (lt,":num_parties",14),
         (store_random_in_range, ":town", centers_begin, centers_end),
         (store_faction_of_party, ":center_faction", ":town"),
         (this_or_next|eq, ":center_faction", "fac_player_supporters_faction"),
@@ -113498,17 +113532,11 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
         (call_script, "script_457_center_build_quote", ":center", ":building"),
         (eq, reg0, "$g_457_build_cost"), (eq, reg1, "$g_457_build_days"), (eq, reg2, "$g_457_build_builder"),
         (assign, ":cost", reg0), (assign, ":days", reg1), (assign, ":builder", reg2),
-        (assign, ":fund", 0),
         (try_begin),
           (ge, "$cheat_mode", 1), (assign, ":cost", 0), (assign, ":days", 0),
-        (else_try),
-          (gt, "$g_player_chamberlain", 0),
-          (store_troop_gold, ":balance", "trp_household_possessions"), (ge, ":balance", ":cost"),
-          (assign, ":fund", 2),
-        (else_try),
-          (store_troop_gold, ":balance", "trp_player"), (ge, ":balance", ":cost"),
-          (assign, ":fund", 1),
         (try_end),
+        (call_script, "script_457_build_fund", ":cost"),
+        (assign, ":fund", reg0),
         (this_or_next|eq, ":cost", 0), (gt, ":fund", 0),
         (assign, ":cost_slot", slot_center_457_build_cost), (assign, ":fund_slot", slot_center_457_build_fund),
         (try_begin),
@@ -123065,4 +123093,139 @@ scripts.append(("457_commit_conversion", [
         (troop_set_slot, "trp_player", slot_troop_religion, ":faith"),
         (faction_set_slot, "fac_player_supporters_faction", slot_faction_religion, ":faith"),
     (try_end),
+]))
+
+# Read the community's standing at display time, including after a monastery changes faith.
+# Return the score in reg0 for the existing service checks and the label in s52.
+scripts.append(("457_faith_standing_s52", [
+    (store_script_param_1, ":faith"),
+    (call_script, "script_get_faith_relation", ":faith"),
+    (try_begin),
+        (lt, reg0, 0),
+        (str_store_string, s52, "@Religious standing: {reg0} (Hostile)"),
+    (else_try),
+        (ge, reg0, 20),
+        (str_store_string, s52, "@Religious standing: {reg0} (Friendly)"),
+    (else_try),
+        (str_store_string, s52, "@Religious standing: {reg0} (Neutral)"),
+    (try_end),
+]))
+
+scripts.append(("457_budget_realm", [
+	  (assign, ":alt_rule_faction", "fac_player_supporters_faction"),
+	  (try_begin),
+		 (is_between, "$players_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
+		 (call_script, "script_dplmc_get_troop_standing_in_faction", "trp_player", "$players_kingdom"),
+		 (ge, reg0, DPLMC_FACTION_STANDING_LEADER_SPOUSE),
+	 	 (assign, ":alt_rule_faction", "$players_kingdom"),
+	  (try_end),
+    (assign, reg0, ":alt_rule_faction"),
+]))
+
+scripts.append(("457_budget_party_kind", [
+    # 0 excluded, 1 half-price garrison, 2 mobile party.
+    (store_script_param_1, ":party_no"),
+    (store_script_param_2, ":alt_rule_faction"),
+        (assign, ":garrison_troop", 0),
+        (try_begin),
+          (this_or_next|party_slot_eq, ":party_no", slot_party_type, spt_town),
+          (party_slot_eq, ":party_no", slot_party_type, spt_castle),
+          (party_slot_eq, ":party_no", slot_town_lord, "trp_player"),
+          ##diplomacy begin
+          (neg|party_slot_eq, ":party_no", slot_village_infested_by_bandits, "trp_peasant_woman"),
+          ##diplomacy end
+          (assign, ":garrison_troop", 1),
+	(else_try),
+         (eq, ":party_no", "p_diocletians_palace"), #madsci player needs to pay for troops stored here
+	(store_party_size_wo_prisoners, ":garrison", ":party_no"),
+	(gt, ":garrison", 0),
+          (assign, ":garrison_troop", 1),
+		(else_try),
+          (this_or_next|party_slot_eq, ":party_no", slot_party_type, spt_town),
+			(party_slot_eq, ":party_no", slot_party_type, spt_castle),
+          (neg|party_slot_ge, ":party_no", slot_town_lord, 1), #unassigned
+		  (store_faction_of_party, ":center_faction", ":party_no"),
+		  ##diplomacy start+ Either player is co-ruler of faction, or this is fac_player_supporters_faction
+		  (this_or_next|eq, ":alt_rule_faction", ":center_faction"),
+		  ##diplomacy end+
+		  (eq, ":center_faction", "fac_player_supporters_faction"),
+		  ##diplomacy start+
+		  (this_or_next|is_between, ":alt_rule_faction", npc_kingdoms_begin, npc_kingdoms_end),#Player is co-ruler of NPC faction
+		  ##diplomacy end+
+		  (faction_slot_eq, "fac_player_supporters_faction", slot_faction_leader, "trp_player"),
+          (assign, ":garrison_troop", 1),
+        (else_try),
+          (eq, ":party_no", "p_main_party"),
+          (assign, ":garrison_troop", 2),
+        (else_try),
+          (party_slot_eq, ":party_no", slot_party_type, spt_patrol),
+          (party_slot_eq, ":party_no", dplmc_slot_party_mission_diplomacy, "trp_player"),
+          (assign, ":garrison_troop", 2),
+        (try_end),
+    (assign, reg0, ":garrison_troop"),
+]))
+
+scripts.append(("457_budget_wage", [
+    (store_script_param_1, ":party_no"),
+    (store_script_param_2, ":garrison_troop"),
+        (assign, ":total_wage", 0),
+        (party_get_num_companion_stacks, ":num_stacks", ":party_no"),
+        (try_for_range, ":i_stack", 0, ":num_stacks"),
+          (party_stack_get_troop_id, ":stack_troop", ":party_no", ":i_stack"),
+          (party_stack_get_size, ":stack_size", ":party_no", ":i_stack"),
+          (call_script, "script_game_get_troop_wage", ":stack_troop", ":party_no"),
+          (assign, ":cur_wage", reg0),
+          (val_mul, ":cur_wage", ":stack_size"),
+          (val_add, ":total_wage", ":cur_wage"),
+        (try_end),
+        (try_begin),
+          (eq, ":garrison_troop", 1),
+          (val_div, ":total_wage", 2), #Half payment for garrisons
+        (else_try),
+          (eq, ":party_no", "p_main_party"),
+          (try_begin), #SB : pay nothing while imprisoned
+            (eq, "$g_player_is_captive", 1),
+            (assign, ":total_wage", 0),
+          (else_try),
+            (store_sub, ":total_payment_ratio", 14, "$g_cur_week_half_daily_wage_payments"), #between 0 and 7
+            (val_mul, ":total_wage", ":total_payment_ratio"),
+            (val_div, ":total_wage", 14),
+          (try_end),
+        (try_end),
+    (assign, reg0, ":total_wage"),
+]))
+
+scripts.append(("457_build_fund", [
+    (store_script_param_1, ":cost"),
+    (assign, reg0, 0),
+    (try_begin),
+      (le, ":cost", 0),
+    (else_try),
+      (gt, "$g_player_chamberlain", 0),
+      (store_troop_gold, ":balance", "trp_household_possessions"),
+      (ge, ":balance", ":cost"),
+      (assign, reg0, 2),
+    (else_try),
+      (store_troop_gold, ":balance", "trp_player"),
+      (ge, ":balance", ":cost"),
+      (assign, reg0, 1),
+    (try_end),
+]))
+
+scripts.append(("457_site_recovery_remaining", [
+    # Only called for sacked parties. Older saves have no deadline.
+    (store_script_param_1, ":site"),
+    (store_current_hours, ":now"),
+    (party_get_slot, ":ready", ":site", slot_party_457_raid_recovery_hour),
+    (try_begin),
+      (le, ":ready", 0),
+      (store_add, ":ready", ":now", 7 * 24),
+      (try_begin),
+        (is_between, ":site", religious_sites_begin, religious_sites_end),
+        (val_add, ":ready", 7 * 24),
+      (try_end),
+      (party_set_slot, ":site", slot_party_457_raid_recovery_hour, ":ready"),
+    (try_end),
+    (store_sub, reg0, ":ready", ":now"),
+    (val_max, reg0, 0),
 ]))

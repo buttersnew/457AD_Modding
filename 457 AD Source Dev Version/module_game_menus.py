@@ -3612,7 +3612,7 @@ TOTAL:  {reg5}"),
 
 
   ("arena_duel_fight",0,
-   "You and your opponent prepare to duel.",
+   "You will duel on foot with your own armor, shield and first equipped melee weapon. Ranged weapons and lances are excluded. Missing body armor or melee weapons will be loaned for this duel.",
    "none",
    [
       (troop_get_slot, ":leader_troop_faction", "$g_duel_troop", slot_troop_original_faction),
@@ -3711,73 +3711,16 @@ TOTAL:  {reg5}"),
           (troop_set_slot, "trp_tournament_participants", 1, "trp_player"),
           (troop_set_slot, "trp_tournament_participants", 0, "$g_duel_troop"),
         (try_end),
-        #SB : set up additional equipment, do not always use sword_medieval_a
-        (troop_get_slot, ":faction", "$g_duel_troop", slot_troop_original_faction),
-        (try_begin), #romans
-          (this_or_next|eq, ":faction", "fac_kingdom_1"),
-          (this_or_next|eq, ":faction", "fac_kingdom_2"),
-          (this_or_next|eq, ":faction", "fac_kingdom_13"),
-          (this_or_next|eq, ":faction", "fac_kingdom_22"),
-          (this_or_next|eq, ":faction", "fac_kingdom_25"),
-          (this_or_next|eq, ":faction", "fac_kingdom_26"),
-          (this_or_next|eq, ":faction", "fac_kingdom_38"),
-          (eq, ":faction", "fac_kingdom_39"),
-          (assign, ":weapon", "itm_sword_khergit_3"),
-        (else_try),
-          (this_or_next|eq, ":faction", fac_kingdom_3), #germanic
-          (this_or_next|eq, ":faction", fac_kingdom_4),
-          (this_or_next|eq, ":faction", fac_kingdom_7),
-          (this_or_next|eq, ":faction", fac_kingdom_8),
-          (this_or_next|eq, ":faction", fac_kingdom_9),
-          (this_or_next|eq, ":faction", fac_kingdom_10),
-          (this_or_next|eq, ":faction", fac_kingdom_11),
-          (this_or_next|eq, ":faction", fac_kingdom_14),
-          (this_or_next|eq, ":faction", fac_kingdom_15),
-          (this_or_next|eq, ":faction", fac_kingdom_17),
-          (this_or_next|eq, ":faction", fac_kingdom_18),
-          (this_or_next|eq, ":faction", fac_kingdom_20),
-          (this_or_next|eq, ":faction", fac_kingdom_30),
-          (eq, ":faction", fac_kingdom_21),
-          (assign, ":weapon", "itm_sword_medieval_c"),
-        (else_try),
-          (this_or_next|eq, ":faction", fac_kingdom_12), #northern germanic
-          (eq, ":faction", fac_kingdom_19),
-          (assign, ":weapon", "itm_sword_medieval_a"),
-        (else_try),
-          (this_or_next|eq, ":faction", fac_kingdom_31),
-          (this_or_next|eq, ":faction", fac_kingdom_41),
-          (this_or_next|eq, ":faction", fac_kingdom_6), #sassanid/caucasian
-          (this_or_next|eq, ":faction", fac_kingdom_16),
-          (eq, ":faction", fac_kingdom_24),
-          (assign, ":weapon", "itm_samad_sword"),
-        (else_try),
-          (this_or_next|eq, ":faction", fac_kingdom_40),
-          (this_or_next|eq, ":faction", fac_kingdom_23), #steppe
-          (eq, ":faction", fac_kingdom_27),
-          (assign, ":weapon", "itm_hunnic_spatha"),
-        (else_try),
-          (assign, ":weapon", "itm_sword_medieval_d_long"),
+        # Entries 2/3 are the courtyard pair. Never change the loop counter.
+        (assign, ":entry_base", 0),
+        (try_begin),
+          (is_between, ":closest_town", castles_begin, castles_end),
+          (assign, ":entry_base", 2),
         (try_end),
-
-        (try_for_range, ":cur_entry_point", 0, 2),
-          (troop_get_slot, ":cur_troop", "trp_tournament_participants", ":cur_entry_point"),
-          (try_begin), #within the courtyard, 23/24 is guard entry
-            (is_between, ":closest_town", castles_begin, castles_end),
-            (val_add, ":cur_entry_point", 2), #to use the new mission template entries 3 & 4
-          (try_end),
-
-          (mission_tpl_entry_clear_override_items, "mt_duel_with_lord", ":cur_entry_point"),
-          #weapon, make sure they have no difficulty requirement
-          (mission_tpl_entry_add_override_item, "mt_duel_with_lord", ":cur_entry_point", ":weapon"),
-
-          #armor, they're statistically almost the same
-          #(troop_get_slot, ":renown", ":cur_troop", slot_troop_renown),
-          #(val_min, ":renown", 1999), #SB : fix for turret hat
-          #(store_div, ":armor", ":renown", 500),#0 to 3
-          #(val_add, ":armor", "itm_heraldic_mail_with_surcoat"),
-          #(mission_tpl_entry_add_override_item, "mt_duel_with_lord", ":cur_entry_point", ":armor"),
-
-          (set_visitor, ":cur_entry_point", ":cur_troop"),
+        (try_for_range, ":side", 0, 2),
+          (troop_get_slot, ":cur_troop", "trp_tournament_participants", ":side"),
+          (store_add, ":duel_entry", ":entry_base", ":side"),
+          (set_visitor, ":duel_entry", ":cur_troop"),
         (try_end),
 
         (jump_to_scene, ":duel_scene"),
@@ -26854,15 +26797,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 	(position_set_z, pos0, 170),
 	(set_game_menu_tableau_mesh, "tableau_faith_banner", ":banner", pos0),
 
-    (call_script, "script_get_faith_relation", ":site_faith"), (assign, ":faith_relation", reg0),
-    (str_clear, s52),
-    (try_begin),
-        (lt, ":faith_relation", 0),
-        (str_store_string, s52, "@You are hostile towards the {s51}."),
-    (else_try),
-        (ge, ":faith_relation", 20),
-        (str_store_string, s52, "@You are friendly towards the {s51}."),
-    (try_end),
+    (call_script, "script_457_faith_standing_s52", ":site_faith"),
+    (assign, ":faith_relation", reg0),
 
     (str_store_string, s59, "@Offer a sacrifice (+1 piety, +1 religious relation, 1 hour)."),
     (try_begin),
@@ -26964,11 +26900,17 @@ goods, and books will never be sold. ^^You can change some settings here freely.
           (try_end),
 	(try_begin), #madsci failsafe
 	(le, ":walker_1", 0),
-	(assign, ":walker_1", "trp_manhunter"),
+    (call_script, "script_faith_details", ":site_faith"),
+    (assign, ":walker_1", reg1),
+    (le, ":walker_1", 0),
+	(assign, ":walker_1", "trp_roman_civilian_walker"),
 	(try_end),
 	(try_begin),
 	(le, ":walker_2", 0),
-	(assign, ":walker_2", "trp_manhunter"),
+    (call_script, "script_faith_details", ":site_faith"),
+    (assign, ":walker_2", reg2),
+    (le, ":walker_2", 0),
+	(assign, ":walker_2", "trp_roman_peasant_woman_walker"),
 	(try_end),
 
           (try_begin),
@@ -26990,6 +26932,13 @@ goods, and books will never be sold. ^^You can change some settings here freely.
           (else_try),
             (party_get_slot, ":leader", "$g_encountered_party", slot_town_lord),
             (party_get_slot, ":scene", "$g_encountered_party", slot_town_center),
+    (try_begin),
+    (le, ":leader", 0),
+    (call_script, "script_faith_details", ":site_faith"),
+    (assign, ":leader", reg4),
+    (le, ":leader", 0),
+    (assign, ":leader", "trp_monk"),
+    (try_end),
           (try_end),
           (set_jump_mission, "mt_religious_center"),
           (modify_visitors_at_site, ":scene"),
@@ -27168,6 +27117,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     (store_random_in_range, ":monastery_raid_hours", 2, 8),
     (rest_for_hours, ":monastery_raid_hours", 5, 1),
     (party_set_slot,"$g_encountered_party", slot_party_been_sacked, 1), #has to recover for 14 days before being pillaged again
+    (party_set_slot, "$g_encountered_party", slot_party_457_raid_recovery_hour, 0),
+    (call_script, "script_457_site_recovery_remaining", "$g_encountered_party"),
 	(party_set_extra_text, "$g_encountered_party", "@(Looted)"),
     (set_background_mesh, "mesh_pic_looted_village"),
     (play_sound, "snd_cow_moo"),
@@ -27196,15 +27147,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 	(position_set_z, pos0, 170),
 	(set_game_menu_tableau_mesh, "tableau_faith_banner", ":banner", pos0),
 
-    (call_script, "script_get_faith_relation", ":site_faith"), (assign, ":faith_relation", reg0),
-    (str_clear, s52),
-    (try_begin),
-        (lt, ":faith_relation", 0),
-        (str_store_string, s52, "@You are hostile towards the {s51}."),
-    (else_try),
-        (ge, ":faith_relation", 20),
-        (str_store_string, s52, "@You are friendly towards the {s51}."),
-    (try_end),
+    (call_script, "script_457_faith_standing_s52", ":site_faith"),
+    (assign, ":faith_relation", reg0),
 
     ] + _church_status + [
     (try_begin),
@@ -27235,18 +27179,27 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
 	(try_begin), #madsci failsafe
 	(le, ":walker_1", 0),
-	(assign, ":walker_1", "trp_manhunter"),
+    (call_script, "script_faith_details", ":site_faith"),
+    (assign, ":walker_1", reg1),
+    (le, ":walker_1", 0),
+	(assign, ":walker_1", "trp_roman_civilian_walker"),
 	(try_end),
 	(try_begin),
 	(le, ":walker_2", 0),
-	(assign, ":walker_2", "trp_manhunter"),
+    (call_script, "script_faith_details", ":site_faith"),
+    (assign, ":walker_2", reg2),
+    (le, ":walker_2", 0),
+	(assign, ":walker_2", "trp_roman_peasant_woman_walker"),
 	(try_end),
 
           (party_get_slot, ":leader", "$g_encountered_party", slot_town_lord),
 
 	(try_begin),
 	(le, ":leader", 0),
-	(assign, ":leader", "trp_manhunter"),
+    (call_script, "script_faith_details", ":site_faith"),
+    (assign, ":leader", reg4),
+    (le, ":leader", 0),
+    (assign, ":leader", "trp_monk"),
 	(try_end),
 
           (party_get_slot, ":scene", "$g_encountered_party",slot_town_center),
@@ -27306,6 +27259,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     (store_random_in_range, ":monastery_raid_hours", 2, 8),
     (rest_for_hours, ":monastery_raid_hours", 5, 1),
     (party_set_slot,"$g_encountered_party", slot_party_been_sacked, 1), #has to recover for 14 days before being pillaged again
+    (party_set_slot, "$g_encountered_party", slot_party_457_raid_recovery_hour, 0),
+    (call_script, "script_457_site_recovery_remaining", "$g_encountered_party"),
 	(party_set_extra_text, "$g_encountered_party", "@(Looted)"),
     (set_background_mesh, "mesh_pic_looted_village"),
     (play_sound, "snd_cow_moo"),
@@ -27357,9 +27312,12 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 ]),
 
   ( "settlement_looted",0,
-    "This settlement has been looted.",
+    "This settlement has been looted.^Recovery in {reg1} days and {reg2} hours.",
     "none",
-    [(set_background_mesh, "mesh_pic_looted_village"),],
+    [(set_background_mesh, "mesh_pic_looted_village"),
+     (call_script, "script_457_site_recovery_remaining", "$g_encountered_party"),
+     (store_div, reg1, reg0, 24),
+     (store_mod, reg2, reg0, 24)],
     [("continue",[],"Continue...",[(leave_encounter),(change_screen_return)]),
     ],
   ),
@@ -28636,6 +28594,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     ("option_1",[],"Continue...",
         [
         (quest_set_slot,"qst_black_river", slot_quest_current_state, 3),
+    (mission_tpl_entry_clear_override_items, "mt_visit_minor_town", 0),
+    (mission_tpl_entry_set_override_flags, "mt_visit_minor_town", 0, 0),
         (set_jump_mission, "mt_visit_minor_town"),
         (modify_visitors_at_site, "scn_black_river_fort"),
         (reset_visitors),
@@ -28977,6 +28937,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       ],"Listen to him.",
         [
         (assign, "$g_severinus_quest", 6),
+    (mission_tpl_entry_clear_override_items, "mt_visit_minor_town", 0),
+    (mission_tpl_entry_set_override_flags, "mt_visit_minor_town", 0, 0),
         (set_jump_mission, "mt_visit_minor_town"),
         (modify_visitors_at_site, "scn_favianis"),
         (reset_visitors),
@@ -29562,11 +29524,11 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (try_end),
 (try_begin),
 (le, ":walker_1", 0),
-(assign, ":walker_1", "trp_manhunter"),
+(assign, ":walker_1", "trp_roman_civilian_walker"),
 (try_end),
 (try_begin),
 (le, ":walker_2", 0),
-(assign, ":walker_2", "trp_manhunter"),
+(assign, ":walker_2", "trp_roman_peasant_woman_walker"),
 (try_end),
 (try_begin),
 (le, ":merchant_2", 0),
@@ -29583,6 +29545,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 
 
     (party_get_slot, ":scene", "$g_encountered_party",slot_town_center),
+    (mission_tpl_entry_clear_override_items, "mt_visit_minor_town", 0),
+    (mission_tpl_entry_set_override_flags, "mt_visit_minor_town", 0, 0),
     (set_jump_mission, "mt_visit_minor_town"),
     (modify_visitors_at_site, ":scene"),
     (reset_visitors),
@@ -29797,11 +29761,11 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (try_end),
 (try_begin),
 (le, ":walker_1", 0),
-(assign, ":walker_1", "trp_manhunter"),
+(assign, ":walker_1", "trp_roman_civilian_walker"),
 (try_end),
 (try_begin),
 (le, ":walker_2", 0),
-(assign, ":walker_2", "trp_manhunter"),
+(assign, ":walker_2", "trp_roman_peasant_woman_walker"),
 (try_end),
 (try_begin),
 (le, ":merchant_2", 0),
@@ -29817,6 +29781,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
 (try_end),
 
     (party_get_slot, ":scene", "$g_encountered_party",slot_town_center),
+    (mission_tpl_entry_clear_override_items, "mt_visit_minor_town", 0),
+    (mission_tpl_entry_set_override_flags, "mt_visit_minor_town", 0, 0),
     (set_jump_mission, "mt_visit_minor_town"),
     (modify_visitors_at_site, ":scene"),
     (reset_visitors),
@@ -30355,6 +30321,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
     (val_sub, ":prosperity_total", 5), #lose 5 prosperity per sack
     (party_set_slot, "$g_encountered_party", slot_town_prosperity, ":prosperity_total"),
     (party_set_slot,"$g_encountered_party", slot_party_been_sacked, 1), #has to recover for 7 days before being pillaged again
+    (party_set_slot, "$g_encountered_party", slot_party_457_raid_recovery_hour, 0),
+    (call_script, "script_457_site_recovery_remaining", "$g_encountered_party"),
 	  (party_set_extra_text, "$g_encountered_party", "@(Looted)"),
     ],
 
@@ -35857,6 +35825,8 @@ goods, and books will never be sold. ^^You can change some settings here freely.
       (is_currently_night),
       (display_message, "@Come back during day!", message_alert),
     (else_try),
+    (mission_tpl_entry_clear_override_items, "mt_visit_minor_town", 0),
+    (mission_tpl_entry_set_override_flags, "mt_visit_minor_town", 0, 0),
       (set_jump_mission, "mt_visit_minor_town"),
       (modify_visitors_at_site, "scn_haddingrs_revenge_sedgean"),
       (reset_visitors),
@@ -39014,10 +38984,10 @@ for _faith in sorted(_rest_customs):
 # An institution within Carthago. Never substitute the town's lord or faith.
 _basilica_faith = (assign, ":site_faith", slot_religion_christian_arian)
 game_menus.append(("basilica_restituta", menu_text_color(0xFF000000)|mnf_disable_all_keys,
-    "Basilica Restituta, Carthago^^The sound of psalms carries into the street. Inside, an Arian priest receives visitors as the congregation gathers for prayer.^^{s55}^^Prayer: {s56}^Memorial: {s57}^Donation: {s58}",
+    "Basilica Restituta, Carthago^^The sound of psalms carries into the street. Inside, an Arian priest receives visitors as the congregation gathers for prayer.^^{s52}^{s55}^^Prayer: {s56}^Memorial: {s57}^Donation: {s58}",
     "none", [
         _basilica_faith,
-        (call_script, "script_get_faith_relation", ":site_faith"),
+        (call_script, "script_457_faith_standing_s52", ":site_faith"),
         (assign, ":faith_relation", reg0),
     ] + _church_status + [
         (try_begin),

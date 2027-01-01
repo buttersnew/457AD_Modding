@@ -31,37 +31,6 @@ factions = [
 
   #("dark_knights","Slavic Invasion", 0, 0.5,[("innocents",-0.9),("player_faction",-0.4)], []),
 
-  ("culture_1",  "Gothic", 0, 0.9, [], []),
-  ("culture_2",  "Eastern Germanic", 0, 0.9, [], []),
-  ("culture_3",  "Romano-Briton", 0, 0.9, [], []),
-  ("culture_4",  "North Sea Germanic", 0, 0.9, [], []),
-  ("culture_5",  "Pictish", 0, 0.9, [], []),
-  ("culture_6",  "Persian", 0, 0.9, [], []),
-  ("culture_empire",  "Roman", 0, 0.9, [], []),
-  ("culture_7",  "Western Germanic", 0, 0.9, [], []),
-  ("culture_8",  "Caucasian", 0, 0.9, [], []),
-  ("culture_11",  "Romano-Mauri", 0, 0.9, [], []),
-  ("culture_12",  "Hunnic", 0, 0.9, [], []),
-  ("culture_15",  "Nubian", 0, 0.9, [], []),
-  ("culture_16",  "Caucasian Alan", 0, 0.9, [], []),
-  ("culture_17",  "Armenian", 0, 0.9, [], []),
-  ("culture_18",  "Jewish", 0, 0.9, [], []),
-  ("culture_19",  "Irish", 0, 0.9, [], []),
-  ("culture_20",  "Slavic", 0, 0.9, [], []),
-  ("culture_21",  "Finnic", 0, 0.9, [], []),
-  ("culture_coptic", "Coptic", 0, 0.9, [], []),
-  ("culture_arabic", "Arabic", 0, 0.9, [], []),
-  #minor cultures
-  ("culture_minor_1",  "Hispano-Roman", 0, 0.9, [], []),
-  #("culture_minor_2",  "Uralic", 0, 0.9, [], []),
-  ("culture_minor_4",  "Frisian", 0, 0.9, [], []),
-  ("culture_minor_5",  "Baltic", 0, 0.9, [], []),
-  ("culture_minor_6",  "Morden", 0, 0.9, [], []),
-  ("culture_minor_7",  "Scandzae", 0, 0.9, [], []),
-  ("culture_minor_8",  "Tetraxitae Gothic", 0, 0.9, [], []),
-  ("culture_minor_9",  "Western Alan", 0, 0.9, [], []),
-  ("culture_minor_10",  "Iazyg", 0, 0.9, [], []),
-
   ("player_faction","Player Faction",0, 0.9, [], []),
   ("player_supporters_faction","Player's Supporters",0, 0.9, [("player_faction",1.00),("outlaws",-0.05),("peasant_rebels", -0.1),("deserters", -0.02),("mountain_bandits", -0.05),("forest_bandits", -0.05),("coptic_rebels", -0.05),("berber_rebels", -0.05),("armenian_rebels", -0.05),("saxons", -0.05)], [], 0xFF4433), #changed name so that can tell difference if shows up on map
 
@@ -104,6 +73,8 @@ factions = [
   ("kingdom_37", "Al-Manadhira", 0, 0.9, [("saxons", -0.5),("outlaws",-0.05),("peasant_rebels",-0.1),("deserters",-0.02),("mountain_bandits",-0.05),("forest_bandits",-0.05),("berber_rebels",-0.05),("coptic_rebels",-0.05)], [], 0xDFED7D),
   ("kingdom_38", "Makuria", 0, 0.9, [("outlaws", -0.05), ("peasant_rebels", -0.1), ("deserters", -0.02), ("mountain_bandits", -0.05), ("forest_bandits", -0.05)], [], 0x537F55),
   ("kingdom_39", "Alodia", 0, 0.9, [("outlaws", -0.05), ("peasant_rebels", -0.1), ("deserters", -0.02), ("mountain_bandits", -0.05), ("forest_bandits", -0.05)], [], 0x9B4E78),
+  ("kingdom_40", "Col_Eli", 0, 0.9, [("outlaws", -0.05), ("peasant_rebels", -0.1), ("deserters", -0.02), ("mountain_bandits", -0.05), ("forest_bandits", -0.05)], [], 0xD27A7F),
+  ("kingdom_41", "Banu_Salih", 0, 0.9, [("outlaws", -0.05), ("peasant_rebels", -0.1), ("deserters", -0.02), ("mountain_bandits", -0.05), ("forest_bandits", -0.05)], [], 0xB5638C),
 
 
 #madsci Spanish rebel factions, will be renamed automatically by a script depending on where they start
@@ -122,11 +93,11 @@ factions = [
   #new bandit faction, based on berber rebels (laguatan) who fought against the Romans + Vandals in the 4th - 6th centuries. Went under the label of Austuriani
   ("berber_rebels","Austuriani", 0, 0.5,[("commoners",-0.2),("merchants",-0.5),("manhunters",-0.6),("player_faction",-0.15),("kingdom_1",-0.5),("kingdom_2",-0.5),("kingdom_15",-1),("kingdom_22",0.75)], [], 0x888888), #0x3db8ca
   #coptic rebels
-  ("coptic_rebels","Coptic Rebels", 0, 0.5,[("commoners",-0.2),("merchants",-0.5),("manhunters",-0.6),("player_faction",-0.15),("kingdom_1",-0.75),("kingdom_2",-0.75),("kingdom_6",-0.5),("coptic_christians",0.75),("armenian_rebels",0.75)], [], 0x888888), #0x2f3968
+  ("coptic_rebels","Coptic Rebels", 0, 0.5,[("commoners",-0.2),("merchants",-0.5),("manhunters",-0.6),("player_faction",-0.15),("kingdom_1",-0.75),("kingdom_2",-0.75),("kingdom_6",-0.5),("armenian_rebels",0.75)], [], 0x888888), #0x2f3968
   #armenian rebels
-  ("armenian_rebels","Armenian Rebels", 0, 0.5,[("commoners",-0.05),("merchants",-0.5),("player_faction",-0.05),("kingdom_6",-0.75),("kingdom_2",0.75),("kingdom_16",0.5),("coptic_christians",0.75),("coptic_christians",0.75)], [], 0x888888),
+  ("armenian_rebels","Armenian Rebels", 0, 0.5,[("commoners",-0.05),("merchants",-0.5),("player_faction",-0.05),("kingdom_6",-0.75),("kingdom_2",0.75),("kingdom_16",0.5)], [], 0x888888),
   #Samaritan rebels - revolted in 484 under Zeno, may add them as a small rebel faction?
-  ("samaritan_rebels","Samaritan Rebels", 0, 0.5,[("commoners",-0.2),("merchants",-0.5),("manhunters",-0.6),("player_faction",-0.15),("kingdom_1",-0.75),("kingdom_2",-0.75),("kingdom_6",-0.5),("jews",0.75)], [], 0x888888),
+  ("samaritan_rebels","Samaritan Rebels", 0, 0.5,[("commoners",-0.2),("merchants",-0.5),("manhunters",-0.6),("player_faction",-0.15),("kingdom_1",-0.75),("kingdom_2",-0.75),("kingdom_6",-0.5)], [], 0x888888),
   #saxon raider
   ("saxons","Saxon Raiders", 0, 0.5,[("commoners",0.1),("merchants",0.1),("manhunters",-0.2),("player_faction",-0.05),("player_supporters_faction",-0.05)], [], 0x888888),
   #suebi civil war
@@ -163,24 +134,12 @@ factions = [
   ("minor_heruli","Heruli", 0, 0.5,[("kingdom_4",-0.75),("outlaws",-0.75),("peasant_rebels", -0.1),("deserters", -0.05),("mountain_bandits", -0.05),("forest_bandits", -0.05),("berber_rebels", -0.05),("coptic_rebels", -0.05),("manhunters",0.6)], [], 0x993322), #lead by Visilaus, at war with ostrogoths
   ("adovacrius_host","Adovacrius_Host", 0, 0.9,[("kingdom_1",-0.75),("kingdom_3",-0.75),("kingdom_7",-0.75),("outlaws",-0.75),("peasant_rebels", -0.1),("deserters", -0.05),("mountain_bandits", -0.05),("forest_bandits", -0.05),("berber_rebels", -0.05),("coptic_rebels", -0.05),("manhunters",0.6)], [], 0xc19135),
 
-# == RELIGIONS END (roman_christians) ==
-  ("roman_christians","Chalcedonian Christians", 0, 0.5,[("arian_christians",-0.05),("coptic_christians",-0.05),("nestorian_christians",-0.05),("donatist_christians",-0.05),("kingdom_1", 0.9),("kingdom_2", 0.9)], [], 0xFFFFFF), #very friendly with the romans
-  ("arian_christians","Arian Christians", 0, 0.5,[("roman_christians",-0.05),("coptic_christians",-0.05),("nestorian_christians",-0.05),("donatist_christians",-0.05)], [], 0xFFFFFF),
-  ("coptic_christians","Miaphysite Christians", 0, 0.5,[("arian_christians",-0.05),("roman_christians",-0.05),("nestorian_christians",-0.05),("donatist_christians",-0.05)], [], 0xFFFFFF),
-  ("nestorian_christians","Nestorian Christians", 0, 0.5,[("arian_christians",-0.05),("roman_christians",-0.05),("coptic_christians",-0.05),("donatist_christians",-0.05)], [], 0xFFFFFF),
-  ("donatist_christians","Donatist Christians", 0, 0.5,[("arian_christians",-0.05),("roman_christians",-0.05),("nestorian_christians",-0.05),("coptic_christians",-0.05)], [], 0xFFFFFF),
-  ("pagans","Pagans", 0, 0.5,[], [], 0xFFFFFF), #neutral on other religions
-  ("roman_pagans","Greco-Roman Pagans", 0, 0.5,[("roman_christians",-0.05),("kingdom_1", 0.1),("kingdom_2", -0.01)], [], 0xFFFFFF), #likes wre, dislikes ere
-  ("zoroastrians","Mazdaist Zoroastrians", 0, 0.5,[("kingdom_6", 0.9)], [], 0xFFFFFF), #very friendly with the sassanids
-  ("zurvanism","Zurvanite Zoroastrians", 0, 0.5,[("kingdom_6", 0.9)], [], 0xFFFFFF), #very friendly with the sassanids
-  ("jews","Jews", 0, 0.5,[("arian_christians",-0.05),("coptic_christians",-0.05),("roman_christians",-0.05),("nestorian_christians",-0.05),("donatist_christians",-0.05),("pagans",-0.05),("roman_pagans",-0.05),("zoroastrians",-0.05)], [], 0xFFFFFF), #used for later
-  ("semitic_pagans", "Semitic Pagans", 0, 0.5, [], [], 0xFFFFFF),
-  ("religion_end","Religions End", 0, 0.5,[], [], 0xFFFFFF), 
-
 ]
 
 ##diplomacy start+ Define these for convenience
 dplmc_factions_begin = 1 #As mentioned in the notes above, this is hardcoded and shouldn't be altered.  Deliberately excludes "no faction".
 dplmc_non_generic_factions_begin = [x[0] for x in enumerate(factions) if x[1][0] == "merchants"][0] + 1
 dplmc_factions_end   = len(factions)
+if dplmc_factions_end > 128:
+    raise ValueError("Warband supports at most 128 factions")
 ##diplomacy end+

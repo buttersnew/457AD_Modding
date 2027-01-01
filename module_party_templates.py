@@ -77,6 +77,7 @@ party_templates = [
   ("foederati_rebels","Foederati Rebels",icon_roman_footman_army|carries_goods(2),0,fac_deserters,bandit_personality,[(trp_miles_foederatus_germani,20,40),(trp_miles_foederatus_gothorum,20,30),(trp_eques_symmachi_hunnorum,10,20)]), #mix of huns, foederati troops - some time before majorians major campaigns, unruly federates + huns ravaged the countryside
   ("alpine_bandits","Latrones Alpinorum",icon_axeman|carries_goods(2),0,fac_outlaws,bandit_personality,[(trp_latro_alpium,5,30),(trp_brigand,0,3)]),
 ("kidarite_raiders","Kidarite Raiders",icon_khergit_horseman_b|carries_goods(2),0,fac_outlaws,bandit_personality,[(trp_kidarite_raider,5,35)]),
+  ("kidarite_horde","Kidarite Horde", icon_steppe_lord|carries_goods(20)|pf_show_faction,0,fac_outlaws,bandit_personality,[(trp_kidarite_raider,319,319)]),
 
   #SB : fix icon
   ("merchant_caravan","Merchant Caravan",icon_mule|carries_goods(20)|pf_auto_remove_in_town|pf_quest_party,0,fac_commoners,escorted_merchant_personality,[(trp_caravan_master,1,1),(trp_caravan_guard,5,25)]),
@@ -164,9 +165,9 @@ party_templates = [
   ("kingdom_2_reinforcements_b", "{!}E. Germanic Reinforcements", 0, 0, fac_commoners, 0, [(trp_eastern_germanic_spearman,3,8),(trp_eastern_germanic_mounted_skirmisher,3,5),(trp_standard_bearer,1,1)]),
   ("kingdom_2_reinforcements_c", "{!}E. Germanic Reinforcements", 0, 0, fac_commoners, 0, [(trp_eastern_germanic_retainer,1,3),(trp_eastern_germanic_mounted_warrior,3,7)]),
 
-  ("kingdom_3_reinforcements_a", "{!}Briton Reinforcements", 0, 0, fac_commoners, 0, [(trp_briton_skirmisher,3,9),(trp_briton_footman,3,9)]),
-  ("kingdom_3_reinforcements_b", "{!}Briton Reinforcements", 0, 0, fac_commoners, 0, [(trp_briton_footman,2,6),(trp_abulci,2,4),(trp_angle_mercenary,1,3),(trp_imperial_signifer,1,1)]),
-  ("kingdom_3_reinforcements_c", "{!}Briton Reinforcements", 0, 0, fac_commoners, 0, [(trp_briton_infantry,2,4),(trp_briton_horseman,2,4)]),
+  ("kingdom_3_reinforcements_a", "{!}Briton Reinforcements", 0, 0, fac_commoners, 0, [(trp_briton_skirmisher,4,10),(trp_briton_footman,4,10)]),
+  ("kingdom_3_reinforcements_b", "{!}Briton Reinforcements", 0, 0, fac_commoners, 0, [(trp_briton_footman,3,8),(trp_abulci,2,4),(trp_angle_mercenary,1,3),(trp_imperial_signifer,1,1)]),
+  ("kingdom_3_reinforcements_c", "{!}Briton Reinforcements", 0, 0, fac_commoners, 0, [(trp_briton_infantry,3,6),(trp_briton_horseman,2,4)]),
 
   ("kingdom_4_reinforcements_a", "{!}N. Germanic Reinforcements", 0, 0, fac_commoners, 0, [(trp_northern_germanic_skirmisher,2,10),(trp_northern_germanic_freeman,2,10)]),
   ("kingdom_4_reinforcements_b", "{!}N. Germanic Reinforcements", 0, 0, fac_commoners, 0, [(trp_northern_germanic_freeman,6,15),(trp_standard_bearer,1,1)]),
@@ -208,14 +209,14 @@ party_templates = [
   ("kingdom_17_reinforcements_b", "{!}Armenian Reinforcements", 0, 0, fac_commoners, 0, [(trp_armenian_bowman,2,5),(trp_armenian_footman,3,6),(trp_armenian_horseman,1,4),(trp_caucasian_standard_bearer,1,1)]),
   ("kingdom_17_reinforcements_c", "{!}Armenian Reinforcements", 0, 0, fac_commoners, 0, [(trp_armenian_cavalry,1,4),(trp_armenian_cataphract,3,6)]),
 
-  ("kingdom_18_reinforcements_a", "{!}Jewish Reinforcements", 0, 0, fac_commoners, 0, [(trp_jewish_levy,3,7),(trp_jewish_slinger,3,7),(trp_jewish_footman,2,6)]),
+  ("kingdom_18_reinforcements_a", "{!}Israelite Reinforcements", 0, 0, fac_commoners, 0, [(trp_jewish_levy,3,7),(trp_jewish_slinger,3,7),(trp_jewish_footman,2,6)]),
 
   ("kingdom_32_reinforcements_a", "{!}Irish Reinforcements", 0, 0, fac_commoners, 0, [(trp_irish_archer,2,6),(trp_irish_skirmisher,2,5),(trp_irish_warrior,4,10)]),
   ("kingdom_32_reinforcements_b", "{!}Irish Reinforcements", 0, 0, fac_commoners, 0, [(trp_irish_warrior,4,10),(trp_irish_companion,2,5),(trp_standard_bearer,1,1)]),
   ("kingdom_32_reinforcements_c", "{!}Irish Reinforcements", 0, 0, fac_commoners, 0, [(trp_irish_follower,2,5),(trp_irish_companion,2,5)]),
 
   ("kingdom_34_reinforcements_a", "{!}Veneti Reinforcements", 0, 0, fac_commoners, 0, [(trp_venedi_skirmisher,4,10),(trp_slav_archer, 4,10)]),
-  ("kingdom_34_reinforcements_b", "{!}Veneti Reinforcements", 0, 0, fac_commoners, 0, [(trp_venedi_warrior,4,10),(trp_venedi_nobleman, 4,10)]),
+  ("kingdom_34_reinforcements_b", "{!}Veneti Reinforcements", 0, 0, fac_commoners, 0, [(trp_venedi_warrior,6,10),(trp_venedi_nobleman,2,5),(trp_standard_bearer,1,1)]),
   ("kingdom_34_reinforcements_c", "{!}Veneti Reinforcements", 0, 0, fac_commoners, 0, [(trp_slav_horseman,2,5),(trp_slav_horsearcher,2,5)]),
 
   ("kingdom_35_reinforcements_a", "{!}Mordven Reinforcements", 0, 0, fac_commoners, 0, [(trp_mordvin_skirmisher,8,20)]),
@@ -223,14 +224,22 @@ party_templates = [
   ("kingdom_35_reinforcements_c", "{!}Mordven Reinforcements", 0, 0, fac_commoners, 0, [(trp_mordvin_companion,4,10)]),
 
   ("kingdom_36_reinforcements_a", "{!}Hunnic Reinforcements", 0, 0, fac_commoners, 0, [(trp_hunnic_skirmisher,2,6),(trp_hunnic_horse_archer,3,8),(trp_soghdian_warrior,3,6)]),
-  ("kingdom_36_reinforcements_b", "{!}Hunnic Reinforcements", 0, 0, fac_commoners, 0, [(trp_hunnic_horse_archer,2,6),(trp_soghdian_warrior,2,6),(trp_soghdian_horseman,2,5),(trp_draco_bearer,1,1)]),
+  ("kingdom_36_reinforcements_b", "{!}Hunnic Reinforcements", 0, 0, fac_commoners, 0, [(trp_hunnic_horse_archer,2,6),(trp_bactrian_mercenary,1,3),(trp_soghdian_warrior,1,3),(trp_soghdian_horseman,2,5),(trp_draco_bearer,1,1)]),
   ("kingdom_36_reinforcements_c", "{!}Hunnic Reinforcements", 0, 0, fac_commoners, 0, [(trp_hunnic_retainer,3,8),(trp_chionite_horse_archer,1,2)]),
+
+  ("kingdom_40_reinforcements_a", "{!}Col Reinforcements", 0, 0, fac_commoners, 0, [(trp_hunnic_skirmisher,2,6), (trp_soghdian_warrior,3,6), (trp_hunnic_horse_archer,3,8)]),
+  ("kingdom_40_reinforcements_b", "{!}Col Reinforcements", 0, 0, fac_commoners, 0, [(trp_soghdian_warrior,2,6), (trp_hunnic_horse_archer,2,6), (trp_chionite_horse_archer,2,6)]),
+  ("kingdom_40_reinforcements_c", "{!}Col Reinforcements", 0, 0, fac_commoners, 0, [(trp_chionite_horse_archer,1,4), (trp_hunnic_retainer,3,6)]),
+
+  ("kingdom_41_reinforcements_a", "{!}Salihid Reinforcements", 0, 0, fac_commoners, 0, [(trp_arab_skirmisher,4,10), (trp_arab_tribesman,4,10)]),
+  ("kingdom_41_reinforcements_b", "{!}Salihid Reinforcements", 0, 0, fac_commoners, 0, [(trp_arab_skirmisher,2,4), (trp_arab_tribesman,2,4), (trp_arab_light_cavalry,1,4),(trp_mercenary_archer,1,4)]),
+  ("kingdom_41_reinforcements_c", "{!}Salihid Reinforcements", 0, 0, fac_commoners, 0, [(trp_arab_light_cavalry,3,6), (trp_arab_heavy_cavalry,1,4)]),
 
   ("culture_20_reinforcements_a", "{!}Slavic Reinforcements", 0, 0, fac_commoners, 0, [(trp_slav_skirmisher,4,10),(trp_slav_archer, 4,10)]),
   ("culture_20_reinforcements_b", "{!}Slavic Reinforcements", 0, 0, fac_commoners, 0, [(trp_slav_footman,6,15),(trp_standard_bearer,1,1)]),
   ("culture_20_reinforcements_c", "{!}Slavic Reinforcements", 0, 0, fac_commoners, 0, [(trp_slav_horseman,2,5),(trp_slav_horsearcher,2,5)]),
 
-  ("culture_21_reinforcements_a", "{!}Phinnoi Reinforcements", 0, 0, fac_commoners, 0, [(trp_phinnoi_warrior,4,12),(trp_phinnoi_warrior,4,8)]),
+  ("culture_21_reinforcements_a", "{!}Phinnoi Reinforcements", 0, 0, fac_commoners, 0, [(trp_phinnoi_hunter,4,12),(trp_phinnoi_warrior,4,8)]),
   ("culture_21_reinforcements_b", "{!}Phinnoi Reinforcements", 0, 0, fac_commoners, 0, [(trp_phinnoi_warrior,3,8),(trp_phinnoi_horseman,3,7),(trp_standard_bearer,1,1)]),
   ("culture_21_reinforcements_c", "{!}Phinnoi Reinforcements", 0, 0, fac_commoners, 0, [(trp_phinnoi_retainer,4,10)]),
 
@@ -442,9 +451,9 @@ party_templates = [
   ("kingdom_arran_reinforcements_b", "{!}Caucasian Albania Reinforcements", 0, 0, fac_commoners, 0, [(trp_sarir_horseman,2,6),(trp_aghwan_archer,2,4),(trp_lekh_retainer,2,6),(trp_caucasian_standard_bearer,1,1)]),
   ("kingdom_arran_reinforcements_c", "{!}Caucasian Albania Reinforcements", 0, 0, fac_commoners, 0, [(trp_albanian_cavalry,2,4),(trp_aghwan_nobleman,1,3),(trp_lekh_horseman,1,3),(trp_sassanid_officer,1,1)]),
 
-  ("kingdom_angles_reinforcements_a", "{!}Angle Reinforcements", 0, 0, fac_commoners, 0, [(trp_northern_germanic_skirmisher,2,10),(trp_northern_germanic_freeman,2,10)]),
+  ("kingdom_angles_reinforcements_a", "{!}Angle Reinforcements", 0, 0, fac_commoners, 0, [(trp_northern_germanic_skirmisher,4,10),(trp_northern_germanic_freeman,4,10)]),
   ("kingdom_angles_reinforcements_b", "{!}Angle Reinforcements", 0, 0, fac_commoners, 0, [(trp_northern_germanic_freeman,3,9),(trp_angle_mercenary,3,6),(trp_standard_bearer,1,1)]),
-  ("kingdom_angles_reinforcements_c", "{!}Angle Reinforcements", 0, 0, fac_commoners, 0, [(trp_northern_germanic_warrior,1,4),(trp_northern_germanic_horseman,1,4),(trp_angle_hero,1,2)]),
+  ("kingdom_angles_reinforcements_c", "{!}Angle Reinforcements", 0, 0, fac_commoners, 0, [(trp_northern_germanic_warrior,2,6),(trp_northern_germanic_horseman,1,4),(trp_angle_hero,1,2)]),
 
   ("kingdom_bagadua_reinforcements_a", "{!}bagadua Reinforcements", 0, 0, fac_commoners, 0, [(trp_miles_romani,4,10),(trp_forest_bandit_recruit,4,10)]),
   ("kingdom_bagadua_reinforcements_b", "{!}bagadua Reinforcements", 0, 0, fac_commoners, 0, [(trp_bagaudae_footman,4,10),(trp_forest_bandit,3,6),(trp_eques_romani,2,7),(trp_imperial_signifer,1,1)]),

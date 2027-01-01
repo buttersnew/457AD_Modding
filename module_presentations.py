@@ -30,6 +30,65 @@ event = ti_on_presentation_event_state_change
 hover = ti_on_presentation_mouse_enter_leave
 click = ti_on_presentation_mouse_press
 
+_civilian_tree_roots = [(try_begin,)]
+for _culture, _label, _man, _woman in civilian_profiles:
+  _civilian_tree_roots.extend([
+    (eq, ":page_culture", _culture),
+    (assign, ":local_man", "trp_" + _man),
+    (assign, ":local_woman", "trp_" + _woman),
+    (else_try,),
+  ])
+_civilian_tree_roots[-1] = (try_end,)
+
+# Fixed summary above the coins, outside the scrolling weekly ledger.
+def _budget_text(text, x, y, size=900, align=0):
+    return [
+        (create_text_overlay, reg1, text, align|tf_single_line),
+        (position_set_x, pos1, size),
+        (position_set_y, pos1, size),
+        (overlay_set_size, reg1, pos1),
+        (position_set_x, pos1, x),
+        (position_set_y, pos1, y),
+        (overlay_set_position, reg1, pos1),
+    ]
+
+def _budget_row(label, amount, y):
+    return (_budget_text(label, 550, y) + [(assign, reg0, amount)] +
+            _budget_text("str_reg0", 945, y, 900, tf_right_align))
+
+_weekly_budget_summary = ([
+    (try_begin),
+      (eq, "$g_apply_budget_report_to_gold", 1),
+      (str_store_string, s0, "@Payday results"),
+      (str_store_string, s1, "@Payments have been applied."),
+    (else_try),
+      (str_store_string, s0, "@Projected payday results"),
+      (str_store_string, s1, "@Estimate only. No payments made."),
+    (try_end),
+] + _budget_text(s0, 550, 650, 1250)
+  + _budget_text(s1, 550, 621, 850)
+  + _budget_row("@Net change (siliquae)", ":weekly_result", 581) + [
+    (try_begin),
+      (gt, ":weekly_result", 0),
+      (overlay_set_color, reg1, 0x006622),
+    (else_try),
+      (lt, ":weekly_result", 0),
+      (overlay_set_color, reg1, 0x990000),
+    (try_end),
+    (try_begin),
+      (gt, "$g_player_chamberlain", 0),
+] + _budget_row("@Shared treasury", ":balance_after", 553)
+  + _budget_text("@All fiefs share one treasury. Ask your Quaestor", 550, 462, 800)
+  + _budget_text("@to withdraw money into your inventory.", 550, 441, 800) + [
+    (else_try),
+] + _budget_text("@Without a Quaestor, weekly payments go", 550, 462, 800)
+  + _budget_text("@directly through your inventory.", 550, 441, 800) + [
+    (try_end),
+] + _budget_row("@Inventory cash", ":cash_after", 525)
+  + _budget_row("@Unpaid wages", ":player_new_debt_to_party_members", 497)
+  + _budget_text("@Rents and tariffs accumulate during the week", 550, 411, 800)
+  + _budget_text("@and reset to zero on payday.", 550, 390, 800))
+
 presentations = [
     #madsci - missing entries expected by game engine
     ("game_start",0,0,[]),
@@ -497,6 +556,12 @@ presentations = [
       (else_try),
         (eq, "$g_quick_battle_team_2_faction", "fac_kingdom_22"),
         (assign, ":cur_troop", "trp_pedes_mauri_tonantes_seniores"),
+      (else_try),
+        (eq, "$g_quick_battle_team_2_faction", "fac_kingdom_40"),
+        (assign, ":cur_troop", "trp_chionite_horse_archer"),
+      (else_try),
+        (eq, "$g_quick_battle_team_2_faction", "fac_kingdom_41"),
+        (assign, ":cur_troop", "trp_arab_light_cavalry"),
       (else_try),
         (eq, "$g_quick_battle_team_2_faction", "fac_kingdom_23"),
         (assign, ":cur_troop", "trp_hunnic_veteran"),
@@ -7496,6 +7561,7 @@ presentations = [
             (try_begin), #probably add the feast requirement here
               (troop_is_hero, "$g_player_minister"),
               (store_skill_level, ":persuasion", "skl_persuasion", "$g_player_minister"),
+              (val_clamp, ":persuasion", 0, skill_effective_cap_457 + 1),
               (store_sub, ":persuasion", 15, ":persuasion"),
               (call_script, "script_change_player_relation_with_center", "$g_player_court", ":persuasion"),
             (try_end),
@@ -8059,6 +8125,8 @@ presentations = [
 	(store_add, ":end", banner_scene_props_end_minus_one, 1),
 	(this_or_next|eq, ":new_ban", "spr_banner_kingdom_41"),
 	(this_or_next|eq, ":new_ban", "spr_banner_kingdom_42"),
+	(this_or_next|eq, ":new_ban", "spr_banner_kingdom_43"),
+	(this_or_next|eq, ":new_ban", "spr_banner_kingdom_44"),
 	(is_between, ":new_ban", banner_scene_props_begin, ":end"),
 	(troop_set_slot, ":other_troop", slot_troop_banner_scene_prop, ":new_ban"),
 	(troop_get_slot, ":other_party", ":other_troop", slot_troop_leaded_party),
@@ -9894,12 +9962,18 @@ presentations = [
 
         (call_script, "script_update_order_panel_checked_classes"),
         (call_script, "script_update_order_panel_statistics_and_map"),
-
+        (try_begin),
+          (eq, "$freelancer_state", 1),
+          (create_text_overlay, ":service_notice", "@Enlisted service: battlefield information only.", tf_center_justify),
+          (position_set_x, pos1, 500), (position_set_y, pos1, 735),
+          (overlay_set_position, ":service_notice", pos1),
+        (try_end),
         (presentation_set_duration, 999999),
     ]),
     (ti_on_presentation_event_state_change,
       [(store_trigger_param_1, ":object"),
         (store_trigger_param_2, ":value"),
+        (neq, "$freelancer_state", 1),
         (get_player_agent_no, ":player_agent"),
         (agent_get_team, ":player_team", ":player_agent"),
 
@@ -12021,7 +12095,13 @@ presentations = [
       (position_set_y, pos1, 0),
       (overlay_set_position, reg1, pos1),
 
-      (create_text_overlay, reg1, "str_weekly_budget", tf_center_justify),
+      (try_begin),
+        (eq, "$g_apply_budget_report_to_gold", 1),
+        (str_store_string, s0, "@Weekly Budget - Payday"),
+      (else_try),
+        (str_store_string, s0, "@Weekly Budget - Preview"),
+      (try_end),
+      (create_text_overlay, reg1, s0, tf_center_justify),
       (position_set_x, pos1, 1500),
       (position_set_y, pos1, 1500),
       (overlay_set_size, reg1, pos1),
@@ -12039,33 +12119,34 @@ presentations = [
       (overlay_set_area_size, "$g_presentation_obj_bugdet_report_container", pos1),
       (set_container_overlay, "$g_presentation_obj_bugdet_report_container"),
 
-	  ##diplomacy start+ Handle player is co-ruler of NPC kingdom
-	  (assign, ":alt_rule_faction", "fac_player_supporters_faction"),
-	  (try_begin),
-		 (is_between, "$players_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
-		 (call_script, "script_dplmc_get_troop_standing_in_faction", "trp_player", "$players_kingdom"),
-		 (ge, reg0, DPLMC_FACTION_STANDING_LEADER_SPOUSE),
-	 	 (assign, ":alt_rule_faction", "$players_kingdom"),
-	  (try_end),
-	  ##diplomacy end+
-
-    (assign, ":num_lines", 0),
-    (try_for_range, ":fac", kingdoms_begin, kingdoms_end),
-        (faction_slot_eq, ":fac", slot_faction_player_tributary, 1),
-        (val_add, ":num_lines", 1),
-    (try_end),
-    (try_for_range, ":fac", minor_kingdoms_begin, minor_kingdoms_end),
-        (faction_slot_eq, ":fac", slot_faction_player_tributary, 1),
-        (val_add, ":num_lines", 1),
-    (try_end),
-
+      (call_script, "script_457_budget_realm"),
+      (assign, ":alt_rule_faction", reg0),
       (assign, ":num_lines", 0),
+        (assign, ":cost_for", 0),
+        (try_begin),
+            (faction_slot_eq, "$players_kingdom", slot_faction_leader, "trp_player"),
+            (try_for_range, ":fac", kingdoms_begin, kingdoms_end),
+                (faction_get_slot, ":tributary_off", ":fac", slot_faction_tributary_of),
+                (this_or_next|faction_slot_eq, ":fac", slot_faction_player_tributary, 1),
+                (eq, ":tributary_off", "$players_kingdom"),
+                (val_add, ":cost_for", 2500),
+            (try_end),
+        (try_end),
+        (try_for_range, ":fac", minor_kingdoms_begin, minor_kingdoms_end),
+            (faction_slot_eq, ":fac", slot_faction_player_tributary, 1),
+            (val_add, ":cost_for", 1000),
+        (try_end),
+      (try_begin),
+        (ge, ":cost_for", 1000),
+        (val_add, ":num_lines", 1),
+      (try_end),
       (assign, ":num_owned_center_values_for_tax_efficiency", 0),
       (assign, ":all_centers_accumulated_total", 0),
       (assign, ":all_centers_accumulated_taxes_and_rents", 0),
       (try_for_range, ":center_no", centers_begin, centers_end),
 	    (try_begin),
-		  (party_slot_ge, ":center_no", slot_center_player_enterprise, 1),
+        (party_slot_ge, ":center_no", slot_center_player_enterprise, 2),
+        (neg|party_slot_ge, ":center_no", slot_center_player_enterprise_days_until_complete, 1),
 		  (val_add, ":num_lines", 1),
 	    (try_end),
 
@@ -12076,6 +12157,9 @@ presentations = [
           (is_between, ":center_no", towns_begin, towns_end),
           (val_add, ":num_lines", 1),
           (val_add, ":num_owned_center_values_for_tax_efficiency", 1),
+        (else_try),
+          (party_slot_ge, ":center_no", slot_center_accumulated_tariffs, 1),
+          (val_add, ":num_lines", 1),
         (try_end),
       (try_end),
       (try_begin),
@@ -12091,50 +12175,37 @@ presentations = [
         (val_add, ":num_lines", 1),
       (try_end),
       (try_for_parties, ":party_no"),
-        (assign, ":garrison_troop", 0),
-        (try_begin),
-          (this_or_next|party_slot_eq, ":party_no", slot_party_type, spt_town),
-          (party_slot_eq, ":party_no", slot_party_type, spt_castle),
-          (party_slot_eq, ":party_no", slot_town_lord, "trp_player"),
-          (assign, ":garrison_troop", 1),
-        (else_try),
-          (this_or_next|party_slot_eq, ":party_no", slot_party_type, spt_town),
-          (party_slot_eq, ":party_no", slot_party_type, spt_castle),
-          (neg|party_slot_ge, ":party_no", slot_town_lord, 1), #unassigned
-          (store_faction_of_party, ":center_faction", ":party_no"),
-          ##diplomacy start+
-          (this_or_next|eq, ":alt_rule_faction", ":center_faction"),#co-ruler of an NPC kingdom ##fixed typo 2011-06-07
-          ##diplomacy end+
-          (eq, ":center_faction", "fac_player_supporters_faction"),
-          ##diplomacy start+
-          (this_or_next|is_between, ":alt_rule_faction", npc_kingdoms_begin, npc_kingdoms_end),#co-ruler of an NPC kingdom
-          ##diplomacy end+
-          (faction_slot_eq, "fac_player_supporters_faction", slot_faction_leader, "trp_player"),
-          (assign, ":garrison_troop", 1),
-	(else_try),	
-	(eq, ":party_no", "p_main_party"),
-	(assign, ":garrison_troop", 1),
-	(try_end),
-        (try_begin),
-          (party_slot_eq, ":party_no",slot_party_type, spt_patrol),
-          (party_slot_eq, ":party_no", dplmc_slot_party_mission_diplomacy, "trp_player"),
-          (assign, ":patrol_troop", 1),
-        (try_end),
-        (this_or_next|eq, ":patrol_troop", 1),
-        ##diplomacy end
-        (eq, ":garrison_troop", 1),
+        (call_script, "script_457_budget_party_kind", ":party_no", ":alt_rule_faction"),
+        (gt, reg0, 0),
         (val_add, ":num_lines", 1), #include empty towns/castles
       (try_end),
       (try_begin),
         (gt, "$g_player_debt_to_party_members", 0),
         (val_add, ":num_lines", 2), #include new debt line
       (try_end),
-      ##diplomacy begin
+      (assign, ":staff_salary", 0),
       (try_begin),
-        (this_or_next|gt, "$g_player_minister", 0),
-        (this_or_next|troop_slot_ge, "trp_player", slot_troop_spouse, 0),
-        (this_or_next|gt, "$g_player_chamberlain", 0),
+        (gt, "$g_player_minister", 0),
+        (val_add, ":staff_salary", dplmc_minister_salary),
+      (try_end),
+      (try_begin),
+        (troop_slot_ge, "trp_player", slot_troop_spouse, 0),
+        (val_add, ":staff_salary", dplmc_spouse_salary),
+      (try_end),
+      (try_begin),
+        (gt, "$g_player_chamberlain", 0),
+        (val_add, ":staff_salary", dplmc_chamberlain_salary),
+      (try_end),
+      (try_begin),
         (gt, "$g_player_constable", 0),
+        (val_add, ":staff_salary", dplmc_constable_salary),
+      (try_end),
+      (try_begin),
+        (gt, "$g_player_chancellor", 0),
+        (val_add, ":staff_salary", dplmc_chancellor_salary),
+      (try_end),
+      (try_begin),
+        (gt, ":staff_salary", 0),
         (val_add, ":num_lines", 1), # staff salary
       (try_end),
 
@@ -12373,7 +12444,7 @@ presentations = [
           (create_text_overlay, reg1, "str_reg0", tf_right_align|tf_single_line),
           (overlay_set_color, reg1, 0x00AA00),
         (else_try),
-          (create_text_overlay, reg1, "@None", tf_right_align|tf_single_line),
+          (create_text_overlay, reg1, "@0", tf_right_align|tf_single_line),
         (try_end),
         (position_set_x, pos1, 900),
         (position_set_y, pos1, 900),
@@ -12384,6 +12455,7 @@ presentations = [
         (val_sub, ":cur_y", 27),
 
         (try_begin),
+          (this_or_next|gt, ":accumulated_tariffs", 0),
           (is_between, ":center_no", towns_begin, towns_end),
           (create_text_overlay, reg1, "str_tariffs_from_s0", 0),
           (position_set_x, pos1, 900),
@@ -12398,7 +12470,7 @@ presentations = [
             (create_text_overlay, reg1, "str_reg0", tf_right_align|tf_single_line),
             (overlay_set_color, reg1, 0x00AA00),
           (else_try),
-            (create_text_overlay, reg1, "@None", tf_right_align|tf_single_line),
+            (create_text_overlay, reg1, "@0", tf_right_align|tf_single_line),
           (try_end),
           (position_set_x, pos1, 900),
           (position_set_y, pos1, 900),
@@ -12483,71 +12555,10 @@ presentations = [
       (try_end),
 
       (try_for_parties, ":party_no"),
-        (assign, ":garrison_troop", 0),
-        (try_begin),
-          (this_or_next|party_slot_eq, ":party_no", slot_party_type, spt_town),
-          (party_slot_eq, ":party_no", slot_party_type, spt_castle),
-          (party_slot_eq, ":party_no", slot_town_lord, "trp_player"),
-          ##diplomacy begin
-          (neg|party_slot_eq, ":party_no", slot_village_infested_by_bandits, "trp_peasant_woman"),
-          ##diplomacy end
-          (assign, ":garrison_troop", 1),
-	(else_try),
-         (eq, ":party_no", "p_diocletians_palace"), #madsci player needs to pay for troops stored here
-	(store_party_size_wo_prisoners, ":garrison", ":party_no"),
-	(gt, ":garrison", 0),
-          (assign, ":garrison_troop", 1),
-		(else_try),
-          (this_or_next|party_slot_eq, ":party_no", slot_party_type, spt_town),
-			(party_slot_eq, ":party_no", slot_party_type, spt_castle),
-          (neg|party_slot_ge, ":party_no", slot_town_lord, 1), #unassigned
-		  (store_faction_of_party, ":center_faction", ":party_no"),
-		  ##diplomacy start+ Either player is co-ruler of faction, or this is fac_player_supporters_faction
-		  (this_or_next|eq, ":alt_rule_faction", ":center_faction"),
-		  ##diplomacy end+
-		  (eq, ":center_faction", "fac_player_supporters_faction"),
-		  ##diplomacy start+
-		  (this_or_next|is_between, ":alt_rule_faction", npc_kingdoms_begin, npc_kingdoms_end),#Player is co-ruler of NPC faction
-		  ##diplomacy end+
-		  (faction_slot_eq, "fac_player_supporters_faction", slot_faction_leader, "trp_player"),
-          (assign, ":garrison_troop", 1),
-        (try_end),
-        ##diplomacy begin
-        (assign, ":patrol_troop", 0),
-        (try_begin),
-          (party_slot_eq, ":party_no",slot_party_type, spt_patrol),
-          (party_slot_eq, ":party_no", dplmc_slot_party_mission_diplomacy, "trp_player"),
-          (assign, ":patrol_troop", 1),
-        (try_end),
-        (this_or_next|eq, ":patrol_troop", 1),
-        ##diplomacy end
-        (this_or_next|eq, ":party_no", "p_main_party"),
-        (eq, ":garrison_troop", 1),
-        (assign, ":total_wage", 0),
-        (party_get_num_companion_stacks, ":num_stacks", ":party_no"),
-        (try_for_range, ":i_stack", 0, ":num_stacks"),
-          (party_stack_get_troop_id, ":stack_troop", ":party_no", ":i_stack"),
-          (party_stack_get_size, ":stack_size", ":party_no", ":i_stack"),
-          (call_script, "script_game_get_troop_wage", ":stack_troop", ":party_no"),
-          (assign, ":cur_wage", reg0),
-          (val_mul, ":cur_wage", ":stack_size"),
-          (val_add, ":total_wage", ":cur_wage"),
-        (try_end),
-        (try_begin),
-          (eq, ":garrison_troop", 1),
-          (val_div, ":total_wage", 2), #Half payment for garrisons
-        (else_try),
-          (eq, ":party_no", "p_main_party"),
-          (try_begin), #SB : pay nothing while imprisoned
-            (eq, "$g_player_is_captive", 1),
-            (assign, ":total_wage", 0),
-          (else_try),
-            (store_sub, ":total_payment_ratio", 14, "$g_cur_week_half_daily_wage_payments"), #between 0 and 7
-            (val_mul, ":total_wage", ":total_payment_ratio"),
-            (val_div, ":total_wage", 14),
-          (try_end),
-        (try_end),
-##        (gt, ":total_wage", 0),
+        (call_script, "script_457_budget_party_kind", ":party_no", ":alt_rule_faction"),
+        (gt, reg0, 0),
+        (call_script, "script_457_budget_wage", ":party_no", reg0),
+        (assign, ":total_wage", reg0),
         (val_mul, ":total_wage", -1),
         (val_add, ":net_change", ":total_wage"),
         (str_store_party_name, s0, ":party_no"),
@@ -12602,27 +12613,6 @@ presentations = [
         (val_sub, ":cur_y", 27),
       (try_end),
       ##diplomacy begin #SB : salary const
-      (assign, ":staff_salary", 0),
-      (try_begin),
-        (gt, "$g_player_minister", 0),
-        (val_add, ":staff_salary", dplmc_minister_salary),
-      (try_end),
-      (try_begin),
-        (troop_slot_ge, "trp_player", slot_troop_spouse, 0),
-        (val_add, ":staff_salary", dplmc_spouse_salary),
-      (try_end),
-      (try_begin),
-        (gt, "$g_player_chamberlain", 0),
-        (val_add, ":staff_salary", dplmc_chamberlain_salary),
-      (try_end),
-      (try_begin),
-        (gt, "$g_player_constable", 0),
-        (val_add, ":staff_salary", dplmc_constable_salary),
-      (try_end),
-      (try_begin),
-        (gt, "$g_player_chancellor", 0),
-        (val_add, ":staff_salary", dplmc_chancellor_salary),
-      (try_end),
 
       (try_begin),
         (gt, ":staff_salary", 0),
@@ -12648,20 +12638,6 @@ presentations = [
 
     ## begin tributary states
     (try_begin),
-        (assign, ":cost_for", 0),
-        (try_begin),
-            (faction_slot_eq, "$players_kingdom", slot_faction_leader, "trp_player"),
-            (try_for_range, ":fac", kingdoms_begin, kingdoms_end),
-                (faction_get_slot, ":tributary_off", ":fac", slot_faction_tributary_of),
-                (this_or_next|faction_slot_eq, ":fac", slot_faction_player_tributary, 1),
-                (eq, ":tributary_off", "$players_kingdom"),
-                (val_add, ":cost_for", 2500),
-            (try_end),
-        (try_end),
-        (try_for_range, ":fac", minor_kingdoms_begin, minor_kingdoms_end),
-            (faction_slot_eq, ":fac", slot_faction_player_tributary, 1),
-            (val_add, ":cost_for", 1000),
-        (try_end),
         (ge, ":cost_for", 1000),
         (val_add, ":net_change", ":cost_for"),
         (create_text_overlay, reg1, "@Tributes from Tributaries:", 0),
@@ -12697,7 +12673,14 @@ presentations = [
       (store_add, ":line_y", ":cur_y", 25),
       (position_set_y, pos1, ":line_y"),
       (overlay_set_position, reg1, pos1),
-      (create_text_overlay, reg1, "str_net_change", 0),
+      (assign, ":weekly_result", ":net_change"), # signed amount before payment calculations
+      (try_begin),
+        (eq, "$g_apply_budget_report_to_gold", 1),
+        (str_store_string, s0, "@Weekly net change:"),
+      (else_try),
+        (str_store_string, s0, "@Estimated net change:"),
+      (try_end),
+      (create_text_overlay, reg1, s0, 0),
       (position_set_x, pos1, 900),
       (position_set_y, pos1, 900),
       (overlay_set_size, reg1, pos1),
@@ -12720,7 +12703,14 @@ presentations = [
       (position_set_y, pos1, ":cur_y"),
       (overlay_set_position, reg1, pos1),
       (val_sub, ":cur_y", 27),
-      (create_text_overlay, reg1, "str_earlier_wealth", 0),
+      (store_troop_gold, ":cash_before", "trp_player"),
+      (try_begin),
+        (gt, "$g_player_chamberlain", 0),
+        (str_store_string, s0, "@Shared treasury before payday:"),
+      (else_try),
+        (str_store_string, s0, "@Inventory cash before payday:"),
+      (try_end),
+      (create_text_overlay, reg1, s0, 0),
       (position_set_x, pos1, 900),
       (position_set_y, pos1, 900),
       (overlay_set_size, reg1, pos1),
@@ -12780,7 +12770,16 @@ presentations = [
         (try_end),
         ##diplomacy end
       (try_end),
-      (create_text_overlay, reg1, "str_new_wealth", 0),
+      (store_sub, ":balance_after", ":player_wealth", ":player_wealth_dif"),
+      (assign, ":cash_after", ":balance_after"),
+      (try_begin),
+        (gt, "$g_player_chamberlain", 0),
+        (store_sub, ":cash_after", ":cash_before", ":cash_to_pay"),
+        (str_store_string, s0, "@Shared treasury after payday:"),
+      (else_try),
+        (str_store_string, s0, "@Inventory cash after payday:"),
+      (try_end),
+      (create_text_overlay, reg1, s0, 0),
       (position_set_x, pos1, 900),
       (position_set_y, pos1, 900),
       (overlay_set_size, reg1, pos1),
@@ -12799,15 +12798,14 @@ presentations = [
       ##diplomacy begin
       (try_begin),
         (gt, "$g_player_chamberlain", 0),
-        (gt, ":cash_to_pay", 0),
-        (create_text_overlay, reg1, "@Earlier cash:", 0),
+        (create_text_overlay, reg1, "@Inventory cash before payday:", 0),
         (position_set_x, pos1, 900),
         (position_set_y, pos1, 900),
         (overlay_set_size, reg1, pos1),
         (position_set_x, pos1, 25),
         (position_set_y, pos1, ":cur_y"),
         (overlay_set_position, reg1, pos1),
-        (assign, reg0, ":player_inv_wealth"),
+        (assign, reg0, ":cash_before"),
         (create_text_overlay, reg1, "str_reg0", tf_right_align|tf_single_line),
         (position_set_x, pos1, 900),
         (position_set_y, pos1, 900),
@@ -12817,14 +12815,14 @@ presentations = [
         (overlay_set_position, reg1, pos1),
         (val_sub, ":cur_y", 27),
 
-        (create_text_overlay, reg1, "@New cash:", 0),
+        (create_text_overlay, reg1, "@Inventory cash after payday:", 0),
         (position_set_x, pos1, 900),
         (position_set_y, pos1, 900),
         (overlay_set_size, reg1, pos1),
         (position_set_x, pos1, 25),
         (position_set_y, pos1, ":cur_y"),
         (overlay_set_position, reg1, pos1),
-        (store_sub, reg0, ":player_inv_wealth", ":cash_to_pay"),
+        (assign, reg0, ":cash_after"),
         (create_text_overlay, reg1, "str_reg0", tf_right_align|tf_single_line),
         (position_set_x, pos1, 900),
         (position_set_y, pos1, 900),
@@ -12838,7 +12836,7 @@ presentations = [
 
       (try_begin),
         (gt, ":player_new_debt_to_party_members", 0),
-        (create_text_overlay, reg1, "str_new_debts", 0),
+        (create_text_overlay, reg1, "@Unpaid wages after payday:", 0),
         (position_set_x, pos1, 900),
         (position_set_y, pos1, 900),
         (overlay_set_size, reg1, pos1),
@@ -12858,7 +12856,8 @@ presentations = [
         (call_script, "script_objectionable_action", tmt_egalitarian, "str_men_unpaid"),
       (try_end),
 
-      (set_container_overlay, -1), #SB : continue str
+      (set_container_overlay, -1),
+    ] + _weekly_budget_summary + [
 
       (create_button_overlay, "$g_presentation_obj_budget_report_1", "str_continue_dot"),
       (position_set_x, pos1, 225),
@@ -13763,20 +13762,27 @@ presentations = [
         (create_combo_button_overlay, "$g_presentation_obj_1"),
         (try_for_range, ":castle", castles_begin, castles_end),
 		  ##diplomacy start+
-		  (party_slot_eq, ":castle", slot_party_type, spt_castle),
+          (party_is_active, ":castle"),
+          (party_slot_eq, ":castle", slot_party_type, spt_castle),
 		  ##diplomacy end+
           (store_faction_of_party, ":castle_faction", ":castle"),
           (eq, ":castle_faction", "$g_notification_menu_var1"),
           (str_store_party_name, s2, ":castle"),
           (overlay_add_item, "$g_presentation_obj_1", s2),
-          (assign, "$demanded_castle", ":castle"),
+          (try_begin),
+            (eq, ":castle_count", 0),
+            (assign, "$demanded_castle", ":castle"),
+          (try_end),
           (val_add, ":castle_count", 1),
         (end_try),
         (assign, "$diplomacy_var2", 0),
         (position_set_x, pos1, 300),
         (position_set_y, pos1, 250),
         (overlay_set_position, "$g_presentation_obj_1", pos1),
-        (overlay_set_val, "$g_presentation_obj_1", ":castle_count"),
+        (try_begin),
+          (gt, ":castle_count", 0),
+          (overlay_set_val, "$g_presentation_obj_1", 0),
+        (try_end),
 
         (create_check_box_overlay, "$g_presentation_obj_battle_check1", "mesh_checkbox_off", "mesh_checkbox_on"),
         (position_set_x, pos1, 700),
@@ -13795,6 +13801,8 @@ presentations = [
 
           (assign, ":cur", 0),
           (try_for_range, ":castle", castles_begin, castles_end),
+            (party_is_active, ":castle"),
+            (party_slot_eq, ":castle", slot_party_type, spt_castle),
             (store_faction_of_party, ":castle_faction", ":castle"),
             (eq, ":castle_faction", "$g_notification_menu_var1"),
             (try_begin),
@@ -13830,6 +13838,7 @@ presentations = [
         (else_try),
           (eq, ":object", "$g_presentation_obj_10"),
           (presentation_set_duration, 0),
+          (call_script, "script_cf_457_diplo_offer_valid", "$g_notification_menu_var1", "$g_notification_menu_var2", 0),
 
           (try_begin),
             (eq, "$diplomacy_var", 0),
@@ -13841,6 +13850,23 @@ presentations = [
             (assign, "$demanded_castle", 0),
           (try_end),
 
+          (assign, ":castle_valid", 1),
+          (try_begin),
+            (eq, "$diplomacy_var2", 1),
+            (assign, ":castle_valid", 0),
+            (try_begin),
+              (is_between, "$demanded_castle", castles_begin, castles_end),
+              (party_is_active, "$demanded_castle"),
+              (store_faction_of_party, ":owner", "$demanded_castle"),
+              (eq, ":owner", "$g_notification_menu_var1"),
+              (assign, ":castle_valid", 1),
+            (try_end),
+          (try_end),
+          (try_begin),
+            (eq, ":castle_valid", 0),
+            (display_message, "@The requested castle is no longer available. The terms have not been submitted."),
+          (try_end),
+          (eq, ":castle_valid", 1),
           (assign, ":demand", 0),
           (try_begin),
             (gt, "$demanded_money", 0),
@@ -13857,12 +13883,7 @@ presentations = [
 		  #Not all castles are created equal.
 		  (assign, ":npc_faction", "$g_notification_menu_var1"),
 
-		  (assign, ":player_faction", "fac_player_supporters_faction"),
-		  (try_begin),
-		     (neg|faction_slot_eq, ":player_faction", slot_faction_state, sfs_active),
-			 (is_between, "$players_kingdom", npc_kingdoms_begin, npc_kingdoms_end),
-			 (assign, ":player_faction", "$players_kingdom"),
-		  (try_end),
+          (assign, ":player_faction", "$players_kingdom"),
 
 		  #(assign, ":castle_value", 0),
 		  (assign, ":was_taken_recently", 0),
@@ -16434,6 +16455,7 @@ presentations = [
         (str_store_string, s4, "@Skills:"),
         (try_for_range_backwards, ":skill", skl_trade, skl_ironflesh + 1),
           (store_skill_level, reg1, ":skill", "$g_player_troop"),
+          (val_clamp, reg1, 0, skill_effective_cap_457 + 1),
           (gt, reg1, 0),
           (store_add, ":string", "str_skl_trade", ":skill"),
           (str_store_string, s1, ":string"),
@@ -16545,7 +16567,7 @@ presentations = [
   #and $g_presentation_state as the slot index
   ("modify_slots", 0, 0, [
     (ti_on_presentation_load,
-      [ (set_show_messages, 0),
+      [ (set_show_messages, 1),
         (presentation_set_duration, 999999),
         (set_fixed_point_multiplier, 1000),
 
@@ -16637,12 +16659,14 @@ presentations = [
 
   ("deposit_withdraw_money", 0, 0, [
     (ti_on_presentation_load,
-      [ (set_show_messages, 0),
+      [ (set_show_messages, 1),
         (presentation_set_duration, 999999),
         (set_fixed_point_multiplier, 1000),
         (tutorial_message, -1), #close the tooltip
         # (call_script, "script_get_chest_troop", "$current_town"),
         # (assign, ":chest_troop", reg0),
+        (try_begin),
+          (call_script, "script_cf_457_valid_money_account"),
         (store_troop_gold, ":account_money", "$pool_troop"),
         (store_troop_gold, ":player_money", "trp_player"),
 
@@ -16683,11 +16707,13 @@ presentations = [
 
         (position_set_x, pos1, 600),
         (position_set_y, pos1, 380),
+        (val_max, ":player_money", 0),
         (val_add, ":player_money", 1),
         (create_number_box_overlay, "$g_presentation_obj_2", 0, ":player_money"),
         (overlay_set_position, "$g_presentation_obj_2", pos1),
         (overlay_set_val, "$g_presentation_obj_2", 0),
         (overlay_set_display, "$g_presentation_obj_2", 1),
+        (val_max, ":account_money", 0),
         (val_add, ":account_money", 1),
         (create_number_box_overlay, "$g_presentation_obj_3", 0, ":account_money"),
         (overlay_set_position, "$g_presentation_obj_3", pos1),
@@ -16698,6 +16724,9 @@ presentations = [
         (position_set_x, pos1, 500),
         (position_set_y, pos1, 250),
         (overlay_set_position, "$g_presentation_obj_5", pos1),
+        (else_try),
+          (presentation_set_duration, 0),
+        (try_end),
       ]),
 
    #crashes when you access hard-coded presentations like the chest, RIP
@@ -16706,7 +16735,9 @@ presentations = [
         (try_begin),
           (this_or_next|game_key_clicked, gk_inventory_window),
           (this_or_next|game_key_clicked, gk_character_window),
-          (game_key_clicked, gk_action),
+          (this_or_next|game_key_clicked, gk_action),
+          (key_clicked, key_escape),
+          (set_show_messages, 1),
           (presentation_set_duration, 0),
         (try_end),
    ]),
@@ -16729,16 +16760,23 @@ presentations = [
           (this_or_next|eq, ":object", "$g_presentation_obj_2"),
           (eq, ":object", "$g_presentation_obj_3"),
           (gt, ":value", 0),
+          (call_script, "script_cf_457_valid_money_account"),
           # (call_script, "script_get_chest_troop", "$current_town"),
           # (assign, ":chest_troop", reg0),
           (try_begin),
             (eq, ":object", "$g_presentation_obj_2"),
+            (store_troop_gold, ":balance", "trp_player"),
+            (ge, ":balance", ":value"),
             (troop_remove_gold, "trp_player",":value"),
             (troop_add_gold, "$pool_troop", ":value"),
           (else_try),
             (eq, ":object", "$g_presentation_obj_3"),
+            (store_troop_gold, ":balance", "$pool_troop"),
+            (ge, ":balance", ":value"),
             (troop_remove_gold, "$pool_troop",":value"),
             (troop_add_gold, "trp_player", ":value"),
+          (else_try),
+            (display_message, "@The account does not contain enough money.", message_alert),
           (try_end),
           (start_presentation, "prsnt_deposit_withdraw_money"),
         (else_try),
@@ -17947,7 +17985,7 @@ presentations = [
     (val_sub, ":cur_y", ":cur_y_adder"),
 
     #xp-to-next promotion
-    (troop_get_slot, ":service_xp_start", "trp_player", slot_troop_freelancer_start_xp),
+    (quest_get_slot, ":service_xp_start", "qst_freelancer_enlisted", slot_quest_freelancer_start_xp),
         (troop_get_xp, ":service_xp_cur", "trp_player"),
         (val_sub, ":service_xp_cur", ":service_xp_start"),
  	(try_begin), #madsci
@@ -17976,9 +18014,12 @@ presentations = [
     (str_store_string, s1, "@N/A"),
     (try_begin),
       (gt, ":upgrade_troop", 1), #make sure troop is valid and not player troop
-      (call_script, "script_game_get_upgrade_xp", "$player_cur_troop"),
-      (store_sub, reg0, reg0, ":service_xp_cur"), #required XP from script
+      # Promotion requires earned service XP strictly above the stored threshold.
+      (quest_get_slot, reg0, "qst_freelancer_enlisted", slot_quest_freelancer_upgrade_xp),
       (gt, reg0, 0),
+      (val_add, reg0, 1),
+      (val_sub, reg0, ":service_xp_cur"),
+      (val_max, reg0, 0),
       (str_store_string, s1, "str_reg0"),
     (try_end),
     (create_text_overlay, reg0, "@Experience to next promotion: {s1}", tf_left_align),
@@ -17988,7 +18029,7 @@ presentations = [
 
     #enlisted_time
     (store_current_day, ":cur_day"),
-    (troop_get_slot, ":service_day_start", "trp_player", slot_troop_freelancer_start_date),
+    (quest_get_slot, ":service_day_start", "qst_freelancer_enlisted", slot_quest_freelancer_start_date),
     (store_sub, ":service_length", ":cur_day", ":service_day_start"),
     (assign, reg20, ":service_length"),
     (create_text_overlay, reg0, "@Days in service: {reg20}", tf_left_align),
@@ -18230,6 +18271,17 @@ presentations = [
         (val_add, ":total_count", ":player_count"),
         (val_add, ":total_count", ":ally_count"),
         (val_add, ":total_count", ":enemy_count"),
+        (assign, ":bar_visible", 1),
+        (try_begin),
+          (eq, ":total_count", 0),
+          (assign, ":bar_visible", 0),
+        (try_end),
+        (val_max, ":total_count", 1),
+        (overlay_set_display, "$g_presentation_obj_2", ":bar_visible"),
+        (overlay_set_display, "$g_presentation_obj_3", ":bar_visible"),
+        (overlay_set_display, "$g_presentation_obj_4", ":bar_visible"),
+        (overlay_set_display, "$g_presentation_obj_7", ":bar_visible"),
+        (overlay_set_display, "$g_presentation_obj_8", ":bar_visible"),
 
         (position_set_x, pos1, 12000),
         (position_set_y, pos1, 300),
@@ -18292,233 +18344,56 @@ presentations = [
 
     ## Done button
     (create_game_button_overlay, "$g_presentation_obj_1", "@Done"),
-        (position_set_x, pos1, 875),
+        (position_set_x, pos1, 830),
         (position_set_y, pos1, 35),
         (overlay_set_position, "$g_presentation_obj_1", pos1),
 
     ## Back button
     (create_game_button_overlay, "$g_presentation_obj_2", "@Back"),
-        (position_set_x, pos1, 700),
+        (position_set_x, pos1, 610),
         (position_set_y, pos1, 35),
         (overlay_set_position, "$g_presentation_obj_2", pos1),
 
     ## Default button
     (create_game_button_overlay, "$g_presentation_obj_3", "@Default"),
-        (position_set_x, pos1, 505),
+        (position_set_x, pos1, 390),
         (position_set_y, pos1, 35),
         (overlay_set_position, "$g_presentation_obj_3", pos1),
 
 	#randomize
     (create_game_button_overlay, "$g_presentation_obj_4", "@Random"),
-        (position_set_x, pos1, 330),
+        (position_set_x, pos1, 170),
         (position_set_y, pos1, 35),
         (overlay_set_position, "$g_presentation_obj_4", pos1),
 
     ## title
         (create_text_overlay, reg1, "@Character Creation", tf_center_justify),
-        (position_set_x, pos1, 1500),
-        (position_set_y, pos1, 1500),
+        (position_set_x, pos1, 1100),
+        (position_set_y, pos1, 1100),
         (overlay_set_size, reg1, pos1),
-        (position_set_x, pos1, 500),
-        (position_set_y, pos1, 690),
+        (position_set_x, pos1, 158),
+        (position_set_y, pos1, 697),
         (overlay_set_position, reg1, pos1),
-
-    (assign, ":cur_y", 660+35),
-    ## background
-    (create_text_overlay, reg1, "@Background:", tf_center_justify),
-    (position_set_x, pos1, 1200),
-    (position_set_y, pos1, 1200),
-    (overlay_set_size, reg1, pos1),
-    (position_set_x, pos1, 150),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, reg1, pos1),
-    (val_sub, ":cur_y", 40),
-
-    (create_text_overlay, reg1, "@Culture:", tf_center_justify),
-    (position_set_x, pos1, 1000),
-    (position_set_y, pos1, 1000),
-    (overlay_set_size, reg1, pos1),
-    (position_set_x, pos1, 150),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, reg1, pos1),
-    (val_sub, ":cur_y", 30),
-
-    (create_combo_button_overlay, "$g_presentation_obj_region"),
-    (position_set_x, pos1, 175),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, "$g_presentation_obj_region", pos1),
-    (position_set_x, pos1, 800),
-    (position_set_y, pos1, 800),
-    (overlay_set_size, "$g_presentation_obj_region", pos1),
-    (try_for_range, ":culture", major_cultures_begin, major_cultures_end),
-        (str_store_faction_name, s1, ":culture"),
-        (overlay_add_item, "$g_presentation_obj_region", "@{s1}"),
-    (try_end),
-    (store_sub, ":value", "$background_answer_5", "fac_culture_1"),
-    (overlay_set_val, "$g_presentation_obj_region", ":value"),
-    (val_sub, ":cur_y", 40),
-
-    (create_text_overlay, reg1, "@Gender:", tf_center_justify),
-    (position_set_x, pos1, 1000),
-    (position_set_y, pos1, 1000),
-    (overlay_set_size, reg1, pos1),
-    (position_set_x, pos1, 150),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, reg1, pos1),
-    (val_sub, ":cur_y", 30),
-
-    (create_combo_button_overlay, "$g_presentation_obj_gender", tf_center_justify),
-    (position_set_x, pos1, 175),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, "$g_presentation_obj_gender", pos1),
-    (position_set_x, pos1, 800),
-    (position_set_y, pos1, 800),
-    (overlay_set_size, "$g_presentation_obj_gender", pos1),
-    (overlay_add_item, "$g_presentation_obj_gender", "@Man"),
-    (overlay_add_item, "$g_presentation_obj_gender", "@Woman"),
-    (overlay_set_val, "$g_presentation_obj_gender", "$character_gender"),
-    (val_sub, ":cur_y", 40),
-
-    (create_text_overlay, reg1, "@Status:", tf_center_justify),
-    (position_set_x, pos1, 1000),
-    (position_set_y, pos1, 1000),
-    (overlay_set_size, reg1, pos1),
-    (position_set_x, pos1, 150),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, reg1, pos1),
-    (val_sub, ":cur_y", 30),
-
-    (create_combo_button_overlay, "$g_presentation_obj_father"),
-    (position_set_x, pos1, 175),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, "$g_presentation_obj_father", pos1),
-    (position_set_x, pos1, 800),
-    (position_set_y, pos1, 800),
-    (overlay_set_size, "$g_presentation_obj_father", pos1),
-    (overlay_add_item, "$g_presentation_obj_father", "@Slave"),
-    (overlay_add_item, "$g_presentation_obj_father", "@Freeman"),
-    (overlay_add_item, "$g_presentation_obj_father", "@Lesser Noble"),
-    (overlay_add_item, "$g_presentation_obj_father", "@Priest"), #madsci
-
-    (overlay_set_val, "$g_presentation_obj_father", "$background_type"),
-    (val_sub, ":cur_y", 40),
-
-    (create_text_overlay, reg1, "@Body Build:", tf_center_justify),
-    (position_set_x, pos1, 1000),
-    (position_set_y, pos1, 1000),
-    (overlay_set_size, reg1, pos1),
-    (position_set_x, pos1, 150),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, reg1, pos1),
-    (val_sub, ":cur_y", 30),
-
-    (create_combo_button_overlay, "$g_presentation_obj_early"),
-    (position_set_x, pos1, 175),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, "$g_presentation_obj_early", pos1),
-    (position_set_x, pos1, 800),
-    (position_set_y, pos1, 800),
-    (overlay_set_size, "$g_presentation_obj_early", pos1),
-    (overlay_add_item, "$g_presentation_obj_early", "@Strong"),
-    (overlay_add_item, "$g_presentation_obj_early", "@Agile"),
-    (overlay_add_item, "$g_presentation_obj_early", "@Weak"),
-    (overlay_set_val, "$g_presentation_obj_early", "$background_answer_2"),
-    (val_sub, ":cur_y", 40),
-
-    (create_text_overlay, reg1, "@Mind:", tf_center_justify),
-    (position_set_x, pos1, 1000),
-    (position_set_y, pos1, 1000),
-    (overlay_set_size, reg1, pos1),
-    (position_set_x, pos1, 150),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, reg1, pos1),
-    (val_sub, ":cur_y", 30),
-
-    (create_combo_button_overlay, "$g_presentation_obj_adult"),
-    (position_set_x, pos1, 175),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, "$g_presentation_obj_adult", pos1),
-    (position_set_x, pos1, 800),
-    (position_set_y, pos1, 800),
-    (overlay_set_size, "$g_presentation_obj_adult", pos1),
-    (overlay_add_item, "$g_presentation_obj_adult", "@Genius"),
-    (overlay_add_item, "$g_presentation_obj_adult", "@Shrewd"),
-    (overlay_add_item, "$g_presentation_obj_adult", "@Normal"),
-    (overlay_add_item, "$g_presentation_obj_adult", "@Dull"),
-
-    (overlay_set_val, "$g_presentation_obj_adult", "$background_answer_3"),
-    (val_sub, ":cur_y", 40),
-
-    (create_text_overlay, reg1, "@Religion:", tf_center_justify),
-    (position_set_x, pos1, 1000),
-    (position_set_y, pos1, 1000),
-    (overlay_set_size, reg1, pos1),
-    (position_set_x, pos1, 150),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, reg1, pos1),
-    (val_sub, ":cur_y", 30),
-
-    (create_combo_button_overlay, "$g_presentation_obj_reason"),
-    (position_set_x, pos1, 175),
-    (position_set_y, pos1, ":cur_y"),
-    (overlay_set_position, "$g_presentation_obj_reason", pos1),
-    (position_set_x, pos1, 800),
-    (position_set_y, pos1, 800),
-    (overlay_set_size, "$g_presentation_obj_reason", pos1),
-    (try_for_range, ":religion", "fac_roman_christians", "fac_religion_end"),
-        (str_store_faction_name, s1, ":religion"),
-        (overlay_add_item, "$g_presentation_obj_reason", "@{s1}"),
-    (try_end),
-    (assign, ":value", "$background_answer_4"),
-    (overlay_set_val, "$g_presentation_obj_reason", ":value"),
-    (val_sub, ":cur_y", 40),
-
-
-    # (create_text_overlay, reg1, "@My cultural background...", tf_center_justify),
-    # (position_set_x, pos1, 1000),
-    # (position_set_y, pos1, 1000),
-    # (overlay_set_size, reg1, pos1),
-    # (position_set_x, pos1, 150),
-    # (position_set_y, pos1, 210+35),
-    # (overlay_set_position, reg1, pos1),
-
-    # (position_set_x, pos1, 175),
-    # (position_set_y, pos1, 180+35),
-    # (create_combo_button_overlay, "$g_presentation_obj_culture"),
-    # (overlay_set_position, "$g_presentation_obj_culture", pos1),
-    # (position_set_x, pos1, 500),
-    # (position_set_y, pos1, 500),
-    # (overlay_set_size, "$g_presentation_obj_culture", pos1),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Gothic"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Eastern Germanic"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Romano-British"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Northern Germanic"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Pictish"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Sassanid"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Roman"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Caucasian"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Romano-Mauri"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Hunnic"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Nubian"),
-    # (overlay_add_item, "$g_presentation_obj_culture", "@Caucasian Alan"),
-    # (overlay_set_val, "$g_presentation_obj_culture", "$background_answer_6"),
 
     ## biography
         (create_text_overlay, reg1, "@Biography:", tf_center_justify),
         (position_set_x, pos1, 1200),
         (position_set_y, pos1, 1200),
         (overlay_set_size, reg1, pos1),
-        (position_set_x, pos1, 500),
-        (position_set_y, pos1, 660),
+        (position_set_x, pos1, 640),
+        (position_set_y, pos1, 542),
         (overlay_set_position, reg1, pos1),
 
+      (call_script, "script_457_select_starting_center"),
       (call_script, "script_mcc_get_character_background_text"),
+      (str_store_party_name, s2, "$g_starting_town"),
+      (str_store_string, s1, "@{s1}^^Starting location: {s2}."),
         (create_text_overlay, "$g_presentation_obj_story", "@{s1}", tf_double_space|tf_scrollable),
-        (position_set_x, pos1, 320),
+        (position_set_x, pos1, 340),
         (position_set_y, pos1, 90),
         (overlay_set_position, "$g_presentation_obj_story", pos1),
-        (position_set_x, pos1, 340),
-        (position_set_y, pos1, 520),
+        (position_set_x, pos1, 590),
+        (position_set_y, pos1, 410),
         (overlay_set_area_size, "$g_presentation_obj_story", pos1),
 
     ## stat changes
@@ -18526,7 +18401,7 @@ presentations = [
         (position_set_x, pos1, 1200),
         (position_set_y, pos1, 1200),
         (overlay_set_size, reg1, pos1),
-        (position_set_x, pos1, 835),
+        (position_set_x, pos1, 160),
         (position_set_y, pos1, 660),
         (overlay_set_position, reg1, pos1),
 
@@ -18543,7 +18418,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 760),
+         (position_set_x, pos1, 85),
          (position_set_y, pos1, 620),
          (overlay_set_position, reg1, pos1),
 
@@ -18552,7 +18427,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_strength", pos1),
-         (position_set_x, pos1, 760),
+         (position_set_x, pos1, 85),
          (position_set_y, pos1, 595),
          (overlay_set_position, "$g_presentation_obj_strength", pos1),
 
@@ -18562,7 +18437,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 620),
          (overlay_set_position, reg1, pos1),
 
@@ -18571,7 +18446,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_agility", pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 595),
          (overlay_set_position, "$g_presentation_obj_agility", pos1),
 
@@ -18581,7 +18456,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 850),
+         (position_set_x, pos1, 175),
          (position_set_y, pos1, 620),
          (overlay_set_position, reg1, pos1),
 
@@ -18590,7 +18465,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_intel", pos1),
-         (position_set_x, pos1, 850),
+         (position_set_x, pos1, 175),
          (position_set_y, pos1, 595),
          (overlay_set_position, "$g_presentation_obj_intel", pos1),
 
@@ -18600,7 +18475,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 895),
+         (position_set_x, pos1, 220),
          (position_set_y, pos1, 620),
          (overlay_set_position, reg1, pos1),
 
@@ -18609,7 +18484,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_charisma", pos1),
-         (position_set_x, pos1, 895),
+         (position_set_x, pos1, 220),
          (position_set_y, pos1, 595),
          (overlay_set_position, "$g_presentation_obj_charisma", pos1),
 
@@ -18619,7 +18494,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 695),
+         (position_set_x, pos1, 20),
          (position_set_y, pos1, 520),
          (overlay_set_position, reg1, pos1),
 
@@ -18628,7 +18503,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_gold", pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 520),
          (overlay_set_position, "$g_presentation_obj_gold", pos1),
 
@@ -18638,7 +18513,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 695),
+         (position_set_x, pos1, 20),
          (position_set_y, pos1, 500),
          (overlay_set_position, reg1, pos1),
 
@@ -18647,7 +18522,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_renown", pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 500),
          (overlay_set_position, "$g_presentation_obj_renown", pos1),
 
@@ -18657,7 +18532,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 695),
+         (position_set_x, pos1, 20),
          (position_set_y, pos1, 480),
          (overlay_set_position, reg1, pos1),
 
@@ -18666,7 +18541,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_onehand", pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 480),
          (overlay_set_position, "$g_presentation_obj_onehand", pos1),
 
@@ -18676,7 +18551,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 695),
+         (position_set_x, pos1, 20),
          (position_set_y, pos1, 460),
          (overlay_set_position, reg1, pos1),
 
@@ -18685,7 +18560,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_twohand", pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 460),
          (overlay_set_position, "$g_presentation_obj_twohand", pos1),
 
@@ -18695,7 +18570,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 695),
+         (position_set_x, pos1, 20),
          (position_set_y, pos1, 440),
          (overlay_set_position, reg1, pos1),
 
@@ -18704,7 +18579,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_polearm", pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 440),
          (overlay_set_position, "$g_presentation_obj_polearm", pos1),
 
@@ -18714,7 +18589,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 695),
+         (position_set_x, pos1, 20),
          (position_set_y, pos1, 420),
          (overlay_set_position, reg1, pos1),
 
@@ -18723,7 +18598,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_bow", pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 420),
          (overlay_set_position, "$g_presentation_obj_bow", pos1),
 
@@ -18733,7 +18608,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 695),
+         (position_set_x, pos1, 20),
          (position_set_y, pos1, 400),
          (overlay_set_position, reg1, pos1),
 
@@ -18742,7 +18617,7 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_xbow", pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 400),
          (overlay_set_position, "$g_presentation_obj_xbow", pos1),
 
@@ -18752,7 +18627,7 @@ presentations = [
          (position_set_x, pos1, 900),
          (position_set_y, pos1, 900),
          (overlay_set_size, reg1, pos1),
-         (position_set_x, pos1, 695),
+         (position_set_x, pos1, 20),
          (position_set_y, pos1, 380),
          (overlay_set_position, reg1, pos1),
 
@@ -18761,10 +18636,140 @@ presentations = [
          (position_set_x, pos1, 850),
          (position_set_y, pos1, 850),
          (overlay_set_size, "$g_presentation_obj_throw", pos1),
-         (position_set_x, pos1, 805),
+         (position_set_x, pos1, 130),
          (position_set_y, pos1, 380),
          (overlay_set_position, "$g_presentation_obj_throw", pos1),
 
+
+    # Upper right, longest lists first. Keep the culture dropdown clear
+    # of the footer and create the combos after the scrollable biography.
+    (create_text_overlay, reg1, "@Culture:", tf_center_justify),
+    (position_set_x, pos1, 1000),
+    (position_set_y, pos1, 1000),
+    (overlay_set_size, reg1, pos1),
+    (position_set_x, pos1, 410),
+    (position_set_y, pos1, 717),
+    (overlay_set_position, reg1, pos1),
+
+    (create_combo_button_overlay, "$g_presentation_obj_region"),
+    (position_set_x, pos1, 431),
+    (position_set_y, pos1, 687),
+    (overlay_set_position, "$g_presentation_obj_region", pos1),
+    (position_set_x, pos1, 750),
+    (position_set_y, pos1, 750),
+    (overlay_set_size, "$g_presentation_obj_region", pos1),
+    (try_for_range, ":culture", major_cultures_begin, major_cultures_end),
+        (str_store_troop_name, s1, ":culture"),
+        (overlay_add_item, "$g_presentation_obj_region", "@{s1}"),
+    (try_end),
+    (store_sub, ":value", "$background_answer_5", trp_culture_1),
+    (overlay_set_val, "$g_presentation_obj_region", ":value"),
+
+    (create_text_overlay, reg1, "@Religion:", tf_center_justify),
+    (position_set_x, pos1, 1000),
+    (position_set_y, pos1, 1000),
+    (overlay_set_size, reg1, pos1),
+    (position_set_x, pos1, 635),
+    (position_set_y, pos1, 717),
+    (overlay_set_position, reg1, pos1),
+
+    (create_combo_button_overlay, "$g_presentation_obj_reason"),
+    (position_set_x, pos1, 656),
+    (position_set_y, pos1, 687),
+    (overlay_set_position, "$g_presentation_obj_reason", pos1),
+    (position_set_x, pos1, 800),
+    (position_set_y, pos1, 800),
+    (overlay_set_size, "$g_presentation_obj_reason", pos1),
+    (try_for_range, ":religion", 0, faith_count),
+        (call_script, "script_faith_details", ":religion"),
+        (str_store_string, s1, "@{s51}"),
+        (overlay_add_item, "$g_presentation_obj_reason", "@{s1}"),
+    (try_end),
+    (assign, ":value", "$background_answer_4"),
+    (overlay_set_val, "$g_presentation_obj_reason", ":value"),
+
+    (create_text_overlay, reg1, "@Status:", tf_center_justify),
+    (position_set_x, pos1, 1000),
+    (position_set_y, pos1, 1000),
+    (overlay_set_size, reg1, pos1),
+    (position_set_x, pos1, 860),
+    (position_set_y, pos1, 717),
+    (overlay_set_position, reg1, pos1),
+
+    (create_combo_button_overlay, "$g_presentation_obj_father"),
+    (position_set_x, pos1, 881),
+    (position_set_y, pos1, 687),
+    (overlay_set_position, "$g_presentation_obj_father", pos1),
+    (position_set_x, pos1, 800),
+    (position_set_y, pos1, 800),
+    (overlay_set_size, "$g_presentation_obj_father", pos1),
+    (overlay_add_item, "$g_presentation_obj_father", "@Slave"),
+    (overlay_add_item, "$g_presentation_obj_father", "@Freeman"),
+    (overlay_add_item, "$g_presentation_obj_father", "@Lesser Noble"),
+    (overlay_add_item, "$g_presentation_obj_father", "@Priest"), #madsci
+
+    (overlay_set_val, "$g_presentation_obj_father", "$background_type"),
+
+    (create_text_overlay, reg1, "@Mind:", tf_center_justify),
+    (position_set_x, pos1, 1000),
+    (position_set_y, pos1, 1000),
+    (overlay_set_size, reg1, pos1),
+    (position_set_x, pos1, 410),
+    (position_set_y, pos1, 640),
+    (overlay_set_position, reg1, pos1),
+
+    (create_combo_button_overlay, "$g_presentation_obj_adult"),
+    (position_set_x, pos1, 431),
+    (position_set_y, pos1, 610),
+    (overlay_set_position, "$g_presentation_obj_adult", pos1),
+    (position_set_x, pos1, 800),
+    (position_set_y, pos1, 800),
+    (overlay_set_size, "$g_presentation_obj_adult", pos1),
+    (overlay_add_item, "$g_presentation_obj_adult", "@Genius"),
+    (overlay_add_item, "$g_presentation_obj_adult", "@Shrewd"),
+    (overlay_add_item, "$g_presentation_obj_adult", "@Normal"),
+    (overlay_add_item, "$g_presentation_obj_adult", "@Dull"),
+
+    (overlay_set_val, "$g_presentation_obj_adult", "$background_answer_3"),
+
+    (create_text_overlay, reg1, "@Body Build:", tf_center_justify),
+    (position_set_x, pos1, 1000),
+    (position_set_y, pos1, 1000),
+    (overlay_set_size, reg1, pos1),
+    (position_set_x, pos1, 635),
+    (position_set_y, pos1, 640),
+    (overlay_set_position, reg1, pos1),
+
+    (create_combo_button_overlay, "$g_presentation_obj_early"),
+    (position_set_x, pos1, 656),
+    (position_set_y, pos1, 610),
+    (overlay_set_position, "$g_presentation_obj_early", pos1),
+    (position_set_x, pos1, 800),
+    (position_set_y, pos1, 800),
+    (overlay_set_size, "$g_presentation_obj_early", pos1),
+    (overlay_add_item, "$g_presentation_obj_early", "@Strong"),
+    (overlay_add_item, "$g_presentation_obj_early", "@Agile"),
+    (overlay_add_item, "$g_presentation_obj_early", "@Weak"),
+    (overlay_set_val, "$g_presentation_obj_early", "$background_answer_2"),
+
+    (create_text_overlay, reg1, "@Gender:", tf_center_justify),
+    (position_set_x, pos1, 1000),
+    (position_set_y, pos1, 1000),
+    (overlay_set_size, reg1, pos1),
+    (position_set_x, pos1, 860),
+    (position_set_y, pos1, 640),
+    (overlay_set_position, reg1, pos1),
+
+    (create_combo_button_overlay, "$g_presentation_obj_gender", tf_center_justify),
+    (position_set_x, pos1, 881),
+    (position_set_y, pos1, 610),
+    (overlay_set_position, "$g_presentation_obj_gender", pos1),
+    (position_set_x, pos1, 800),
+    (position_set_y, pos1, 800),
+    (overlay_set_size, "$g_presentation_obj_gender", pos1),
+    (overlay_add_item, "$g_presentation_obj_gender", "@Man"),
+    (overlay_add_item, "$g_presentation_obj_gender", "@Woman"),
+    (overlay_set_val, "$g_presentation_obj_gender", "$character_gender"),
 
      (call_script, "script_mcc_generate_skill_set", limit_to_stats),
 
@@ -18849,7 +18854,7 @@ presentations = [
     (else_try), ####### Culture #######
       (eq, ":object", "$g_presentation_obj_region"),
       (assign, "$g_presentation_obj_region", ":value"),
-      (store_add, "$background_answer_5", ":value", "fac_culture_1"),
+      (store_add, "$background_answer_5", ":value", trp_culture_1),
       (start_presentation, "prsnt_mcc_character_creation"),
     (try_end),
       ]),
@@ -18921,7 +18926,8 @@ presentations = [
         (position_set_y, pos1, 920),
         (overlay_set_size, reg1, pos1),
 
-        (assign, "$g_max", 1),
+        (assign, "$g_max", 0),
+        (assign, reg41, 0),
         (try_begin),
             (gt, "$temp_troop", 0),
             (try_begin),
@@ -18931,7 +18937,18 @@ presentations = [
                 (assign, "$g_max", ":num_peasants"),
             (try_end),
         (try_end),
+        (store_party_size_wo_prisoners, ":occupied", "p_main_party"),
+        (val_sub, ":companion_limit", ":occupied"),
         (val_min, "$g_max", ":companion_limit"),
+        (val_max, "$g_max", 0),
+        (try_begin),
+          (gt, "$temp_troop", 0),
+          (call_script, "script_game_get_join_cost", "$temp_troop"),
+          (gt, reg0, 0),
+          (store_troop_gold, ":affordable", "trp_player"),
+          (val_div, ":affordable", reg0),
+          (val_min, "$g_max", ":affordable"),
+        (try_end),
         # Vexillarii are specialist standard-bearers, not mass infantry.
         # Keep the existing commoner/noble pool and limit each purchase to two.
         (try_begin),
@@ -19037,15 +19054,23 @@ presentations = [
         (overlay_set_color, reg1, 0x000000), #Black se ve bien
         (overlay_set_position, reg1, pos1),
         (overlay_set_size, reg1, pos2),
-        #gap
+        # The shared helper draws at y+15 and advances to y-30.
+        # Cancel its rise for the underline, then restore the normal row cursor.
+        (position_get_y, ":heading_y", pos1),
+        (store_sub, ":line_origin", ":heading_y", 15),
+        (position_set_y, pos1, ":line_origin"),
         (call_script, "script_prsnt_vc_menu_helper_gap"),
+        (store_sub, ":first_row_y", ":heading_y", 30),
+        (position_set_y, pos1, ":first_row_y"),
 
         ##first do officers:
         (try_for_range, ":troop", "trp_farmer", "trp_kidnapped_girl"),
         (assign, ":c", 0),
 
             (eq, ":c", 0),
-            (try_begin), #AOR miles romani - Gaul, Italy, Noricum
+            (try_begin), #AOR miles romani - Gaul, Hispania, Italy, Noricum
+              (this_or_next|eq, "$current_town", "p_castle_145"),
+              (this_or_next|eq, "$current_town", "p_castle_93"),
               (this_or_next|eq, "$current_town", "p_castle_3"),
               (this_or_next|eq, "$current_town", "p_castle_4"),
               (this_or_next|eq, "$current_town", "p_castle_19"),
@@ -19109,6 +19134,7 @@ presentations = [
               (eq, ":troop", "trp_eques_symmachi_hunnorum"),
               (assign, ":c", 1),
             (else_try), #AOR western alans
+              (this_or_next|eq, "$current_town", "p_castle_143"),
               (this_or_next|eq, "$current_town", "p_castle_127"),
               (this_or_next|eq, "$current_town", "p_castle_8"),
               (this_or_next|eq, "$current_town", "p_castle_22"),
@@ -19149,16 +19175,23 @@ presentations = [
               (eq, ":troop", "trp_crimean_gothic_horseman"),
               (assign, ":c", 1),
             (else_try), #AOR arabs
+              (this_or_next|eq, "$current_town", "p_town_22"),
+              (this_or_next|eq, "$current_town", "p_castle_41"),
+              (this_or_next|eq, "$current_town", "p_castle_46"),
               (this_or_next|eq, "$current_town", "p_castle_128"),
               (this_or_next|eq, "$current_town", "p_castle_129"),
               (this_or_next|eq, "$current_town", "p_castle_112"),
               (this_or_next|eq, "$current_town", "p_castle_44"),
+              (this_or_next|eq, "$current_town", "p_castle_141"),
+              (this_or_next|eq, "$current_town", "p_town_54"),
               (eq, "$current_town", "p_castle_49"),
               (this_or_next|eq, ":troop", "trp_arab_skirmisher"),
               (this_or_next|eq, ":troop", "trp_arab_tribesman"),
               (eq, ":troop", "trp_arab_light_cavalry"),
               (assign, ":c", 1),
             (else_try), #AOR armenians
+              (this_or_next|eq, "$current_town", "p_castle_23"),
+              (this_or_next|eq, "$current_town", "p_castle_27"),
               (this_or_next|eq, "$current_town", "p_castle_48"),
               (this_or_next|eq, "$current_town", "p_castle_54"),
               (eq, "$current_town", "p_town_45"),
@@ -19211,6 +19244,8 @@ presentations = [
               (eq, ":troop", "trp_angle_hero"),
               (assign, ":c", 1),
             (else_try), #burii - suebi
+              (this_or_next|eq, "$current_town", "p_castle_145"),
+              (this_or_next|eq, "$current_town", "p_castle_93"),
               (this_or_next|eq, "$current_town", "p_castle_53"),
               (this_or_next|eq, "$current_town", "p_castle_60"),
               (eq, "$current_town", "p_town_23"),
@@ -19238,6 +19273,7 @@ presentations = [
               (eq, ":troop", "trp_parizi_warrior"),
               (assign, ":c", 1),
             (else_try), #roman deserters in sassanid service
+              (this_or_next|eq, "$current_town", "p_castle_43"),
               (this_or_next|eq, "$current_town", "p_castle_44"),
               (this_or_next|eq, "$current_town", "p_castle_45"),
               (this_or_next|eq, "$current_town", "p_castle_48"),
@@ -19246,6 +19282,7 @@ presentations = [
               (eq, ":troop", "trp_sassanid_roman_deserter"),
               (assign, ":c", 1),
             (else_try), #sassanid guard-spearmen
+              (this_or_next|eq, "$current_town", "p_town_28"),
               (eq, "$current_town", "p_town_19"),
               (eq, ":troop", "trp_sassanid_guard_spearman"),
               (assign, ":c", 1),
@@ -19257,6 +19294,10 @@ presentations = [
               (eq, ":troop", "trp_kurdish_slinger"),
               (assign, ":c", 1),
             (else_try), #chonites
+              (this_or_next|eq, "$current_town", "p_castle_121"),
+              (this_or_next|eq, "$current_town", "p_castle_122"),
+              (this_or_next|eq, "$current_town", "p_castle_139"),
+              (this_or_next|eq, "$current_town", "p_castle_140"),
               (this_or_next|eq, "$current_town", "p_castle_10"),
               (this_or_next|eq, "$current_town", "p_town_4"),
               (eq, "$current_town", "p_town_26"),
@@ -19269,6 +19310,7 @@ presentations = [
               (this_or_next|eq, "$current_town", "p_castle_125"),
               (this_or_next|eq, "$current_town", "p_town_53"),
               (eq, "$current_town", "p_town_52"),
+              (this_or_next|eq, ":troop", "trp_bactrian_mercenary"),
               (this_or_next|eq, ":troop", "trp_chionite_horse_archer"),
               (eq, ":troop", "trp_soghdian_warrior"),
               (assign, ":c", 1),
@@ -19372,10 +19414,12 @@ presentations = [
               (eq, ":troop", "trp_baiuvari_armati"),
               (assign, ":c", 1),
             (else_try), #armorican aor
+              (this_or_next|eq, "$current_town", "p_castle_7"),
               (eq, "$current_town", "p_castle_38"),
               (eq, ":troop", "trp_armorican_horseman"),
               (assign, ":c", 1),
             (else_try), #thuringian aor
+              (this_or_next|eq, "$current_town", "p_castle_146"),
               (this_or_next|eq, "$current_town", "p_castle_69"),
               (eq, "$current_town", "p_town_30"),
               (this_or_next|eq, ":troop", "trp_warenae_armatus"),
@@ -19405,12 +19449,14 @@ presentations = [
               (eq, ":troop", "trp_dycalidones_fanatic"),
               (assign, ":c", 1),
             (else_try), #saxon aor
+              (this_or_next|eq, "$current_town", "p_castle_73"),
               (this_or_next|eq, "$current_town", "p_castle_72"),
               (eq, "$current_town", "p_town_32"),
               (this_or_next|eq, ":troop", "trp_kouadoi_warrior"),
               (eq, ":troop", "trp_saxon_companion"),
               (assign, ":c", 1),
             (else_try), #lazika AOR
+              (this_or_next|eq, "$current_town", "p_castle_148"),
               (this_or_next|eq, "$current_town", "p_castle_64"),
               (eq, "$current_town", "p_town_27"),
               (this_or_next|eq, ":troop", "trp_suanian_archer"),
@@ -19452,6 +19498,10 @@ presentations = [
               (eq, ":troop", "trp_meotian_horseman"),
               (assign, ":c", 1),
             (else_try), #Gaetuli
+              (this_or_next|eq, "$current_town", "p_castle_144"),
+              (this_or_next|eq, "$current_town", "p_castle_78"),
+              (this_or_next|eq, "$current_town", "p_castle_98"),
+              (this_or_next|eq, "$current_town", "p_castle_99"),
               (this_or_next|eq, "$current_town", "p_castle_39"),
               (this_or_next|eq, "$current_town", "p_castle_40"),
               (this_or_next|eq, "$current_town", "p_town_46"),
@@ -19470,6 +19520,7 @@ presentations = [
               (eq, ":troop", "trp_jute_swordsman"),
               (assign, ":c", 1),
             (else_try), #burgundians
+              (this_or_next|eq, "$current_town", "p_castle_142"),
               (this_or_next|eq, "$current_town", "p_castle_14"),
               (eq, "$current_town", "p_town_16"),
               (this_or_next|eq, ":troop", "trp_burgundian_oathtaker"),
@@ -19486,7 +19537,7 @@ presentations = [
               (troop_get_slot, ":player_religion", "trp_player", slot_troop_religion),
               (eq, ":player_religion", slot_religion_christian_miaphysite),
               (eq, "$current_town", "p_town_21"),
-              (neg|party_slot_eq, "$current_town", slot_center_culture, "fac_culture_coptic"),
+              (neg|party_slot_eq, "$current_town", slot_center_culture, trp_culture_coptic),
               (eq, ":troop", "trp_coptic_youth"),
               (assign, ":c", 1),
             (else_try), #cynocephalus
@@ -19518,19 +19569,81 @@ presentations = [
               (this_or_next|eq, ":troop", "trp_carpi_skirmisher"),
               (eq, ":troop", "trp_carpi_horseman"),
               (assign, ":c", 1),
+            (else_try), # Nubian and Blemmyan bowmen along the Nile and Red Sea
+              (this_or_next|eq, "$current_town", "p_town_42"),
+              (this_or_next|eq, "$current_town", "p_castle_80"),
+              (this_or_next|eq, "$current_town", "p_castle_81"),
+              (this_or_next|eq, "$current_town", "p_castle_130"),
+              (this_or_next|eq, "$current_town", "p_castle_131"),
+              (this_or_next|eq, "$current_town", "p_castle_132"),
+              (this_or_next|eq, "$current_town", "p_castle_133"),
+              (this_or_next|eq, "$current_town", "p_castle_135"),
+              (this_or_next|eq, "$current_town", "p_castle_136"),
+              (this_or_next|eq, "$current_town", "p_castle_149"),
+              (this_or_next|eq, "$current_town", "p_castle_150"),
+              (eq, "$current_town", "p_castle_151"),
+              (eq, ":troop", "trp_nubian_archer"),
+              (assign, ":c", 1),
+            (else_try), # Upper Egypt and the Nubian frontier
+              (this_or_next|eq, "$current_town", "p_town_56"),
+              (this_or_next|eq, "$current_town", "p_castle_9"),
+              (eq, "$current_town", "p_castle_138"),
+              (eq, ":troop", "trp_nubian_bowman"),
+              (assign, ":c", 1),
+            (else_try), # Fayum
+              (eq, "$current_town", "p_town_55"),
+              (eq, ":troop", "trp_roman_slinger"),
+              (assign, ":c", 1),
+            (else_try), # Anatolian provincial infantry
+              (this_or_next|eq, "$current_town", "p_town_39"),
+              (eq, "$current_town", "p_castle_24"),
+              (eq, ":troop", "trp_pedes"),
+              (assign, ":c", 1),
+            (else_try), # Pontic highlands
+              (eq, "$current_town", "p_castle_31"),
+              (this_or_next|eq, ":troop", "trp_tzanni_footman"),
+              (eq, ":troop", "trp_suanian_archer"),
+              (assign, ":c", 1),
+            (else_try), # Upper Mesopotamia
+              (eq, "$current_town", "p_castle_47"),
+              (this_or_next|eq, ":troop", "trp_armenian_slinger"),
+              (eq, ":troop", "trp_kurdish_javelinman"),
+              (assign, ":c", 1),
+            (else_try), # Saharan caravan routes
+              (this_or_next|eq, "$current_town", "p_castle_79"),
+              (this_or_next|eq, "$current_town", "p_castle_117"),
+              (eq, "$current_town", "p_castle_120"),
+              (eq, ":troop", "trp_african_mercenary"),
+              (assign, ":c", 1),
+            (else_try), # Garamantian frontier
+              (eq, "$current_town", "p_castle_97"),
+              (this_or_next|eq, ":troop", "trp_garamantian_warrior"),
+              (eq, ":troop", "trp_garamantian_horseman"),
+              (assign, ":c", 1),
+            (else_try), # Irish Sea raiders
+              (this_or_next|eq, "$current_town", "p_castle_100"),
+              (eq, "$current_town", "p_castle_101"),
+              (eq, ":troop", "trp_attecotti_raider"),
+              (assign, ":c", 1),
+            (else_try), # Brittonic levies of Segontium
+              (eq, "$current_town", "p_castle_102"),
+              (this_or_next|eq, ":troop", "trp_briton_footman"),
+              (eq, ":troop", "trp_briton_skirmisher"),
+              (assign, ":c", 1),
             (else_try), #warini
+              (this_or_next|eq, "$current_town", "p_castle_110"),
               (eq, "$current_town", "p_castle_109"),
               (eq, ":troop", "trp_warenae_armatus"),
               (assign, ":c", 1),
   ####################################################################
             #and now for the roman AOR!
             (else_try),
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_castle_18"),
               (eq, ":troop", "trp_miles_musculariorum"),
               (assign, ":c", 1),
             (else_try), #Quinta Macedonica
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_138"),
               (this_or_next|eq, "$current_town", "p_town_56"),
               (this_or_next|eq, "$current_town", "p_castle_9"),
@@ -19539,13 +19652,13 @@ presentations = [
               (eq, ":troop", "trp_pedes_quinta_macedonica"),
               (assign, ":c", 1),
             (else_try), #Tzaanni
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_23"),
               (eq, "$current_town", "p_castle_31"),
               (eq, ":troop", "trp_pedes_tzaanni"),
               (assign, ":c", 1),
             (else_try), #per illyricum
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_25"),
               (eq, "$current_town", "p_castle_52"),
               (this_or_next|eq, ":troop", "trp_pedes_lanciarii_iuniores"),
@@ -19553,41 +19666,41 @@ presentations = [
               (eq, ":troop", "trp_miles_sagittarii_lecti"),
               (assign, ":c", 1),
             (else_try), #Eastern Regii
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_26"),
               (this_or_next|eq, "$current_town", "p_castle_52"),
               (eq, "$current_town", "p_town_7"),
               (eq, ":troop", "trp_pedes_regii_east"),
               (assign, ":c", 1),
             (else_try), #Augustenses
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_13"),
               (this_or_next|eq, "$current_town", "p_castle_25"),
               (eq, "$current_town", "p_town_6"),
               (eq, ":troop", "trp_pedes_augustenses"),
               (assign, ":c", 1),
             (else_try), #Thraces
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_52"),
               (eq, "$current_town", "p_town_6"),
               (this_or_next|eq, ":troop", "trp_pedes_thraces"),
               (eq, ":troop", "trp_pedes_matiarii_iuniores"),
               (assign, ":c", 1),
             (else_try), #Scythae
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_town_21"),
               (eq, "$current_town", "p_town_39"),
               (eq, ":troop", "trp_pedes_scythae"),
               (assign, ":c", 1),
             (else_try), #Daci/comites
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_9"),
               (eq, "$current_town", "p_town_21"),
               (this_or_next|eq, ":troop", "trp_pedes_daci"),
               (eq, ":troop", "trp_comites_sagittarius_armeni"),
               (assign, ":c", 1),
             (else_try), #transtigritani + decima gemina
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_23"),
               (this_or_next|eq, "$current_town", "p_castle_27"),
               (eq, "$current_town", "p_town_38"),
@@ -19595,28 +19708,28 @@ presentations = [
               (eq, ":troop", "trp_pedes_decima_gemina"),
               (assign, ":c", 1),
             (else_try), #other ere troops
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_town_38"),
               (this_or_next|eq, ":troop", "trp_eques_tertii_stablesiani"),
               (eq, ":troop", "trp_eques_armigeri_seniores_orientales"),
               (assign, ":c", 1),
             (else_try), #other ere troops
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_castle_41"),
               (eq, ":troop", "trp_miles_primae_illyriciorum"),
               (assign, ":c", 1),
             (else_try), #other ere troops
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_town_36"),
               (eq, ":troop", "trp_pedes_theodosiaci"),
               (assign, ":c", 1),
             (else_try), #ravenna
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_town_13"),
               (eq, ":troop", "trp_miles_iuniorum_italicorum"),
               (assign, ":c", 1),
             (else_try), #MUM
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_20"),
               (this_or_next|eq, "$current_town", "p_town_8"),
               (this_or_next|eq, "$current_town", "p_town_11"),
@@ -19630,7 +19743,7 @@ presentations = [
               (eq, ":troop", "trp_comites_alani"),
               (assign, ":c", 1),
             (else_try), #gallia
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_12"),
               (this_or_next|eq, "$current_town", "p_castle_21"),
               (eq, "$current_town", "p_town_15"),
@@ -19640,7 +19753,7 @@ presentations = [
               (eq, ":troop", "trp_eques_batavi_seniores"),
               (assign, ":c", 1),
             (else_try), #dalmatia
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (eq, "$current_town", "p_town_9"),
               (this_or_next|eq, ":troop", "trp_pedes_lanciarii_lauriacenses"),
               (this_or_next|eq, ":troop", "trp_pedes_tertiani"),
@@ -19660,6 +19773,10 @@ presentations = [
               (eq, ":troop", "trp_pedes_tertiani"),
               (assign, ":c", 1),
             (else_try), #roman marines/naval troops
+              (this_or_next|eq, "$current_town", "p_castle_32"),
+              (this_or_next|eq, "$current_town", "p_castle_35"),
+              (this_or_next|eq, "$current_town", "p_castle_61"),
+              (this_or_next|eq, "$current_town", "p_castle_118"),
               (this_or_next|eq, "$current_town", "p_town_6"),
               (this_or_next|eq, "$current_town", "p_town_7"),
               (this_or_next|eq, "$current_town", "p_town_9"),
@@ -19682,7 +19799,7 @@ presentations = [
               (eq, ":troop", "trp_roman_sailor"),
               (assign, ":c", 1),
             (else_try), #presentalis I
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_13"),
               (this_or_next|eq, "$current_town", "p_castle_25"),
               (this_or_next|eq, "$current_town", "p_castle_35"),
@@ -19692,7 +19809,7 @@ presentations = [
               (eq, ":troop", "trp_pedes_lanciarii_seniores"),
               (assign, ":c", 1),
             (else_try), #AOR limes arabica
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_41"),
               (this_or_next|eq, "$current_town", "p_castle_46"),
               (this_or_next|eq, "$current_town", "p_castle_137"),
@@ -19704,10 +19821,10 @@ presentations = [
               (eq, ":troop", "trp_dromodarius"),
               (assign, ":c", 1),
             (else_try), #Equites sexto Dalmatae
-              (faction_slot_eq, "$players_kingdom", slot_faction_culture, "fac_culture_empire"),
+              (faction_slot_eq, "$players_kingdom", slot_faction_culture, trp_culture_empire),
               (this_or_next|eq, "$current_town", "p_castle_9"),
               (eq, "$current_town", "p_town_21"),
-              (neg|party_slot_eq, "$current_town", slot_center_culture, "fac_culture_coptic"),
+              (neg|party_slot_eq, "$current_town", slot_center_culture, trp_culture_coptic),
               (eq, ":troop", "trp_eques_sexto_dalmatae"),
               (assign, ":c", 1),
             #ROMAN AOR END
@@ -19793,6 +19910,9 @@ presentations = [
               (eq, ":troop", "trp_african_mercenary"),
               (assign, ":c", 1),
             (else_try), #mordens
+              (this_or_next|eq, "$current_town", "p_castle_113"),
+              (this_or_next|eq, "$current_town", "p_castle_114"),
+              (this_or_next|eq, "$current_town", "p_castle_115"),
               (eq, "$current_town", "p_town_48"),
               (eq, ":troop", "trp_komi_warrior"),
               (assign, ":c", 1),
@@ -19837,7 +19957,7 @@ presentations = [
               (eq, ":troop", "trp_eques_cantabri"),
               (assign, ":c", 1),
             (else_try), #sporoi
-              (eq, "$current_town", "p_village_274"),
+              (eq, "$current_town", "p_castle_147"),
               (eq, ":troop", "trp_slav_horsearcher"),
               (assign, ":c", 1),
             (else_try), #gallic alans
@@ -19887,8 +20007,14 @@ presentations = [
         (overlay_set_color, reg1, 0x000000), #Black se ve bien
         (overlay_set_position, reg1, pos1),
         (overlay_set_size, reg1, pos2),
-        #gap
+        # The shared helper draws at y+15 and advances to y-30.
+        # Cancel its rise for the underline, then restore the normal row cursor.
+        (position_get_y, ":heading_y", pos1),
+        (store_sub, ":line_origin", ":heading_y", 15),
+        (position_set_y, pos1, ":line_origin"),
         (call_script, "script_prsnt_vc_menu_helper_gap"),
+        (store_sub, ":first_row_y", ":heading_y", 30),
+        (position_set_y, pos1, ":first_row_y"),
 
         (party_get_slot, ":culture", "$g_encountered_party", slot_center_culture),#place this outside the loop
         (try_for_range, ":troop", "trp_farmer", "trp_kidnapped_girl"),
@@ -19898,7 +20024,7 @@ presentations = [
             (try_begin),
               (is_between, "$g_encountered_party",walled_centers_begin, walled_centers_end),
               (try_begin),
-                (eq, ":culture", "fac_culture_1"), #goths
+                (eq, ":culture", trp_culture_1), #goths
                 (this_or_next|eq, ":troop", "trp_gothic_freeman"),
                 (this_or_next|eq, ":troop", "trp_gothic_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_gothic_bowman"),
@@ -19906,14 +20032,14 @@ presentations = [
                 (eq, ":troop", "trp_gothic_centurion"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_2"), #vandals
+                (eq, ":culture", trp_culture_2), #vandals
                 (this_or_next|eq, ":troop", "trp_eastern_germanic_spearman"),
                 (this_or_next|eq, ":troop", "trp_eastern_germanic_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_eastern_germanic_bowman"),
                 (eq, ":troop", "trp_eastern_germanic_mounted_warrior"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_3"), #britons
+                (eq, ":culture", trp_culture_3), #britons
                 (this_or_next|eq, ":troop", "trp_briton_footman"),
                 (this_or_next|eq, ":troop", "trp_briton_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_imperial_signifer"),
@@ -19921,20 +20047,20 @@ presentations = [
                 (eq, ":troop", "trp_pedes_secunda_britannica"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_4"), #northern germanic
+                (eq, ":culture", trp_culture_4), #northern germanic
                 (this_or_next|eq, ":troop", "trp_northern_germanic_freeman"),
                 (this_or_next|eq, ":troop", "trp_northern_germanic_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_northern_germanic_bowman"),
                 (eq, ":troop", "trp_northern_germanic_horseman"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_5"), #pictish
+                (eq, ":culture", trp_culture_5), #pictish
                 (this_or_next|eq, ":troop", "trp_pictish_warrior"), #t1
                 (this_or_next|eq, ":troop", "trp_pictish_skirmisher"), #t3 inf.
                 (eq, ":troop", "trp_pictish_companion"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_6"), #sassanid - slightly different
+                (eq, ":culture", trp_culture_6), #sassanid - slightly different
                 (this_or_next|eq, ":troop", "trp_sassanid_levy"),
                 (this_or_next|eq, ":troop", "trp_sassanid_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_sassanid_horse_archer"),
@@ -19944,60 +20070,60 @@ presentations = [
                 (eq, ":troop", "trp_sassanid_standard_bearer"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_7"), #western germans
+                (eq, ":culture", trp_culture_7), #western germans
                 (this_or_next|eq, ":troop", "trp_western_germanic_freeman"), #t1
                 (this_or_next|eq, ":troop", "trp_western_germanic_skirmisher"), #t3 inf.
                 (this_or_next|eq, ":troop", "trp_western_germanic_bowman"),
                 (eq, ":troop", "trp_western_germanic_horseman"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_8"), #caucasians
+                (eq, ":culture", trp_culture_8), #caucasians
                 (this_or_next|eq, ":troop", "trp_caucasian_levy"), #t1
                 (this_or_next|eq, ":troop", "trp_caucasian_skirmisher"), #t3 inf.
                 (eq, ":troop", "trp_caucasian_nobleman"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_11"), #mauri
+                (eq, ":culture", trp_culture_11), #mauri
                 (this_or_next|eq, ":troop", "trp_ferentarius_indiginae_africani"),
                 (this_or_next|eq, ":troop", "trp_civis_armatura_mauri"),
                 (this_or_next|eq, ":troop", "trp_imperial_signifer"),
                 (eq, ":troop", "trp_eques_romano_mauri"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_12"), #hunnic - also different, entirely cav
+                (eq, ":culture", trp_culture_12), #hunnic - also different, entirely cav
                 #(this_or_next|eq, ":troop", "trp_hunnic_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_hunnic_horse_archer"), #t2
                 (eq, ":troop", "trp_hunnic_retainer"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_15"), #Nubian
+                (eq, ":culture", trp_culture_15), #Nubian
                 (this_or_next|eq, ":troop", "trp_nubian_tribesman"), #t1
                 (this_or_next|eq, ":troop", "trp_nubian_warrior"), #t1
                 (this_or_next|eq, ":troop", "trp_nubian_bowman"), #archer
                 (eq, ":troop", "trp_nubian_horseman"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_16"), #alan
+                (eq, ":culture", trp_culture_16), #alan
                 (this_or_next|eq, ":troop", "trp_caucasian_alan_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_caucasian_alan_footman"), #t2 inf.
                 (this_or_next|eq, ":troop", "trp_caucasian_alan_tribesman"), #archer
                 (eq, ":troop", "trp_caucasian_alan_retainer"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_17"), #armenian
+                (eq, ":culture", trp_culture_17), #armenian
                 (this_or_next|eq, ":troop", "trp_armenian_levy"), #t1
                 (this_or_next|eq, ":troop", "trp_armenian_footman"), #t2 inf.
                 (this_or_next|eq, ":troop", "trp_armenian_bowman"), #archer
                 (eq, ":troop", "trp_armenian_cavalry"), #noble
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_18"), #jewish
+                (eq, ":culture", trp_culture_18), #Israelite
                 (this_or_next|eq, ":troop", "trp_jewish_levy"), #t1
                 (this_or_next|eq, ":troop", "trp_jewish_slinger"),
                 (eq, ":troop", "trp_jewish_footman"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_19"), #irish
+                (eq, ":culture", trp_culture_19), #irish
                 (this_or_next|eq, ":troop", "trp_irish_archer"), 
                 (this_or_next|eq, ":troop", "trp_irish_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_irish_follower"), 
@@ -20005,19 +20131,19 @@ presentations = [
                 (eq, ":troop", "trp_irish_warrior"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_20"), #slavic
+                (eq, ":culture", trp_culture_20), #slavic
                 (this_or_next|eq, ":troop", "trp_slav_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_slav_footman"), 
                 (eq, ":troop", "trp_slav_horseman"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_21"), #phinnoi or mordovians
+                (eq, ":culture", trp_culture_21), #phinnoi or mordovians
                 (this_or_next|eq, ":troop", "trp_phinnoi_warrior"), #t1
                 (this_or_next|eq, ":troop", "trp_phinnoi_hunter"), #t1
                 (eq, ":troop", "trp_phinnoi_horseman"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_empire"), #romans - this is where the fun begins!
+                (eq, ":culture", trp_culture_empire), #romans - this is where the fun begins!
                 (this_or_next|eq, ":troop", "trp_tiro"),
                 (this_or_next|eq, ":troop", "trp_exculator"),
                 (this_or_next|eq, ":troop", "trp_sagittarius"),
@@ -20034,18 +20160,18 @@ presentations = [
                 (eq, ":troop", "trp_centenarius"),
                 (assign, ":c", 1),
               (else_try), #minor cultures - hispano roman
-                (eq, ":culture", "fac_culture_minor_1"), #
+                (eq, ":culture", trp_culture_minor_1), #
                 (this_or_next|eq, ":troop", "trp_hibero_roman_venator"), #t1
                 (eq, ":troop", "trp_hibero_roman_rusticus"),
                 (assign, ":c", 1),
               #(else_try), #phinnoi
-                #(eq, ":culture", "fac_culture_minor_2"), #
+                #(eq, ":culture", trp_culture_minor_2), #
                 #(this_or_next|eq, ":troop", "trp_phinnoi_warrior"), #t1
                 #(this_or_next|eq, ":troop", "trp_phinnoi_hunter"), #t1
                 #(eq, ":troop", "trp_phinnoi_horseman"),
                 #(assign, ":c", 1),
               (else_try), #minor cultures
-                (eq, ":culture", "fac_culture_coptic"), #copts
+                (eq, ":culture", trp_culture_coptic), #copts
                 (this_or_next|eq, ":troop", "trp_coptic_youth"),
                 (this_or_next|eq, ":troop", "trp_coptic_watchman"),
                 (this_or_next|eq, ":troop", "trp_coptic_footman"),
@@ -20053,47 +20179,47 @@ presentations = [
                 (eq, ":troop", "trp_eques_sexto_dalmatae"),
                 (assign, ":c", 1),
               (else_try),
-                (eq, ":culture", "fac_culture_arabic"),
+                (eq, ":culture", trp_culture_arabic),
                 (this_or_next|eq, ":troop", "trp_arab_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_arab_tribesman"),
                 (eq, ":troop", "trp_arab_light_cavalry"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_4"), 
+                (eq, ":culture", trp_culture_minor_4), 
                 (this_or_next|eq, ":troop", "trp_frisian_freeman"), #t1
                 (eq, ":troop", "trp_frisian_companion"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_5"), 
+                (eq, ":culture", trp_culture_minor_5), 
                 (this_or_next|eq, ":troop", "trp_aestii_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_aestii_tribesman"), #t1
                 (eq, ":troop", "trp_aestii_companion"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_6"), 
+                (eq, ":culture", trp_culture_minor_6), 
                 (this_or_next|eq, ":troop", "trp_mordvin_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_mordvin_footman"), #t1
                 (this_or_next|eq, ":troop", "trp_mordvin_mounted_skirmisher"), #t1
                 (eq, ":troop", "trp_mordvin_companion"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_7"), 
+                (eq, ":culture", trp_culture_minor_7), 
                 (eq, ":troop", "trp_scandinavian_freeman"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_8"), 
+                (eq, ":culture", trp_culture_minor_8), 
                 (this_or_next|eq, ":troop", "trp_crimean_gothic_skirmisher"), #t1
                 (this_or_next|eq, ":troop", "trp_crimean_gothic_freeman"), #t1
                 (eq, ":troop", "trp_crimean_gothic_horseman"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_9"), 
+                (eq, ":culture", trp_culture_minor_9), 
                 (this_or_next|eq, ":troop", "trp_pedes_alani"), #t1
                 (this_or_next|eq, ":troop", "trp_eques_alani_leves"), #t1
                 (eq, ":troop", "trp_eques_sagittarii_alani"),
                 (assign, ":c", 1),
               (else_try), 
-                (eq, ":culture", "fac_culture_minor_10"), 
+                (eq, ":culture", trp_culture_minor_10), 
                 (this_or_next|eq, ":troop", "trp_steppe_bandit"), #t1
                 (this_or_next|eq, ":troop", "trp_steppe_rider"), #t1
                 (eq, ":troop", "trp_steppe_cataphract"),
@@ -20128,7 +20254,7 @@ presentations = [
                 (eq, ":troop", "trp_scandinavian_comes"),
                 (assign, ":c", 1),
               (else_try), #slavs
-                (eq, "$g_encountered_party", "p_village_274"),
+                (eq, "$g_encountered_party", "p_castle_147"),
                 (this_or_next|eq, ":troop", "trp_slav_archer"),
                 (this_or_next|eq, ":troop", "trp_slav_skirmisher"),
                 (this_or_next|eq, ":troop", "trp_slav_footman"),
@@ -20228,21 +20354,21 @@ presentations = [
                 (try_begin),
                   (is_between, "$g_encountered_party",walled_centers_begin, walled_centers_end),
                   (try_begin),
-                    (eq, ":culture", "fac_culture_1"), #goths
+                    (eq, ":culture", trp_culture_1), #goths
                     (this_or_next|eq, ":troop", "trp_gothic_freeman"),
                     (this_or_next|eq, ":troop", "trp_gothic_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_gothic_bowman"),
                     (eq, ":troop", "trp_gothic_horseman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_2"), #vandals
+                    (eq, ":culture", trp_culture_2), #vandals
                     (this_or_next|eq, ":troop", "trp_eastern_germanic_spearman"),
                     (this_or_next|eq, ":troop", "trp_eastern_germanic_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_eastern_germanic_bowman"),
                     (eq, ":troop", "trp_eastern_germanic_mounted_warrior"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_3"), #britons
+                    (eq, ":culture", trp_culture_3), #britons
                     (this_or_next|eq, ":troop", "trp_briton_footman"),
                     (this_or_next|eq, ":troop", "trp_briton_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_imperial_signifer"),
@@ -20250,20 +20376,20 @@ presentations = [
                     (eq, ":troop", "trp_pedes_secunda_britannica"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_4"), #northern germanic
+                    (eq, ":culture", trp_culture_4), #northern germanic
                     (this_or_next|eq, ":troop", "trp_northern_germanic_freeman"),
                     (this_or_next|eq, ":troop", "trp_northern_germanic_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_northern_germanic_bowman"),
                     (eq, ":troop", "trp_northern_germanic_horseman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_5"), #pictish
+                    (eq, ":culture", trp_culture_5), #pictish
                     (this_or_next|eq, ":troop", "trp_pictish_warrior"), #t1
                     (this_or_next|eq, ":troop", "trp_pictish_skirmisher"), #t3 inf.
                     (eq, ":troop", "trp_pictish_companion"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_6"), #sassanid - slightly different
+                    (eq, ":culture", trp_culture_6), #sassanid - slightly different
                     (this_or_next|eq, ":troop", "trp_sassanid_levy"),
                     (this_or_next|eq, ":troop", "trp_sassanid_skirmisher"),
                     (this_or_next|eq, ":troop", "trp_sassanid_horse_archer"),
@@ -20273,60 +20399,60 @@ presentations = [
                     (eq, ":troop", "trp_sassanid_standard_bearer"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_7"), #western germans
+                    (eq, ":culture", trp_culture_7), #western germans
                     (this_or_next|eq, ":troop", "trp_western_germanic_freeman"), #t1
                     (this_or_next|eq, ":troop", "trp_western_germanic_skirmisher"), #t3 inf.
                     (this_or_next|eq, ":troop", "trp_western_germanic_bowman"),
                     (eq, ":troop", "trp_western_germanic_companion"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_8"), #caucasians
+                    (eq, ":culture", trp_culture_8), #caucasians
                     (this_or_next|eq, ":troop", "trp_caucasian_levy"), #t1
                     (this_or_next|eq, ":troop", "trp_caucasian_skirmisher"), #t3 inf.
                     (eq, ":troop", "trp_caucasian_nobleman"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_11"), #mauri
+                    (eq, ":culture", trp_culture_11), #mauri
                     (this_or_next|eq, ":troop", "trp_ferentarius_indiginae_africani"),
                     (this_or_next|eq, ":troop", "trp_civis_armatura_mauri"),
                     (this_or_next|eq, ":troop", "trp_imperial_signifer"),
                     (eq, ":troop", "trp_eques_romano_mauri"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_12"), #hunnic - also different, entirely cav
+                    (eq, ":culture", trp_culture_12), #hunnic - also different, entirely cav
                     #(this_or_next|eq, ":troop", "trp_hunnic_skirmisher"), #t1
                     (this_or_next|eq, ":troop", "trp_hunnic_horse_archer"), #t2
                     (eq, ":troop", "trp_hunnic_retainer"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_15"), #Nubian
+                    (eq, ":culture", trp_culture_15), #Nubian
                     (this_or_next|eq, ":troop", "trp_nubian_tribesman"), #t1
                     (this_or_next|eq, ":troop", "trp_nubian_warrior"), #t1
                     (this_or_next|eq, ":troop", "trp_nubian_bowman"), #archer
                     (eq, ":troop", "trp_nubian_horseman"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_16"), #alan
+                    (eq, ":culture", trp_culture_16), #alan
                     (this_or_next|eq, ":troop", "trp_caucasian_alan_skirmisher"), #t1
                     (this_or_next|eq, ":troop", "trp_caucasian_alan_footman"), #t2 inf.
                     (this_or_next|eq, ":troop", "trp_caucasian_alan_tribesman"), #archer
                     (eq, ":troop", "trp_caucasian_alan_retainer"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_17"), #armenian
+                    (eq, ":culture", trp_culture_17), #armenian
                     (this_or_next|eq, ":troop", "trp_armenian_levy"), #t1
                     (this_or_next|eq, ":troop", "trp_armenian_footman"), #t2 inf.
                     (this_or_next|eq, ":troop", "trp_armenian_bowman"), #archer
                     (eq, ":troop", "trp_armenian_cavalry"), #noble
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_18"), #jewish
+                    (eq, ":culture", trp_culture_18), #Israelite
                     (this_or_next|eq, ":troop", "trp_jewish_levy"), #t1
                     (this_or_next|eq, ":troop", "trp_jewish_slinger"),
                     (eq, ":troop", "trp_jewish_footman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_19"), #irish
+                    (eq, ":culture", trp_culture_19), #irish
 		    (this_or_next|eq, ":troop", "trp_irish_archer"), 
                     (this_or_next|eq, ":troop", "trp_irish_skirmisher"), #t1
                     (this_or_next|eq, ":troop", "trp_irish_follower"),
@@ -20334,28 +20460,28 @@ presentations = [
                     (eq, ":troop", "trp_irish_warrior"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_20"), #slavic
+                    (eq, ":culture", trp_culture_20), #slavic
                     (this_or_next|eq, ":troop", "trp_slav_skirmisher"), #t1
                     (this_or_next|eq, ":troop", "trp_slav_footman"), 
                     (eq, ":troop", "trp_slav_horseman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_21"), #phinnoi or mordovians
+                    (eq, ":culture", trp_culture_21), #phinnoi or mordovians
                     (this_or_next|eq, ":troop", "trp_phinnoi_warrior"), #t1
                     (this_or_next|eq, ":troop", "trp_phinnoi_hunter"), #t1
                     (eq, ":troop", "trp_phinnoi_horseman"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_coptic"),
+                    (eq, ":culture", trp_culture_coptic),
                     (this_or_next|eq, ":troop", "trp_coptic_guard"),
                     (eq, ":troop", "trp_eques_sexto_dalmatae"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_arabic"),
+                    (eq, ":culture", trp_culture_arabic),
                     (eq, ":troop", "trp_arab_heavy_cavalry"),
                     (assign, ":c", 1),
                   (else_try),
-                    (eq, ":culture", "fac_culture_empire"), #romans - this is where the fun begins!
+                    (eq, ":culture", trp_culture_empire), #romans - this is where the fun begins!
                     (this_or_next|eq, ":troop", "trp_tiro"),
                     (this_or_next|eq, ":troop", "trp_exculator"),
                     (this_or_next|eq, ":troop", "trp_sagittarius"),
@@ -20377,9 +20503,9 @@ presentations = [
                 # Do not show a second Vexillarius entry under occupying-culture troops.
                 (try_begin),
                     (eq, ":troop", "trp_imperial_signifer"),
-                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, "fac_culture_empire"),
-                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, "fac_culture_3"),
-                    (party_slot_eq, "$g_encountered_party", slot_center_culture, "fac_culture_11"),
+                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, trp_culture_empire),
+                    (this_or_next|party_slot_eq, "$g_encountered_party", slot_center_culture, trp_culture_3),
+                    (party_slot_eq, "$g_encountered_party", slot_center_culture, trp_culture_11),
                     (assign, ":c", 0),
                 (try_end),
                 (eq, ":c", 1),
@@ -20418,7 +20544,27 @@ presentations = [
         (position_set_y, pos1, Screen_Border_Width),
         (overlay_set_position, "$presentation_leave_button", pos1),
         #reg41 join cost, reg43 number of recruits, reg44 total cost
-        (val_min, reg43, "$g_max"),
+        (assign, ":listed", 0),
+        (store_add, ":list_end", "$troop_tree_counter", 1),
+        (try_for_range, ":row", 1, ":list_end"),
+          (troop_slot_eq, "trp_temp_array_a", ":row", "$temp_troop"),
+          (assign, ":listed", 1),
+        (try_end),
+        (try_begin),
+          (eq, ":listed", 0),
+          (assign, "$g_max", 0),
+        (try_end),
+        (val_max, "$g_max", 0),
+        (val_max, "$g_457_barracks_quantity", 0),
+        (val_min, "$g_457_barracks_quantity", "$g_max"),
+        (assign, reg41, 0),
+        (try_begin),
+          (eq, ":listed", 1),
+          (call_script, "script_game_get_join_cost", "$temp_troop"),
+          (val_max, reg0, 0),
+          (assign, reg41, reg0),
+        (try_end),
+        (assign, reg43, "$g_457_barracks_quantity"),
         (store_mul, reg44, reg43, reg41),
         ##explenation text
         (create_text_overlay, "$g_presentation_obj_29", "@Recruit {reg43} troops for {reg44} siliquae.", tf_center_justify),
@@ -20430,7 +20576,8 @@ presentations = [
         (overlay_set_size, "$g_presentation_obj_29", pos1),
 
         ##slider
-        (create_slider_overlay, "$g_presentation_obj_30", 0, "$g_max"),
+        (assign, ":slider_max", "$g_max"), (val_max, ":slider_max", 1),
+        (create_slider_overlay, "$g_presentation_obj_30", 0, ":slider_max"),
         (position_set_x, pos2, 225),
         (position_set_y, pos2, 150),
         (overlay_set_position, "$g_presentation_obj_30", pos2),
@@ -20444,6 +20591,11 @@ presentations = [
         (position_set_x, pos1, 200),
         (position_set_y, pos1, Screen_Border_Width),
         (overlay_set_position, "$g_presentation_input", pos1),
+        (try_begin),
+          (le, "$g_max", 0),
+          (overlay_set_display, "$g_presentation_input", 0),
+          (overlay_set_display, "$g_presentation_obj_30", 0),
+        (try_end),
 
 
 
@@ -20462,6 +20614,7 @@ presentations = [
 
         (else_try),
           (key_clicked, key_space),
+          (ge, "$cheat_mode", 1),
           (set_fixed_point_multiplier, 1000),
           (mouse_get_position, pos31),
 
@@ -20487,7 +20640,25 @@ presentations = [
         (else_try),
           (eq, ":object_id", "$g_presentation_input"),
           (try_begin),
-            (gt, "$temp_troop", 0),
+            (eq, "$freelancer_state", 1),
+            (display_message, "@You cannot recruit a private army while serving with a company."),
+          (else_try),
+            (neq, "$g_player_is_captive", 0),
+            (display_message, "@You cannot recruit while captive."),
+          (else_try),
+            (call_script, "script_cf_457_barracks_center"),
+            (is_between, "$temp_troop", "trp_farmer", "trp_kidnapped_girl"),
+            (assign, ":listed", 0),
+            (store_add, ":list_end", "$troop_tree_counter", 1),
+            (try_for_range, ":row", 1, ":list_end"),
+              (troop_slot_eq, "trp_temp_array_a", ":row", "$temp_troop"),
+              (assign, ":listed", 1),
+            (try_end),
+            (eq, ":listed", 1),
+            (assign, ":quantity", "$g_457_barracks_quantity"),
+            (call_script, "script_game_get_join_cost", "$temp_troop"),
+            (val_max, reg0, 0),
+            (store_mul, ":total_cost", ":quantity", reg0),
             (store_troop_gold, ":g", "trp_player"),
 
             (assign, ":slot_troop_type", slot_center_volunteer_troop_amount),
@@ -20501,22 +20672,24 @@ presentations = [
             (try_begin),
               # Enforce the same limit at purchase time, not just in the slider.
               (eq, "$temp_troop", "trp_imperial_signifer"),
-              (gt, reg43, 2),
+              (gt, ":quantity", 2),
               (display_message, "@You can recruit at most two Vexillarii at a time."),
             (else_try),
-              (ge, ":recruits", reg43),
-              (troops_can_join, reg43),
-              (ge, ":g", reg44),
+              (gt, ":quantity", 0),
+              (ge, ":recruits", ":quantity"),
+              (troops_can_join, ":quantity"),
+              (ge, ":g", ":total_cost"),
               #(presentation_set_duration, 0),
-              (party_add_members, "p_main_party", "$temp_troop", reg43),
-		(str_store_troop_name_by_count, s35, "$temp_troop", reg43),
+              (party_add_members, "p_main_party", "$temp_troop", ":quantity"),
+		(str_store_troop_name_by_count, s35, "$temp_troop", ":quantity"),
 		(display_message, "@Recruited {s35}."),
-              (troop_remove_gold, "trp_player", reg44),
-              (start_presentation, "prsnt_barracks"),
-              (val_sub, ":recruits", reg43),
+              (troop_remove_gold, "trp_player", ":total_cost"),
+              (val_sub, ":recruits", ":quantity"),
               (party_set_slot, "$current_town", ":slot_troop_type", ":recruits"),
+              (assign, "$g_457_barracks_quantity", 0),
+              (start_presentation, "prsnt_barracks"),
             (else_try),
-              (lt, ":recruits", reg43),
+              (lt, ":recruits", ":quantity"),
               (display_message, "@There are not enough recruits available!"),
             (else_try),
               (display_message, "@You don't have enough space in your party, or you don't have enough siliquae!"),
@@ -20526,7 +20699,13 @@ presentations = [
           (try_end),
         (else_try),
           (eq, ":object_id", "$g_presentation_obj_30"),
-          (assign, reg43, ":value"),
+          (gt, "$temp_troop", 0),
+          (val_max, ":value", 0),
+          (val_min, ":value", "$g_max"),
+          (assign, "$g_457_barracks_quantity", ":value"),
+          (call_script, "script_game_get_join_cost", "$temp_troop"),
+          (assign, reg41, reg0),
+          (assign, reg43, "$g_457_barracks_quantity"),
           (store_mul, reg44, reg43, reg41),
           (overlay_set_text, "$g_presentation_obj_29", "@Recruit {reg43} troops for {reg44} siliquae."),
         (else_try),
@@ -20545,6 +20724,7 @@ presentations = [
            (else_try),
               (is_between, ":troop_id", "trp_farmer", "trp_kidnapped_girl"),
               (assign, "$temp_troop", ":troop_id"),
+              (assign, "$g_457_barracks_quantity", 0),
               (start_presentation, "prsnt_barracks"),
            (try_end),
         (try_end),
@@ -20642,6 +20822,7 @@ presentations = [
      (ti_on_presentation_load,
       [
     (presentation_set_duration,999999),
+    (assign, "$g_presentation_obj_5", -1),
     (set_fixed_point_multiplier, 1000),
 
     #0. BACKROUND
@@ -20679,20 +20860,45 @@ presentations = [
     (party_get_slot, ":center_culture", "$g_encountered_party", slot_center_culture),
 	(try_begin),
 	(gt, ":center_culture", 0),
-    	(str_store_faction_name, s61, ":center_culture"),
+    	(str_store_troop_name, s61, ":center_culture"),
 	(else_try),
 	(str_store_string, s61, "@unknown"),
 	(try_end),
 
-    #(str_store_string, s1, "@Culture:{s61}^Prosperity: {reg1}.^Town wealth: {reg3}.^Budget of the town counsel: {reg2}.^Relation: {reg4}.^Garrison size: {reg5} men.^Prisoners: {s2}."),
-    (str_store_string, s1, "@Culture:{s61}^Prosperity: {reg1}.^Town wealth: {reg3}.^Town treasury: {reg2}.^Relation: {reg4}.^Garrison size: {reg5} men.^Prisoners: {s2}."),
-    (create_text_overlay, reg0, "@{s1}", tf_double_space|tf_scrollable|tf_left_align),
+    (str_store_string, s1, "@Culture: {s61}^Prosperity: {reg1}^Local capital: {reg3}^Local relation: {reg4}^Garrison: {reg5}  Prisoners: {s2}"),
+    (try_begin),
+      (is_between, "$g_encountered_party", walled_centers_begin, walled_centers_end),
+      (str_store_string, s1, "@{s1}^Local garrison reserve: {reg2}"),
+    (try_end),
+    (party_get_slot, reg7, "$g_encountered_party", slot_center_accumulated_rents),
+    (str_store_string, s1, "@{s1}^Accrued rents: {reg7}"),
+    (try_begin),
+      (party_get_slot, reg7, "$g_encountered_party", slot_center_accumulated_tariffs),
+      (this_or_next|gt, reg7, 0),
+      (is_between, "$g_encountered_party", towns_begin, towns_end),
+      (str_store_string, s1, "@{s1}^Accrued tariffs: {reg7}"),
+    (try_end),
+    (try_begin),
+      (gt, "$g_player_chamberlain", 0),
+      (store_troop_gold, reg7, "trp_household_possessions"),
+      (str_store_string, s1, "@{s1}^Shared treasury: {reg7}"),
+    (try_end),
+    (store_troop_gold, reg7, "trp_player"),
+    (str_store_string, s1, "@{s1}^Inventory cash: {reg7}"),
+    (try_begin),
+      (party_get_slot, ":faith", "$g_encountered_party", slot_center_religion),
+      (is_between, ":faith", 0, faith_count),
+      (call_script, "script_store_religion_name_s10", ":faith"),
+      (call_script, "script_457_faith_standing_s52", ":faith"),
+      (str_store_string, s1, "@{s1}^Faith: {s10}^{s52}"),
+    (try_end),
+    (create_text_overlay, reg0, "@{s1}", tf_scrollable|tf_left_align),
     #(overlay_set_color, reg0, 0x000000),
     (position_set_x, pos1, 30),
     (position_set_y, pos1, 390),
     (overlay_set_position, reg0, pos1),
-    (position_set_x, pos1, 1100),
-    (position_set_y, pos1, 1100),
+    (position_set_x, pos1, 900),
+    (position_set_y, pos1, 900),
     (overlay_set_size, reg0, pos1),
     (position_set_x, pos1, 300),
     (position_set_y, pos1, 300),
@@ -20763,6 +20969,9 @@ presentations = [
         (assign, "$g_presentation_obj_4", -1),
     (try_end),
 
+    (assign, "$g_presentation_obj_6", -1),
+    (try_begin),
+        (call_script, "script_cf_457_center_manage_authority", "$g_encountered_party"),
     (create_game_button_overlay, reg1, "@Manage buildings."),
     (position_set_x, pos1, 100),
     #(position_set_y, pos1, 140+65+65+65+65),
@@ -20770,7 +20979,10 @@ presentations = [
     (overlay_set_position, reg1, pos1),
     (assign, "$g_presentation_obj_6", reg1),
 
+    (try_end),
+
     (try_begin),
+        (call_script, "script_cf_457_player_can_act_independently"),
         (party_slot_eq, "$g_encountered_party", slot_town_lord, "trp_player"),
         (create_text_overlay, reg1, "@Taxrate:", tf_center_justify),
         (position_set_x, pos1, 100),
@@ -21417,6 +21629,9 @@ presentations = [
         (position_set_x, pos1, 0),
         (position_set_y, pos1, ":length"),
         (call_script, "script_prsnt_vc_menu_helper_gap"),##line
+        (try_for_range, ":building", village_improvements_begin, walled_center_improvements_end),
+            (troop_set_slot, "trp_zendar_chest", ":building", -1),
+        (try_end),
         (try_for_range, ":building", ":loop_begin", ":loop_end"),
             (assign, ":c", 0),
             (str_clear, s44),
@@ -21456,7 +21671,7 @@ presentations = [
                     (party_slot_eq, "$g_encountered_party", slot_center_culture, ":culture"),
                     (assign, ":c", 1),
                 (else_try),
-                    (str_store_faction_name, s44, ":culture"),
+                    (str_store_troop_name, s44, ":culture"),
                 (try_end),
                 (str_store_string, s44, "@({s44})"),
             (try_end),
@@ -21571,6 +21786,7 @@ presentations = [
     (ti_on_presentation_mouse_enter_leave,
       [
         (store_trigger_param_1, ":object"),
+        (eq, "$g_457_build_pending", 0),
         (str_clear, s10),
         (str_clear, s11),
         (assign, ":value", 0),
@@ -21848,6 +22064,8 @@ presentations = [
     [
     (store_trigger_param_1, ":button_pressed_id"),
     (store_trigger_param_2, ":value"),
+    (ge, ":button_pressed_id", 0),
+    (eq, "$g_457_build_pending", 0),
     (try_begin),
         (eq, ":button_pressed_id", "$g_jrider_faction_report_Return_to_menu"), # pressed  (Return to menu)
         (presentation_set_duration, 0),
@@ -21856,6 +22074,7 @@ presentations = [
     (else_try),
         (eq, ":button_pressed_id", "$g_presentation_obj_1"),
         (try_begin),
+            (call_script, "script_cf_457_player_can_act_independently"),
             (store_party_size_wo_prisoners,":num_men", "p_main_party"),
             (ge, ":num_men", 200),
             (assign, reg0, 0),
@@ -21887,11 +22106,12 @@ presentations = [
                 (display_message, "str_center_manage_denied",message_alert),
             (try_end),
         (else_try),
-            (display_message, "@You need at least 200 men and a negative relation with the settlement or the settlement has different culture than yours.", message_alert),
+            (display_message, "@You need at least 200 men, negative relations with the settlement, and a different culture from its inhabitants.", message_alert),
         (try_end),
     (else_try),
         (eq, ":button_pressed_id", "$g_presentation_obj_2"),
         (try_begin),
+            (call_script, "script_cf_457_player_can_act_independently"),
             (assign, reg0, 0),
             (try_begin),
                 (store_faction_of_party, ":fac", "$g_encountered_party"),
@@ -21949,6 +22169,7 @@ presentations = [
     (else_try),
         (eq, ":button_pressed_id", "$g_presentation_obj_4"),
         (try_begin),
+            (call_script, "script_cf_457_player_can_act_independently"),
             (this_or_next|party_slot_eq, "$g_encountered_party", slot_party_type, spt_town),
             (this_or_next|party_slot_ge, "$g_encountered_party", slot_center_has_manor, 1),
             (party_slot_eq, "$g_encountered_party", slot_party_type, spt_castle),
@@ -22006,6 +22227,10 @@ presentations = [
         (try_end),
     (else_try),
         (eq, ":button_pressed_id", "$g_presentation_obj_5"),
+        (ge, "$g_presentation_obj_5", 0),
+        (is_between, ":value", 0, 5),
+        (call_script, "script_cf_457_player_can_act_independently"),
+        (party_slot_eq, "$g_encountered_party", slot_town_lord, "trp_player"),
         (try_begin),
             (eq, ":value", 0),
             (party_set_slot, "$g_encountered_party", dplmc_slot_center_taxation, -50),
@@ -22027,6 +22252,7 @@ presentations = [
     (else_try),
         (eq, ":button_pressed_id", "$g_presentation_obj_6"),
         (try_begin),
+            (call_script, "script_cf_457_player_can_act_independently"),
             (assign, reg0, 0),
             (try_begin),
                 (store_faction_of_party, ":fac", "$g_encountered_party"),
@@ -22056,6 +22282,7 @@ presentations = [
             (finish_mission),
         (else_try),
             (key_clicked, key_space),
+            (ge, "$cheat_mode", 1),
             (set_fixed_point_multiplier, 1000),
             (mouse_get_position, pos31),
 
@@ -22067,8 +22294,11 @@ presentations = [
     ]),
     (ti_on_presentation_mouse_press, [
         (store_trigger_param_1, ":object_id"),
+        (ge, ":object_id", 0),
+        (eq, "$g_457_build_pending", 0),
         (try_begin),
             (eq, "$g_presentation_next_presentation", 3),
+            (call_script, "script_cf_457_player_can_act_independently"),
             (troop_slot_eq, "trp_zendar_chest", "$temp", ":object_id"),
             (is_between, "$temp", extort_tax, extort_end),
             (str_store_party_name, s39, "$g_encountered_party"),
@@ -22110,112 +22340,70 @@ presentations = [
             # (try_end),
         (else_try),
             (eq, "$g_presentation_next_presentation", 1),
-            (is_between, "$g_improvement_type", village_improvements_begin, walled_center_improvements_end),
-
-            (assign, ":c", 0),
-            (str_clear, s44),
-            (try_begin),
-                (party_slot_eq, "$g_encountered_party", slot_party_type, spt_village),
-                (neg|is_between, "$g_improvement_type", village_improvements_begin, village_improvements_end),
-                (assign, ":c", 1),
-            (else_try),
-                (this_or_next|party_slot_eq, "$g_encountered_party", slot_party_type, spt_town),
-                (party_slot_eq, "$g_encountered_party", slot_party_type, spt_castle),
-                (neg|is_between, "$g_improvement_type", walled_center_improvements_begin, walled_center_improvements_end),
-                (assign, ":c", 1),
-            (else_try),
-                (eq, "$g_improvement_type", slot_center_has_temple),
-                (neg|troop_slot_ge, "trp_player", slot_troop_religion, -1),
-                (assign, ":c", 1),
-            (else_try),
-                (eq, "$g_improvement_type", slot_center_has_fishport),
-                (party_slot_eq, "$g_encountered_party", slot_center_fishing_fleet, 0),
-                (assign, ":c", 1),
-            (else_try),
-                (eq, "$g_improvement_type", slot_center_has_port),
-                (party_slot_eq, "$g_encountered_party", slot_center_fishing_fleet, 0),
-                (assign, ":c", 1),
-            (else_try),
-                (eq, "$g_improvement_type", slot_center_has_iron_mine),
-                (party_slot_eq, "$g_encountered_party", slot_center_iron_deposits, 0),
-                (assign, ":c", 1),
-            (else_try),
-                (eq, "$g_improvement_type", slot_center_has_quarry),
-                (party_slot_eq, "$g_encountered_party", slot_center_iron_deposits, 0),
-                (assign, ":c", 1),
-            (else_try),
-                (eq, "$g_improvement_type", slot_center_has_silver_mine),
-                (party_slot_eq, "$g_encountered_party", slot_center_silver_deposits, 0),
-                (assign, ":c", 1),
-            (else_try),
-                (eq, "$g_improvement_type", slot_center_has_temple),
-                (troop_slot_eq, "trp_player", slot_troop_religion, -1),
-                (assign, ":c", 1),
-            (else_try),
-                (this_or_next|eq, "$g_improvement_type", slot_center_change_culture_village),
-                (eq, "$g_improvement_type", slot_center_change_culture_town),
-                (troop_get_slot, ":culture", "trp_player", slot_troop_culture),
-                (party_slot_eq, "$g_encountered_party", slot_center_culture, ":culture"),
-                (assign, ":c", 1),
+            (eq, "$g_457_build_pending", 0),
+            (call_script, "script_cf_457_center_manage_authority", "$g_encountered_party"),
+            (assign, ":building", -1),
+            (try_for_range, ":candidate", village_improvements_begin, walled_center_improvements_end),
+              (troop_slot_eq, "trp_zendar_chest", ":candidate", ":object_id"),
+              (assign, ":building", ":candidate"),
             (try_end),
-            (eq, ":c", 0),
-
-            (troop_slot_eq, "trp_zendar_chest", "$g_improvement_type", ":object_id"),
+            (is_between, ":building", village_improvements_begin, walled_center_improvements_end),
+            (call_script, "script_457_center_build_action", "$g_encountered_party", ":building"),
+            (assign, ":action", reg0),
             (try_begin),
-                (eq, "$temp", 4),
-                (question_box, "@Do you wish to cancle the building of {s0}? You will get some money back, though it will upset the local population."),
-                (start_presentation, "prsnt_center_management"),
-            (else_try),
-                (eq, "$temp", 3),
-                (question_box, "@Do you wish to cancle the building of {s0}? You will get some money back, though it will upset the local population."),
-                (start_presentation, "prsnt_center_management"),
-            (else_try),
-                (eq, "$temp", 1),
+              (gt, ":action", 0),
+              (assign, "$g_457_build_center", "$g_encountered_party"),
+              (assign, "$g_457_build_project", ":building"),
+              (assign, "$g_457_build_pending", ":action"),
+              (call_script, "script_get_improvement_details", ":building", "$g_encountered_party"),
+              (try_begin),
+                (eq, ":action", 2),
+                (call_script, "script_457_center_build_quote", "$g_encountered_party", ":building"),
+                (assign, "$g_457_build_cost", reg0),
+                (assign, "$g_457_build_days", reg1),
+                (assign, "$g_457_build_builder", reg2),
+                (call_script, "script_457_build_fund", "$g_457_build_cost"),
                 (try_begin),
-                    (neq, "$g_improvement_type", slot_center_has_irigation),
-                    (neq, "$g_improvement_type", slot_center_has_farms),
-                    (neq, "$g_improvement_type", slot_center_has_cattle),
-                    (neq, "$g_improvement_type", slot_center_has_fishport),
-                    (neq, "$g_improvement_type", slot_center_has_port),
-                    (neq, "$g_improvement_type", slot_center_has_quarry),
-                    (neq, "$g_improvement_type", slot_center_has_iron_mine),
-                    (neq, "$g_improvement_type", slot_center_has_silver_mine),
-                    (neq, "$g_improvement_type", slot_center_change_culture_village),
-                    (neq, "$g_improvement_type", slot_center_change_culture_town),
-                    (call_script, "script_get_improvement_details", "$g_improvement_type", "$g_encountered_party"),
-                    (val_mul, reg0, 3),
-                    (val_div, reg0, 5),
-                    (question_box, "@{s0} has already been built. You wish to destroy it? You would regain {reg0} siliquae."),
-                    (start_presentation, "prsnt_center_management"),
-                    #(display_message, "@The building has already been built.", message_alert),
+                  (this_or_next|ge, "$cheat_mode", 1),
+                  (eq, "$g_457_build_cost", 0),
+                  (str_store_string, s2, "@Free of charge"),
                 (else_try),
-                    (dialog_box, "@This building cannot be destroyed."),
-                    (start_presentation, "prsnt_center_management"),
+                  (eq, reg0, 2),
+                  (str_store_string, s2, "@Paid from the shared treasury"),
+                (else_try),
+                  (eq, reg0, 1),
+                  (str_store_string, s2, "@Paid from inventory cash"),
+                (else_try),
+                  (assign, "$g_457_build_pending", 0),
+                  (assign, reg0, "$g_457_build_cost"),
+                  (display_message, "@Insufficient funds for {s0}. One account must cover all {reg0} siliquae.", message_alert),
                 (try_end),
-            (else_try),
-                (party_slot_ge, "$g_encountered_party", slot_center_current_improvement, 1),#is building something
-                (party_slot_ge, "$g_encountered_party", slot_center_current_improvement_2, 1),#is building something
-                (dialog_box, "@You can construct only two building at the same time."),
-                (start_presentation, "prsnt_center_management"),
-            (else_try),
-                (eq, "$temp", 2),
-                (party_slot_eq, "$g_encountered_party", "$g_improvement_type", 0),
+                (assign, reg0, "$g_457_build_cost"),
                 (try_begin),
-                    (eq, "$g_improvement_type", slot_center_has_slave_market),
-                    (store_faction_of_party, ":fac", "$current_town"),
-                    (faction_slot_eq, ":fac", dplmc_slot_faction_serfdom, -3),
-                    (dialog_box, "@Your faction's policies regarding slavery doesn't allow the construction of a slave market."),
-                    (start_presentation, "prsnt_center_management"),
-                (else_try),
-                    (call_script, "script_get_improvement_details", "$g_improvement_type", "$g_encountered_party"),
-                    (assign, reg0, "$diplomacy_var"),
-                    (assign, reg1, "$diplomacy_var2"),
-                    (question_box, "@Building a {s0} would cost you {reg0} siliquae and take {reg1} days. Do you wish to proceed?"),
-                    (start_presentation, "prsnt_center_management"),
+                  (ge, "$cheat_mode", 1),
+                  (assign, reg0, 0),
                 (try_end),
+                (try_begin),
+                  (eq, "$g_457_build_pending", 2),
+                  (assign, reg1, "$g_457_build_days"),
+                  (try_begin),
+                    (ge, "$cheat_mode", 1),
+                    (assign, reg1, 0),
+                  (try_end),
+                  (question_box, "@Build {s0} for {reg0} siliquae in {reg1} days?^{s2}."),
+                (try_end),
+              (else_try),
+                (eq, ":action", 1),
+                (val_mul, reg0, 3), (val_div, reg0, 5), (val_max, reg0, 0),
+                (assign, "$g_457_build_cost", reg0),
+                (question_box, "@Destroy {s0}? You would regain {reg0} siliquae."),
+              (else_try),
+                (question_box, "@Cancel construction of {s0}? A partial refund is available only for recorded payments, and the locals will be upset."),
+              (try_end),
+            (else_try),
+              (display_message, "@This project is unavailable or both construction slots are occupied.", message_alert),
             (try_end),
         (try_end),
-       # (try_end),
     ]),
     # (ti_question_answered, [
         # (display_message, "@{s0} has been destroyed. You gained {reg0} of siliquae.", message_alert),
@@ -22689,6 +22877,7 @@ presentations = [
   (ti_on_presentation_run, [
     (try_begin),
         (key_clicked, key_space),
+        (ge, "$cheat_mode", 1),
         (set_fixed_point_multiplier, 1000),
         (mouse_get_position, pos31),
 
@@ -22745,11 +22934,10 @@ presentations = [
 
         (store_faction_of_troop, reg0, "$temp_troop"),
         (faction_get_slot, ":culture", reg0, slot_faction_culture),
-        (str_store_faction_name, s1, ":culture"),
+        (str_store_troop_name, s1, ":culture"),
         (str_store_faction_name, s2, reg0),
-        (store_sub, ":string", ":culture", "fac_culture_1"),
-        (val_add, ":string", "str_culture_gothic"),
-        (str_store_string, s0, ":string"),
+        (call_script, "script_store_origin_biography", ":culture"),
+        (str_store_string_reg, s0, s10),
         (create_text_overlay, reg1, "@Your faction {s2} is of {s1} culture.^^{s0}", tf_scrollable_style_2),
         (position_set_x, pos1, 535),
         (position_set_y, pos1, 50),
@@ -23138,6 +23326,7 @@ presentations = [
   (ti_on_presentation_run, [
     (try_begin),
         (key_clicked, key_space),
+        (ge, "$cheat_mode", 1),
         (set_fixed_point_multiplier, 1000),
         (mouse_get_position, pos31),
 
@@ -23182,7 +23371,7 @@ presentations = [
       (overlay_add_item, "$g_presentation_obj_1", "@Eastern Roman Legions"),
       (try_for_range_backwards, ":page_no", 0, ":num_factions"),
         (store_add, ":faction_no", ":page_no", major_cultures_begin),
-        (str_store_faction_name, s0, ":faction_no"),
+        (str_store_troop_name, s0, ":faction_no"),
         (overlay_add_item, "$g_presentation_obj_1", s0),
       (try_end),
 
@@ -23222,9 +23411,18 @@ presentations = [
       #   (overlay_set_size, reg1, pos1),
       # (try_end),
 
+      # Only the nine original regional men are in the soldier range.
+      # Draw both party roots explicitly on their culture page, leaving
+      # walkers and the rest of the appended troop table out of the scan.
+      (assign, ":local_man", -1),
+      (assign, ":local_woman", -1),
+      (assign, ":local_recruit", -1),
+      (store_add, ":page_culture", major_cultures_begin, "$g_selected_page"),
+    ] + _civilian_tree_roots + [
       # detect_total_max_tier, calculate offset_x
       (assign, ":total_max_tier", 1),
       (try_for_range, ":cur_troop", soldiers_begin, soldiers_end),
+        (neg|is_between, ":cur_troop", "trp_roman_civilian", trp_persian_peasant + 1),
         (neg|troop_is_hero, ":cur_troop"),
         # can upgrade
         # (troop_get_upgrade_troop, ":upgrade_troop", ":cur_troop", 0),
@@ -23241,6 +23439,14 @@ presentations = [
           (gt, ":cur_max_tier", ":total_max_tier"),
           (assign, ":total_max_tier", ":cur_max_tier"),
         (try_end),
+      (try_end),
+      (try_begin),
+        (gt, ":local_man", 0),
+        (troop_get_upgrade_troop, ":local_recruit", ":local_man", 0),
+        (assign, reg0, ":total_max_tier"),
+        (call_script, "script_troop_tree_recursive_detect_max_tier", ":local_man", 1),
+        (call_script, "script_troop_tree_recursive_detect_max_tier", ":local_woman", 1),
+        (assign, ":total_max_tier", reg0),
       (try_end),
       (val_sub, ":total_max_tier", 1),
       (val_max, ":total_max_tier", 1),
@@ -23259,9 +23465,18 @@ presentations = [
 
       (assign, "$g_cur_slot_no", 0),
       (assign, reg2, 75),
+      (try_begin),
+        (gt, ":local_man", 0),
+        (call_script, "script_troop_tree_recursive_backtracking", ":local_man", 50, reg2, ":offset_x"),
+        (val_add, reg2, 160),
+        (call_script, "script_troop_tree_recursive_backtracking", ":local_woman", 50, reg2, ":offset_x"),
+        (val_add, reg2, 160),
+      (try_end),
       # find all root troops of selected faction
       (try_for_range, ":cur_troop", soldiers_begin, soldiers_end),
         (neq, ":cur_troop", "trp_black_khergit_horseman"),
+        (neq, ":cur_troop", ":local_recruit"), # already drawn under the local man
+        (neg|is_between, ":cur_troop", "trp_roman_civilian", trp_persian_peasant + 1),
         (neg|troop_is_hero, ":cur_troop"),
         (call_script, "script_cf_troop_is_no_prison_castle_guard", ":cur_troop"),
         # can upgrade
@@ -23328,6 +23543,7 @@ presentations = [
         (store_character_level, reg3, "$g_selected_troop"),
         (assign, ":troop_hp", 35),
         (store_skill_level, ":skill", skl_ironflesh, "$g_selected_troop"),
+        (val_clamp, ":skill", 0, skill_effective_cap_457 + 1),
         (store_attribute_level, ":strength", "$g_selected_troop", ca_strength),
         (val_mul, ":skill", 2),
         (val_add, ":troop_hp", ":skill"),
@@ -23383,6 +23599,7 @@ presentations = [
           (try_begin),
             (eq, ":skill_id", "skl_ironflesh"),
             (store_skill_level, reg2, ":skill_id", "$g_selected_troop"),
+            (val_clamp, reg2, 0, skill_effective_cap_457 + 1),
             (str_store_string, s1, "@{reg2}"),
           (else_try),
             (this_or_next|eq, ":skill_id", "skl_power_strike"),
@@ -23393,6 +23610,7 @@ presentations = [
             (this_or_next|eq, ":skill_id", "skl_riding"),
             (eq, ":skill_id", "skl_horse_archery"),
             (store_skill_level, reg2, ":skill_id", "$g_selected_troop"),
+            (val_clamp, reg2, 0, skill_effective_cap_457 + 1),
             (str_store_string, s1, "@{s1}^{reg2}"),
           (try_end),
         (try_end),
@@ -23625,6 +23843,13 @@ presentations = [
       [
         (set_fixed_point_multiplier, 1000),
         
+        (try_begin),
+          (neg|game_in_multiplayer_mode),
+          (eq, "$freelancer_state", 1),
+          (create_text_overlay, ":service_label", "@Your captain controls the ship.", tf_center_justify),
+          (position_set_x, pos1, 850), (position_set_y, pos1, 680),
+          (overlay_set_position, ":service_label", pos1),
+        (try_end),
         (init_position, pos23),
         (try_begin),
           ### Ship + FRAME + SPEED

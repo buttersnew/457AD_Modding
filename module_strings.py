@@ -1,6 +1,74 @@
 #-*-coding:utf-8-*-
 from module_skills import *
 from compiler import *
+
+# The recruitment and recap screens share their text with the full companion notes.
+_story_pages = {
+    "npc10_backstory_b": (
+        "My tribe lives north of the Alps. We are the Langobardi. They call us savages because they fear us. There are no greater warriors than we are!",
+        "Famine drove us from our ancestral lands. With every generation we move farther south. The land we live on now is good, but... who knows where our sons and grandsons will live?",
+        "I'm young and strong. I wander from place to place, learning about other lands, the people who live there and how strong they are. I've heard Italia is rich. I'd like to see it for myself.",
+    ),
+    "npc12_backstory_b": (
+        "Let me see... Just as I thought. It's healing well, but it'll heal faster once I apply the maggots. Don't worry, it's a common treatment for wounds like these. I used it often when I served as an additional medicus in Legio X.",
+        "They say war is the best school for a physician. I agree. I've never seen so many cuts and broken bones before or since. Then one day the primus pilus fell ill.",
+        "I did everything I could. I poured wax on his navel, gave him mercury mixed with lead to swallow and even secretly sacrificed a white hare to the goddess Spes, as any open-minded physician would. Nothing worked. There was simply nothing more I could have done.",
+    ),
+    "npc16_backstory_b": (
+        "I grew up in Istakhr in the Sasanid Empire, a bonded servant working alongside my mother in the kitchens. I amused myself hunting mice through the pantries and sculleries. I was so good at it that I put the castle cats out of a job.",
+        "Eventually the Argbed realised I might be useful for tracking down bigger game, on certain errands perhaps best left unmentioned.",
+        "Needless to say, I found plenty of opportunities to acquire trinkets that had once belonged to my lord's enemies. I bought my way out of bondage and found work as a free agent. My last job was {s19}in {s20}.",
+    ),
+    "npc18_backstory_b": (
+        "The steppes are a sea of grass, and we nomads know how to live there. That harsh land gives us all we need... And when we lacked something, we simply stole it from someone else!",
+        "Yes... Stole it. That's all in the past. The Huns, those devils, drove us from our land, carried off our women and destroyed our homes. Can you believe it? We ruled the steppes for centuries before they came.",
+        "We're a wretched people now. Some of us stayed on the steppes. Others, like my father's tribe, were forced to move on.",
+    ),
+    "npc1_backstory_a": (
+        "I come from Cyrenaica. I'm the son of a rabbi and a healer. Father carried a sword, too. He dreamed of an independent Judea, as in the days of David, Saul and Eshbaal.",
+        "First the Romans ruled us with their pagan ways. Now we're ruled by Christians, followers of a false prophet if you ask me. Their Yeshua was an ordinary man hungry for his own glory. He was neither pious nor good. Our elders were right to condemn him.",
+        "My father is still alive, somewhere in exile. He made too many enemies to stay, but his dream lives on.",
+        "My mother was outside Alexandria when a Christian mob set upon her. They called her a witch and said she brought bad luck. They cut her to pieces, the savages. Can you hear the bitterness in my voice when I speak of my parents? Well, wouldn't you be bitter?",
+    ),
+    "npc22_backstory_b": (
+        "My parents named me Decimus, and my comrades agreed it was a name I deserved. I was born in Rome many years ago, just as everything began to crumble. It all happened so fast.",
+        "My parents were wealthy patricians. My father was a respected veteran of wars against all manner of barbarians. My mother was a healer who kept the old beliefs of Rome alive even as Christ came to rule.",
+        "It's a shame I remember so little of them. Both died when Alaric and his horde ravaged Rome. I was young. They spared me, perhaps out of pity, perhaps out of spite, to leave me to my misery.",
+        "A kindly merchant fleeing the city saved me. Together we slipped past the Visigoth patrols. I lived with him until I came of age.",
+    ),
+    "npc23_backstory_a": (
+        "Oh! I hardly expected to meet an educated man in this cesspool of ignorance, a place that offends every sensibility of a good Greek such as myself! My name is Helladios. I am a philosopher, a merchant and a mathematician.",
+        "I try to bring light to the savages you see around you. So far I've had little luck. They simply don't care. Some have even been quite rude to me, though my intellect surely exceeds all of theirs combined.",
+        "Squares, rhombuses, pentagrams... I know them all! With them I create works of art and magnificent structures that are the marvel of the whole world!",
+    ),
+    "npc24_backstory_b": (
+        "My family lived far to the east, out on the tundra. My father was a tribal leader and my mother was his concubine. I suppose there's no other way to put it.",
+        "Our village elder said my father went farther east to fight an evil dragon that had settled on a mountain. I doubt there's any truth in it. More likely he got drunk and got himself killed. Mother said he was drunk most of the time.",
+        "My mother... I've no idea where she is now. When the Huns attacked our village, I saw her run into the forest. We were separated. I have little hope she's still alive. If those cowards didn't get her, the wolves or the cold did.",
+    ),
+    "npc2_backstory_b": (
+        "I'm Narseh, from Cteziphon. You've surely heard of it. I was in charge of a great caravan bound for Constantinopolis. We carried silk from the Far East, ivory from India, olibanum from Arabia...",
+        "We'd heard that bandits were preying on our usual route. This time we'd outsmart them and take the longer but safer way through the desert wilderness.",
+        "Safer... In trying to avoid a few bands of robbers, we marched straight into the lands of wild nomads. They killed nearly half our guards and took a third of our goods. We barely made it back to civilisation on the Mediterranean coast.",
+    ),
+    "npc4_backstory_a": (
+        "Hmh... I don't know whether to believe you. Still, I can at least tell you who I am and why I hate the invaders of my dear Africa. I'm the son of a Berber chieftain. My father fought bravely against the Vandals.",
+        "He challenged the leader of a Vandal warband to a duel. If my father won, the rabble would leave. The night before the duel, the Vandals crept up to his house and set it ablaze. He perished in the flames. A treacherous death, unworthy of a warrior.",
+        "I'm hunting that Vandal leader. My tribe has told me I won't be welcome home until the man responsible for my father's death lies dead, his body flayed for the crows.",
+    ),
+    "npc8_backstory_a": (
+        "My name is Rabi'a ibn Samaw'a. I'm the grandson of an Arab king who fell from grace. My uncle introduced me to the verse of our poets and storytellers when I was just a little habibi. By sixteen I was a great poet myself.",
+        "My father, Samaw'a, was a strict man. He held that honour and courtly manners were the making of a man. Without them, he said, you were no man at all.",
+        "I was young and foolish. I'd stay out for days, drinking and making a nuisance of myself. My father called me a drunkard and a disgrace to his name.",
+        "My fondness for the fairer sex was the last straw. Father was happy enough for me to seek a wife, but marriage was the last thing on my mind. He threw me out. 'As long as you act like a filthy chelb, you're not welcome back!' So here I am, wandering.",
+    ),
+    "npc8_backstory_b": (
+        "I was glad to be free of my father's chains and went on living my dissolute, carefree life. Then, some six months after my banishment, word reached me that a rival tribe had murdered my father.",
+        "Something changed in me that day. I realised there was more to life than earthly pleasures. I had to take my revenge on those donkeys.",
+        "I swore an oath. Until my father's killers lay dead, I would drink no wine, seduce no woman and never sleep in the same bed two nights running.",
+    ),
+}
+
 #SB : skill strings from CC, see bottom
 strings = [
   ("no_string", "NO STRING!"),
@@ -855,14 +923,14 @@ strings = [
 ("npc30_intro_response_2", "I don't trust Persians. Go serve your king somewhere else."),
 
 #backstory intro
-  ("npc1_backstory_a", "I am from Cyrenaica, and I am a son of a rabbi and a healer. My father was also a sword-carrying man who had a dream of independent Judea, like in the days of David, Saul and Eshbaal. We have been ruled over by Romans and their pagan ways and now by Christians who I consider to be followers of a false prophet. Their 'leader' Yeshua was just an ordinary man who wanted to bask in the glory of his own making, he was not pious, or a good man and I say the elders were right to condemn him. My father is still alive but forced to live in exile somewhere since he has too many enemies but the dream lives on. My mother was killed while she was outside Alexandria by a Christian mob who had deemed her a witch and 'bad luck' they carved her to pieces, the savages, can you hear from my voice that I am a bit bitter about the fates of my parents? Well wouldn't you be?"),
+  ("npc1_backstory_a", " ".join(_story_pages["npc1_backstory_a"])),
   ("npc2_backstory_a", "It's always good to meet a friendly face in an unfriendly place."),
   ("npc3_backstory_a", "It's not like I enjoy staying in this place alone... But I have my reasons!"),
-  ("npc4_backstory_a", "Hmh... I don't know whether to believe you but I guess I can at least tell you who I am and why I hate the invaders in my dear Africa. I am a son of a Berber tribal chieftain, my dear father fought bravely against the Vandals. He died by treachery, he had issued a challenge to the Vandal rabble warband that he and their leader would duel and if he wins, they would leave. During the night before the duel day, the Vandals snuck near his house and set it ablaze, he perished in the flames, a death not worthy of a warrior. I am trying to find this Vandal leader since my tribe has told me that I am not welcome before the man responsible for my father's fate is dead and his body flayed to feed the crows."),
+  ("npc4_backstory_a", " ".join(_story_pages["npc4_backstory_a"])),
   ("npc5_backstory_a", "I am Sunicas, a Hunni from the Akatziri tribes. I was born and raised on the steppes as a horseman and a warrior."),
   ("npc6_backstory_a", "That is true! I am grandson to the glorious Radagaisus, who caused much grief to the Romans. My father told me many tales about him, I dream to become as daring and blessed by God as my ancestor was."),
   ("npc7_backstory_a", "I sell hides, meat... That's what I do! And why am I here alone? That is not your businness!"),
-  ("npc8_backstory_a", "My name is Rabi'a ibn Samaw'a. I am the grandson of an Arab king who fell from grace. Since I was just a little habibi I remember very well of being fascinated by the poetry of our storytellers and poets, my uncle introduced me to that school of thought, and I was a great poet by 16. My father Samaw'a was a very strict man and deemed that honor and courtly behavior are vital for a man and that without them you are no man. I was young and foolish, I used to be out for long times, drinking and in general being a nuisance, my father berated me for being a drunk, it was a disgrace to him. The final straw was that I always appreciated the beauty of the fairer sex and my father was perfectly fine with the idea of trying to find a wife but I wasn't interested in that. He drove me out after that and declared 'as long as you act like a filthy chelb, I would not be welcome back' So here I am wondering."),
+  ("npc8_backstory_a", " ".join(_story_pages["npc8_backstory_a"])),
   ("npc9_backstory_a", "My most humble apologies. It is sometimes hard to recognize folk amid the smoke and gloom here. I still cannot believe that I must make my home in such a place."),
   ("npc10_backstory_a", "Haha! That's the spirit! I knew you are someone worthy of my time since I saw you. I'm Aistulf, son of Gaidoald, and I see a warrior in front of me - I mean a true warrior not like those meek limitanei. Someone I was looking for. Give me gold, and I'll kill, burn and steal for you."),
   ("npc11_backstory_a", "That's very true! I myself am an interestin' fella, don't you think?"),
@@ -877,7 +945,7 @@ strings = [
   ("npc20_backstory_a", "I am a woman of the Goths. I was raised while our people were ruled over by the Huns. My father was a warrior, following our rulers to conquest and battle."),
   ("npc21_backstory_a", "Worry not, {brother/sister}, I'm simply greeting a fellow traveler, and perhaps I am hoping to steal some of your time."),
   ("npc22_backstory_a", "I am weeping for Rome, for all those who have fallen defending her: Stilicho, Aetius and so many more and even more I weep for I know we Romans no longer have warriors and heroes worthy of Aeneas of old."),
-  ("npc23_backstory_a", "Oh! I did not expect to see an educated man in this cesspool of ignorance and all that is vile for a good Greek, such as myself! My name is Helladios, I am a philosopher, merchant and a mathematician and I am trying to bring light to all these savages you see around you, but as of yet I'm having little luck, they do not care, some of them have even been very rude with me, but my intellect is surely greater than theirs combined. Squares, rhombuses, pentagrams... I know these all and I use them to create art and superior structures that are the marvel of the whole world!"),
+  ("npc23_backstory_a", " ".join(_story_pages["npc23_backstory_a"])),
   ("npc24_backstory_a", "This is not a whorehouse so you won't find company here and judging by the looks of the locals I doubt you will find a warrior from here either, except me. I was born for battle and battle is what I live for, the name is Ladislaus."),
 ("npc25_backstory_a", "The Iazyges were once the masters of these lands. My ancestors rode with pride, feared by Romans and respected by the steppe tribes. But now, our strength has faded. My father struggles to defend our people against the growing power of the Ostrogoths, and the Huns have weakened us further. ^He hopes I will take his place one day, but I do not wish to lead without proving myself worthy. That is why I am here - to fight, to learn, and to earn the right to rule."),
 ("npc26_backstory_a", "Radical is the only way to go, Christ drove the swindlers and merchants from the temple, he said he comes with the sword and does not come in peace. I only follow him. My name is Alexius, and I am awoken priest, reborn you could say. For I was not always like this."),
@@ -888,32 +956,32 @@ strings = [
 
 #backstory main body
   ("npc1_backstory_b", "I am no warrior, but I know how to swing a staff and how to defend myself. My staff and faith will keep me safe; don't you worry. Know that if you hire me, I won't stand Christians much. May all their teeth fall out but one so that they may still get a toothache!"),
-  ("npc2_backstory_b", "I'm Narseh, from Cteziphon. You've surely heard of this city. I was in charge of a great caravan heading to Constantinopolis. Many goods - silk from far east, ivory from India, olibanum from Arabia... We heard of the bandits preying on our usual route, so this time we tried to outsmart them and use the longer, but safer one, through the wilderness of the desert. A safer one... While trying to avoid few bands of bandits we marched straight into lands of the wild nomads. They killed almost half of the guards and took away a third of the goods. We barely reached the civilized areas of the mediterranean shore."),
+  ("npc2_backstory_b", " ".join(_story_pages["npc2_backstory_b"])),
   ("npc3_backstory_b", "It's because of my father. He wanted to marry me to a Christian. No one worships the Gods anymore, not along the warm shores of our sea in Mare Nostrum... Which isn't Nostrum anymore, anyway."),
   ("npc4_backstory_b", "Naturally I live by raiding and hunting, I will not take prisoners, my brothers in arms have captured Vandal women as spoils, they marry them and rape them, men are sometimes taken as slaves too. I say all of that is a waste of time, they need to be fed. We ought to just murder every single one of them, make our land like it was before these Vandal bastards."),
   ("npc5_backstory_b", "My people reached these lands from far East with the rest of the Hunni few generations before I was born. I followed Attila in battle, I was one of his retainers and now I am looking for someone as ambitious as the Little Father."),
   ("npc6_backstory_b", "I grew up at Alaric's court of Rex Theodoric in Toulose. He is a great king, and offered many of us, fellow Goths, shelter when my grandfather was killed! My father grew up as Visigoth and so do I, but we do not regret our origins as Eastern Goths that once dwelled the Steppes alongside Alan and Sarmatians, long before the Huns came!"),
   ("npc7_backstory_b", "I'm sorry, I don't even know you yet I spoke harshly. Well, I am here because I am a wretched woman... A dead one. I am merely trying to live day by day, hunting, as my husband taught me... Well, during another life."),
-  ("npc8_backstory_b", "I was actually glad to have been freed from the chains of my father and continued my degenerate, uncaring lifestyle, but then about 6 months after my banishment I received a word that my father had been murdered by a rival tribe. Something in me hit that day, I realized that there was more to life than my pursuits of earthly pleasures and that I would need to exact revenge on these donkeys. I swore an oath that I would not drink any wine, would not seduce a single woman or sleep in the same bed for two nights before my father's killers would lie dead."),
+  ("npc8_backstory_b", " ".join(_story_pages["npc8_backstory_b"])),
   ("npc9_backstory_b", "I was born in Britannia, as son of one of the patricians there. During the troubles over 10 years ago, both my father and I took up arms to defend our home from the pictish invaders. We thought we were to receive aid and soldiers from the Emperor, and be able to defend our homes. We were wrong, and my father was killed in battle, right by my side..."),
   #SB : removed space after s19
-  ("npc10_backstory_b", "My tribe lives north of the Alps. We are the Langobardi. They call us savages, but that's because they fear us. Because there's no greater warriors than us! We were forced out of our ancestral lands because of the famine and with every generation we go more and more south. The land we're living now is good, but... who knows where our sons and grandsons will live? I'm young and strong. I wander here and there, learning about other lands, learning about its inhabitants and their strength. I've heard that Italia is rich and I would like to learn more about it, see it for myself."),
+  ("npc10_backstory_b", " ".join(_story_pages["npc10_backstory_b"])),
   ("npc11_backstory_b", "Maybe you don't know me, but I know you! I saw you and your followers entering the city earlier, this day. Maybe you're looking for someone to manage your stuff in your warband! I have been a merchant most of my life."),
-  ("npc12_backstory_b", "Let me see... Just as I thought, it heals well, but it'll heal faster when I apply the maggots. Don't worry, it's a common way to treat wounds like these. I've done it many times when I served as additional medicus in Legio X. They say war is the best school for a physician and I agree with it. I've never seen so many cuts and broken bones before or after. Unfortunately one day the primus pilus became sick. I did everything I could - I poured wax on his belly button, I gave him mercury mixed with lead to swallow, I even secretly sacrificed white hare to the goddess Spes, like all open-minded physicians would do... unfortunately, nothing worked. There's simply nothing more I could've done in his case."),
+  ("npc12_backstory_b", " ".join(_story_pages["npc12_backstory_b"])),
   #("npc13_backstory_b", "I was a peasant swineherder from Dardania. However, not long ago when I was just a teenager, I and a few companions fled from my home from a barbarian invasion. We came to Constantinople and joined the Excubitors, Emperor Leo's palace guards."),
   ("npc13_backstory_b", "You barbarians from the north don't know us well, but we've been here since the dawn of times, guarding the southern gates of the Niles from you and the Greeks before you! We are hardy warriors, famous for our skills with the bow. Test me on the battlefield, I won't disappoint you."),
   ("npc14_backstory_b", "I am a former Roman Officer. After serving in the wars against Attila, I retired. However, my heart itches to go back into the field of battle."),
   #SB : replace cash with silver
   ("npc15_backstory_b", "The Comes Civitas {s19} in {s20} wanted a new tower added to the wall. Trouble is, he ran out of silver halfway through the process, before I could complete the supports. I told him that it would collapse, and it did. Unfortunately he was standing on it, at the time. The new Comes Civitas didn't feel like honouring his predecessor's debts and implied that I might find myself charged with murder if I push the point."),
-  ("npc16_backstory_b", "I grew up in Istakhr, Sasanid Empire, as a bonded servant, working alongside my mother in the kitchens. I would amuse myself by hunting mice through the pantries and sculleries. I was so good at it that I put the castle cats out of a job, and eventually the Argbed realized that I might also be employed to track down bigger game, on certain errands of a type perhaps better left unsaid. Needless to say, I found a number of opportunities to avail myself of trinkets that had formerly belonged to my lord's enemies. So I was able to buy myself out of bondage, and find hire as a free agent. My last job was {s19}in {s20}."),
+  ("npc16_backstory_b", " ".join(_story_pages["npc16_backstory_b"])),
   ("npc17_backstory_b", "My story? I'm a Lombard, therefore a warrior. I was raised to be one since I was a toddler! My kin was chosen by Godan himself which granted us victory against the Vandals. You wont find better warriors than the Lombards among all the free people of this world... And I do not lie! I never lie."),
-  ("npc18_backstory_b", "The steppes are a sea of grass and we, nomads, are particularly good in living there. That harsh land gives us all we need... And when we lacked of something, we simply stole it from someone else! Yes... Stole it, it's the past. Now the Huns, devil creatures, kicked us out of our land, kidnapped our women and destroyed our homes. Can you believe it? We ruled the steppes for centuries before they came. We're now a wretched people... Some of us stayed in the steppes, others... Like the tribe of my father, were forced to move."),
+  ("npc18_backstory_b", " ".join(_story_pages["npc18_backstory_b"])),
   ("npc19_backstory_b", "My name is Siestrzewit. I know, it sounds terribly to you, it merely means someone who rules over his sister. Regardless of that however, I felt kinda not on great terms with my own one - she definetely took character after our mother, sadly - so I decided to enlist, first in Hunnic horde and then after the leader got his horde destroyed by a Roman patrol, also in Roman service."),
   ("npc20_backstory_b", "While I travelled with my family, I learned how to fight and defend myself, however I have rarely used those skills. I saw the horrors which the huns had released upon the world, and my own people. However, my father was still loyal to them, despite what they had done."),
   ("npc21_backstory_b", "My name is Biankhii, my father named me after one of the Kings of Old Medewi. My father has long since passed, and my mother raised me and my siblings to the best of my abilities. Luckily for me, an old friend of my father took my under his wing and taught me the ways of the Bow. Noobii marksmanship is renown throughout the world, and we have been the bane of empires far older than Rome."),
-  ("npc22_backstory_b", "My parents named me Decimus and my soldiers in arms agreed it is a name I deserve. I was born in Rome a long time ago during times when all started to crumble, oh so fast. My parents were rich patricians, my father was a respected veteran from wars against all manner of barbarians. My mother was a healer and tried to keep the old beliefs of Rome alive even during these times when Christ is the ruler. I remember only little of them, a shame. Both died when Alaric and his horde ravaged Rome. I was young and they didn't wish to kill me, perhaps out of pity or out of spite and wanted to leave me to my misery. I was saved by a friendly merchant who was fleeing the city and we managed to avoid the Visigoth patrols and I lived with him until I came to age."),
+  ("npc22_backstory_b", " ".join(_story_pages["npc22_backstory_b"])),
   ("npc23_backstory_b", "I am originally from Athens. That city has seen better days, where philosophers once debated and great decisions for my dear Hellas were once made. Now it is a city with only boors and uncultured swine and even worse  my brother said that he had seen a... a-a Goth walking down the Tripodon! If Pericles had seen this, oh how much he would've wept. I swore when I finished my studies that I would once again reignite the fire of civilization that would illuminate this darkened world."),
-  ("npc24_backstory_b", "I and my family lived far in the east in the tundra, my father was a tribal leader and my mother his concubine, I guess there's no other way to say it. Our village elder told that my father went to even further to the east to fight an evil dragon who had taken up residence in some mountain, I doubt it has any truth, more than likely he got drunk and got killed, like my mother said how he was most of the time. My mother... I have no idea, where she is now, the Huns attacked my village and I only remember that she ran to a forest, and I was separated. There is not a lot of hope of her being alive either, if those cowards didn't get her, the wolves or the weather did."),
+  ("npc24_backstory_b", " ".join(_story_pages["npc24_backstory_b"])),
 ("npc25_backstory_b", "I am no stranger to battle. The Iazyges are riders and warriors by tradition, and I have trained with our finest. Yet, I know I lack the experience of true conflict. My father tells me that leadership is more than strength - it is wisdom and courage. I hope to gain those by traveling with a warband such as yours."),
 ("npc26_backstory_b", "My father I do not know, he left when he was serving in Valentinian's army. I remember only my mother crying that he would never come back, he didn't. My mother yet lives... somewhere but he had to flee because my father's enemies wanted her dead too."),
 ("npc27_backstory_b", "I learned to fight young. The snow and ice make you tough. But there's only so much glory to win in defending your own. I want to see the world, test myself against foes beyond the north, and make a name worthy of the sagas."),
@@ -1258,7 +1326,7 @@ strings = [
   ("npc16_morality_speech", "Captain. I don't like to {s21}. So many throats left uncut, and so many purses left unexplored..."),
   ("npc17_morality_speech", "Warlord! What the hell?! Did we really {s21}? I do not approve it, you're the chief, you give us order but beware... If you will stick to this dishonorable behavior I will leave... Not to return again!"),
   ("npc18_morality_speech", "Why do we {s21} ? That's not what I signed up, chief. Please, let's not do it again."),
-  ("npc19_morality_speech", "Poor people. Did we really have to raid their village? These times saw many people getting raided and killed over the steppe. We could have spared at least few rather than ruining this village for good."),
+  ("npc19_morality_speech", "Chief, it sits ill with me to see us {s21}. A man's good name travels farther than his horse, and mine rides with yours."),
   ("npc20_morality_speech", "I was not pleased that you decided to {s21}. To fall in battle leading your men is an honour, but living as a coward is a disgrace."),
   ("npc21_morality_speech", "{Sir/Madame}, I stopped some of your men from raping a mother that was fleeing with her children. I understand that war is terrible, but perhaps we can make more loot from battles rather than brutalizing the innocent?"),
   ("npc22_morality_speech", "I trust in your judgement and when we are fighting the enemies of Rome, I believe our conduct should be merciless. Take no prisoners and send every one of them to Pluto and fear will keep the rest of them in line."),
@@ -1289,7 +1357,7 @@ strings = [
   ("npc16_2ary_morality_speech", "Captain -- just so you know, it's no problem by me that we {s21}. We do what we need to do to live, and they'd do the same to us if they were in our shoes."),
   ("npc17_2ary_morality_speech", "Warlord! I approve that we {s21}. Our enemies are crushed, we saw them fleeing in front of us and heard the lamentations of their women. That's the best in life a man could dream of."),
   ("npc18_2ary_morality_speech", "Very well, I didnt expect that we {s21}. It makes me feel good, even if the others might not agree."),
-  ("npc19_2ary_morality_speech", "Chief, it's okay that you had to retreat from this battle. Enemy had an upper hand and it's definetely better to retreat one day to fight another than get massacred, looted and left to crows."),
+  ("npc19_2ary_morality_speech", "Chief, some will curse us for choosing to {s21}. Let them. I would sooner see our own people prosper than win the praise of strangers."),
   ("npc20_2ary_morality_speech", "What we have done is dishonorable."),
   ("npc21_2ary_morality_speech", "I do not think retreating was cowardly, sir/madame, we all value our lives after all. We can always come back and avenge our honor."),
   ("npc22_2ary_morality_speech", "Fleeing from battle is unforgiveable and and an insult to all Romans. In the old days it could be punished with decimatio, that kept soldiers from thinking about running most times."),
@@ -2409,7 +2477,7 @@ strings = [
   #Don't change the order of the following strings!  (Refer to script_get_relevant_comment_to_s42 if you must)
   ("comment_marriage_normal_family",  "Congratulations on your marriage to my {s11} {s50}. You may now consider yourself part of the family!"),
   ("comment_marriage_normal",         "Congratulations on your marriage to {s50}. The news does credit to you both."),
-  ("comment_marriage_normal_nasty",   "Well -- I see that you have married {s50}. (reg4?She:He} was always a silly {reg4?girl:boy}, with appalling judgment."),
+  ("comment_marriage_normal_nasty",   "Well -- I see that you have married {s50}. {reg4?She:He} was always a silly {reg4?girl:boy}, with appalling judgment."),
 
   ("comment_marriage_elopement_family",  "Well... You somehow persuaded my {s11} {s50} to marry you. I don't know what you did to make {reg4?her:him} accept you, but our family will not forget this humiliation."),
   ("comment_marriage_elopement_liege",   "I hear that you have eloped with {s50}, against {reg4?her:his} family's wishes. I am not pleased. {reg4?Her:His} family are among the great lords of my realm, and I do not like to see them made to look like fools."),
@@ -2842,6 +2910,8 @@ strings = [
   ("kingdom_37_adjective", "Lakhmid"),
   ("kingdom_38_adjective", "Makurian"),
   ("kingdom_39_adjective", "Alodian"),
+  ("kingdom_40_adjective", "Col"),
+  ("kingdom_41_adjective", "Salihid"),
 
   ("credits_1", "Mount&Blade: Warband Copyright 2008-2015 Taleworlds Entertainment"),
   ("credits_2", "Game design:^Armagan Yavuz^Steve Negus^Cem Cimenbicer"),
@@ -3341,7 +3411,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("s49_s12_s11", "{s49} {s12} ({s11}),"),
   #SB : add wealth, remove later, also add marshal indicator
   #("lord_info_string", "{reg6?:{reg4?{s54} is the ruler of {s56}.^:{s54} is {reg5?the marshal for:a vassal of} {s55} of {s56}.^}}Renown: {reg15}. Controversy: {reg16}. Wealth: {reg17}.^Religion: {s29}.^{reg9?{reg3?She:He} is the {reg3?lady:lord} of {s58}.:{reg3?She:He} has no fiefs.}{s27}{s26}^{s59}^{s49}"),
-  ("lord_info_string", "{reg6?:{reg4?{s54} is the ruler of {s56}.^:{s54} is {reg5?the marshal for:a vassal of} {s55} of {s56}.^}}Renown: {reg15}. Controversy: {reg16}. Wealth: {reg17}.^Religion: {s29} ^{reg9?{reg3?She:He} is the {reg3?lady:lord} of {s58}.:{reg3?She:He} has no fiefs.}{s27}{s26}^{s59}^{s49}"),
+  ("lord_info_string", "{reg6?:{reg4?{s54} is the ruler of {s56}.^:{s54} is {reg5?the marshal for:a vassal of} {s55} of {s56}.^}}{s63}Controversy: {reg16}. Wealth: {reg17}.^Religion: {s29} ^{reg9?{reg3?She:He} is the {reg3?lady:lord} of {s58}.:{reg3?She:He} has no fiefs.}{s27}{s26}^{s59}^{s49}"),
   ("updating_faction_notes_for_s14_temp___reg4", "{!}Updating faction notes for {s14}, temp = {reg4}"),
   ("foreign_relations__", "{s20}^Foreign relations: ^"), #SB : insert domestic policy string
   ("s21__the_s5_is_at_war_with_the_s14", "{s21}^* The {s5} is at war with the {s14}."),
@@ -4064,7 +4134,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("s9s10_current_state_s11_hours_at_current_state_reg3_current_strategic_thinking_s14_marshall_s12_since_the_last_offensive_ended_reg4_hours_since_the_decisive_event_reg10_hours_since_the_last_rest_reg9_hours_since_the_last_feast_ended_reg5_hours_percent_disgruntled_lords_reg7_percent_restless_lords_reg8__", "{s9}{s10}^Current state: {s11}^Hours at current state: {reg3}^Current strategic thinking: {s14}^Marshall: {s12}^Since the last offensive ended: {reg4} hours^Since the decisive event: {reg10} hours^Since the last 18+ hour rest: {reg9} hours^Since the last feast ended: {reg5} hours^Percent disgruntled lords: {reg7}%^Percent restless lords: {reg8}%^^"),
   ("_right_to_rule_reg12", "^Right to rule: {reg12}."),
   ("political_arguments_made_legality_reg3_rights_of_lords_reg4_unificationpeace_reg5_rights_of_commons_reg6_fief_pledges_reg7", "Political arguments made:^Legality: {reg3}^Rights of lords: {reg4}^Unification/peace: {reg5}^Rights of commons: {reg6}^Fief pledges: {reg7}"),
-  ("renown_reg2_honour_rating_reg3s12_friends_s8_enemies_s6_s9", "Renown: {reg2}.^Honour rating: {reg3}.{s12}^Friends: {s8}.^Enemies: {s6}.^{s9}"),
+  ("renown_reg2_honour_rating_reg3s12_friends_s8_enemies_s6_s9", "{s61}{s12}^^Friends: {s8}.^Enemies: {s6}.^{s9}"),
   #SB : gender string, correct "your"
   ("you_lie_stunned_for_several_minutes_then_stagger_to_your_feet_to_find_your_s10_standing_over_you_you_have_lost_the_duel", "You lie stunned for several minutes, then stagger to your feet, to find {s10} standing over you. You have lost the duel."),
   ("s10_lies_in_the_arenas_dust_for_several_minutes_then_staggers_to_his_feet_you_have_won_the_duel", "{s10} lies in the arena's dust for several minutes, then staggers to {reg65?her:his} feet. You have won the duel."),
@@ -4095,10 +4165,10 @@ We apologize sincerely if you contributed your suggestions and feedback but were
 ##diplomacy start+ replaced "He" with "{reg4?She:He}"
   ("by_order_of_s6_s4_of_the_s5_has_been_indicted_for_treason_the_lord_has_been_stripped_of_all_reg4herhis_properties_and_has_fled_for_reg4herhis_life_he_is_rumored_to_have_gone_into_exile_s11", "By order of {s6}, {s4} of the {s5} has been indicted for treason. The {reg4?lady:lord} has been stripped of all {reg4?her:his} properties, and has fled for {reg4?her:his} life. {reg4?She:He} is rumored to have gone into exile {s11}."),
 ##diplomacy end+
-  ("local_notables_from_s1_a_village_claimed_by_the_s4_have_been_mistreated_by_their_overlords_from_the_s3_and_petition_s5_for_protection", "local notables from {s1}, a village claimed by the {s4}, have been mistreated by their overlords from the {s3} and petition {s5} for protection"),
-  ("villagers_from_s1_stole_some_cattle_from_s2", "villagers from {s1} stole some cattle from {s2}"),
-  ("villagers_from_s1_abducted_a_woman_from_a_prominent_family_in_s2_to_marry_one_of_their_boys", "villagers from {s1} abducted a woman from a prominent family in {s2} to marry one of their boys"),
-  ("villagers_from_s1_killed_some_farmers_from_s2_in_a_fight_over_the_diversion_of_a_stream", "villagers from {s1} killed some farmers from {s2} in a fight over the diversion of a stream"),
+  ("local_notables_from_s1_a_village_claimed_by_the_s4_have_been_mistreated_by_their_overlords_from_the_s3_and_petition_s5_for_protection", "the people of {s1} who have been mistreated by their overlords from the {s3} petition {s5} for protection"),
+  ("villagers_from_s1_stole_some_cattle_from_s2", "the people of {s1} stole cattle from {s2}"),
+  ("villagers_from_s1_abducted_a_woman_from_a_prominent_family_in_s2_to_marry_one_of_their_boys", "old hatred between {s1} and {s2} is rekindled"),
+  ("villagers_from_s1_killed_some_farmers_from_s2_in_a_fight_over_the_diversion_of_a_stream", "people {s1} killed traders from {s2}"),
   ("your_new_minister_", "Your new minister "),
   ("s10_is_your_new_minister_and_", "{s10} is your new minister, and "),
   ("due_to_the_fall_of_s10_your_court_has_been_relocated_to_s12", "Due to the loss of {s10}, your court has been relocated to {s11}"),
@@ -4583,10 +4653,12 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_title_male_33", "Chief {s0}"),
   ("faction_title_male_34", "Chief {s0}"),
   ("faction_title_male_35", "{s0}"),
-  ("faction_title_male_36", "Yaghbu {s0}"),
+  ("faction_title_male_36", "Yabghu {s0}"),
   ("faction_title_male_37", "Comes {s0}"),
   ("faction_title_male_38", "Pelmos {s0}"),
   ("faction_title_male_39", "Pelmos {s0}"),
+  ("faction_title_male_40", "Yabghu {s0}"),
+  ("faction_title_male_41", "Sheikh {s0}"),
   ("faction_title_male_rebel_1", "Dominus {s0}"),
   ("faction_title_male_rebel_2", "Dominus {s0}"),
   ("faction_title_male_rebel_3", "Dominus {s0}"),
@@ -4631,6 +4703,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_title_female_37", "{s0}"),
   ("faction_title_female_38", "{s0}"),
   ("faction_title_female_39", "{s0}"),
+  ("faction_title_female_40", "Lady {s0}"),
+  ("faction_title_female_41", "{s0}"),
   ("faction_title_female_rebel_1", "{s0}"),
   ("faction_title_female_rebel_2", "{s0}"),
   ("faction_title_female_rebel_3", "{s0}"),
@@ -4675,6 +4749,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_leader_title_male_37", "Malik {s0}"),
   ("faction_leader_title_male_38", "Qore {s0}"),
   ("faction_leader_title_male_39", "Qore {s0}"),
+  ("faction_leader_title_male_40", "King {s0}"),
+  ("faction_leader_title_male_41", "Phylarch {s0}"),
   ("faction_leader_title_male_rebel_1", "Defensor Civitatis {s0}"),
   ("faction_leader_title_male_rebel_2", "Defensor Civitatis {s0}"),
   ("faction_leader_title_male_rebel_3", "Defensor Civitatis {s0}"),
@@ -4719,6 +4795,8 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("faction_leader_title_female_37", "Queen {s0}"),
   ("faction_leader_title_female_38", "Queen {s0}"),
   ("faction_leader_title_female_39", "Queen {s0}"),
+  ("faction_leader_title_female_40", "Queen {s0}"),
+  ("faction_leader_title_female_41", "Queen {s0}"),
   ("faction_leader_title_female_rebel_1", "{s0}"),
   ("faction_leader_title_female_rebel_2", "{s0}"),
   ("faction_leader_title_female_rebel_3", "{s0}"),
@@ -4732,7 +4810,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
 ##diplomacy start+ fix gender of pronouns
   ("lord_defects_player",   "{s1} has renounced {reg4?her:his} allegiance to the {s3}. {reg4?She:He} has tentatively joined your kingdom. You may go to your court to receive a pledge, if you wish."),
   ("lord_defects_player_faction",   "{s1} has renounced {reg4?her:his} allegiance to the {s3}. {reg4?She:He} has tentatively joined your kingdom. You may go to your court to receive a pledge, if you wish."),
-  ("lord_indicted_player_faction", "By order of {s6}, {s4} of the {s5} has been indicted for treason. The lord has been stripped of all {reg4?her:his} properties, and has fled for {reg4?her:his} life. {reg4?She:He} wishes to join your kingdom. You may find {reg4?her:him} in your court to receive {reg?her:his} allegiance, if you wish it."),
+  ("lord_indicted_player_faction", "By order of {s6}, {s4} of the {s5} has been indicted for treason. The lord has been stripped of all {reg4?her:his} properties, and has fled for {reg4?her:his} life. {reg4?She:He} wishes to join your kingdom. You may find {reg4?her:him} in your court to receive {reg4?her:his} allegiance, if you wish it."),
 ##diplomacy end+
   ("lord_indicted_dialog_approach", "Greetings, {my lord/my lady}. You may have heard of my ill treatment at the hands of {s10}. You have a reputation as one who treats {his/her} vassals well, and if you will have me, I would be honored to pledge myself as your vassal."),
   ("lord_indicted_dialog_approach_yes", "And I would be honored to accept your pledge."),
@@ -5024,7 +5102,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
 #diplomacy start+ potential gender correction
   ("feast_wedding_opportunity", " If your betrothed and {her/his} family are present, then this may be an opportunity for you to celebrate the wedding."),
 #diplomacy end+
-  ("s21_the_s8_declared_war_as_part_of_a_bid_to_conquer_all_calradia", "{s21}. The {s8} declared war with very little pretext, as part of a bid to conquer all."),
+  ("s21_the_s8_declared_war_as_part_of_a_bid_to_conquer_all_calradia", "{s21}. The {s8} declared war to advance its own interests."),
   ("master_vinter", "Master vinter"),
   ("s54_has_left_the_realm", "{s54} has left the realm."),
   ("enterprise_s5_at_s0", "Net revenue from {s5} at {s0}"),
@@ -5616,7 +5694,7 @@ Only you know exactly what caused you to give up your old life and become an adv
   ("imod_deadly", "Deadly "),
   ("imod_exquisite", "Exquisite "),
   ("imod_masterwork", "Masterwork "),
-  ("imod_heavy", "Heavy "),
+  ("imod_heavy", "Massive "),
   ("imod_strong", "Strong "),
   ("imod_powerful", "Powerful "),
   ("imod_tattered", "Tattered "),
@@ -6834,7 +6912,7 @@ Even in the last case, the player can make formations up to four lines by orderi
 ("culture_nubian","You_come_from_the_Nile_Valley._The_river_and_its_desert_frontiers_are_home_to_many_peoples,_including_the_Migi,_the_Blemmyae_and_the_communities_of_Makuria_and_Alodia._The_old_kingdom_of_Kush_has_fragmented,_but_its_traditions_live_on_in_local_courts,_crafts_and_sanctuaries._Greek_and_Roman_writers_use_names_that_do_not_always_match_those_used_at_home."),
 ("culture_caucasian_alan","You_are_an_Alan._Your_people,_called_Scyths_by_the_settled_men_of_the_south,_have_ever_been_masters_of_the_great_steppe._But_the_Huns,_who_swept_in_from_the_east_with_arrow_and_fire,_have_brought_much_suffering,_stealing_your_herds_and_richest_hunting_grounds,_extorting_tribute,_taking_slaves_and_forcing_you_back_to_the_foothills_of_the_mountains_and_the_shores_of_the_ocean."),
 ("culture_armenian","You_are_an_Armenian._Your_people_are_the_descendants_of_the_ancient_kingdoms_of_Urartu_and_Armenia,_a_proud_nation_that_has_stood_at_the_crossroads_of_empires._Once_ruled_by_the_mighty_Arsacid_dynasty,_Armenia_was_divided_between_the_Eastern_Roman_and_Sasanian_Empires._Now,_as_a_vassal_of_the_Sasanians,_your_people_cling_to_their_Christian_faith,_which_was_first_adopted_in_301_AD,_and_to_their_unique_identity._Despite_persecution_and_geopolitical_turmoil,_Armenia_remains_a_land_of_fierce_warriors,_wise_clergy,_and_resilient_families._You_live_in_a_time_when_the_memories_of_Vardan_Mamikonian's_sacrifice_at_Avarayr_inspire_your_people_to_stand_strong_against_any_oppression."),
-("culture_jew","You_are_a_Jew._Your_people_are_the_descendants_of_the_ancient_Israelites,_whose_kingdoms_of_Israel_and_Judah_once_flourished_in_the_hills_and_plains_of_the_Holy_Land._Centuries_of_exile,_displacement,_and_empires_have_scattered_your_community_across_the_Mediterranean,_but_their_identity_remains_unshaken._In_Palaestina,_your_people_suffer_under_Roman_rule,_facing_restrictions_and_persecutions._Despite_this,_your_tradition_endures_through_prayer,_study,_and a_tenacious_hope_for_redemption_and_freedom."),
+("culture_jew","You are an Israelite. As a child you heard stories of the ancient kingdoms of Israel and Judah. Your kin traded oil and grain along the roads of Palaestina, from the hills of Samaria to the shores of Galilee. At market you heard neighbours argue over Jerusalem and Mount Gerizim, then turn to the price of olives. You grew up among families who shared a past and kept different customs."),
 ("culture_irish","You_are_an_Irish._Since_the_world_was_made,_your_people_have_ruled_the_chill,_beautiful_island_of_Eriu._Wild_and_free,_you_look_with_contempt_on_your_weak_eastern_neighbours_who_tremble_behind_their_great_walls_and_towers_of_stone,_which_now_stand_abandoned_and_silent."),
 ("culture_slavic","You are Slavic. Your people who live beyond the northern Danube in the dense forests and cold plains, are a free and unruly folk."),
 ("culture_finnic","You are Finnic. The spirits and gods of the North look kindly on your ancestors, for that there is always enough food for them to make it through another winter."),
@@ -7091,7 +7169,7 @@ Even in the last case, the player can make formations up to four lines by orderi
   ("regnum_suevorum", "Regnum Suevorum"),
   ("mercenary", "Mercenary"),
   ("im_angry", "{playername}, I am not happy about how things are going."),
-  ("jewish_riot", "The Jews are rioting!"),
+  ("jewish_riot", "The Israelite uprising has begun!"),
   ("armenian_riot", "The Armenians are rioting!"),
 ("after_to_the_fall_of_s10_your_faithful_vassal_s9_has_invited_your_court_to_s11_nolord", "After to the loss of {s10}, your court will relocate to {s11}."),
   ("as_the_marshal_i_am_assembling_the_army_of_the_realm", "As the marshal, I am assembling the army of the realm."),
@@ -7170,6 +7248,8 @@ Even in the last case, the player can make formations up to four lines by orderi
 ("desc_kingdom_37", "The Lakhmid kings rule the Arab lands around Al-Hirah on the desert frontier of Eranshahr. Their cavalry guards the approaches to Mesopotamia, while the royal house honours the ancestral gods and Christian communities flourish in its lands."),
 ("desc_kingdom_38", "Makuria is an emerging Middle Nile kingdom centred on Napata. Its Qore and local chiefs rule communities shaped by the long heritage of Kush and the post-Meroitic transformation. Older cults remain important. Its river economy links the court to Migi and the southern lands."),
 ("desc_kingdom_39", "Alodia holds Soba and the southern river country near the meeting of the Niles. Its early court draws on the former Meroitic heartland, but belongs to a new political order rather than a restored empire of Kush. Its Qore relies on local chiefs and long-distance exchange."),
+("desc_kingdom_40", "The Col are a frontier population of southeastern Caspian Dihistan."),
+("desc_kingdom_41", "The Christian Arabs of Banu Salih guard the desert approaches to Roman Arabia."),
 
 ("desc_rebel_kingdom_1", "The rebels fight for their freedom."),
 ("desc_rebel_kingdom_2", "The rebels fight for their freedom."),
@@ -7231,7 +7311,7 @@ Even in the last case, the player can make formations up to four lines by orderi
 
 ("desc_donatist_christians", "Donatist Christians are a rigorist sect in North Africa who believe that the sanctity of the church depends on the purity of its members and clergy. They hold that sacraments administered by priests or bishops who had lapsed in faith during persecution (known as 'traditores') are invalid. The primary opposition to Donatism comes from the broader Catholic Church, notably figures like Augustine of Hippo, who argue that the validity of sacraments was not dependent on the moral purity of the clergy administering them.  This schism has led to significant religious and social tensions in North Africa with the Roman authorities often siding against the Donatists. Despite this, the Donatist movement persists."),
 
-("desc_pagans", "Various pagan beliefs and groups yet exist, even after the Christianization of much of Europe. Anglo-Saxon pagans practice a polytheistic belief system venerating deities such as Woden, Thunor, and Tiw. Their spirituality is deeply connected to nature and ancestral traditions. Germanic tribes engage in the worship of gods like Odin and Thor, with rituals centered around natural elements and warrior ethos. These practices could still be found among tribes such as the Goths and Vandals. These faiths often face persecution and mockery from mainstream beliefs and some would like to see them stamped out once and for all."),
+("desc_pagans", "This category covers local rites outside the named traditions. The Woodland Sanctuary welcomes visitors who wish to honour their ancestors or support the keeper of the grove."),
 
 ("desc_roman_pagans", "Greco-Roman pagans adhere to traditional polytheistic religions of ancient Greece and Rome, worshipping deities such as Zeus (Jupiter), Hera (Juno), and Athena (Minerva). Their beliefs encompass a rich tapestry of myths, rituals, and festivals integral to cultural and civic life and who would wish for Rome to return to the old ways. Christian leaders and emperors have implemented policies to suppress paganism, including the removal of symbols like the Altar of Victory from the Roman Senate and the prohibition of public sacrifices. Despite these efforts, paganism persists, especially in rural areas, leading to a religious landscape where traditional beliefs coexist with the expanding Christian faith."),
 
@@ -7244,6 +7324,58 @@ Even in the last case, the player can make formations up to four lines by orderi
 #description strings end
 
 ("generic_lord_intro", "I am {s10}."),
+("frontier_kinsman", "kinsman"),
 #utility for skill names
 ]+[
 ("skl_"+skills[x][0], skills[x][1]) for x in range(0, len(skills))]
+
+# Siege-relief dialogue; append to preserve earlier string IDs.
+strings += [
+  ("457_going_to_relieve_s10", "I am going to the relief of {s10}."),
+  ("457_our_fortress_is_under_siege", "One of our fortresses is under siege."),
+]
+
+strings.extend([
+    ("desc_manichaeism", "Mani taught that light and darkness are mingled in the world. The Elect devote themselves to prayer and a demanding discipline. Hearers support them with food and hospitality. In this campaign a small congregation gathers outside Ctesiphon."),
+    ("com_manichaeism", "{s1}^^Religion: Manichaeism"),
+    ("desc_samaritanism", "The Samaritan community keeps the Torah and holds Mount Gerizim sacred. In the campaign its priests and worshippers have their own standing. The armed rebels remain a separate political force."),
+    ("com_samaritanism", "{s1}^^Religion: Samaritanism"),
+    ("desc_germanic_paganism", "Families gather at sacred groves and oaks to keep oaths and make offerings. Names and customs vary across the Germanic peoples. Visit the Grove of Nerthus, Donar's Oak or Irminsul to dedicate yourself to these rites."),
+    ("com_germanic_paganism", "{s1}^^Religion: Germanic Paganism"),
+    ("desc_celtic_paganism", "The Stone Circle draws people who keep the rites of their ancestors. They ask for healing at springs and protection at sacred groves. This campaign groups several local traditions together."),
+    ("com_celtic_paganism", "{s1}^^Religion: Celtic Paganism"),
+    ("desc_egyptian_paganism", "At Siwa, worshippers keep the rites of Amun. Other families call on Isis for protection and healing. The old sanctuaries of Egypt have their own standing and clergy in this campaign."),
+    ("com_egyptian_paganism", "{s1}^^Religion: Egyptian Paganism"),
+    ("desc_steppe_paganism", "The peoples of the steppe follow varied local traditions. Some families honour their ancestors, others seek signs before a journey or make offerings under the open sky. Steppe Paganism is a broad campaign category. The particular beliefs of the Huns remain uncertain."),
+    ("com_steppe_paganism", "{s1}^^Religion: Steppe Paganism"),
+])
+strings.extend([
+    ("desc_finno_ugric_paganism", "Finno-Ugric Paganism groups the local traditions of the Phinnoi, Mordvins and their neighbours. A family may honour its ancestors by a lake or leave offerings in a grove. Each community keeps its own rites."),
+    ("com_finno_ugric_paganism", "{s1}^^Religion: Finno-Ugric Paganism"),
+    ("desc_slavic_paganism", "Slavic Paganism groups the traditions of the Sporoi and Veneti. Families remember their ancestors and gather to ask for rain, a good harvest and the safety of their households. Customs vary from village to village."),
+    ("com_slavic_paganism", "{s1}^^Religion: Slavic Paganism"),
+])
+
+# Character creation uses second-person biographies, separate from the camp report.
+strings.extend([
+    ("background_religion_manichaeism", "Your family followed the teachings of Mani. As a child you listened to hymns about the struggle between Light and Darkness. When the Elect came to your door, you helped lay out fruit and bread for them."),
+    ("background_religion_samaritanism", "You grew up in a Samaritan household. Each Sabbath you heard the words of the Torah. Your elders taught you to turn towards Mount Gerizim in prayer, and you longed to join the pilgrims climbing its slopes."),
+    ("background_religion_germanic_paganism", "Your elders told you tales of Wodan and the thunder god. At gatherings in the sacred grove you watched neighbours settle quarrels and swear oaths before the gods. You learned early how much a spoken promise could cost."),
+    ("background_religion_celtic_paganism", "Your family kept the old customs of the hills and springs. When illness struck your household, you carried a small offering to a sacred well and asked the powers of that place for healing."),
+    ("background_religion_egyptian_paganism", "Your family kept the rites of the old gods of Egypt. You helped tend the lamps before an image of Isis and learned the prayers your elders spoke for the dead, entrusting them to Osiris."),
+    ("background_religion_steppe_paganism", "Before a long journey your family would gather under the open sky to remember the dead and ask for safe passage. You learned the rites of your own camp and heard other riders tell of different customs around their fires."),
+    ("background_religion_finno_ugric_paganism", "Your family taught you to honour the spirits of the woods and waters. After a good catch you carried a share to a quiet grove. There your elders spoke the names of the kin who had fished those waters before you."),
+    ("background_religion_slavic_paganism", "You grew up hearing songs of the gods who watched over the fields and the hearth. Each harvest you helped bake bread from the first grain. Your family set aside a portion for the ancestors before sharing the rest with neighbours."),
+])
+
+# Player origins. Selected by key, independent of string table position.
+strings.extend([
+    ("culture_hispano_roman", "You are a Hispano-Roman. As a child you followed the mule tracks between the farms of Hispania and the market towns. At home the elders still argued over Roman law. On the road you learned to ask whose men held the next bridge."),
+    ("culture_frisian", "You are a Frisian. You grew up on the North Sea coast, where a change of wind could strand a trader for days. You learned to judge the tide, bargain over a cargo and stand beside your neighbours when unfamiliar sails appeared."),
+    ("culture_baltic", "You come from the Baltic shore. In winter you followed tracks through the woods. In spring you searched the strand for amber and watched merchants weigh it against silver. Their tales of distant markets first stirred your desire to travel."),
+    ("culture_mordvin", "You are a Mordvin. The forest paths and river crossings around Vele were your first roads. You learned to read a trail in wet leaves and cast a spear from the shelter of the trees. Now riders bring word of fighting beyond the woods."),
+    ("culture_scandzae", "You come from Scandza. Your earliest memories are of oars striking the water and smoke rising from the hall above the beach. You earned a place at the oar before you were trusted with a shield. Now you seek a crew of your own."),
+    ("culture_tetraxitae_gothic", "You are a Goth of the Tetraxitae. You grew up between the grazing lands and the trading ports of the Black Sea. Herdsmen taught you to ride, and the watchmen at the harbour taught you to keep a spear steady in a crowd."),
+    ("culture_western_alan", "You are an Alan of the West. Your family settled in Gaul, where you learned to ride along Roman roads and tend horses on the estates beside them. At night the older riders told of the long journey that brought your people here."),
+    ("culture_iazyg", "You are an Iazyg. On the plains near the Danube you learned to ride before you were strong enough to draw a full bow. You spent your youth guarding horses and watching the river crossings for the first sign of an approaching war band."),
+])

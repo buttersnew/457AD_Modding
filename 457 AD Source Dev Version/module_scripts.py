@@ -2486,10 +2486,6 @@ scripts = [
         #(party_set_slot,":village_no", slot_castle_exterior, ":exterior_scene_no"),
 
         (store_add, ":store_troop_no", "trp_village_1_elder", ":offset"),
-        (try_begin),
-          (ge, ":village_no", "p_village_282"), # village_281 party was removed; elder remains
-          (val_add, ":store_troop_no", 1),
-        (try_end),
         (party_set_slot,":village_no", slot_town_elder, ":store_troop_no"),
 
         (party_set_slot,":village_no", slot_party_type, spt_village),
@@ -55796,7 +55792,7 @@ scripts = [
         (eq, ":troop_no", "trp_nero_larper_commander"),
         (assign, ":quest_target", 1), #always caught
       (else_try),
-        (gt, ":troop_no", fake_npcs_begin),
+        (is_between, ":troop_no", fake_npcs_begin, fake_npcs_end),
         (assign, ":quest_target", -1), #always run
       (else_try),
         (ge, ":troop_no", "trp_sea_raider_leader"),
@@ -83840,7 +83836,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
     (try_begin), #SB : reset this for non-native
       (eq, ":reset_troops", 1),
       (try_for_range, ":troop_no", regular_troops_begin, regular_troops_end),
-        (is_between, ":troop_no", "trp_follower_woman", "trp_caravan_master"), #always female
+        (is_between, ":troop_no", "trp_follower_woman", "trp_slave"), #always female
         (troop_set_type, ":troop_no", tf_female),
       (else_try),
         (troop_set_type, ":troop_no", tf_male),

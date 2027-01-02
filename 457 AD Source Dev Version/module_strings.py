@@ -3154,9 +3154,7 @@ We apologize sincerely if you contributed your suggestions and feedback but were
   ("multi_scene_22", "Forest Hideout"),
   ("multi_scene_23", "Canyon"),
   ("multi_scene_24", "Desert Town"),
-  #INVASION MODE START
-  # ("multi_scene_25", "Cold Coast"),
-  #INVASION MODE END
+  ("multi_scene_25", "Cold Coast"),
   ("multi_scene_12", "Random Plains (Medium)"),
   ("multi_scene_13", "Random Plains (Large)"),
   ("multi_scene_14", "Random Steppe (Medium)"),
@@ -5740,7 +5738,6 @@ Only you know exactly what caused you to give up your old life and become an adv
   ("setting_of", "Current Setting: {s1}"),
 
   #SB : new strings from Invasion, moved down here to keep slot compatibility
-  ("multi_scene_25", "Cold Coast"),
   # ("multi_game_type_9", "Invasion"),
 
   ("s1_team", "{s1} squad"),

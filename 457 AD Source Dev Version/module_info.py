@@ -456,14 +456,15 @@ if __name__ == "__main__":
     assert "2060 1 %d "%menu_ids.index("menu_town") in church
     print("PASS: Carthago-only basilica option before Leave, shared hall, priest, congregation and return link.")
 
-    # Check the final exported IDs, including the missing village 281.
+    # Each village has one elder in the same order as the village parties.
     villages={k:v for k,v in centers.items() if k.startswith("p_village_") and k[10:].isdigit()}
     assert len(villages)==342
     first=villages["p_village_1"]
     stop=max(villages.values())+1
     assert set(villages.values())==set(range(first,stop))
+    assert ids["trp_merchants_end"]-ids["trp_village_1_elder"]==len(villages)
     for key,v in villages.items():
-        elder=ids["trp_village_1_elder"]+v-first+(v>=villages["p_village_282"])
+        elder=ids["trp_village_1_elder"]+v-first
         assert elder==ids["tr"+key+"_elder"]<ids["trp_merchants_end"]
         assert int(troops[elder][4]) & 16
     fields={(a[0],a[1]):a[2] for op,a in start if op==501}

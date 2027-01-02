@@ -14400,7 +14400,7 @@ I'm assuming you have a blunt weapon with you...", "ramun_have_blunt_weapon",[]]
 (troop_get_slot, ":own_prison", ":enemy_prisoner", slot_troop_prisoner_of_party),
 (troop_get_slot, ":enemy_prison", ":own_prisoner", slot_troop_prisoner_of_party),
 (is_between, ":own_prison", walled_centers_begin, walled_centers_end),
-(is_between, ":enemy_prison", walled_centers_begin, walkers_end),
+(is_between, ":enemy_prison", walled_centers_begin, walled_centers_end),
 
 
 (call_script, "script_calculate_ransom_amount_for_troop", ":enemy_prisoner"),

@@ -2405,47 +2405,6 @@ troops = [
    [itm_wrapping_boots,itm_coptic_tunic_3,itm_roman_peasant_tunic_9,itm_tunic_4,itm_leather_cap,(itm_club,imod_heavy),itm_dagger,itm_stones]+pannonian_hats+shoes_roman,
    def_attrib_lvl_13|level(13),wp_one_handed(110)|wp_two_handed(110)|wp_polearm(110)|wp_throwing(120),knows_lvl_13,roman_face_1, roman_face_2],
 
-#CIVILIAN UNITS
-#lvl 9, cheap troops that can spawn during siege events
-  #armed with a club, chipped axe, sword - roman cultures
-  ["roman_civilian","Civis Armatura","Civites Armaturae",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
-   [itm_straw_hat,itm_simple_shield_1,itm_simple_shield_2,(itm_club,imod_heavy),(itm_sword_khergit_3,imod_chipped),(itm_securis,imod_chipped)]+pannonian_hats+shoes_roman+tunics_roman_peasant+tunics_roman_civilian+hoods_roman_1+hoods_roman_2+hoods_roman_3,
-   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,roman_face_1, roman_face_2],
-  #armed with a spear, old axe - germanic cultures
-  ["germanic_civilian","Germanic Peasant (Gawjamann)","Germanic Peasants (Gawjamanni)",tf_guarantee_basic,0,0,fac_commoners,
-   [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_5,itm_woolen_cap_4,itm_woolen_cap_b,itm_woolen_cap_6,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,itm_spear,(itm_hand_axe,imod_chipped),]+shoes_generic+tunics_common_1+hats_german,
-   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,germanic_face_1, germanic_face_2],
-  #armed with wooden javelins, clubs - gothic cultures
-  ["gothic_civilian","Gothic Peasant (Thaurpja)","Gothic Peasants (Thaurpjans)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
-   [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_5,itm_woolen_cap_4,itm_woolen_cap_b,itm_woolen_cap_6,itm_woolen_cap_1,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,(itm_club,imod_heavy),itm_wooden_javelin,itm_wooden_javelin]+shoes_generic+tunics_gothic_1+tunics_gothic_2,
-   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,germanic_face_1, germanic_face_2],
-  #armed with simple bow, arrows, spear - alans
-  ["alan_civilian","Alan Peasant","Alan Peasants",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_commoners,
-   [itm_simple_shoes,itm_wrapping_boots,itm_hunter_boots,itm_nomad_boots,itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_spear,itm_hunting_bow,itm_roman_arrows_1,itm_roman_arrows_1]+tunics_alans_1,
-   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,sarmatian_face_1, sarmatian_face_2],
-  #armed with a bow, arrows, seax - huns
-  ["hunnic_civilian","Hunnic Tribesman","Hun Tribesmen",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_commoners,
-   [itm_nomad_boots,itm_simple_shoes,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_green,itm_kaftan_hunnic_white,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_khergit_bow,itm_roman_arrows_1,itm_roman_arrows_1,itm_long_seax_2]+hats_huns,
-   def_attrib_lvl_13|level(13),wp(100),override_skills(knows_lvl_13, knows_power_draw_3),hunnic_face_1, hunnic_face_2],
-  #armed with an axe, shield - picts
-  ["pictish_civilian","Pictish Peasant","Pictish Peasants",tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
-   [itm_simple_shoes,itm_woolen_hose,itm_wrapping_boots,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,(itm_pict_axe_b,imod_chipped)]+tunics_pictish_1,
-   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,celtic_face_1, celtic_face_2],
-  #armed with an axe, shield - caucasians
-  ["caucasian_civilian","Caucasian Peasant","Caucasian Peasants",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_shield,0,0,fac_commoners,
-   [itm_wrapping_boots,itm_simple_shoes,itm_nomad_boots,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_woolen_cap_1,itm_woolen_cap,itm_woolen_cap_2,itm_simple_shield_1,itm_simple_shield_2,(itm_bearded_axe_1,imod_chipped)]+tunics_caucasian,
-   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,caucaus_face_1, caucaus_face_2],
-  #armed with a spear, shield - nubians
-  ["nubian_civilian","Nubian Villager","Nubian Villagers",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_commoners,
-   [itm_simple_shield_1,itm_simple_shield_2,itm_nubian_shield_1,itm_bamboo_spear]+tunics_nubians,
-   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,nubian_face_1, nubian_face_2],
-  #armed with pitchforks
-  ["persian_peasant","Persian Peasant","Persian Peasants",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm,0,0,fac_commoners,
-   [itm_pitch_fork_1,itm_pitch_fork_2,itm_pitch_fork,itm_sickle,itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3]+tunics_persian_peasants+tunics_persian,
-   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,persian_face_1, persian_face_2],
-
-# Last original male civilian. New profiles follow no_troop to preserve IDs.
-
 #MINOR CULTURES
 
 #HIBERO-ROMANS
@@ -5534,17 +5493,44 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   #personal priest in langobard's court - will be used for cynocephali quest
   ["eadric","Eadric","Eadric",tf_hero, 0, reserved, fac_commoners,[itm_wrapping_boots,itm_robe],def_attrib|level(3),wp(80),knows_wound_treatment_3,0x0000000fc00004823adb6dcadb6dbadb00000000001db6dc0000000000000000],
 
-#Relgious troops
-  #CONVERSION TROOPS
+  # Recruitable guides in faith ID order, followed by resident clergy.
   ["roman_priest","Chalcedonian Priest","Chalcedonian Priests",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_late_roman_priest,itm_knife],def_attrib|level(8),wp(90),knows_common,roman_face_1, roman_face_2],
   ["arian_priest","Arian Priest","Arian Priests",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_late_roman_priest,itm_knife],def_attrib|level(8),wp(90),knows_common,germanic_face_1, germanic_face_2],
   ["coptic_priest","Miaphysite Priest","Miaphysite Priests",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_late_roman_priest,itm_knife],def_attrib|level(8),wp(90),knows_common,coptic_face_1, coptic_face_2],
-  ["pagan_priest","Pagan Priest","Pagan Priests",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_robe,itm_sarranid_cloth_robe_b,itm_knife],def_attrib|level(8),wp(90),knows_common,germanic_face_1, germanic_face_2],
-  ["semitic_pagan_priest","Semitic Pagan Priest","Semitic Pagan Priests",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_sarranid_cloth_robe_b,itm_knife],def_attrib|level(8),wp(90),knows_common,arab_face_1,arab_face_2],
-  ["zoroastrian_priest","Zoroastrian Mobad","Zoroastrian Mobads",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_persian_tunic_2,itm_knife],def_attrib|level(8),wp(90),knows_common,persian_face_1, persian_face_2],
-  ["roman_pagan_priest","Greco-Roman Pagan Priest","Greco-Roman Pagan Priest",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_sarranid_cloth_robe_c,itm_sarranid_cloth_robe_c,itm_knife],def_attrib|level(8),wp(90),knows_common,persian_face_1, persian_face_2],
   ["nestorian_priest","Nestorian Priest","Nestorian Priests",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_robe,itm_knife],def_attrib|level(8),wp(90),knows_common,coptic_face_1, coptic_face_2],
   ["donatist_priest","Donatist Priest","Donatist Priests",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_late_roman_priest,itm_knife],def_attrib|level(8),wp(90),knows_common,coptic_face_1, coptic_face_2],
+  ["pagan_priest","Pagan Priest","Pagan Priests",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_robe,itm_sarranid_cloth_robe_b,itm_knife],def_attrib|level(8),wp(90),knows_common,germanic_face_1, germanic_face_2],
+  ["roman_pagan_priest","Greco-Roman Pagan Priest","Greco-Roman Pagan Priest",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_sarranid_cloth_robe_c,itm_sarranid_cloth_robe_c,itm_knife],def_attrib|level(8),wp(90),knows_common,persian_face_1, persian_face_2],
+  ["zoroastrian_priest","Zoroastrian Mobad","Zoroastrian Mobads",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_persian_tunic_2,itm_knife],def_attrib|level(8),wp(90),knows_common,persian_face_1, persian_face_2],
+  ["zurvanite_priest", "Zurvanite Mobad", "Zurvanite Mobads", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
+   [itm_wrapping_boots, itm_persian_tunic_2, itm_knife],
+   def_attrib | level(8), wp(90), knows_common, persian_face_1, persian_face_2],
+  ["jewish_rabbi","Rabbi","Rabbis",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_sarranid_cloth_robe_b,itm_woolen_cap_b,itm_knife],def_attrib|level(8),wp(90),knows_common,arab_face_1,arab_face_2],
+  ["semitic_pagan_priest","Semitic Pagan Priest","Semitic Pagan Priests",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_sarranid_cloth_robe_b,itm_knife],def_attrib|level(8),wp(90),knows_common,arab_face_1,arab_face_2],
+  ["manichaeism_guide", "Manichaean Teacher", "Manichaean Teachers", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
+   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_wooden_stick],
+   def_attrib | level(8), wp(90), knows_common, roman_face_1, roman_face_2],
+  ["samaritanism_guide", "Samaritan Priest", "Samaritan Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
+   [itm_wrapping_boots, itm_sarranid_cloth_robe_b, itm_woolen_cap_b, itm_knife],
+   def_attrib | level(8), wp(90), knows_common, arab_face_1, arab_face_2],
+  ["germanic_paganism_guide", "Germanic Priest", "Germanic Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
+   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
+   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
+  ["celtic_paganism_guide", "Celtic Priest", "Celtic Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
+   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
+   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
+  ["egyptian_paganism_guide", "Egyptian Priest", "Egyptian Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
+   [itm_wrapping_boots, itm_sarranid_cloth_robe_c, itm_sarranid_cloth_robe_c, itm_knife],
+   def_attrib | level(8), wp(90), knows_common, persian_face_1, persian_face_2],
+  ["steppe_paganism_guide", "Steppe Ritualist", "Steppe Ritualists", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
+   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
+   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
+  ["finno_ugric_paganism_guide", "Finno-Ugric Priest", "Finno-Ugric Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
+   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
+   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
+  ["slavic_paganism_guide", "Slavic Priest", "Slavic Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
+   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
+   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
   ["monk","Monk","Monks",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_robe,itm_sarranid_cloth_robe_b,itm_wooden_stick],def_attrib|level(8),wp(90),knows_common,roman_face_1, roman_face_2],#shared by all 3 christian religions
   #RELIGIOUS LOCATION LEADERS
   ["roman_abbot","Chalcedonian Abbot","Chalcedonian Abbots",tf_randomize_face|tf_hero,0,0,fac_commoners,[itm_wrapping_boots,itm_robes_church],def_attrib|level(8),wp(90),knows_common,roman_face_1, roman_face_2],
@@ -5555,7 +5541,8 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   ["pagan_high_priest","Germanic Pagan Priest","Germanic Pagan Priests",tf_randomize_face|tf_hero,0,0,fac_commoners,[itm_wrapping_boots,itm_robe,itm_sarranid_cloth_robe_b],def_attrib|level(8),wp(90),knows_common,germanic_face_1, germanic_face_2],
   ["celtic_pagan_priest","Celtic Pagan Priest","Celtic Pagan Priests",tf_randomize_face|tf_hero,0,0,fac_commoners,[itm_wrapping_boots,itm_robe,itm_sarranid_cloth_robe_b],def_attrib|level(8),wp(90),knows_common,celtic_face_1, celtic_face_2],
 ["mamre_rabbi","Rabbi of Mamre","Rabbi of Mamre",tf_hero|tf_randomize_face,0,0,fac_commoners,[itm_wrapping_boots,itm_sarranid_cloth_robe_b],def_attrib|level(8),wp(90),knows_common,arab_face_1,0x0000000fde0c244a3daa8ffe7489496400000000001d93390000000000000000],
-["jewish_rabbi","Rabbi","Rabbis",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_sarranid_cloth_robe_b,itm_woolen_cap_b,itm_knife],def_attrib|level(8),wp(90),knows_common,arab_face_1,arab_face_2],
+  ["mamre_pilgrim","Pilgrim of Mamre","Pilgrims of Mamre",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_nomad_boots,itm_sarranid_cloth_robe,itm_sarranid_cloth_robe_b,itm_woolen_cap_c],def_attrib|level(4),wp(60),knows_common,arab_face_1,arab_face_2],
+  ["mamre_pilgrim_woman","Pilgrim of Mamre","Pilgrims of Mamre",tf_female|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_sarranid_common_dress,itm_sarranid_common_dress_b,itm_wrapping_boots,itm_sarranid_felt_head_cloth],def_attrib|level(4),wp(60),knows_common,mamre_woman_face_1,mamre_woman_face_2],
   ["steppe_pagan_priest","Shaman","Shamen",tf_randomize_face|tf_hero,0,0,fac_commoners,[itm_wrapping_boots,itm_robe,itm_sarranid_cloth_robe_b],def_attrib|level(8),wp(90),knows_common,hunnic_face_1, hunnic_face_2],
   ["zoroastrian_high_priest","Zoroastrian Moabadan-Moabad","Zoroastrian Moabadan-Moabads",tf_randomize_face|tf_hero,0,0,fac_commoners,[itm_wrapping_boots,itm_persian_tunic_15],def_attrib|level(8),wp(90),knows_common,persian_face_1, persian_face_2],
   ["roman_pagan_high_priest","Greco-Roman Pagan Priest","Greco-Roman Pagan Priest",tf_randomize_face|tf_hero,0,0,fac_commoners,[itm_wrapping_boots,itm_sarranid_cloth_robe_c],def_attrib|level(8),wp(90),knows_common,roman_face_1, roman_face_2],
@@ -5931,27 +5918,49 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   ["457_camp_nubian","Nubian Camp Trader","Nubian Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_desert_tunic_robe_10,itm_nubian_sandals],def_attrib|level(4),wp(40),knows_inventory_management_10,nubian_face_1,nubian_face_2],
 ["generic_party_trader","Trader","Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_linen_tunic,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,persian_face_1,persian_face_2], #madsci put new camp traders before the generic party trader
 
-  ["mamre_pilgrim","Pilgrim of Mamre","Pilgrims of Mamre",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_nomad_boots,itm_sarranid_cloth_robe,itm_sarranid_cloth_robe_b,itm_woolen_cap_c],def_attrib|level(4),wp(60),knows_common,arab_face_1,arab_face_2],
-  ["mamre_pilgrim_woman","Pilgrim of Mamre","Pilgrims of Mamre",tf_female|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_sarranid_common_dress,itm_sarranid_common_dress_b,itm_wrapping_boots,itm_sarranid_felt_head_cloth],def_attrib|level(4),wp(60),knows_common,mamre_woman_face_1,mamre_woman_face_2],
-
-# End of the original fake NPC range.
+# End of the fake NPC range.
   ##diplomacy end
-  ["no_troop","_","the place",tf_hero,0,0,fac_commoners,[],0,0,0,0,0],
-  # Keep these regular troops outside the fake NPC range and preserve existing IDs.
-
-  # Regional peasants and civilian walkers
+  ["no_troop","_","the place",tf_hero,0,0,fac_commoners,[],0,0,0,0,0], #no_troop is the last troop
+  # Local men and women follow civilian_profiles in culture order.
+  ["gothic_civilian","Gothic Peasant (Thaurpja)","Gothic Peasants (Thaurpjans)",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
+   [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_5,itm_woolen_cap_4,itm_woolen_cap_b,itm_woolen_cap_6,itm_woolen_cap_1,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,(itm_club,imod_heavy),itm_wooden_javelin,itm_wooden_javelin]+shoes_generic+tunics_gothic_1+tunics_gothic_2,
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,germanic_face_1, germanic_face_2],
+  ["germanic_civilian","Germanic Peasant (Gawjamann)","Germanic Peasants (Gawjamanni)",tf_guarantee_basic,0,0,fac_commoners,
+   [itm_deurne_campagi_1,itm_deurne_campagi_2,itm_deurne_campagi_3,itm_deurne_campagi_5,itm_woolen_cap_4,itm_woolen_cap_b,itm_woolen_cap_6,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,itm_spear,(itm_hand_axe,imod_chipped),]+shoes_generic+tunics_common_1+hats_german,
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,germanic_face_1, germanic_face_2],
   ["romano_briton_civilian", "Romano-Briton Peasant", "Romano-Briton Peasants", tf_guarantee_boots | tf_guarantee_armor | tf_guarantee_shield, 0, 0, fac_commoners,
    [itm_straw_hat, itm_simple_shield_1, itm_simple_shield_2, (itm_club, imod_heavy), (itm_sword_khergit_3, imod_chipped), (itm_securis, imod_chipped)] + pannonian_hats + shoes_roman + hoods_roman_1 + hoods_roman_2 + hoods_roman_3 + tunics_briton_1,
    def_attrib_lvl_9 | level(9), wp(70) | wp_firearm(90), knows_lvl_9, briton_face_1, briton_face_2],
   ["north_sea_germanic_civilian", "North Sea Germanic Peasant", "North Sea Germanic Peasants", tf_guarantee_basic, 0, 0, fac_commoners,
    [itm_deurne_campagi_1, itm_deurne_campagi_2, itm_deurne_campagi_3, itm_deurne_campagi_5, itm_woolen_cap_4, itm_woolen_cap_b, itm_woolen_cap_6, itm_pannonian_cap_fur_1, itm_pannonian_cap_fur_2, itm_simple_shield_3, itm_simple_shield_4, itm_spear, (itm_hand_axe, imod_chipped)] + shoes_generic + hats_german + tunics_northern_germanic_1,
    def_attrib_lvl_9 | level(9), wp(70) | wp_firearm(90), knows_lvl_9, germanic_face_1, germanic_face_2],
+  ["pictish_civilian","Pictish Peasant","Pictish Peasants",tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
+   [itm_simple_shoes,itm_woolen_hose,itm_wrapping_boots,itm_pictish_hood_1,itm_pictish_hood_2,itm_pictish_hood_3,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_simple_shield_3,itm_simple_shield_4,(itm_pict_axe_b,imod_chipped)]+tunics_pictish_1,
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,celtic_face_1, celtic_face_2],
+  ["persian_peasant","Persian Peasant","Persian Peasants",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_polearm,0,0,fac_commoners,
+   [itm_pitch_fork_1,itm_pitch_fork_2,itm_pitch_fork,itm_sickle,itm_nomad_boots,itm_sassanid_simple_boots_1,itm_sassanid_simple_boots_2,itm_sassanid_simple_boots_3]+tunics_persian_peasants+tunics_persian,
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,persian_face_1, persian_face_2],
+  ["roman_civilian","Civis Armatura","Civites Armaturae",tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_shield,0,0,fac_commoners,
+   [itm_straw_hat,itm_simple_shield_1,itm_simple_shield_2,(itm_club,imod_heavy),(itm_sword_khergit_3,imod_chipped),(itm_securis,imod_chipped)]+pannonian_hats+shoes_roman+tunics_roman_peasant+tunics_roman_civilian+hoods_roman_1+hoods_roman_2+hoods_roman_3,
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,roman_face_1, roman_face_2],
   ["western_germanic_civilian", "Western Germanic Peasant", "Western Germanic Peasants", tf_guarantee_basic, 0, 0, fac_commoners,
    [itm_deurne_campagi_1, itm_deurne_campagi_2, itm_deurne_campagi_3, itm_deurne_campagi_5, itm_woolen_cap_4, itm_woolen_cap_b, itm_woolen_cap_6, itm_pannonian_cap_fur_1, itm_pannonian_cap_fur_2, itm_simple_shield_3, itm_simple_shield_4, itm_spear, (itm_hand_axe, imod_chipped)] + shoes_generic + hats_german + tunics_western_germanic_1,
    def_attrib_lvl_9 | level(9), wp(70) | wp_firearm(90), knows_lvl_9, germanic_face_1, germanic_face_2],
+  ["caucasian_civilian","Caucasian Peasant","Caucasian Peasants",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_shield,0,0,fac_commoners,
+   [itm_wrapping_boots,itm_simple_shoes,itm_nomad_boots,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_woolen_cap_1,itm_woolen_cap,itm_woolen_cap_2,itm_simple_shield_1,itm_simple_shield_2,(itm_bearded_axe_1,imod_chipped)]+tunics_caucasian,
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,caucaus_face_1, caucaus_face_2],
   ["romano_mauri_civilian", "Romano-Mauri Peasant", "Romano-Mauri Peasants", tf_guarantee_boots | tf_guarantee_armor | tf_guarantee_shield, 0, 0, fac_commoners,
    [itm_straw_hat, itm_simple_shield_1, itm_simple_shield_2, (itm_club, imod_heavy), (itm_sword_khergit_3, imod_chipped), (itm_securis, imod_chipped)] + pannonian_hats + shoes_roman + hoods_roman_1 + hoods_roman_2 + hoods_roman_3 + tunics_mauri_1,
    def_attrib_lvl_9 | level(9), wp(70) | wp_firearm(90), knows_lvl_9, mauri_face_1, mauri_face_2],
+  ["hunnic_civilian","Hunnic Tribesman","Hun Tribesmen",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_commoners,
+   [itm_nomad_boots,itm_simple_shoes,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_green,itm_kaftan_hunnic_white,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_khergit_bow,itm_roman_arrows_1,itm_roman_arrows_1,itm_long_seax_2]+hats_huns,
+   def_attrib_lvl_13|level(13),wp(100),override_skills(knows_lvl_13, knows_power_draw_3),hunnic_face_1, hunnic_face_2],
+  ["nubian_civilian","Nubian Villager","Nubian Villagers",tf_guarantee_armor|tf_guarantee_shield|tf_guarantee_polearm,0,0,fac_commoners,
+   [itm_simple_shield_1,itm_simple_shield_2,itm_nubian_shield_1,itm_bamboo_spear]+tunics_nubians,
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,nubian_face_1, nubian_face_2],
+  ["alan_civilian","Alan Peasant","Alan Peasants",tf_guarantee_armor|tf_guarantee_boots|tf_guarantee_ranged,0,0,fac_commoners,
+   [itm_simple_shoes,itm_wrapping_boots,itm_hunter_boots,itm_nomad_boots,itm_woolen_cap_c,itm_woolen_cap,itm_woolen_cap_b,itm_woolen_cap_6,itm_spear,itm_hunting_bow,itm_roman_arrows_1,itm_roman_arrows_1]+tunics_alans_1,
+   def_attrib_lvl_9|level(9),wp(70)|wp_firearm(90),knows_lvl_9,sarmatian_face_1, sarmatian_face_2],
   ["armenian_civilian", "Armenian Peasant", "Armenian Peasants", tf_guarantee_armor | tf_guarantee_boots | tf_guarantee_shield, 0, 0, fac_commoners,
    [itm_wrapping_boots, itm_simple_shoes, itm_nomad_boots, itm_pannonian_cap_fur_1, itm_pannonian_cap_fur_2, itm_woolen_cap_1, itm_woolen_cap, itm_woolen_cap_2, itm_simple_shield_1, itm_simple_shield_2, (itm_bearded_axe_1, imod_chipped)] + tunics_caucasian,
    def_attrib_lvl_9 | level(9), wp(70) | wp_firearm(90), knows_lvl_9, caucaus_face_1, caucaus_face_2],
@@ -6341,42 +6350,18 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    [],
    def_attrib | level(1), wp(60), 0, 0],
 
-  # Religious guides and elders
-  ["manichaeism_guide", "Manichaean Teacher", "Manichaean Teachers", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
-   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_wooden_stick],
-   def_attrib | level(8), wp(90), knows_common, roman_face_1, roman_face_2],
+  # Religious elders
   ["manichaean_elder", "Manichaean Teacher of the Community", "Manichaean Teacher of the Community", tf_hero | tf_randomize_face, 0, 0, fac_commoners,
    [itm_wrapping_boots, itm_sarranid_cloth_robe_b],
    def_attrib | level(8), wp(90), knows_common, arab_face_1, 0x0000000fde0c244a3daa8ffe7489496400000000001d93390000000000000000],
-  ["samaritanism_guide", "Samaritan Priest", "Samaritan Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
-   [itm_wrapping_boots, itm_sarranid_cloth_robe_b, itm_woolen_cap_b, itm_knife],
-   def_attrib | level(8), wp(90), knows_common, arab_face_1, arab_face_2],
   ["samaritan_elder", "Samaritan Priest of the Community", "Samaritan Priest of the Community", tf_hero | tf_randomize_face, 0, 0, fac_commoners,
    [itm_wrapping_boots, itm_sarranid_cloth_robe_b],
    def_attrib | level(8), wp(90), knows_common, arab_face_1, 0x0000000fde0c244a3daa8ffe7489496400000000001d93390000000000000000],
-  ["germanic_paganism_guide", "Germanic Priest", "Germanic Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
-   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
-   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
-  ["celtic_paganism_guide", "Celtic Priest", "Celtic Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
-   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
-   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
-  ["egyptian_paganism_guide", "Egyptian Priest", "Egyptian Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
-   [itm_wrapping_boots, itm_sarranid_cloth_robe_c, itm_sarranid_cloth_robe_c, itm_knife],
-   def_attrib | level(8), wp(90), knows_common, persian_face_1, persian_face_2],
-  ["steppe_paganism_guide", "Steppe Ritualist", "Steppe Ritualists", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
-   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
-   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
   ["woodland_elder", "Keeper of the Grove", "Keepers of the Grove", tf_randomize_face | tf_hero, 0, 0, fac_commoners,
    [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b],
    def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
-  ["finno_ugric_paganism_guide", "Finno-Ugric Priest", "Finno-Ugric Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
-   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
-   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
   ["finno_ugric_elder", "Finno-Ugric Grove Keeper", "Finno-Ugric Grove Keepers", tf_randomize_face | tf_hero, 0, 0, fac_commoners,
    [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b],
-   def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
-  ["slavic_paganism_guide", "Slavic Priest", "Slavic Priests", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
-   [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b, itm_knife],
    def_attrib | level(8), wp(90), knows_common, germanic_face_1, germanic_face_2],
   ["slavic_elder", "Slavic Grove Keeper", "Slavic Grove Keepers", tf_randomize_face | tf_hero, 0, 0, fac_commoners,
    [itm_wrapping_boots, itm_robe, itm_sarranid_cloth_robe_b],
@@ -6474,10 +6459,6 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
    [itm_sarranid_common_dress, itm_sarranid_common_dress_b, itm_sarranid_dress_a, itm_nomad_boots, itm_wrapping_boots, itm_sarranid_felt_head_cloth, itm_sarranid_felt_head_cloth_b],
    def_attrib | level(2), wp(40), knows_common, woman_face_1, woman_face_2],
 
-  # Zurvanite clergy
-  ["zurvanite_priest", "Zurvanite Mobad", "Zurvanite Mobads", tf_guarantee_boots | tf_guarantee_armor, 0, 0, fac_commoners,
-   [itm_wrapping_boots, itm_persian_tunic_2, itm_knife],
-   def_attrib | level(8), wp(90), knows_common, persian_face_1, persian_face_2],
 ]
 
 # Fail the build rather than export an accidentally inflated starting skill.
@@ -6709,7 +6690,3 @@ for _unit in troops:
     if trp_culture_1 <= _unit[6] <= trp_culture_minor_10:
         native_cultures.append(("trp_"+_unit[0], _unit[6]))
         _unit[6] = fac_commoners
-
-
-for _index in range(trp_culture_1, trp_culture_minor_10 + 1):
-    assert globals()["trp_" + troops[_index][0]] == _index, "Refresh culture record IDs"

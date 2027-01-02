@@ -65,7 +65,7 @@ party_templates = [
   ("alpine_bandits","Latrones Alpinorum",icon_axeman|carries_goods(2),0,fac_outlaws,bandit_personality,[(trp_latro_alpium,5,30),(trp_brigand,0,3)]),
 ("kidarite_raiders","Kidarite Raiders",icon_khergit_horseman_b|carries_goods(2),0,fac_outlaws,bandit_personality,[(trp_kidarite_raider,5,35)]),
 ("nubian_bandits", "Nubian Brigands", icon_axeman|carries_goods(2), 0, fac_outlaws, bandit_personality, [(trp_nubian_bandit,5,11),(trp_nubian_bowman,3,7)]),
-  ("arab_bandits","Saraceni",icon_khergit_horseman_b|carries_goods(2)|pf_show_faction,0,fac_outlaws,bandit_personality,[(trp_arab_bandit,6,30)]), ("bandits","Bandits",icon_axeman|carries_goods(8),0,fac_outlaws,bandit_personality,[(trp_robber,5,35),(trp_bandit,2,15),(trp_brigand,1,5)]),
+  ("arab_bandits","Saraceni",icon_khergit_horseman_b|carries_goods(2)|pf_show_faction,0,fac_outlaws,bandit_personality,[(trp_arab_bandit,6,30)]), ("bandits","Bandits",icon_axeman|carries_goods(8),0,fac_outlaws,bandit_personality,[(trp_robber,5,35),(trp_bandit,2,15),(trp_brigand,1,5)]), #madsci bandits that have a camp should go before this party template
   ("pirates_mediterranean","Piratae",icon_axeman|carries_goods(2),0,fac_pirates,soldier_personality,[(trp_pirate,55,75)]), #madsci party cant be too small because ships require people
   ("deserters","Deserters",icon_flagbearer_a|carries_goods(3),0,fac_deserters,bandit_personality,[]), #madsci place regular bandit parties before deserters
 

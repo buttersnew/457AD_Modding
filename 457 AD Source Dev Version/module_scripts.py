@@ -620,7 +620,6 @@ _regional_building_style = [
 ]
 
 _generic_site_init = []
-_site_visitors = [(store_script_param_1, ":site"), (try_begin,)]
 for _number, _faith, _culture, _scene in generic_religious_sites:
     _party = "p_religious_site_%d" % _number
     _keeper, _man, _woman = ["trp_site_%d_%s" % (_number, role)
@@ -637,10 +636,6 @@ for _number, _faith, _culture, _scene in generic_religious_sites:
         (party_set_slot, _party, slot_town_lord, _keeper),
         (party_add_leader, _party, _keeper),
     ])
-    if _party != generic_sites_begin:
-        _site_visitors.append((else_try,))
-    _site_visitors.extend([(eq, ":site", _party), (assign, reg1, _man), (assign, reg2, _woman)])
-_site_visitors.append((try_end,))
 
 scripts = [
 
@@ -649,7 +644,6 @@ scripts = [
   # This script is called when a new game is started
   # INPUT: none
 ("game_start",[
-  (troop_set_slot, "trp_faith_standings", slot_faith_sites_relocated, 1),
   (call_script, "script_init_native_cultures"),
   (assign, "$g_457_seeding_map", 1),
 (faction_set_slot, "fac_player_supporters_faction", slot_faction_state, sfs_inactive),
@@ -4427,6 +4421,9 @@ scripts = [
   (party_template_set_slot, "pt_sabir_bandits", slot_party_template_lair_type, "pt_sabir_bandit_lair"),
   (party_template_set_slot, "pt_armenian_rebels", slot_party_template_lair_type, "pt_armenian_bandit_lair"),
   (party_template_set_slot, "pt_coptic_rebels", slot_party_template_lair_type, "pt_coptic_bandit_lair"),
+  (party_template_set_slot, "pt_alpine_bandits", slot_party_template_lair_type, "pt_alpine_bandit_lair"),
+  (party_template_set_slot, "pt_kidarite_raiders", slot_party_template_lair_type, "pt_kidarite_raider_lair"),
+  (party_template_set_slot, "pt_nubian_bandits", slot_party_template_lair_type, "pt_nubian_bandit_lair"),
   (party_template_set_slot, "pt_arab_bandits", slot_party_template_lair_type, "pt_arab_bandit_lair"),
   (party_template_set_slot, "pt_slavic_bandits", slot_party_template_lair_type, "pt_slavic_bandit_lair"),
   (party_template_set_slot, "pt_roman_bandits", slot_party_template_lair_type, "pt_roman_bandit_lair"),
@@ -4443,6 +4440,9 @@ scripts = [
   (party_template_set_slot, "pt_sabir_bandits", slot_party_template_lair_spawnpoint, "p_sabir_bandit_spawn_point"),
   (party_template_set_slot, "pt_armenian_rebels", slot_party_template_lair_spawnpoint, "p_armenian_rebel_spawn_point"),
   (party_template_set_slot, "pt_coptic_rebels", slot_party_template_lair_spawnpoint, "p_coptic_spawn_point"),
+  (party_template_set_slot, "pt_alpine_bandits", slot_party_template_lair_spawnpoint, "p_village_6"),
+  (party_template_set_slot, "pt_kidarite_raiders", slot_party_template_lair_spawnpoint, "p_village_317"),
+  (party_template_set_slot, "pt_nubian_bandits", slot_party_template_lair_spawnpoint, "p_village_327"),
   (party_template_set_slot, "pt_arab_bandits", slot_party_template_lair_spawnpoint, "p_arab_bandit_spawn_point"),
   (party_template_set_slot, "pt_slavic_bandits", slot_party_template_lair_spawnpoint, "p_town_47"), #niossum
   (party_template_set_slot, "pt_roman_bandits", slot_party_template_lair_spawnpoint, "p_town_8"),
@@ -5396,11 +5396,7 @@ scripts = [
        (this_or_next|eq, ":scene_prop_id", "spr_viking_keep_destroy_sally_door_left"),
        (this_or_next|eq, ":scene_prop_id", "spr_viking_keep_destroy_sally_door_right"),
        (this_or_next|eq, ":scene_prop_id", "spr_castle_f_door_a"),
-       (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_6m"),
-       (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_8m"),
-       (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_10m"),
-       (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_12m"),
-       (eq, ":scene_prop_id", "spr_siege_ladder_move_14m"),
+       (is_between, ":scene_prop_id", moving_ladders_begin, moving_ladders_end),
        (assign, ":effected_object", ":scene_prop_id"),
      (try_end),
 
@@ -15883,11 +15879,7 @@ scripts = [
        (this_or_next|eq, ":scene_prop_id", "spr_viking_keep_destroy_sally_door_left"),
        (this_or_next|eq, ":scene_prop_id", "spr_viking_keep_destroy_sally_door_right"),
        (this_or_next|eq, ":scene_prop_id", "spr_castle_f_door_a"),
-       (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_6m"),
-       (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_8m"),
-       (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_10m"),
-       (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_12m"),
-       (eq, ":scene_prop_id", "spr_siege_ladder_move_14m"),
+       (is_between, ":scene_prop_id", moving_ladders_begin, moving_ladders_end),
        (assign, ":effected_object", ":scene_prop_id"),
      (try_end),
 
@@ -15952,11 +15944,7 @@ scripts = [
            (try_end),
          (try_end),
        (else_try),
-         (this_or_next|eq, ":effected_object", "spr_siege_ladder_move_6m"),
-         (this_or_next|eq, ":effected_object", "spr_siege_ladder_move_8m"),
-         (this_or_next|eq, ":effected_object", "spr_siege_ladder_move_10m"),
-         (this_or_next|eq, ":effected_object", "spr_siege_ladder_move_12m"),
-         (eq, ":effected_object", "spr_siege_ladder_move_14m"),
+         (is_between, ":effected_object", moving_ladders_begin, moving_ladders_end),
 
          (try_begin),
            (eq, ":effected_object", "spr_siege_ladder_move_6m"),
@@ -18855,11 +18843,7 @@ scripts = [
                 (this_or_next|eq, ":scene_prop_id", "spr_castle_f_door_a"),
                 (this_or_next|eq, ":scene_prop_id", "spr_door_destructible"),
                 (this_or_next|eq, ":scene_prop_id", "spr_castle_f_door_b"),
-                (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_6m"),
-                (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_8m"),
-                (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_10m"),
-                (this_or_next|eq, ":scene_prop_id", "spr_siege_ladder_move_12m"),
-                (eq, ":scene_prop_id", "spr_siege_ladder_move_14m"),
+                (is_between, ":scene_prop_id", moving_ladders_begin, moving_ladders_end),
                 (assign, ":effected_object", ":scene_prop_id"),
               (try_end),
 
@@ -22585,26 +22569,7 @@ scripts = [
 
           (try_for_range, ":i", 0, ":num_of_stacks"),
             (party_stack_get_troop_id, ":stack_troop", ":party", ":i"),
-            (this_or_next|eq, ":stack_troop", "trp_roman_priest"),
-            (this_or_next|eq, ":stack_troop", "trp_arian_priest"),
-            (this_or_next|eq, ":stack_troop", "trp_coptic_priest"),
-            (this_or_next|eq, ":stack_troop", "trp_pagan_priest"),
-            (this_or_next|eq, ":stack_troop", "trp_jewish_rabbi"),
-            (this_or_next|eq, ":stack_troop", "trp_semitic_pagan_priest"),
-            (this_or_next|eq, ":stack_troop", "trp_zoroastrian_priest"),
-            (this_or_next|eq, ":stack_troop", "trp_zurvanite_priest"),
-		(this_or_next|eq, ":stack_troop", "trp_nestorian_priest"),
-		(this_or_next|eq, ":stack_troop", "trp_donatist_priest"),
-            (this_or_next|eq, ":stack_troop", "trp_manichaeism_guide"),
-            (this_or_next|eq, ":stack_troop", "trp_samaritanism_guide"),
-            (this_or_next|eq, ":stack_troop", "trp_germanic_paganism_guide"),
-            (this_or_next|eq, ":stack_troop", "trp_celtic_paganism_guide"),
-            (this_or_next|eq, ":stack_troop", "trp_egyptian_paganism_guide"),
-            (this_or_next|eq, ":stack_troop", "trp_steppe_paganism_guide"),
-            (this_or_next|eq, ":stack_troop", "trp_finno_ugric_paganism_guide"),
-            (this_or_next|eq, ":stack_troop", "trp_slavic_paganism_guide"),
-            (eq, ":stack_troop", "trp_roman_pagan_priest"),
-
+            (is_between, ":stack_troop", religious_guides_begin, religious_guides_end),
             (party_stack_get_size, ":stack_size", ":party", ":i"),
             (party_stack_get_num_wounded, ":stack_wounded", ":party", ":i"),
             (val_sub, ":stack_size", ":stack_wounded"),
@@ -22629,10 +22594,7 @@ scripts = [
 
           (try_for_range, ":i", 0, ":num_of_stacks"),
             (party_stack_get_troop_id, ":stack_troop", ":party", ":i"),
-            (this_or_next|eq, ":stack_troop", "trp_follower_woman"),
-            (this_or_next|eq, ":stack_troop", "trp_hunter_woman"),
-            (this_or_next|eq, ":stack_troop", "trp_fighter_woman"),
-            (eq, ":stack_troop", "trp_sword_sister"),
+            (is_between, ":stack_troop", wound_treatment_troops_begin, wound_treatment_troops_end),
 
             (party_stack_get_size, ":stack_size", ":party", ":i"),
             (party_stack_get_num_wounded, ":stack_wounded", ":party", ":i"),
@@ -29006,7 +28968,7 @@ scripts = [
 
 		(assign, ":lair_found", -1),
 
-		] + bandit_company_loop_457(":bandit_template") + [
+		(try_for_range, ":bandit_template", "pt_steppe_bandits", "pt_bandits"),
 			(party_template_get_slot, ":bandit_lair", ":bandit_template", slot_party_template_lair_party),
 
 			#No party is active because bandit lairs are removed as soon as they are attacked, by the player -- but can only be removed by the player. This will reset bandit lair to zero
@@ -51724,8 +51686,6 @@ scripts = [
 # INPUT: none
 # OUTPUT: none
 ("spawn_bandits",[
-    (call_script, "script_457_regional_bandits"),
-
     (set_spawn_radius,1),
 	(try_begin),
     	(store_num_parties_of_template, ":manhunters", "pt_manhunters"),
@@ -51951,6 +51911,51 @@ scripts = [
         (try_end),
 
         #(display_message, "@DEBUG: ADDED COPTS"),
+    (try_end),
+
+    (try_begin),
+        # Alpine bandits near Curia
+        (party_template_get_slot, ":bandit_lair_party", "pt_alpine_bandits", slot_party_template_lair_party),
+        (gt, ":bandit_lair_party", 1),
+        (store_num_parties_of_template, ":num_parties", "pt_alpine_bandits"),
+        (lt, ":num_parties", 3),
+        (party_template_get_slot, ":spawn_point", "pt_alpine_bandits", slot_party_template_lair_spawnpoint),
+        (set_spawn_radius, 10),
+        (spawn_around_party, ":spawn_point", "pt_alpine_bandits"),
+        (assign, ":spawned_party", reg0),
+        (party_set_ai_behavior, ":spawned_party", ai_bhvr_patrol_party),
+        (party_set_ai_object, ":spawned_party", ":spawn_point"),
+        (party_set_slot, ":spawned_party", slot_party_spawn_point, ":spawn_point"),
+    (try_end),
+
+    (try_begin),
+        # Kidarite raiders near Darghan
+        (party_template_get_slot, ":bandit_lair_party", "pt_kidarite_raiders", slot_party_template_lair_party),
+        (gt, ":bandit_lair_party", 1),
+        (store_num_parties_of_template, ":num_parties", "pt_kidarite_raiders"),
+        (lt, ":num_parties", 3),
+        (party_template_get_slot, ":spawn_point", "pt_kidarite_raiders", slot_party_template_lair_spawnpoint),
+        (set_spawn_radius, 16),
+        (spawn_around_party, ":spawn_point", "pt_kidarite_raiders"),
+        (assign, ":spawned_party", reg0),
+        (party_set_ai_behavior, ":spawned_party", ai_bhvr_patrol_party),
+        (party_set_ai_object, ":spawned_party", ":spawn_point"),
+        (party_set_slot, ":spawned_party", slot_party_spawn_point, ":spawn_point"),
+    (try_end),
+
+    (try_begin),
+        # Nubian bandits near Gematon
+        (party_template_get_slot, ":bandit_lair_party", "pt_nubian_bandits", slot_party_template_lair_party),
+        (gt, ":bandit_lair_party", 1),
+        (store_num_parties_of_template, ":num_parties", "pt_nubian_bandits"),
+        (lt, ":num_parties", 3),
+        (party_template_get_slot, ":spawn_point", "pt_nubian_bandits", slot_party_template_lair_spawnpoint),
+        (set_spawn_radius, 12),
+        (spawn_around_party, ":spawn_point", "pt_nubian_bandits"),
+        (assign, ":spawned_party", reg0),
+        (party_set_ai_behavior, ":spawned_party", ai_bhvr_patrol_party),
+        (party_set_ai_object, ":spawned_party", ":spawn_point"),
+        (party_set_slot, ":spawned_party", slot_party_spawn_point, ":spawn_point"),
     (try_end),
 
     (try_begin),
@@ -67617,11 +67622,9 @@ scripts = [
 
         (agent_get_troop_id, ":troop_id", ":agent"),
         #SB : better range checks
-	(assign, ":end_cond", "trp_persian_peasant"),
-	(val_add, ":end_cond", 1),
-        (this_or_next|is_between, ":troop_id", "trp_roman_civilian", ":end_cond"),
-        (this_or_next|eq, ":troop_id", "trp_farmer"), #farmers are "neutral"
-        (neg|is_between, ":troop_id", soldiers_begin, soldiers_end), #but lie within this range
+        # Local civilians are outside soldiers_begin..soldiers_end.
+        (this_or_next|eq, ":troop_id", "trp_farmer"),
+        (neg|is_between, ":troop_id", soldiers_begin, soldiers_end),
         (troop_slot_eq, ":troop_id", slot_troop_mission_participation, mp_unaware), #neutral prisoners?
 
         (agent_get_position, pos4, ":agent"),
@@ -97860,13 +97863,10 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
 
   #Judaism
 
-  # The rabbi and the two pilgrims are not contiguous in the troop table.
   (troop_set_slot, "trp_jewish_rabbi", slot_troop_culture, trp_culture_18),
+  (troop_set_slot, "trp_mamre_rabbi", slot_troop_culture, trp_culture_18),
   (troop_set_slot, "trp_mamre_pilgrim", slot_troop_culture, trp_culture_18),
   (troop_set_slot, "trp_mamre_pilgrim_woman", slot_troop_culture, trp_culture_18),
-
-  (troop_set_slot, "trp_mamre_rabbi", slot_troop_religion, slot_religion_judaism),
-  (troop_set_slot, "trp_mamre_rabbi", slot_troop_culture, trp_culture_18),
 
   (party_set_slot, "p_religious_site_21", slot_center_religion, slot_religion_judaism),
   (party_set_slot, "p_religious_site_21", slot_center_culture, trp_culture_18),
@@ -111019,25 +111019,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (neq, ":faction", "fac_neutral"),
       (try_begin),
         (this_or_next|eq, ":template", "pt_looters"),
-        (this_or_next|eq, ":template", "pt_steppe_bandits"),
-        (this_or_next|eq, ":template", "pt_taiga_bandits"),
-        (this_or_next|eq, ":template", "pt_baltic_bandits"),
-        (this_or_next|eq, ":template", "pt_slavic_bandits"),
-        (this_or_next|eq, ":template", "pt_persian_bandits"),
-        (this_or_next|eq, ":template", "pt_roman_bandits"),
-        (this_or_next|eq, ":template", "pt_forest_bandits"),
-        (this_or_next|eq, ":template", "pt_mountain_bandits"),
-        (this_or_next|eq, ":template", "pt_sea_raiders"),
-        (this_or_next|eq, ":template", "pt_saxon_raiders"),
-        (this_or_next|eq, ":template", "pt_sabir_bandits"),
-        (this_or_next|eq, ":template", "pt_arab_bandits"),
-        (this_or_next|eq, ":template", "pt_bandits"),
-        (this_or_next|eq, ":template", "pt_alpine_bandits"),
-        (this_or_next|eq, ":template", "pt_nubian_bandits"),
-        (this_or_next|eq, ":template", "pt_kidarite_raiders"),
-        (this_or_next|eq, ":template", "pt_armenian_rebels"),
-        (this_or_next|eq, ":template", "pt_coptic_rebels"),
-        (this_or_next|eq, ":template", "pt_desert_bandits"),
+        (this_or_next|is_between, ":template", "pt_steppe_bandits", "pt_pirates_mediterranean"),
         (eq, ":template", "pt_deserters"),
         (assign, reg0, freelance_457_bandit),
       (else_try),
@@ -121179,8 +121161,7 @@ scripts.extend([
     (party_get_template_id, ":lair", ":camp"),
     (is_between, ":lair", "pt_steppe_bandit_lair", "pt_looter_lair"),
     (assign, ":roaming", -1),
-    # Ordinary companies plus regional patrols. Skip events and rebels.
-    ] + bandit_company_loop_457(":template") + [
+    (try_for_range, ":template", "pt_steppe_bandits", "pt_bandits"),
       (party_template_slot_eq, ":template", slot_party_template_lair_type, ":lair"),
       (party_template_slot_eq, ":template", slot_party_template_lair_party, ":camp"),
       (assign, ":roaming", ":template"),
@@ -122676,14 +122657,11 @@ scripts.extend([
   ]),
 ])
 
-# Generate lookup and scene slots from the same profiles as module_troops.
-_civ_lookup = [(try_begin,)]
+# Initialize scene slots from the civilian profiles.
 _civ_init = []
 for _profile in civilian_profiles:
   _culture, _label, _man, _woman = _profile[:4]
   _man, _woman = "trp_"+_man, "trp_"+_woman
-  _civ_lookup.extend([(eq, ":culture", _culture), (assign, reg0, _man),
-                      (assign, reg1, _woman), (else_try,)])
   for _unit in (_man, _woman, _man+"_walker", _woman+"_walker"):
     _civ_init.append((troop_set_slot, _unit, slot_troop_culture, _culture))
   _civ_init.extend([
@@ -122694,9 +122672,7 @@ for _profile in civilian_profiles:
     (troop_set_slot, _culture, culture_roster_base + slot_faction_town_spy_male_troop, "trp_spy_walker_1"),
     (troop_set_slot, _culture, culture_roster_base + slot_faction_town_spy_female_troop, "trp_spy_walker_2"),
   ])
-_civ_lookup.extend([(assign, reg0, "trp_farmer"), (assign, reg1, "trp_peasant_woman"), (try_end,)])
 
-# Return man in reg0 and woman in reg1. Faith stays with the party.
 scripts.extend([
   # Resolve a locally appropriate low-tier infantry/guard, not a universal Roman troop.
   # reg0: troop id. Culture is preferred over current owner for conquered centers.
@@ -122740,7 +122716,16 @@ scripts.extend([
       (store_faction_of_party, ":owner", ":center"),
       (faction_get_slot, ":culture", ":owner", slot_faction_culture),
     (try_end),
-  ] + _civ_lookup),
+    (try_begin),
+      (is_between, ":culture", major_cultures_begin, minor_cultures_end),
+      (store_sub, ":offset", ":culture", major_cultures_begin),
+      (store_add, reg0, local_men_begin, ":offset"),
+      (store_add, reg1, local_women_begin, ":offset"),
+    (else_try),
+      (assign, reg0, "trp_farmer"),
+      (assign, reg1, "trp_peasant_woman"),
+    (try_end),
+  ]),
 
   # Preserve template rolls and wounds. Only civilian member stacks change.
   ("457_localize_villagers", [
@@ -122821,7 +122806,6 @@ scripts.extend([
     (assign, reg0, 0),
     (try_begin),
       (this_or_next|eq, ":troop", "trp_farmer"),
-      (this_or_next|is_between, ":troop", "trp_roman_civilian", trp_persian_peasant + 1),
       (is_between, ":troop", local_men_begin, local_women_begin),
       (assign, reg0, 1),
     (else_try),
@@ -122866,29 +122850,6 @@ scripts.extend([
       (assign, reg1, "trp_town_walker_2"),
     (try_end),
   ]),
-  # Older campaigns can have cached walker IDs. Keep all existing roles and DNA.
-  ("457_update_civilian_slots", [
-    (call_script, "script_457_init_civilians"),
-    (try_for_range, ":center", centers_begin, centers_end),
-      (this_or_next|party_slot_eq, ":center", slot_party_type, spt_town),
-      (party_slot_eq, ":center", slot_party_type, spt_village),
-      (call_script, "script_457_center_walkers", ":center"),
-      (assign, ":male", reg0),
-      (assign, ":female", reg1),
-      (try_for_range, ":walker", 0, num_town_walkers),
-        (store_add, ":slot", slot_center_walker_0_troop, ":walker"),
-        (party_get_slot, ":old", ":center", ":slot"),
-        (is_between, ":old", walkers_begin, village_walkers_end),
-        (troop_get_type, ":sex", ":old"),
-        (try_begin),
-          (eq, ":sex", 1),
-          (party_set_slot, ":center", ":slot", ":female"),
-        (else_try),
-          (party_set_slot, ":center", ":slot", ":male"),
-        (try_end),
-      (try_end),
-    (try_end),
-  ]),
 ])
 
 # Faith IDs are never passed to faction operations. Generate static lookups at build time.
@@ -122908,7 +122869,7 @@ for _id, _name, _desc, _banner, _priest, _male, _female in faith_data:
         (eq, ":faith", _id),
         (str_store_string, s51, _name),
         (assign, reg0, _banner), (assign, reg1, _male), (assign, reg2, _female),
-        (assign, reg3, _desc), (assign, reg4, _priest),
+        (assign, reg3, _desc), (assign, reg4, religious_guides_begin + _id),
     ])
 _faith_lookup.append((try_end,))
 scripts.extend([
@@ -123036,7 +122997,6 @@ for _index in range(1,8):
     _native_init.append((troop_set_slot, "trp_roman_pagan_quest_npc_%d" % _index, slot_troop_religion, slot_religion_roman_paganism))
 scripts.append(("init_native_cultures", _native_init))
 
-scripts.append(("generic_site_visitors", _site_visitors))
 
 scripts.append(("store_origin_biography", _origin_bio))
 
@@ -123325,107 +123285,4 @@ scripts.append(("457_site_recovery_remaining", [
     (try_end),
     (store_sub, reg0, ":ready", ":now"),
     (val_max, reg0, 0),
-]))
-
-# Run on the normal spawn cycle (also runs during initial world seeding).
-# Candidate clearings have land routes to Curia, Darghan and Gematon on the 457 map.
-scripts.append(("457_regional_bandits", [
-    (store_current_hours, ":now"),
-    ] + bandit_company_loop_457(":company", regional_only=True) + [
-      (assign, ":patrol_limit", 3),
-      (try_begin),
-        (eq, ":company", "pt_alpine_bandits"),
-        (assign, ":anchor", "p_village_6"),
-        (assign, ":lair", "pt_alpine_bandit_lair"),
-        (assign, ":radius", 10),
-      (else_try),
-        (eq, ":company", "pt_nubian_bandits"),
-        (assign, ":anchor", "p_village_327"),
-        (assign, ":lair", "pt_nubian_bandit_lair"),
-        (assign, ":radius", 12),
-        (assign, ":patrol_limit", 1),
-      (else_try),
-        (assign, ":anchor", "p_village_317"),
-        (assign, ":lair", "pt_kidarite_raider_lair"),
-        (assign, ":radius", 16),
-      (try_end),
-      # Set the association for existing campaigns too.
-      (party_template_set_slot, ":company", slot_party_template_lair_type, ":lair"),
-      (party_template_set_slot, ":company", slot_party_template_lair_spawnpoint, ":anchor"),
-      (party_template_get_slot, ":ready", ":company", slot_party_template_457_lair_ready_hour),
-      (ge, ":now", ":ready"),
-      (party_template_get_slot, ":camp", ":company", slot_party_template_lair_party),
-      (try_begin),
-        (gt, ":camp", last_static_party),
-        (party_is_active, ":camp"),
-        (party_get_template_id, ":actual", ":camp"),
-        (eq, ":actual", ":lair"),
-      (else_try),
-        (party_template_set_slot, ":company", slot_party_template_lair_party, 0),
-        (set_spawn_radius, 0),
-        (assign, reg0, -1),
-        (spawn_around_party, ":anchor", ":lair"),
-        (assign, ":camp", reg0),
-        (gt, ":camp", last_static_party),
-        (party_is_active, ":camp"),
-        (store_random_in_range, ":choice", 0, 3),
-        (try_begin),
-          (eq, ":company", "pt_alpine_bandits"),
-          (try_begin),
-            (eq, ":choice", 0),
-            (assign, ":x", -140), (assign, ":y", 65),
-          (else_try),
-            (eq, ":choice", 1),
-            (assign, ":x", -139), (assign, ":y", 76),
-          (else_try),
-            (assign, ":x", -138), (assign, ":y", 63),
-          (try_end),
-        (else_try),
-          (eq, ":company", "pt_nubian_bandits"),
-          (try_begin),
-            (eq, ":choice", 0),
-            (assign, ":x", 76), (assign, ":y", -181),
-          (else_try),
-            (eq, ":choice", 1),
-            (assign, ":x", 81), (assign, ":y", -191),
-          (else_try),
-            (assign, ":x", 80), (assign, ":y", -195),
-          (try_end),
-        (else_try),
-          (try_begin),
-            (eq, ":choice", 0),
-            (assign, ":x", 262), (assign, ":y", 111),
-          (else_try),
-            (eq, ":choice", 1),
-            (assign, ":x", 266), (assign, ":y", 100),
-          (else_try),
-            (assign, ":x", 273), (assign, ":y", 105),
-          (try_end),
-        (try_end),
-        (convert_to_fixed_point, ":x"),
-        (convert_to_fixed_point, ":y"),
-        (init_position, pos4),
-        (position_set_x, pos4, ":x"), (position_set_y, pos4, ":y"),
-        (party_set_position, ":camp", pos4),
-        (party_set_slot, ":camp", slot_party_type, spt_bandit_lair),
-        (party_template_set_slot, ":company", slot_party_template_lair_party, ":camp"),
-        (party_set_flags, ":camp", pf_disabled, 1),
-      (try_end),
-      (gt, ":camp", last_static_party),
-      (party_template_slot_eq, ":company", slot_party_template_lair_party, ":camp"),
-      # Count existing raiders, including parties inherited from earlier saves.
-      (store_num_parties_of_template, ":count", ":company"),
-      (lt, ":count", ":patrol_limit"),
-      (set_spawn_radius, 1),
-      (assign, reg0, -1),
-      (spawn_around_party, ":camp", ":company"),
-      (assign, ":party", reg0),
-      (gt, ":party", last_static_party),
-      (party_is_active, ":party"),
-      (party_set_slot, ":party", slot_party_spawn_point, ":anchor"),
-      (party_get_position, pos4, ":camp"),
-      (party_set_ai_behavior, ":party", ai_bhvr_patrol_location),
-      (party_set_ai_target_position, ":party", pos4),
-      (party_set_ai_patrol_radius, ":party", ":radius"),
-    (try_end),
 ]))

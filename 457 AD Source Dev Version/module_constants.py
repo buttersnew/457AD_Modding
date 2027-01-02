@@ -1840,6 +1840,24 @@ fake_npcs_end = "trp_no_troop"
 soldiers_begin = "trp_farmer"
 soldiers_end = "trp_town_walker_1"
 
+# Regional recruitment. Each end is the first troop outside the group.
+western_alan_troops_begin = "trp_pedes_alani"
+western_alan_troops_end = "trp_eques_laeti_taifali"
+aghwan_troops_begin = "trp_aghwan_warrior"
+aghwan_troops_end = "trp_meseni_spearman"
+gepid_recruits_begin = "trp_iuthungi_scout"
+gepid_recruits_end = "trp_alpidzuri_rider"
+caucasian_alan_troops_begin = "trp_caucasian_alan_footman"
+caucasian_alan_troops_end = "trp_caucasian_alan_companion"
+irish_troops_begin = "trp_irish_skirmisher"
+irish_troops_end = "trp_arab_skirmisher"
+mordvin_troops_begin = "trp_mordvin_skirmisher"
+mordvin_troops_end = "trp_komi_warrior"
+bosphoran_troops_begin = "trp_bosphor_recruit"
+bosphoran_troops_end = "trp_garamantian_warrior"
+abasgian_troops_begin = "trp_abasgian_footman"
+abasgian_troops_end = "trp_irish_skirmisher"
+
 #Rebellion changes
 
 ##rebel_factions_begin = "fac_kingdom_1_rebels"
@@ -2084,8 +2102,8 @@ village_walkers_end   = "trp_spy_walker_1"
 spy_walkers_begin = "trp_spy_walker_1"
 spy_walkers_end = "trp_tournament_master"
 
-# Separate appended ranges preserve all historical IDs.
-local_men_begin = trp_romano_briton_civilian
+# One man and one woman per culture, in the same order as the records.
+local_men_begin = trp_gothic_civilian
 local_women_begin = trp_gothic_peasant_woman
 local_walkers_begin = trp_gothic_civilian_walker
 local_walkers_end = trp_iazyg_peasant_woman_walker + 1
@@ -2196,6 +2214,9 @@ custom_banner_flag_types_end = custom_banner_backgrounds_begin
 
 custom_banner_flag_map_types_begin = "mesh_custom_map_banner_01"
 custom_banner_flag_map_types_end = custom_banner_flag_types_begin
+
+moving_ladders_begin = "spr_siege_ladder_move_6m"
+moving_ladders_end = "spr_portcullis"
 
 custom_banner_flag_scene_props_begin = "spr_custom_banner_01"
 custom_banner_flag_scene_props_end = "spr_banner_a"
@@ -2862,6 +2883,9 @@ morale_items_end = "itm_dplmc_coat_of_plates_red_constable"
 militia_begin = "trp_follower_woman"
 militia_end =  "trp_kidnapped_girl"
 
+wound_treatment_troops_begin = "trp_follower_woman"
+wound_treatment_troops_end = "trp_refugee"
+
 #jumne_begin = "trp_jumne_levy"
 #jumne_end =  "trp_looter"
 
@@ -3243,11 +3267,11 @@ faith_data = [
     (slot_religion_slavic_paganism, "@Slavic Pagans", "str_desc_slavic_paganism", "mesh_banner_religion02", "trp_slavic_paganism_guide", "trp_town_walker_1", "trp_town_walker_2"),
 ]
 faith_count = len(faith_data)
+religious_guides_begin = trp_roman_priest
+religious_guides_end = trp_monk
 assert [row[0] for row in faith_data] == list(range(faith_count))
 # Dedicated inactive troop. Leave standard troop slots alone.
 faith_relation_base = 500
-slot_faith_sites_relocated = 551  # trp_faith_standings: Scythopolis and Philae
-slot_faith_sites_neutralized = 550  # trp_faith_standings, outside scores 500..518
 poison_tick_damage = 3
 poison_tick_count = 3
 poison_tick_interval = 6
@@ -4240,25 +4264,3 @@ community_customs = {
 assert sorted(community_customs) == list(range(slot_religion_manichaeism, faith_count))
 
 slot_party_457_raid_recovery_hour = 843
-
-slot_party_template_457_lair_ready_hour = 6  # earliest replacement after a regional raid
-
-# Regional companies are not contiguous in ID_party_templates. Iterate the
-# original range first, then these explicit IDs, without including event hosts.
-def bandit_company_loop_457(dest, regional_only=False):
-    from header_operations import (store_add, try_for_range, store_sub, try_begin,
-                                   eq, assign, else_try, try_end)
-    extra = ("pt_alpine_bandits", "pt_kidarite_raiders", "pt_nubian_bandits")
-    if regional_only:
-        ops = [(try_for_range, ":regional_index", 0, len(extra))]
-    else:
-        ops = [(store_add, ":company_end", "pt_bandits", len(extra)),
-               (try_for_range, ":company_index", "pt_steppe_bandits", ":company_end"),
-               (store_sub, ":regional_index", ":company_index", "pt_bandits")]
-    for index, template in enumerate(extra):
-        ops.extend([(try_begin if index == 0 else else_try,),
-                    (eq, ":regional_index", index), (assign, dest, template)])
-    if not regional_only:
-        ops.extend([(else_try,), (assign, dest, ":company_index")])
-    ops.append((try_end,))
-    return ops  # caller closes the loop with try_end

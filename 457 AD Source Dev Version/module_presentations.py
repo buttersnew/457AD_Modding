@@ -30,16 +30,6 @@ event = ti_on_presentation_event_state_change
 hover = ti_on_presentation_mouse_enter_leave
 click = ti_on_presentation_mouse_press
 
-_civilian_tree_roots = [(try_begin,)]
-for _culture, _label, _man, _woman in civilian_profiles:
-  _civilian_tree_roots.extend([
-    (eq, ":page_culture", _culture),
-    (assign, ":local_man", "trp_" + _man),
-    (assign, ":local_woman", "trp_" + _woman),
-    (else_try,),
-  ])
-_civilian_tree_roots[-1] = (try_end,)
-
 # Fixed summary above the coins, outside the scrolling weekly ledger.
 def _budget_text(text, x, y, size=900, align=0):
     return [
@@ -19143,10 +19133,7 @@ presentations = [
               (this_or_next|eq, "$current_town", "p_town_33"),
               (this_or_next|eq, "$current_town", "p_town_49"),
               (eq, "$current_town", "p_town_35"),
-              (this_or_next|eq, ":troop", "trp_pedes_alani"),
-              (this_or_next|eq, ":troop", "trp_eques_alani_leves"),
-              (this_or_next|eq, ":troop", "trp_eques_sagittarii_alani"),
-              (eq, ":troop", "trp_eques_alani_nobiles"),
+              (is_between, ":troop", western_alan_troops_begin, western_alan_troops_end),
               (assign, ":c", 1),
             (else_try), #AOR frisian
               (eq, "$current_town", "p_castle_67"),
@@ -19258,10 +19245,7 @@ presentations = [
               (this_or_next|eq, "$current_town", "p_castle_36"),
               (this_or_next|eq, "$current_town", "p_castle_87"),
               (eq, "$current_town", "p_castle_88"),
-              (this_or_next|eq, ":troop", "trp_aghwan_warrior"),
-              (this_or_next|eq, ":troop", "trp_aghwan_nobleman"),
-              (this_or_next|eq, ":troop", "trp_aghwan_archer"),
-              (eq, ":troop", "trp_albanian_cavalry"),
+              (is_between, ":troop", aghwan_troops_begin, aghwan_troops_end),
               (assign, ":c", 1),
             (else_try), #meseni
               (eq, "$current_town", "p_castle_89"),
@@ -19350,11 +19334,7 @@ presentations = [
               (this_or_next|eq, "$current_town", "p_castle_84"),
               (this_or_next|eq, "$current_town", "p_castle_85"),
               (eq, "$current_town", "p_town_12"),
-              (this_or_next|eq, ":troop", "trp_iuthungi_scout"),
-              (this_or_next|eq, ":troop", "trp_sadages_horse_archer"),
-              (this_or_next|eq, ":troop", "trp_sadagarii_horseman"),
-              (this_or_next|eq, ":troop", "trp_victufali_mounted_warrior"),
-              (eq, ":troop", "trp_daco_roman_militia"),
+              (is_between, ":troop", gepid_recruits_begin, gepid_recruits_end),
               (assign, ":c", 1),
             (else_try), #gothic AOR! - visigoths/balthi
               (this_or_next|eq, "$current_town", "p_castle_21"),
@@ -19963,10 +19943,7 @@ presentations = [
             (else_try), #gallic alans
               (this_or_next|eq, "$current_town", "p_alan_1_village"),
               (eq, "$current_town", "p_alan_2_village"),
-              (this_or_next|eq, ":troop", "trp_pedes_alani"),
-              (this_or_next|eq, ":troop", "trp_eques_alani_leves"),
-              (this_or_next|eq, ":troop", "trp_eques_sagittarii_alani"),
-              (eq, ":troop", "trp_eques_alani_nobiles"),
+              (is_between, ":troop", western_alan_troops_begin, western_alan_troops_end),
               (assign, ":c", 1),
             (else_try), #heruli
               (eq, "$current_town", "p_heruli_village"),
@@ -20104,10 +20081,7 @@ presentations = [
                 (assign, ":c", 1),
               (else_try),
                 (eq, ":culture", trp_culture_16), #alan
-                (this_or_next|eq, ":troop", "trp_caucasian_alan_skirmisher"), #t1
-                (this_or_next|eq, ":troop", "trp_caucasian_alan_footman"), #t2 inf.
-                (this_or_next|eq, ":troop", "trp_caucasian_alan_tribesman"), #archer
-                (eq, ":troop", "trp_caucasian_alan_retainer"), #noble
+                (is_between, ":troop", caucasian_alan_troops_begin, caucasian_alan_troops_end),
                 (assign, ":c", 1),
               (else_try),
                 (eq, ":culture", trp_culture_17), #armenian
@@ -20124,11 +20098,7 @@ presentations = [
                 (assign, ":c", 1),
               (else_try),
                 (eq, ":culture", trp_culture_19), #irish
-                (this_or_next|eq, ":troop", "trp_irish_archer"), 
-                (this_or_next|eq, ":troop", "trp_irish_skirmisher"), #t1
-                (this_or_next|eq, ":troop", "trp_irish_follower"), 
-                (this_or_next|eq, ":troop", "trp_irish_companion"), 
-                (eq, ":troop", "trp_irish_warrior"),
+                (is_between, ":troop", irish_troops_begin, irish_troops_end),
                 (assign, ":c", 1),
               (else_try),
                 (eq, ":culture", trp_culture_20), #slavic
@@ -20197,10 +20167,7 @@ presentations = [
                 (assign, ":c", 1),
               (else_try), 
                 (eq, ":culture", trp_culture_minor_6), 
-                (this_or_next|eq, ":troop", "trp_mordvin_skirmisher"), #t1
-                (this_or_next|eq, ":troop", "trp_mordvin_footman"), #t1
-                (this_or_next|eq, ":troop", "trp_mordvin_mounted_skirmisher"), #t1
-                (eq, ":troop", "trp_mordvin_companion"),
+                (is_between, ":troop", mordvin_troops_begin, mordvin_troops_end),
                 (assign, ":c", 1),
               (else_try), 
                 (eq, ":culture", trp_culture_minor_7), 
@@ -20262,17 +20229,11 @@ presentations = [
                 (assign, ":c", 1),
               (else_try), #bosphorans
                 (eq, "$g_encountered_party", "p_bosphoran_village"),
-                (this_or_next|eq, ":troop", "trp_bosphor_recruit"),
-                (this_or_next|eq, ":troop", "trp_bosphor_archer"),
-                (this_or_next|eq, ":troop", "trp_bosphor_infantry"),
-                (eq, ":troop", "trp_bosphor_horseman"),
+                (is_between, ":troop", bosphoran_troops_begin, bosphoran_troops_end),
                 (assign, ":c", 1),
               (else_try), #bosphorans
                 (eq, "$g_encountered_party", "p_abagasian_village"),
-                (this_or_next|eq, ":troop", "trp_abasgian_skirmisher"),
-                (this_or_next|eq, ":troop", "trp_abasgian_footman"),
-                (this_or_next|eq, ":troop", "trp_abasgian_horse_archer"),
-                (eq, ":troop", "trp_abasgian_nobleman"),
+                (is_between, ":troop", abasgian_troops_begin, abasgian_troops_end),
                 (assign, ":c", 1),
               (else_try), #tauri
                 (eq, "$g_encountered_party", "p_tauri_village"),
@@ -20433,10 +20394,7 @@ presentations = [
                     (assign, ":c", 1),
                   (else_try),
                     (eq, ":culture", trp_culture_16), #alan
-                    (this_or_next|eq, ":troop", "trp_caucasian_alan_skirmisher"), #t1
-                    (this_or_next|eq, ":troop", "trp_caucasian_alan_footman"), #t2 inf.
-                    (this_or_next|eq, ":troop", "trp_caucasian_alan_tribesman"), #archer
-                    (eq, ":troop", "trp_caucasian_alan_retainer"), #noble
+                    (is_between, ":troop", caucasian_alan_troops_begin, caucasian_alan_troops_end),
                     (assign, ":c", 1),
                   (else_try),
                     (eq, ":culture", trp_culture_17), #armenian
@@ -20453,11 +20411,7 @@ presentations = [
                     (assign, ":c", 1),
                   (else_try),
                     (eq, ":culture", trp_culture_19), #irish
-		    (this_or_next|eq, ":troop", "trp_irish_archer"), 
-                    (this_or_next|eq, ":troop", "trp_irish_skirmisher"), #t1
-                    (this_or_next|eq, ":troop", "trp_irish_follower"),
-                    (this_or_next|eq, ":troop", "trp_irish_companion"),
-                    (eq, ":troop", "trp_irish_warrior"),
+		    (is_between, ":troop", irish_troops_begin, irish_troops_end),
                     (assign, ":c", 1),
                   (else_try),
                     (eq, ":culture", trp_culture_20), #slavic
@@ -23411,18 +23365,18 @@ presentations = [
       #   (overlay_set_size, reg1, pos1),
       # (try_end),
 
-      # Only the nine original regional men are in the soldier range.
-      # Draw both party roots explicitly on their culture page, leaving
-      # walkers and the rest of the appended troop table out of the scan.
+      # Civilian roots follow culture page order. Other pages have no local roots.
       (assign, ":local_man", -1),
       (assign, ":local_woman", -1),
       (assign, ":local_recruit", -1),
-      (store_add, ":page_culture", major_cultures_begin, "$g_selected_page"),
-    ] + _civilian_tree_roots + [
+      (try_begin),
+        (is_between, "$g_selected_page", 0, minor_cultures_end - major_cultures_begin),
+        (store_add, ":local_man", local_men_begin, "$g_selected_page"),
+        (store_add, ":local_woman", local_women_begin, "$g_selected_page"),
+      (try_end),
       # detect_total_max_tier, calculate offset_x
       (assign, ":total_max_tier", 1),
       (try_for_range, ":cur_troop", soldiers_begin, soldiers_end),
-        (neg|is_between, ":cur_troop", "trp_roman_civilian", trp_persian_peasant + 1),
         (neg|troop_is_hero, ":cur_troop"),
         # can upgrade
         # (troop_get_upgrade_troop, ":upgrade_troop", ":cur_troop", 0),
@@ -23476,7 +23430,6 @@ presentations = [
       (try_for_range, ":cur_troop", soldiers_begin, soldiers_end),
         (neq, ":cur_troop", "trp_black_khergit_horseman"),
         (neq, ":cur_troop", ":local_recruit"), # already drawn under the local man
-        (neg|is_between, ":cur_troop", "trp_roman_civilian", trp_persian_peasant + 1),
         (neg|troop_is_hero, ":cur_troop"),
         (call_script, "script_cf_troop_is_no_prison_castle_guard", ":cur_troop"),
         # can upgrade

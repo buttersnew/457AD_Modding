@@ -49562,8 +49562,6 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
     (this_or_next|eq, "$g_encountered_party_template", "pt_nubian_bandits"),
     (this_or_next|eq, "$g_encountered_party_template", "pt_alpine_bandits"),
     (eq, "$g_talk_troop_faction", "fac_outlaws"),
-    (this_or_next|eq, "$g_encountered_party_template", "pt_nubian_bandits"),
-    (this_or_next|is_between, "$g_encountered_party_template", "pt_alpine_bandits", "pt_kidarite_horde"),
     (is_between, "$g_encountered_party_template", bandit_party_templates_begin, bandit_party_templates_end),
     (str_store_string, s12, "@Eh? What is it?"),
     (try_begin),

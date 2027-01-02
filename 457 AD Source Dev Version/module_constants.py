@@ -4240,3 +4240,25 @@ community_customs = {
 assert sorted(community_customs) == list(range(slot_religion_manichaeism, faith_count))
 
 slot_party_457_raid_recovery_hour = 843
+
+slot_party_template_457_lair_ready_hour = 6  # earliest replacement after a regional raid
+
+# Regional companies are not contiguous in ID_party_templates. Iterate the
+# original range first, then these explicit IDs, without including event hosts.
+def bandit_company_loop_457(dest, regional_only=False):
+    from header_operations import (store_add, try_for_range, store_sub, try_begin,
+                                   eq, assign, else_try, try_end)
+    extra = ("pt_alpine_bandits", "pt_kidarite_raiders", "pt_nubian_bandits")
+    if regional_only:
+        ops = [(try_for_range, ":regional_index", 0, len(extra))]
+    else:
+        ops = [(store_add, ":company_end", "pt_bandits", len(extra)),
+               (try_for_range, ":company_index", "pt_steppe_bandits", ":company_end"),
+               (store_sub, ":regional_index", ":company_index", "pt_bandits")]
+    for index, template in enumerate(extra):
+        ops.extend([(try_begin if index == 0 else else_try,),
+                    (eq, ":regional_index", index), (assign, dest, template)])
+    if not regional_only:
+        ops.extend([(else_try,), (assign, dest, ":company_index")])
+    ops.append((try_end,))
+    return ops  # caller closes the loop with try_end

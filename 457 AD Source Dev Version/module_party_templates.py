@@ -62,21 +62,23 @@ party_templates = [
   ("sabir_bandits","Sabir Bandits",icon_khergit_horseman_b|carries_goods(3),0,fac_outlaws,bandit_personality,[(trp_sabir_bandit,4,20)]),
   ("armenian_rebels","Armenian Rebels",icon_vaegir_knight|carries_goods(2),0,fac_armenian_rebels,bandit_personality,[(trp_armenian_slinger,5,15),(trp_armenian_levy,3,10),(trp_armenian_brigand,3,10)]),
   ("coptic_rebels","Coptic Rebels",icon_roman_footman_1|carries_goods(2)|pf_show_faction,0,fac_coptic_rebels,bandit_personality,[(trp_coptic_youth,4,25),(trp_coptic_footman,4,15),(trp_coptic_watchman,2,10),(trp_coptic_guard,2,8)]),
+  ("alpine_bandits","Latrones Alpinorum",icon_axeman|carries_goods(2),0,fac_outlaws,bandit_personality,[(trp_latro_alpium,5,30),(trp_brigand,0,3)]),
+("kidarite_raiders","Kidarite Raiders",icon_khergit_horseman_b|carries_goods(2),0,fac_outlaws,bandit_personality,[(trp_kidarite_raider,5,35)]),
+("nubian_bandits", "Nubian Brigands", icon_axeman|carries_goods(2), 0, fac_outlaws, bandit_personality, [(trp_nubian_bandit,5,11),(trp_nubian_bowman,3,7)]),
   ("arab_bandits","Saraceni",icon_khergit_horseman_b|carries_goods(2)|pf_show_faction,0,fac_outlaws,bandit_personality,[(trp_arab_bandit,6,30)]), ("bandits","Bandits",icon_axeman|carries_goods(8),0,fac_outlaws,bandit_personality,[(trp_robber,5,35),(trp_bandit,2,15),(trp_brigand,1,5)]),
-  ("pirates_mediterranean","Piratae",icon_axeman|carries_goods(2),0,fac_pirates,soldier_personality,[(trp_pirate,55,75)]), #madsci party cant be too small because of ships require people
+  ("pirates_mediterranean","Piratae",icon_axeman|carries_goods(2),0,fac_pirates,soldier_personality,[(trp_pirate,55,75)]), #madsci party cant be too small because ships require people
+  ("deserters","Deserters",icon_flagbearer_a|carries_goods(3),0,fac_deserters,bandit_personality,[]), #madsci place regular bandit parties before deserters
+
   #classis (roman naval patrol)
   ("classis_ravenna","Classis Ravennatium",icon_roman_footman_army|carries_goods(8)|pf_show_faction,0,fac_commoners,soldier_personality,[(trp_roman_sailor,35,55),(trp_roman_marine,25,35)]),
   ("classis_naples","Classis Misenatium",icon_roman_footman_army|carries_goods(8)|pf_show_faction,0,fac_commoners,soldier_personality,[(trp_roman_sailor,35,55),(trp_roman_marine,25,35)]),
   ("classis_constantinople","Classis Constantinopolis",icon_roman_footman_army|carries_goods(8)|pf_show_faction,0,fac_commoners,soldier_personality,[(trp_roman_sailor,35,55),(trp_roman_marine,25,35)]),
-  ("deserters","Deserters",icon_flagbearer_a|carries_goods(3),0,fac_deserters,bandit_personality,[]),
 
   ("samaritan_rebels","Samaritan Rebels",icon_roman_footman_2|carries_goods(2),0,fac_samaritan_rebels,bandit_personality,[(trp_samaritan_zealot,5,20),(trp_samaritan_rebel,3,10)]), #will be used later
   ("bagaudae","Bagaudae Army",icon_roman_footman_army|carries_goods(2),0,fac_forest_bandits,bandit_personality,[(trp_forest_bandit_recruit,30,75),(trp_forest_bandit,20,100),(trp_bagaudae_footman,15,55)]),
   ("bagaudae_army_event","Bagaudae Army",icon_roman_footman_army|carries_goods(5),0,fac_forest_bandits,bandit_personality,[(trp_forest_bandit_recruit,50,155),(trp_forest_bandit,45,125),(trp_bagaudae_footman,35,80)]),
   ("gallaecian_rebels","Gallaecian Rebels",icon_roman_footman_2|carries_goods(8),0,fac_minor_gallaeci,soldier_personality,[(trp_hibero_roman_venator,20,40),(trp_hibero_roman_rusticus,15,25),(trp_hibero_roman_defensor,10,20)]),
   ("foederati_rebels","Foederati Rebels",icon_roman_footman_army|carries_goods(2),0,fac_deserters,bandit_personality,[(trp_miles_foederatus_germani,20,40),(trp_miles_foederatus_gothorum,20,30),(trp_eques_symmachi_hunnorum,10,20)]), #mix of huns, foederati troops - some time before majorians major campaigns, unruly federates + huns ravaged the countryside
-  ("alpine_bandits","Latrones Alpinorum",icon_axeman|carries_goods(2),0,fac_outlaws,bandit_personality,[(trp_latro_alpium,5,30),(trp_brigand,0,3)]),
-("kidarite_raiders","Kidarite Raiders",icon_khergit_horseman_b|carries_goods(2),0,fac_outlaws,bandit_personality,[(trp_kidarite_raider,5,35)]),
   ("kidarite_horde","Kidarite Horde", icon_steppe_lord|carries_goods(20)|pf_show_faction,0,fac_outlaws,bandit_personality,[(trp_kidarite_raider,319,319)]),
 
   #SB : fix icon
@@ -570,7 +572,10 @@ party_templates = [
   ("arab_bandit_lair" ,"Saraceni Camp",icon_bandit_lair|carries_goods(2)|pf_is_static|pf_hide_defenders,0,fac_neutral,bandit_personality,[(trp_arab_bandit,5,20)]),
   ("persian_bandit_lair" ,"Bandit Camp",icon_bandit_lair|carries_goods(2)|pf_is_static|pf_hide_defenders,0,fac_neutral,bandit_personality,[(trp_persian_bandit,5,20)]),
   ("roman_bandit_lair" ,"Bandit Camp",icon_bandit_lair|carries_goods(2)|pf_is_static|pf_hide_defenders,0,fac_neutral,bandit_personality,[(trp_bandit,5,20)]),
-  ("looter_lair","Kidnappers' Hideout",icon_bandit_lair|carries_goods(2)|pf_is_static|pf_hide_defenders,0,fac_neutral,bandit_personality,[(trp_looter,5,20)]),
+  ("alpine_bandit_lair", "Alpine Brigand Hideout", icon_bandit_lair|carries_goods(2)|pf_is_static|pf_hide_defenders, 0, fac_neutral, bandit_personality, [(trp_latro_alpium,5,20)]),
+  ("kidarite_raider_lair", "Kidarite Raider Camp", icon_bandit_lair|carries_goods(2)|pf_is_static|pf_hide_defenders, 0, fac_neutral, bandit_personality, [(trp_kidarite_raider,5,20)]),
+  ("nubian_bandit_lair", "Nubian Brigand Camp", icon_bandit_lair|carries_goods(2)|pf_is_static|pf_hide_defenders, 0, fac_neutral, bandit_personality, [(trp_nubian_deserter,5,12),(trp_nubian_bowman,3,6)]),
+  ("looter_lair","Kidnappers' Hideout",icon_bandit_lair|carries_goods(2)|pf_is_static|pf_hide_defenders,0,fac_neutral,bandit_personality,[(trp_looter,5,20)]), #madsci put new bandit camps before the looter lair
   
   ("bandit_lair_templates_end","{!}bandit_lair_templates_end",icon_axeman|carries_goods(2)|pf_is_static,0,fac_outlaws,bandit_personality,[(trp_sea_raider,15,50)]),
 
@@ -628,5 +633,4 @@ party_templates = [
   ("adovacrius_party","Adovacrius Host Patrol",icon_gray_knight|carries_goods(30)|pf_show_faction,0,fac_adovacrius_host,bandit_personality,[(trp_northern_germanic_skirmisher,10,25),(trp_northern_germanic_freeman,10,15),(trp_sea_raider,5,10),(trp_saxon_companion,5,10)]),
 
   ("minor_faction_levies", "Levies", icon_sea_raider|pf_show_faction|pf_always_visible, soldier_personality, fac_commoners, 0, []),
-
 ]

@@ -1873,7 +1873,10 @@ simple_triggers = [
       	(party_get_template_id, ":template", ":bandit_camp"), #SB : fix template range
 		(try_begin),
 		(this_or_next|eq, ":template", "pt_slave_hideout"),
-      		(is_between, ":template", "pt_steppe_bandit_lair", "pt_bandit_lair_templates_end"),
+      		(this_or_next|eq, ":template", "pt_nubian_bandit_lair"),
+      		(this_or_next|eq, ":template", "pt_alpine_bandit_lair"),
+          (this_or_next|eq, ":template", "pt_kidarite_raider_lair"),
+          (is_between, ":template", "pt_steppe_bandit_lair", "pt_bandit_lair_templates_end"),
       		(store_distance_to_party_from_party, ":distance", "p_main_party", ":bandit_camp"),
       		(lt, ":distance", ":spotting"),
       		(party_set_flags, ":bandit_camp", pf_disabled, 0),
@@ -7980,12 +7983,7 @@ simple_triggers = [
 (call_script, "script_spawn_pirate"),
 (try_end),
 
-(try_begin),
-(store_num_parties_of_template, ":kidarites", "pt_kidarite_raiders"),
-(lt, ":kidarites", 3),
-(set_spawn_radius, 10),
-(spawn_around_party, "p_village_317", "pt_kidarite_raiders"),
-(try_end),
+# Ordinary Kidarite raids now originate at their camp in script_457_regional_bandits.
 
 (try_begin),
   (store_faction_of_party, ":town_faction","p_town_13"),

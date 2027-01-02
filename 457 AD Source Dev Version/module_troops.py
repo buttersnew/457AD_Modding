@@ -2917,6 +2917,10 @@ troops = [
    [itm_wrapping_boots,itm_ankle_boots,itm_roman_spear_2,itm_securis,itm_cavalry_javelins]+shields_simple+horses_mauri_1+tunics_mauri_1,
    def_attrib_lvl_13|level(12),wp(110),knows_riding_4|knows_horse_archery_3|knows_power_throw_4|knows_ironflesh_2,mauri_face_1, mauri_face_2],
 
+["nubian_bandit","Nubian Brigand","Nubian Brigands",tf_guarantee_armor,0,0,trp_culture_15,
+   [itm_nubian_sandals,itm_nubian_spear_1,itm_nubian_spear_2,itm_nubian_spear_3,itm_nubian_spear_4,itm_club,itm_ballana_spatha,itm_mace_nubian,itm_nubian_shield_1,itm_nubian_shield_2,itm_desert_tunic_robe_1,itm_desert_tunic_robe_10,itm_desert_tunic_robe_11,itm_roman_subarmalis_3,itm_roman_subarmalis_1,itm_romano_iranian_fighting_knife,itm_omani_broad_spatha,itm_hide_helmet,itm_nubian_leather_helmet,itm_wooden_javelin],
+   def_attrib_lvl_13|level(15),wp(180),knows_riding_1|knows_power_throw_2|knows_ironflesh_5,nubian_face_1, nubian_face_2],
+
 ["kidarite_raider","Kidarite Raider","Kidarite Raiders",tf_mounted|tf_guarantee_boots|tf_guarantee_armor|tf_guarantee_horse|tf_guarantee_ranged,0,0,fac_outlaws,
    [itm_nomad_boots,itm_simple_shoes,itm_sarranid_boots_b,itm_sassanid_cavalry_boots_1,itm_sassanid_cavalry_boots_2,itm_pannonian_cap_fur_1,itm_pannonian_cap_fur_2,itm_hunnic_phrygian_leather,itm_kaftan_hunnic_red,itm_kaftan_hunnic_blue,itm_kaftan_hunnic_white,itm_kaftan_hunnic_green,itm_be_hunnic_cap_1,itm_be_hunnic_cap_2,itm_be_hunnic_cap_3,itm_be_hunnic_cap_4,itm_khergit_bow,itm_long_seax_4,itm_elite_spatha2,itm_scramaseax,itm_roman_arrows_1,itm_roman_arrows_1]+hats_huns+horses_hunnic_1,
    def_attrib_lvl_18|level(18),wp_one_handed(150)|wp_two_handed(120)|wp_polearm(130)|wp_throwing(130)|wp_archery(150),knows_riding_4|knows_horse_archery_4|knows_athletics_4|knows_power_strike_4|knows_power_draw_4|knows_power_throw_4|knows_ironflesh_4|knows_inventory_management_3,hunnic_face_1, hunnic_face_2],
@@ -5922,7 +5926,10 @@ knight_attrib_5,wp(300),knows_berserker,0x00000006800044c759522e454b91231a000000
   ["457_camp_coptic","Coptic Camp Trader","Coptic Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_linen_tunic,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,coptic_face_1,coptic_face_2],
   ["457_camp_saraceni","Saraceni Camp Trader","Saraceni Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_desert_tunic_robe_11,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,arab_face_1,arab_face_2],
   ["457_camp_persian","Persian Camp Trader","Persian Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_linen_tunic,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,persian_face_1,persian_face_2],
-["generic_party_trader","Trader","Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_linen_tunic,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,persian_face_1,persian_face_2],
+  ["457_camp_alpine","Alpine Camp Trader","Alpine Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_roman_peasant_tunic_10,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,briton_face_1,briton_face_2],
+  ["457_camp_kidarite","Kidarite Camp Trader","Kidarite Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_kaftan_hunnic_blue,itm_nomad_boots],def_attrib|level(4),wp(40),knows_inventory_management_10,hunnic_face_1,hunnic_face_2],
+  ["457_camp_nubian","Nubian Camp Trader","Nubian Camp Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_desert_tunic_robe_10,itm_nubian_sandals],def_attrib|level(4),wp(40),knows_inventory_management_10,nubian_face_1,nubian_face_2],
+["generic_party_trader","Trader","Traders",tf_hero|tf_is_merchant,0,0,fac_neutral,[itm_linen_tunic,itm_simple_shoes],def_attrib|level(4),wp(40),knows_inventory_management_10,persian_face_1,persian_face_2], #madsci put new camp traders before the generic party trader
 
   ["mamre_pilgrim","Pilgrim of Mamre","Pilgrims of Mamre",tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_wrapping_boots,itm_nomad_boots,itm_sarranid_cloth_robe,itm_sarranid_cloth_robe_b,itm_woolen_cap_c],def_attrib|level(4),wp(60),knows_common,arab_face_1,arab_face_2],
   ["mamre_pilgrim_woman","Pilgrim of Mamre","Pilgrims of Mamre",tf_female|tf_guarantee_boots|tf_guarantee_armor,0,0,fac_commoners,[itm_sarranid_common_dress,itm_sarranid_common_dress_b,itm_wrapping_boots,itm_sarranid_felt_head_cloth],def_attrib|level(4),wp(60),knows_common,mamre_woman_face_1,mamre_woman_face_2],

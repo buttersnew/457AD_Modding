@@ -46399,6 +46399,24 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
      (eq,"$random_quest_no", "qst_destroy_bandit_lair"),
    (quest_get_slot, ":bandit_lair", "qst_destroy_bandit_lair", slot_quest_target_party),
    (party_get_template_id, ":bandit_type", ":bandit_lair"),
+   (eq, ":bandit_type", "pt_nubian_bandit_lair"),
+   ],
+  "The brigands prey on travellers near {s5}. They draw water from the Nile, then carry it back into the desert. Look for their tracks leading away from the river.", "merchant_quest_track_bandit_lair_choice",
+   []],
+
+  [anyone,"destroy_lair_quest_brief", [
+   (eq, "$random_quest_no", "qst_destroy_bandit_lair"),
+   (quest_get_slot, ":bandit_lair", "qst_destroy_bandit_lair", slot_quest_target_party),
+   (party_get_template_id, ":bandit_type", ":bandit_lair"),
+   (eq, ":bandit_type", "pt_alpine_bandit_lair"),
+   ],
+  "The brigands watch the passes around {s5}. Follow a returning band through the foothills and you may catch sight of their sentries.", "merchant_quest_track_bandit_lair_choice",
+   []],
+
+  [anyone,"destroy_lair_quest_brief", [
+   (eq,"$random_quest_no", "qst_destroy_bandit_lair"),
+   (quest_get_slot, ":bandit_lair", "qst_destroy_bandit_lair", slot_quest_target_party),
+   (party_get_template_id, ":bandit_type", ":bandit_lair"),
    (this_or_next|eq, ":bandit_type", "pt_mountain_bandit_lair"),
    (this_or_next|eq, ":bandit_type", "pt_persian_bandit_lair"),
    (eq, ":bandit_type", "pt_armenian_bandit_lair"),
@@ -46413,6 +46431,15 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    (eq, ":bandit_type", "pt_forest_bandit_lair"),
    ],
   "Bandits such as these will usually set up their encampments deep in the woods, sometimes in the middle of a swamp. The best way to discover its location would be to find a group of bagaudae who appear to be heading back to their base to resupply, and follow them.", "merchant_quest_track_bandit_lair_choice",
+   []],
+
+  [anyone,"destroy_lair_quest_brief", [
+   (eq, "$random_quest_no", "qst_destroy_bandit_lair"),
+   (quest_get_slot, ":bandit_lair", "qst_destroy_bandit_lair", slot_quest_target_party),
+   (party_get_template_id, ":bandit_type", ":bandit_lair"),
+   (eq, ":bandit_type", "pt_kidarite_raider_lair"),
+   ],
+   "Look for their horsemen on the steppe around {s5}. Follow their tracks and watch for smoke beyond the thickets.", "merchant_quest_track_bandit_lair_choice",
    []],
 
   [anyone,"destroy_lair_quest_brief", [
@@ -49360,6 +49387,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
    "{!}Warning: This line should never display.", "bandit_introduce",[]],
   [party_tpl|pt_roman_bandits|auto_proceed,"start", [(eq,"$talk_context",tc_party_encounter),(encountered_party_is_attacker)],
    "{!}Warning: This line should never display.", "bandit_introduce",[]],
+  [party_tpl|pt_nubian_bandits|auto_proceed,"start", [(eq,"$talk_context",tc_party_encounter),(encountered_party_is_attacker)],
+   "{!}Warning: This line should never display.", "bandit_introduce",[]],
+  [party_tpl|pt_alpine_bandits|auto_proceed,"start", [(eq,"$talk_context",tc_party_encounter),(encountered_party_is_attacker)],
+   "{!}Warning: This line should never display.", "bandit_introduce",[]],
+  [party_tpl|pt_kidarite_raiders|auto_proceed,"start", [(eq,"$talk_context",tc_party_encounter),(encountered_party_is_attacker)],
+   "{!}Warning: This line should never display.", "bandit_introduce",[]],
 
     [party_tpl|pt_minor_faction_levies,"start", [],
     "Hail! Any orders, Lord?", "minor_levies_talk",
@@ -49525,8 +49558,12 @@ Hand over my {reg19} siliquae, if you please, and end our business together.", "
   #SB : add all the other bandit templates
   [anyone,"start", [
 	(neg|encountered_party_is_attacker),
-    (eq, "$g_talk_troop_faction", "fac_outlaws"), #first stack should always be a bandit
-    #sea raiders have their own skull-drinking dialogue
+    # Regional troops may belong to a different faction than the outlaw party.
+    (this_or_next|eq, "$g_encountered_party_template", "pt_nubian_bandits"),
+    (this_or_next|eq, "$g_encountered_party_template", "pt_alpine_bandits"),
+    (eq, "$g_talk_troop_faction", "fac_outlaws"),
+    (this_or_next|eq, "$g_encountered_party_template", "pt_nubian_bandits"),
+    (this_or_next|is_between, "$g_encountered_party_template", "pt_alpine_bandits", "pt_kidarite_horde"),
     (is_between, "$g_encountered_party_template", bandit_party_templates_begin, bandit_party_templates_end),
     (str_store_string, s12, "@Eh? What is it?"),
     (try_begin),
@@ -61847,6 +61884,94 @@ def _457_order_local_rumours(dialogues):
     dialogues.insert(fallback, [anyone, "town_dweller_ask_rumor", ops, "{s61}", "town_dweller_talk", []])
     return dialogues
 
+# The lord's two regional briefings reuse s5 from lord_tell_mission.
+# Travellers use the live quest target. Never reveal it or alter escort orders.
+_lair_clue_range = 20
+_lair_clue_available = [
+    (eq, "$talk_context", tc_party_encounter),
+    (check_quest_active, "qst_destroy_bandit_lair"),
+    (neg|check_quest_concluded, "qst_destroy_bandit_lair"),
+    (neg|check_quest_succeeded, "qst_destroy_bandit_lair"),
+    (neg|check_quest_failed, "qst_destroy_bandit_lair"),
+    (quest_get_slot, ":camp", "qst_destroy_bandit_lair", slot_quest_target_party),
+    (gt, ":camp", last_static_party),
+    (party_is_active, ":camp"),
+    (party_slot_eq, ":camp", slot_party_type, spt_bandit_lair),
+    (gt, "$g_encountered_party", 0),
+    (party_is_active, "$g_encountered_party"),
+    (store_distance_to_party_from_party, ":distance", "$g_encountered_party", ":camp"),
+    (le, ":distance", _lair_clue_range),
+    (str_store_party_name, s63, ":camp"),
+]
+
+# Only run the nearest-centre search once the player asks. Position differences
+# use the same scale on both axes, so the fixed point multiplier need not change.
+_lair_clue_answer = [
+    (quest_get_slot, ":camp", "qst_destroy_bandit_lair", slot_quest_target_party),
+    (str_store_string, s60, "@somewhere nearby"),
+    (try_begin),
+      (gt, ":camp", last_static_party),
+      (party_is_active, ":camp"),
+      (party_slot_eq, ":camp", slot_party_type, spt_bandit_lair),
+      (call_script, "script_get_closest_center", ":camp"),
+      (assign, ":center", reg0),
+      (is_between, ":center", centers_begin, centers_end),
+      (str_store_party_name, s61, ":center"),
+      (party_get_position, pos30, ":center"),
+      (party_get_position, pos31, ":camp"),
+      (position_get_x, ":dx", pos31), (position_get_x, ":cx", pos30),
+      (position_get_y, ":dy", pos31), (position_get_y, ":cy", pos30),
+      (val_sub, ":dx", ":cx"), (val_sub, ":dy", ":cy"),
+      (assign, ":ax", ":dx"), (val_abs, ":ax"),
+      (assign, ":ay", ":dy"), (val_abs, ":ay"),
+      # tan(22.5 degrees) is approximately 0.414. Use integer ratios.
+      (store_mul, ":x100", ":ax", 100), (store_mul, ":y100", ":ay", 100),
+      (store_mul, ":x41", ":ax", 41), (store_mul, ":y41", ":ay", 41),
+      (try_begin),
+        (eq, ":ax", 0), (eq, ":ay", 0),
+        (str_store_string, s60, "@just outside {s61}"),
+      (else_try),
+        (le, ":y100", ":x41"),
+        (try_begin),
+          (gt, ":dx", 0), (str_store_string, s60, "@east of {s61}"),
+        (else_try),
+          (str_store_string, s60, "@west of {s61}"),
+        (try_end),
+      (else_try),
+        (le, ":x100", ":y41"),
+        (try_begin),
+          (gt, ":dy", 0), (str_store_string, s60, "@north of {s61}"),
+        (else_try),
+          (str_store_string, s60, "@south of {s61}"),
+        (try_end),
+      (else_try),
+        (gt, ":dy", 0), (gt, ":dx", 0),
+        (str_store_string, s60, "@northeast of {s61}"),
+      (else_try),
+        (gt, ":dy", 0),
+        (str_store_string, s60, "@northwest of {s61}"),
+      (else_try),
+        (gt, ":dx", 0),
+        (str_store_string, s60, "@southeast of {s61}"),
+      (else_try),
+        (str_store_string, s60, "@southwest of {s61}"),
+      (try_end),
+    (try_end),
+]
+
+# Each answer returns to the choices for that particular party.
+for _state in ("village_farmer_talk", "merchant_talk", "talk_caravan_escort", "escort_merchant_caravan_talk"):
+    _reply = "457_lair_clue_" + _state
+    _line = ("We saw smoke rising {s60}. Nobody from our village dares go that way now."
+             if _state == "village_farmer_talk" else
+             "Our scouts put their camp {s60}. Watch for tracks leading off the road.")
+    _index = next(i for i, row in enumerate(dialogs) if row[1] == _state and row[0] == (anyone|plyr))
+    dialogs[_index:_index] = [
+        [anyone|plyr, _state, list(_lair_clue_available),
+         "I'm looking for the {s63}. Do you know where it is?", _reply, []],
+        [anyone, _reply, list(_lair_clue_answer), _line, _state, []],
+    ]
+
 dialogs = _457_order_local_rumours(dialogs)
 dialogs = add_quest_discovery_dialogues(dialogs)
 
@@ -62355,6 +62480,51 @@ _camp_market_rows = [
         (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
       (try_end)],
    "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_alpine, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_alpine"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, "@We take wine up the pass and bring hides and furs back down. Have a look."),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_kidarite, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_kidarite"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, "@Our riders go through arrows as fast as I can buy them. I still have a few bundles to spare."),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
+  [trp_457_camp_nubian, "start", [(call_script, "script_cf_457_camp_merchant_ready", "trp_457_camp_nubian"),
+      (assign, "$talk_context", tc_457_camp_trade),
+      (str_store_string, s12, "@The boats brought linen and dates this morning. If you need a spear, I may have one left."),
+      (str_store_string, s13, "@You are welcome to look, if you have silver."),
+      (try_begin),
+        (eq, "$background_type", cb_slave),
+        (str_store_string, s13, "@Whatever your former station, here we bargain as free people."),
+      (else_try),
+        (eq, "$background_type", cb_noble),
+        (str_store_string, s13, "@A fine name is no coin. We bargain like any other travellers."),
+      (else_try),
+        (eq, "$background_type", cb_priest),
+        (str_store_string, s13, "@Keep your conscience and your purse in good order; I can supply what you need."),
+      (try_end)],
+   "{s11} {s12} {s13}", "457_camp_trade_talk", []],
   [anyone|plyr, "457_camp_trade_talk", [(call_script, "script_cf_457_camp_merchant_ready", "$g_talk_troop")],
    "Let me see what you have to trade.", "457_camp_trade_open", []],
   [anyone|plyr, "457_camp_trade_talk", [], "I must be on my way.", "close_window", [(assign, "$talk_context", 0)]],
@@ -62368,7 +62538,7 @@ _camp_market_rows = [
     (else_try), (assign, "$talk_context", 0), (try_end)]],
   [anyone, "457_camp_trade_open", [], "We cannot trade now. Come back when matters are settled.", "close_window", [(assign, "$talk_context", 0)]],
   [anyone, "457_camp_trade_done", [], "Safe roads to you, traveller.", "close_window", [(assign, "$talk_context", 0)]],
-  [anyone, "start", [(ge, "$g_talk_troop", "trp_457_camp_trader"), (le, "$g_talk_troop", "trp_457_camp_persian")],
+  [anyone, "start", [(ge, "$g_talk_troop", "trp_457_camp_trader"), (lt, "$g_talk_troop", "trp_generic_party_trader")],
    "There is no trade to be had just now.", "close_window", [(assign, "$talk_context", 0)]],
 ]
 dialogs[1:1] = _camp_market_rows

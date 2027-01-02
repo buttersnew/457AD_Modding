@@ -90800,7 +90800,7 @@ Born at {s43}^Contact in {s44} of the {s45}.^\
       (party_stack_get_size, ":stack_size", "$enlisted_party", ":cur_stack"),
       (store_random_in_range, ":stack_amount", 0, ":stack_size"),
       (party_remove_members, "$enlisted_party", ":desert_troop", ":stack_amount"),
-      (party_add_members, "p_main_party", ":desert_troop", ":stack_amount"),
+      (party_force_add_members, "p_main_party", ":desert_troop", ":stack_amount"),
         (try_end),
     ]),
 
